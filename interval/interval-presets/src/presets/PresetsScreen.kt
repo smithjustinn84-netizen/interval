@@ -48,6 +48,7 @@ import dev.justinsmith.interval.presets.resources.presets_timer
 import dev.justinsmith.interval.presets.resources.presets_title
 import dev.justinsmith.interval.presets.resources.presets_with_bell
 import dev.justinsmith.interval.presets.resources.presets_yours
+import dev.justinsmith.interval.presets.resources.train_art_conditioning
 import dev.justinsmith.interval.timer.Preset
 import dev.justinsmith.interval.timer.PresetPurpose
 import dev.justinsmith.interval.timer.builtInPresets
@@ -58,6 +59,7 @@ import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IconAction
 import dev.justinsmith.interval.ui.IntervalIcons
+import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.LinkRow
 import dev.justinsmith.interval.ui.ListCard
@@ -69,8 +71,10 @@ import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.SettingsAction
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.StudioHeroPlate
 import dev.justinsmith.interval.ui.TabGrid
 import dev.justinsmith.interval.ui.curvedAccentEdge
+import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.pressScale
 import dev.justinsmith.interval.ui.rememberArrival
 import dev.justinsmith.interval.ui.risingEnter
@@ -390,7 +394,17 @@ private fun TimerCard(
     modifier: Modifier = Modifier,
 ) {
     val palette = IntervalTheme.palette
-    ListCard(modifier.animateContentSize().curvedAccentEdge(palette.accent)) {
+    val largeText = isLargeText()
+    ListCard(
+        modifier
+            .animateContentSize()
+            .then(if (largeText) Modifier.curvedAccentEdge(palette.accent) else Modifier),
+    ) {
+        StudioHeroPlate(
+            drawable = Res.drawable.train_art_conditioning,
+            tone = palette.workMark,
+            height = IntervalSizes.trainArtHeight,
+        )
         TimerRow(state, onOpenTimer)
         if (state.canSaveCurrent) {
             RowDivider(Modifier.padding(start = Spacing.space4))

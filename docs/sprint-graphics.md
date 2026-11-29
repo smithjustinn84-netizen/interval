@@ -117,7 +117,7 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
   nullable fallbacks in `ProgramHeroBand.kt` and `ProgramRecapArt.kt`, added trailing static `ExerciseThumb`
   previews in `ExercisePicker.kt` (`ExerciseRow`, collapsed under `isLargeText()`), and added `LiftIconsTest`.
 
-**3. Train tab editorial plates and Strength hero rebalance** · S
+**3. Train tab editorial plates and Strength hero rebalance** (done) · S
 - Generate cohesive dark-pine studio plates via Nano Banana / Recraft for:
   - Strength equipment variants (kettlebell, barbell, bodyweight) so `ProgramHeroBand` reflects the followed
     program's actual gear.
@@ -129,6 +129,14 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
   - `03_train_strength.png`, `04_train_conditioning.png`, and `05_train_mobility.png` share one unified Track &
     Chalk header rhythm with `Today`.
   - All `Train` and `lift-today` screen tests pass in light, dark, and `isLargeText()` modes.
+- As built: extracted reusable `StudioHeroPlate` (`StudioPlateAnchor.Start` / `End`, cached side & bottom
+  scrims, tapered top ribbon, registration ticks, `isLargeText()` collapse) in `core/core/src/ui/StudioPlate.kt`
+  and delegated `DayHeroArt.kt` to it. Generated five 960×240 progressive JPEG plates via Recraft
+  (`nano_banana_2`, 73.7 KB total): `lift_art_kettlebell.jpg`, `lift_art_barbell.jpg`, `lift_art_bodyweight.jpg`,
+  `train_art_conditioning.jpg`, and `train_art_mobility.jpg`. Rebalanced `ProgramHeroBand` (124 dp height, 184 dp
+  figure width, left-anchored gear photo + right dot-matrix stage, spotlight, and floor hairline) with
+  `ProgramHeroArtTest`, added the conditioning plate to `TimerCard` in `PresetsScreen.kt`, and added the mobility
+  plate header card in `MobilityScreen.kt`.
 
 **4. Sculpted Compose diagrams: MuscleBodyMap, BarbellDiagram, and KettlebellRack** · M
 - **`MuscleBodyMap`** (`lift/lift-ui/src/ui/MuscleBodyMap.kt`):

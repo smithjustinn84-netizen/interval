@@ -315,6 +315,10 @@ object Sizes {
 
     /** A side sheet's width: about a phone's, the width the sheets' content is laid out for. */
     val sideSheet = 420.dp
+
+    /** Track & Chalk editorial plate chrome: top tapered accent ribbon and upper corner registration ticks. */
+    val studioPlateAccentStrip = 2.dp
+    val studioPlateCornerTick = 8.dp
 }
 
 /** The design system's `opacity-*` tokens. */

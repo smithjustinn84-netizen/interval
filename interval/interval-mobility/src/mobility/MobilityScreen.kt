@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,18 +24,23 @@ import dev.justinsmith.interval.mobility.resources.mobility_after
 import dev.justinsmith.interval.mobility.resources.mobility_before
 import dev.justinsmith.interval.mobility.resources.mobility_build
 import dev.justinsmith.interval.mobility.resources.mobility_open_cd
+import dev.justinsmith.interval.mobility.resources.train_art_mobility
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IconAction
 import dev.justinsmith.interval.ui.IntervalIcons
+import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.MiniTimeline
 import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.SettingsAction
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.StudioHeroPlate
 import dev.justinsmith.interval.ui.TabGrid
 import dev.justinsmith.interval.ui.curvedAccentEdge
+import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.joined
 import dev.justinsmith.interval.ui.movesText
 import dev.justinsmith.interval.ui.surfaceButton
@@ -81,6 +87,7 @@ fun MobilityScreen(
 ) {
     // The key rather than the flow: it is what saves, and the sheet follows the get-ready as it changes.
     var openKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val largeText = isLargeText()
     TabGrid(
         page.title,
         modifier,
@@ -95,6 +102,18 @@ fun MobilityScreen(
         },
         header = page.header,
     ) {
+        if (!largeText) {
+            item(key = "hero", span = StaggeredGridItemSpan.FullLine) {
+                ListCard(Modifier.padding(horizontal = Spacing.space16, vertical = Spacing.space4)) {
+                    StudioHeroPlate(
+                        drawable = Res.drawable.train_art_mobility,
+                        tone = IntervalTheme.palette.restMark,
+                        height = IntervalSizes.trainArtHeight,
+                        dissolveBottom = false,
+                    )
+                }
+            }
+        }
         item(key = "before") {
             FlowGroup(stringResource(Res.string.mobility_before), state.before, onOpen = { openKey = it })
         }

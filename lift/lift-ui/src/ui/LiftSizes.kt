@@ -52,10 +52,10 @@ object LiftSizes {
     val gripChart = 48.dp
 
     /** Strength's Following card movement hero plate, its top accent ribbon, and its corner registration ticks. */
-    val programHeroHeight = 104.dp
+    val programHeroHeight = 124.dp
     val programHeroAccentStrip = 2.dp
     val programHeroCornerTick = 8.dp
-    val programHeroFigureWidth = 148.dp
+    val programHeroFigureWidth = 184.dp
 
     /** Leading movement icon tile on program blocks and recap lift rows. */
     val liftTile = 34.dp

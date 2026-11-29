@@ -328,6 +328,10 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   is finished and empties at Monday's midnight without the app.
 
 ### Changed
+- Train's three pillars now share Today's dark-pine editorial plate rhythm: Strength's Following card pairs a
+  gear-matched studio plate (kettlebell, barbell, or bodyweight ring and chalk) with a larger grounded lead
+  figure; Conditioning's Timer card carries a track-and-stopwatch plate; and Mobility opens with a rolled-mat
+  studio plate. All collapse under large text.
 - The exercise library and picker now show an icon for every kind of equipment (barbell, bodyweight and mat beside
   kettlebell and band) and every movement pattern (lunge, pull and core beside hinge, squat, press, carry and
   get-up), plus a static pose thumbnail on each row with a figure (hidden under large text).

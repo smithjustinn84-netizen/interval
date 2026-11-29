@@ -87,10 +87,9 @@ object IntervalSizes {
     /** The least width of a later step's quiet button on Today, so "Log it" and "Do it now" end level. */
     val stepButton = 104.dp
 
-    /** Today's editorial card-top artwork band, its top tone strip, and its corner registration ticks. */
+    /** Today's and Train's editorial studio artwork band heights. */
     val todayArtHeight = 104.dp
-    val todayArtAccentStrip = 2.dp
-    val todayArtCornerTick = 8.dp
+    val trainArtHeight = 88.dp
 
     /** Today's compact weekly goal dial beside "This week", and its lap stroke. */
     val weekMiniRing = 36.dp

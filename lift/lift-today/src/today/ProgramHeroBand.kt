@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,47 +36,74 @@ import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.PhaseColors
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
-import dev.justinsmith.interval.ui.isLargeText
+import dev.justinsmith.interval.ui.StudioHeroPlate
+import dev.justinsmith.interval.ui.StudioPlateAnchor
+import dev.justinsmith.lift.domain.Equipment
 import dev.justinsmith.lift.domain.Exercise
 import dev.justinsmith.lift.domain.ProgramDay
+import dev.justinsmith.lift.today.resources.Res
+import dev.justinsmith.lift.today.resources.lift_art_barbell
+import dev.justinsmith.lift.today.resources.lift_art_bodyweight
+import dev.justinsmith.lift.today.resources.lift_art_kettlebell
 import dev.justinsmith.lift.ui.LiftSizes
 import dev.justinsmith.lift.ui.demo.rep
 import dev.justinsmith.lift.ui.iconRes
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.vectorResource
 
+/** Which gear studio plate anchors the left side of [ProgramHeroBand] behind the lead lift's sculpted figure. */
+internal enum class ProgramArt {
+    Kettlebell,
+    Barbell,
+    Bodyweight,
+}
+
+/** Picks the studio plate matching the day's lead equipment (barbell, kettlebell, or bodyweight/rings). */
+internal fun ProgramDay?.heroArt(): ProgramArt {
+    val equipment = this?.blocks?.map { it.exercise.equipment }.orEmpty()
+    return when {
+        Equipment.Barbell in equipment -> ProgramArt.Barbell
+        Equipment.Kettlebell in equipment -> ProgramArt.Kettlebell
+        equipment.isNotEmpty() -> ProgramArt.Bodyweight
+        else -> ProgramArt.Kettlebell
+    }
+}
+
 /**
- * Editorial Track & Chalk plate at the top of Strength's Following card: a dark-pine studio telemetry backdrop
- * with calibration dots, subtle corner brackets, a tapered gold registration ribbon, and the lead lift's sculpted
- * [ExerciseDemoCanvas] silhouette (or a completed gold crest when the program is finished). Collapses under
- * [isLargeText] so large typography keeps vertical room.
+ * Editorial Track & Chalk plate at the top of Strength's Following card: a gear-matched dark-pine studio photograph
+ * anchored on the left, dissolving into a calibration dot-matrix stage, directional warm spotlight, grounded floor
+ * line, and the lead lift's sculpted [ExerciseDemoCanvas] figure (or a completed gold crest when finished).
+ * Collapses automatically under large text via [StudioHeroPlate].
  */
 @Composable
 internal fun ProgramHeroBand(day: ProgramDay?, modifier: Modifier = Modifier) {
-    if (isLargeText()) return
     val palette = IntervalTheme.palette
     val dark = palette.background.luminance() < DARK_LUMINANCE
-    val surface = palette.surface
-    val line = palette.line
+    val art = remember(day) { day.heroArt() }
     val leadRep = remember(day) { day?.blocks?.firstNotNullOfOrNull { it.exercise.rep } }
     val figureColors = remember { heroFigureColors() }
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(LiftSizes.programHeroHeight)
-            .background(PhaseColors.ground)
-            .clearAndSetSemantics {},
+    StudioHeroPlate(
+        drawable = art.drawable,
+        tone = PhaseColors.done,
+        height = LiftSizes.programHeroHeight,
+        modifier = modifier,
+        anchor = StudioPlateAnchor.Start,
     ) {
-        HeroBackdrop(dark = dark, finished = day == null, modifier = Modifier.fillMaxSize())
+        HeroStageBackdrop(
+            dark = dark,
+            finished = day == null,
+            hasFigure = leadRep != null,
+            modifier = Modifier.fillMaxSize(),
+        )
         if (leadRep != null) {
             LeadFigure(
                 rep = leadRep,
                 colors = figureColors,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(end = Spacing.space16, top = Spacing.space4, bottom = Spacing.space4),
+                    .padding(end = Spacing.space12, top = Spacing.space4, bottom = Spacing.space4),
             )
         }
-        HeroFrameOverlay(dark = dark, surface = surface, line = line, modifier = Modifier.fillMaxSize())
     }
 }
 
@@ -96,14 +121,21 @@ private fun LeadFigure(rep: ExerciseRep, colors: ExerciseDemoColors, modifier: M
 }
 
 @Composable
-private fun HeroBackdrop(dark: Boolean, finished: Boolean, modifier: Modifier = Modifier) {
+private fun HeroStageBackdrop(
+    dark: Boolean,
+    finished: Boolean,
+    hasFigure: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val accent = PhaseColors.done
     val dotColor = PhaseColors.onGround.copy(alpha = GRID_DOT_ALPHA)
+    val floorColor = PhaseColors.onGround.copy(alpha = FLOOR_LINE_ALPHA)
     val ringTrack = PhaseColors.upcoming
     Spacer(
         modifier.drawWithCache {
             val step = GRID_STEP_DP.dp.toPx()
             val dotRadius = GRID_DOT_RADIUS_DP.dp.toPx()
+            val hair = Sizes.hairline.toPx()
             val glowCenter = Offset(size.width * GLOW_X_RATIO, size.height * GLOW_Y_RATIO)
             val glow = Brush.radialGradient(
                 colors = listOf(
@@ -113,6 +145,19 @@ private fun HeroBackdrop(dark: Boolean, finished: Boolean, modifier: Modifier = 
                 center = glowCenter,
                 radius = size.width * GLOW_RADIUS_RATIO,
             )
+            val floorY = size.height * FLOOR_Y_RATIO
+            val floorStart = size.width * FLOOR_START_RATIO
+            val floorEnd = size.width - Spacing.space16.toPx()
+            val floorBrush = Brush.horizontalGradient(
+                colorStops = arrayOf(
+                    0f to Color.Transparent,
+                    FLOOR_FADE to floorColor,
+                    1f - FLOOR_FADE to floorColor,
+                    1f to Color.Transparent,
+                ),
+                startX = floorStart,
+                endX = floorEnd,
+            )
             val crestStroke = Stroke(width = CREST_STROKE_DP.dp.toPx(), cap = StrokeCap.Round)
             val crestDiameter = size.height * CREST_DIAMETER_RATIO
             val crestTopLeft = Offset(
@@ -121,7 +166,10 @@ private fun HeroBackdrop(dark: Boolean, finished: Boolean, modifier: Modifier = 
             )
             onDrawBehind {
                 drawRect(glow)
-                drawDotMatrix(step, dotRadius, dotColor)
+                drawRightDotMatrix(step, dotRadius, dotColor)
+                if (hasFigure) {
+                    drawLine(floorBrush, Offset(floorStart, floorY), Offset(floorEnd, floorY), hair)
+                }
                 if (finished) {
                     drawFinishedCrest(crestTopLeft, crestDiameter, crestStroke, accent, ringTrack)
                 }
@@ -130,70 +178,12 @@ private fun HeroBackdrop(dark: Boolean, finished: Boolean, modifier: Modifier = 
     )
 }
 
-@Composable
-private fun HeroFrameOverlay(dark: Boolean, surface: Color, line: Color, modifier: Modifier = Modifier) {
-    val accent = PhaseColors.done
-    Spacer(
-        modifier.drawWithCache {
-            val stripHeight = LiftSizes.programHeroAccentStrip.toPx()
-            val hair = Sizes.hairline.toPx()
-            val inset = Spacing.space12.toPx()
-            val tick = LiftSizes.programHeroCornerTick.toPx()
-            val tickColor = PhaseColors.onGround.copy(alpha = CORNER_TICK_ALPHA)
-            val fade = if (dark) {
-                Brush.verticalGradient(
-                    colorStops = arrayOf(
-                        0f to Color.Transparent,
-                        DARK_FADE_START to Color.Transparent,
-                        DARK_FADE_MID to surface.copy(alpha = DARK_FADE_MID_ALPHA),
-                        1f to surface,
-                    ),
-                    startY = 0f,
-                    endY = size.height,
-                )
-            } else {
-                Brush.verticalGradient(
-                    colorStops = arrayOf(
-                        0f to PhaseColors.ground.copy(alpha = LIGHT_EDGE_ALPHA),
-                        LIGHT_EDGE_END to Color.Transparent,
-                        LIGHT_FOOT_START to Color.Transparent,
-                        1f to PhaseColors.ground.copy(alpha = LIGHT_FOOT_ALPHA),
-                    ),
-                    startY = 0f,
-                    endY = size.height,
-                )
-            }
-            val ribbon = Brush.horizontalGradient(
-                colorStops = arrayOf(
-                    0f to Color.Transparent,
-                    RIBBON_FADE to accent.copy(alpha = RIBBON_ALPHA),
-                    1f - RIBBON_FADE to accent.copy(alpha = RIBBON_ALPHA),
-                    1f to Color.Transparent,
-                ),
-                startX = 0f,
-                endX = size.width,
-            )
-            onDrawBehind {
-                drawRect(fade)
-                drawRect(ribbon, topLeft = Offset.Zero, size = Size(size.width, stripHeight))
-                val rightX = size.width - inset
-                drawLine(tickColor, Offset(inset, inset), Offset(inset + tick, inset), hair)
-                drawLine(tickColor, Offset(inset, inset), Offset(inset, inset + tick), hair)
-                drawLine(tickColor, Offset(rightX - tick, inset), Offset(rightX, inset), hair)
-                drawLine(tickColor, Offset(rightX, inset), Offset(rightX, inset + tick), hair)
-                if (!dark) {
-                    val y = size.height - hair / 2f
-                    drawLine(line, Offset(0f, y), Offset(size.width, y), hair)
-                }
-            }
-        },
-    )
-}
-
-private fun DrawScope.drawDotMatrix(step: Float, radius: Float, color: Color) {
+/** Calibration dots concentrated softly on the trailing figure stage so the left gear plate stays crisp. */
+private fun DrawScope.drawRightDotMatrix(step: Float, radius: Float, color: Color) {
+    val startX = size.width * DOT_STAGE_START_RATIO
     var y = step
     while (y < size.height) {
-        var x = step
+        var x = startX
         while (x < size.width) {
             drawCircle(color, radius = radius, center = Offset(x, y))
             x += step
@@ -237,6 +227,13 @@ internal fun LiftIconTile(exercise: Exercise, doubleBell: Boolean, modifier: Mod
     }
 }
 
+private val ProgramArt.drawable: DrawableResource
+    get() = when (this) {
+        ProgramArt.Kettlebell -> Res.drawable.lift_art_kettlebell
+        ProgramArt.Barbell -> Res.drawable.lift_art_barbell
+        ProgramArt.Bodyweight -> Res.drawable.lift_art_bodyweight
+    }
+
 private fun heroFigureColors(): ExerciseDemoColors = ExerciseDemoColors(
     body = PhaseColors.onGround,
     far = PhaseColors.onGroundDim,
@@ -253,22 +250,17 @@ private const val DARK_LUMINANCE = 0.5f
 private const val GRID_STEP_DP = 16f
 private const val GRID_DOT_RADIUS_DP = 0.7f
 private const val GRID_DOT_ALPHA = 0.14f
-private const val GLOW_X_RATIO = 0.78f
-private const val GLOW_Y_RATIO = 0.45f
-private const val GLOW_RADIUS_RATIO = 0.52f
-private const val DARK_GLOW_ALPHA = 0.18f
-private const val LIGHT_GLOW_ALPHA = 0.22f
+private const val DOT_STAGE_START_RATIO = 0.44f
+private const val GLOW_X_RATIO = 0.76f
+private const val GLOW_Y_RATIO = 0.46f
+private const val GLOW_RADIUS_RATIO = 0.48f
+private const val DARK_GLOW_ALPHA = 0.22f
+private const val LIGHT_GLOW_ALPHA = 0.26f
+private const val FLOOR_Y_RATIO = 0.87f
+private const val FLOOR_START_RATIO = 0.50f
+private const val FLOOR_FADE = 0.18f
+private const val FLOOR_LINE_ALPHA = 0.18f
 private const val CREST_STROKE_DP = 5f
-private const val CREST_DIAMETER_RATIO = 0.56f
-private const val CORNER_TICK_ALPHA = 0.24f
-private const val RIBBON_FADE = 0.12f
-private const val RIBBON_ALPHA = 0.85f
-private const val DARK_FADE_START = 0.54f
-private const val DARK_FADE_MID = 0.84f
-private const val DARK_FADE_MID_ALPHA = 0.62f
-private const val LIGHT_EDGE_ALPHA = 0.16f
-private const val LIGHT_EDGE_END = 0.26f
-private const val LIGHT_FOOT_START = 0.76f
-private const val LIGHT_FOOT_ALPHA = 0.28f
+private const val CREST_DIAMETER_RATIO = 0.54f
 private const val REFERENCE_ALPHA = 0.35f
 private const val SHADOW_ALPHA = 0.45f
