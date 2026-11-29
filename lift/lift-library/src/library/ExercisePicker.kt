@@ -53,6 +53,7 @@ import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.cardRow
 import dev.justinsmith.interval.ui.enterExpanding
 import dev.justinsmith.interval.ui.exitShrinking
+import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.pressScale
 import dev.justinsmith.lift.domain.CustomExercise
 import dev.justinsmith.lift.domain.Equipment
@@ -82,6 +83,8 @@ import dev.justinsmith.lift.library.resources.library_show_archived
 import dev.justinsmith.lift.library.resources.library_yours
 import dev.justinsmith.lift.library.resources.library_yours_only
 import dev.justinsmith.lift.ui.Choice
+import dev.justinsmith.lift.ui.demo.ExerciseThumb
+import dev.justinsmith.lift.ui.demo.rep
 import dev.justinsmith.lift.ui.equipmentName
 import dev.justinsmith.lift.ui.exerciseFacts
 import dev.justinsmith.lift.ui.exerciseName
@@ -423,14 +426,12 @@ private fun ExerciseRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
     ) {
-        exercise.iconRes()?.let { glyph ->
-            Icon(
-                vectorResource(glyph),
-                contentDescription = null,
-                tint = if (selected) palette.accent else palette.textDim,
-                modifier = Modifier.size(Sizes.icon),
-            )
-        }
+        Icon(
+            vectorResource(exercise.iconRes()),
+            contentDescription = null,
+            tint = if (selected) palette.accent else palette.textDim,
+            modifier = Modifier.size(Sizes.icon),
+        )
         Column(Modifier.weight(1f)) {
             Text(name, style = IntervalTheme.type.label, color = palette.text)
             Text(exerciseFacts(exercise, equipment), style = IntervalTheme.type.meta, color = palette.textDim)
@@ -441,6 +442,9 @@ private fun ExerciseRow(
                 style = IntervalTheme.type.caption,
                 color = if (exercise.archived) palette.textDim else palette.accent,
             )
+        }
+        if (!isLargeText()) {
+            exercise.rep?.let { ExerciseThumb(it) }
         }
         when {
             selected -> Icon(

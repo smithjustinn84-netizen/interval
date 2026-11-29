@@ -111,6 +111,7 @@ internal fun DayHeroBand(art: DayArt, tone: Color, modifier: Modifier = Modifier
                 val inset = Spacing.space12.toPx()
                 val tick = IntervalSizes.todayArtCornerTick.toPx()
                 val tickColor = PhaseColors.onGround.copy(alpha = CORNER_TICK_ALPHA)
+                val sideFade = heroSideScrim(dark, surface, size.width)
                 val bottomFade = heroScrim(dark, surface, size.height)
                 val topRibbon = Brush.horizontalGradient(
                     colorStops = arrayOf(
@@ -123,6 +124,7 @@ internal fun DayHeroBand(art: DayArt, tone: Color, modifier: Modifier = Modifier
                     endX = size.width,
                 )
                 onDrawBehind {
+                    drawRect(sideFade)
                     drawRect(bottomFade)
                     drawRect(topRibbon, topLeft = Offset.Zero, size = Size(size.width, stripHeight))
                     drawUpperCornerTicks(inset, tick, hair, tickColor)
@@ -134,6 +136,26 @@ internal fun DayHeroBand(art: DayArt, tone: Color, modifier: Modifier = Modifier
             },
         )
     }
+}
+
+/**
+ * Horizontal matte vignette dissolving the negative-space left half of each studio plate smoothly into the card
+ * surface (dark mode) or the pine studio frame (light mode), leaving the right-anchored subject untouched.
+ */
+private fun heroSideScrim(dark: Boolean, surface: Color, width: Float): Brush {
+    val edge = if (dark) surface else PhaseColors.ground
+    val startAlpha = if (dark) DARK_SIDE_START_ALPHA else LIGHT_SIDE_START_ALPHA
+    val midAlpha = if (dark) DARK_SIDE_MID_ALPHA else LIGHT_SIDE_MID_ALPHA
+    return Brush.horizontalGradient(
+        colorStops = arrayOf(
+            0f to edge.copy(alpha = startAlpha),
+            SIDE_FADE_MID to edge.copy(alpha = midAlpha),
+            SIDE_FADE_END to Color.Transparent,
+            1f to Color.Transparent,
+        ),
+        startX = 0f,
+        endX = width,
+    )
 }
 
 private fun heroScrim(dark: Boolean, surface: Color, height: Float): Brush = if (dark) {
@@ -190,6 +212,12 @@ private const val TOP_RIBBON_ALPHA = 0.85f
 private const val DARK_FADE_START = 0.48f
 private const val DARK_FADE_MID = 0.82f
 private const val DARK_FADE_MID_ALPHA = 0.65f
+private const val DARK_SIDE_START_ALPHA = 0.62f
+private const val DARK_SIDE_MID_ALPHA = 0.24f
+private const val LIGHT_SIDE_START_ALPHA = 0.72f
+private const val LIGHT_SIDE_MID_ALPHA = 0.28f
+private const val SIDE_FADE_MID = 0.28f
+private const val SIDE_FADE_END = 0.56f
 private const val LIGHT_EDGE_ALPHA = 0.18f
 private const val LIGHT_VIGNETTE_END = 0.28f
 private const val LIGHT_FOOT_START = 0.76f

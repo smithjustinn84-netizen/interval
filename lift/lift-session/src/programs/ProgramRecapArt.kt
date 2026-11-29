@@ -257,10 +257,10 @@ private fun RecapPlateFrame(
     )
 }
 
-/** Compact rounded tile carrying an [exercise]'s movement or equipment glyph; draws nothing when it has none. */
+/** Compact rounded tile carrying an [exercise]'s movement or equipment glyph. */
 @Composable
 internal fun RecapLiftTile(exercise: Exercise, doubleBell: Boolean, modifier: Modifier = Modifier) {
-    val icon = exercise.iconRes(doubleBell) ?: return
+    val icon = exercise.iconRes(doubleBell)
     val palette = IntervalTheme.palette
     Box(
         modifier

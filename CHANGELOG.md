@@ -328,6 +328,9 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   is finished and empties at Monday's midnight without the app.
 
 ### Changed
+- The exercise library and picker now show an icon for every kind of equipment (barbell, bodyweight and mat beside
+  kettlebell and band) and every movement pattern (lunge, pull and core beside hinge, squat, press, carry and
+  get-up), plus a static pose thumbnail on each row with a figure (hidden under large text).
 - Safer progressions and no body-weight get-up. Strength no longer sets a goal of a get-up at your body weight:
   a get-up loaded that heavy has no safe way out, so it stays a lift done light to moderate. A program's step up
   now stays within sense. An EMOM keeps its minutes, or adds a few at most, and takes another rep a minute only
@@ -349,9 +352,10 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   falls' shoulder roll goes from the shoulder to the opposite hip, never over the head, and the seal rolls back to
   the shoulder blades, never the neck.
 - Today has a picture at the top of its card for the kind of day it is: a strength day, conditioning, mobility,
-  BJJ, climbing, running, another sport, a rest day, a day done, or nothing planned. In dark mode it fades into the
-  card; in light it is a dark plate over the card. It's left out with large text, so Start stays in view. The week
-  has a small ring beside "This week", a segment a day toward your goal, and the coach's line starts with an icon.
+  BJJ, climbing, running, another sport, a rest day, a day done, or nothing planned. Each plate fades cleanly
+  across the card with no vertical edge seam (in dark mode into the card surface; in light as a framed pine plate).
+  It's left out with large text, so Start stays in view. The week has a small ring beside "This week", a segment a
+  day toward your goal, and the coach's line starts with an icon.
 - The exercise figure is redrawn: a sculpted, shaded athlete in place of the rounded outline, lit from above and in
   front, with a cast-iron bell, a shadow on the floor, and a soft shadow where a far arm or leg passes behind. It is
   the same figure everywhere, from an exercise's page to a list's thumbnail and a share card.

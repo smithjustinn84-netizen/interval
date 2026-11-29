@@ -214,10 +214,10 @@ private fun DrawScope.drawFinishedCrest(
     drawArc(accent, Angles.TWELVE_O_CLOCK, Angles.FULL_TURN, false, topLeft, arcSize, style = stroke)
 }
 
-/** Compact rounded tile carrying an [exercise]'s movement or equipment glyph; draws nothing when it has none. */
+/** Compact rounded tile carrying an [exercise]'s movement or equipment glyph. */
 @Composable
 internal fun LiftIconTile(exercise: Exercise, doubleBell: Boolean, modifier: Modifier = Modifier) {
-    val icon = exercise.iconRes(doubleBell) ?: return
+    val icon = exercise.iconRes(doubleBell)
     val palette = IntervalTheme.palette
     Box(
         modifier
