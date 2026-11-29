@@ -13,6 +13,16 @@ object LiftSizes {
     /** An EMOM's ring at its widest on a tablet or a desktop, where the readout sits inside it at any turn. */
     val ringMaxRoomy = 560.dp
 
+    /**
+     * A timed block's ghost on its stage, upright: between the ring and the action, where a phone has the height,
+     * so near twice the ghost beside a rest's clock. The line of floor under it reaches past it by a share each side.
+     */
+    val blockFigure = 112.dp
+
+    /** An EMOM's minutes as pips under its heading: a pip's height, and the gap between two. */
+    val minutePip = 6.dp
+    val minutePipGap = 3.dp
+
     /** A density block's Round done: the one control tapped between rounds, so taller than a workout's. */
     val roundDone = 112.dp
 

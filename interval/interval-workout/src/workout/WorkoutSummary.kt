@@ -35,6 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.heading
@@ -70,6 +74,7 @@ import dev.justinsmith.interval.ui.ProgressRing
 import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.StandardEasing
 import dev.justinsmith.interval.ui.StreakBadge
 import dev.justinsmith.interval.ui.TextScaleAtMost
 import dev.justinsmith.interval.ui.ZoneBreakdown
@@ -79,6 +84,7 @@ import dev.justinsmith.interval.ui.fadeWhenMoreBelow
 import dev.justinsmith.interval.ui.presetNameOrCustom
 import dev.justinsmith.interval.ui.rememberEntrance
 import dev.justinsmith.interval.ui.risingEnter
+import dev.justinsmith.interval.ui.sheenSweep
 import dev.justinsmith.interval.ui.workoutDescription
 import dev.justinsmith.interval.workout.resources.Res
 import dev.justinsmith.interval.workout.resources.common_joined
@@ -551,15 +557,20 @@ private fun ColumnScope.SummaryTitle(state: WorkoutUiState, entrance: MutableTra
         val reduced = prefersReducedMotion()
         val target = state.completedRounds.toFloat() / state.rounds
         val sweep = remember { Animatable(if (reduced) target else 0f) }
+        // A finished workout's ring, once closed, is crossed by one pass of light; an ended one's is left as it is.
+        val shine = remember { Animatable(0f) }
         LaunchedEffect(target, reduced) {
             if (reduced) {
                 sweep.snapTo(target)
             } else {
                 sweep.animateTo(target, tween(Motion.SUMMARY_RING_MILLIS, easing = EnterEasing))
+                if (!state.ended) shine.animateTo(1f, tween(Motion.SHEEN_SWEEP_MILLIS, easing = StandardEasing))
             }
         }
-        Box(Modifier.size(IntervalSizes.summaryRing), contentAlignment = Alignment.Center) {
-            ProgressRing({ sweep.value }, { done }, Modifier.fillMaxSize(), glide = false)
+        val glow = if (state.ended) Modifier else Modifier.ringHalo(done) { sweep.value }
+        Box(Modifier.size(IntervalSizes.summaryRing).then(glow), contentAlignment = Alignment.Center) {
+            val ring = if (state.ended || reduced) Modifier else Modifier.sheenSweep({ shine.value })
+            ProgressRing({ sweep.value }, { done }, Modifier.fillMaxSize().then(ring), glide = false)
             // The word is the ring's to frame, at the size it is drawn for: larger it runs over the ring ("Do"),
             // and it is read aloud whole all the same.
             Column { AnimatedVisibility(entrance, enter = risingEnter()) { TextScaleAtMost(1f) { title() } } }
@@ -573,6 +584,27 @@ private fun ColumnScope.SummaryTitle(state: WorkoutUiState, entrance: MutableTra
         }
     }
 }
+
+/**
+ * A warm halo behind a finished workout's ring: [color] at the ring's middle, gone a little past its band, coming
+ * up as the ring closes ([closed], 0 to 1). The brush is built once a size.
+ */
+private fun Modifier.ringHalo(color: Color, closed: () -> Float): Modifier = drawWithCache {
+    val radius = size.minDimension / 2f * HALO_REACH
+    val halo = Brush.radialGradient(
+        0f to color.copy(alpha = HALO_ALPHA),
+        HALO_MID_STOP to color.copy(alpha = HALO_ALPHA * HALO_MID_SHARE),
+        1f to Color.Transparent,
+        center = size.center,
+        radius = radius,
+    )
+    onDrawBehind { drawCircle(halo, radius, alpha = closed().coerceIn(0f, 1f)) }
+}
+
+private const val HALO_REACH = 1.25f
+private const val HALO_ALPHA = 0.20f
+private const val HALO_MID_STOP = 0.7f
+private const val HALO_MID_SHARE = 0.55f
 
 /**
  * "8 rounds · 5:55 total" (or how far an ended workout got) over the workout's name and shape; a flow counts its

@@ -441,6 +441,9 @@ object Motion {
     /** The summary's ring draws itself closed over this long. */
     const val SUMMARY_RING_MILLIS = 900
 
+    /** A sheen crossing a ring that has just closed ([sheenSweep]): one unhurried pass of light. */
+    const val SHEEN_SWEEP_MILLIS = 800
+
     /** A [Burst] of rings opens from the centre to past the corners in this long, as the intro's does. */
     const val BURST_MILLIS = 540
 

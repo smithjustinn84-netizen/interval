@@ -13,8 +13,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -105,6 +107,37 @@ fun Modifier.sheen(tilt: Tilt, light: Color = Color.White.copy(alpha = Opacity.S
     }
 }
 
+/**
+ * A sheen swept once across what is drawn, and only where it is drawn: the band of [light] crosses from the top
+ * corner to the foot as [progress] goes 0 to 1, lying on the content's own pixels (a ring's band, not the hole in
+ * it), and nothing shows at either end. For a moment that lands, such as a summary's ring closing; whoever drives
+ * [progress] leaves it at rest under reduced motion. The content is drawn in a layer of its own so the light can
+ * be kept to it.
+ */
+@Composable
+fun Modifier.sheenSweep(progress: () -> Float, light: Color = Color.White.copy(alpha = Opacity.SHEEN)): Modifier {
+    val paint = remember { shaderProgram(SHEEN_SKSL)?.let(::SheenPaint) }
+    return graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        val at = progress()
+        if (at <= 0f || at >= 1f) return@drawWithContent
+        val along = SWEEP_FROM + (SWEEP_TO - SWEEP_FROM) * at
+        val lean = Offset(SLANT_X * along, SLANT_Y * along)
+        if (paint != null) {
+            with(paint) { drawSheen(lean, light, BlendMode.SrcAtop) }
+        } else {
+            drawPlainSheen(lean, light, BlendMode.SrcAtop)
+        }
+    }
+}
+
+/**
+ * A sweep's ends along the slant, as a lean: where the band lies clear of the top corner, and clear of the foot.
+ * The band's middle is at `SHEEN_REST - along * SHEEN_TRAVEL` off the centre, and a corner 0.7 from it.
+ */
+private const val SWEEP_FROM = -1.6f
+private const val SWEEP_TO = 3f
+
 /** The sheen's slant, a unit vector; where along it the band lies at rest, and how far a full lean slides it. */
 private const val SLANT_X = 0.6f
 private const val SLANT_Y = 0.8f
@@ -135,16 +168,16 @@ half4 main(float2 p) {
 
 /** Paints [SHEEN_SKSL] over a card. */
 private class SheenPaint(private val program: ShaderProgram) {
-    fun DrawScope.drawSheen(lean: Offset, light: Color) {
+    fun DrawScope.drawSheen(lean: Offset, light: Color, blend: BlendMode = BlendMode.SrcOver) {
         program.set("size", size.width, size.height)
         program.set("lean", lean.x, lean.y)
         program.set("light", light)
-        drawRect(program.brush())
+        drawRect(program.brush(), blendMode = blend)
     }
 }
 
 /** The sheen without its shader: the band alone, a gradient across the same slant. */
-private fun DrawScope.drawPlainSheen(lean: Offset, light: Color) {
+private fun DrawScope.drawPlainSheen(lean: Offset, light: Color, blend: BlendMode = BlendMode.SrcOver) {
     val centre = -SHEEN_REST + (lean.x * SLANT_X + lean.y * SLANT_Y) * SHEEN_TRAVEL
     val middle =
         Offset(size.width / 2 + size.width * centre * SLANT_X, size.height / 2 + size.height * centre * SLANT_Y)
@@ -155,6 +188,7 @@ private fun DrawScope.drawPlainSheen(lean: Offset, light: Color) {
             start = middle - reach,
             end = middle + reach,
         ),
+        blendMode = blend,
     )
 }
 

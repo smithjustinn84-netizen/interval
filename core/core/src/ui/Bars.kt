@@ -9,12 +9,16 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -27,7 +31,8 @@ data class Bar(val value: Float, val filled: Boolean = true, val outlined: Boole
 
 /**
  * Bars to scale, bottoms aligned: History's workouts a week, a test's attempts, the grip's weeks. [max] is the top
- * of the chart, [height] tall; a dashed [line] marks that value across it when given (a goal, a usual week). The
+ * of the chart, [height] tall; a dashed [line] marks that value across it when given (a goal, a usual week). A
+ * filled bar is lit from the top, and all of them stand on a hairline. The
  * row reads as one node, [description] its words for a screen reader, so the bars themselves say nothing.
  */
 @Composable
@@ -49,7 +54,9 @@ fun Bars(
             .drawWithCache {
                 val dash = line?.let { PathEffect.dashPathEffect(floatArrayOf(DASH, DASH)) }
                 val stroke = Sizes.border.toPx()
+                val baseline = size.height - stroke / 2f
                 onDrawBehind {
+                    drawLine(palette.line, Offset(0f, baseline), Offset(size.width, baseline), strokeWidth = stroke)
                     if (line != null && dash != null) {
                         val y = size.height * (1 - line / top)
                         drawLine(
@@ -74,10 +81,19 @@ private fun RowScope.BarBox(bar: Bar, top: Float, chart: Dp) {
     val palette = IntervalTheme.palette
     val height = (chart * (bar.value / top)).coerceAtLeast(Sizes.weekBarEmpty)
     val shape = Modifier.weight(1f).height(height).clip(Corners.radius12)
+    val accent = palette.accent
+    // Lit from the top, as a [ProgressBar]'s fill is; a gradient with no ends of its own spans the bar it fills.
+    val litFill = remember(accent) {
+        Brush.verticalGradient(
+            0f to lerp(accent, Color.White, BAR_HIGHLIGHT),
+            BAR_LIT_STOP to accent,
+            1f to lerp(accent, Color.Black, BAR_SHADE),
+        )
+    }
     Box(
         when {
             bar.outlined -> shape.border(Sizes.border, palette.accent, Corners.radius12)
-            bar.filled && bar.value > 0f -> shape.background(palette.accent)
+            bar.filled && bar.value > 0f -> shape.background(litFill)
             else -> shape.background(palette.surfaceVariant)
         },
     )

@@ -328,6 +328,13 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   is finished and empties at Monday's midnight without the app.
 
 ### Changed
+- A clearer stage for Lift's timers, and light on what is done. An EMOM's page shows its minutes as a row of pips
+  under the heading, those done in gold and the one under way breathing (one bar past 20 minutes), and on a phone
+  held upright the figure doing the lift, on an EMOM and a time cap alike, is larger and stands on a line of
+  floor between the ring and the button. A finished workout's ring glows warm behind it and is crossed once by a
+  pass of light as it closes. The workout's shape (the bars on the Timer, a preset and a share card), the week's
+  bars in the Log and the app's progress bars are lit from the top, the first two standing on a hairline; the
+  week's bars spring up one after another. Under reduced motion nothing breathes, sweeps or springs.
 - Lift's diagrams are lit like its figure. The muscle map under Works (and on a session's summary and the
   balance card) is shaded from the same studio light, each worked muscle graded across with a rim of light on the
   ones worked most, fading in as the card arrives; the front now shows its sternum, abs and kneecaps and the back

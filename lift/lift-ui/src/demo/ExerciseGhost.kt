@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import dev.justinsmith.interval.ui.DemoDisplayMode
 import dev.justinsmith.interval.ui.ExerciseDemoCanvas
 import dev.justinsmith.interval.ui.ExerciseDemoColors
@@ -23,10 +24,11 @@ import dev.justinsmith.interval.ui.rememberRepPlayer
 
 /**
  * [rep] done over and over as a ghost beside a running timer ([DemoDisplayMode.Ghost]): the figure and what it
- * holds as one quiet outline, [Sizes.figureGhost] square, with no ground of its own, so it stands on whatever it
- * is laid on (give it [colors] for that ground). It is there to be glanced at, not tapped: the words beside it
- * name the lift, so it is read aloud only when handed a [contentDescription]. [paused] holds it where it is, as a
- * timer that is over does; it stops by itself off screen, and stands still for whoever asks for less motion.
+ * holds as one quiet outline, [size] square ([Sizes.figureGhost] unless a stage gives it more), with no ground of
+ * its own, so it stands on whatever it is laid on (give it [colors] for that ground). It is there to be glanced
+ * at, not tapped: the words beside it name the lift, so it is read aloud only when handed a
+ * [contentDescription]. [paused] holds it where it is, as a timer that is over does; it stops by itself off
+ * screen, and stands still for whoever asks for less motion.
  */
 @Composable
 fun ExerciseGhost(
@@ -35,6 +37,7 @@ fun ExerciseGhost(
     contentDescription: String? = null,
     paused: Boolean = false,
     colors: ExerciseDemoColors = ExerciseDemoColors.theme(),
+    size: Dp = Sizes.figureGhost,
 ) {
     val player = rememberRepPlayer(rep)
     LaunchedEffect(player, paused) {
@@ -42,7 +45,7 @@ fun ExerciseGhost(
     }
     ExerciseDemoCanvas(
         rep = rep,
-        modifier = modifier.size(Sizes.figureGhost),
+        modifier = modifier.size(size),
         progress = player.heldAt,
         colors = colors,
         contentDescription = contentDescription,

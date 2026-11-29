@@ -34,9 +34,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
@@ -140,8 +143,9 @@ internal fun taskWords(name: String, task: String, next: Boolean = false): TaskW
  * the action while it is live, Escape asks to stop, as Stop does until the block is over. A haptic marks each
  * [TimedBlock.beat]; the beeps come from the session's timers. [heart] is the live heart rate, at the end of the
  * top row while a sensor is in use; [tally] is drawn under the ring (beside it, sideways), as a density block's
- * rounds are, and [figure] before it on the same line: the block's lift, done by a ghost ([BlockFigure]). [zone]
- * is the heart rate's zone, which the ring wears as a bezel round its dial.
+ * rounds are, and [figure] before it on the same line, told whether it is on its stage: the block's lift, done
+ * by a ghost ([BlockFigure]). [zone] is the heart rate's zone, which the ring wears as a bezel round its dial.
+ * [track] is how far through the block it is, drawn under the top row: an EMOM's minutes ([MinutePips]).
  */
 @Composable
 internal fun TimedBlockScaffold(
@@ -152,8 +156,9 @@ internal fun TimedBlockScaffold(
     modifier: Modifier = Modifier,
     heart: @Composable () -> Unit = {},
     tally: @Composable (Modifier) -> Unit = {},
-    figure: @Composable (Modifier) -> Unit = {},
+    figure: @Composable (Modifier, Boolean) -> Unit = { _, _ -> },
     zone: RingZone? = null,
+    track: @Composable (Modifier) -> Unit = {},
 ) {
     val colors = IntervalTheme.workout
     // Read where it is drawn or written, so a crossfade's frames recompose only what shows it.
@@ -189,9 +194,27 @@ internal fun TimedBlockScaffold(
         val roomy = windowIsRoomy()
         if (isLandscape && !roomy) {
             val sideWidth = minOf(Sizes.setupColumnLandscape, maxWidth * LANDSCAPE_PRIMARY_SHARE)
-            LandscapeBlock(block, color, progress, sideWidth, onAction, requestStop, heart, tally, figure, zone)
+            LandscapeBlock(
+                block,
+                color,
+                progress,
+                sideWidth,
+                onAction,
+                requestStop,
+                BlockSlots(heart, tally, figure, track),
+                zone,
+            )
         } else {
-            PortraitBlock(block, color, progress, onAction, requestStop, roomy, heart, tally, figure, zone)
+            PortraitBlock(
+                block,
+                color,
+                progress,
+                onAction,
+                requestStop,
+                roomy,
+                BlockSlots(heart, tally, figure, track),
+                zone,
+            )
         }
     }
     if (confirmingStop && !block.over) {
@@ -209,6 +232,14 @@ internal fun TimedBlockScaffold(
         )
     }
 }
+
+/** What a block's page is handed to draw round its ring: see [TimedBlockScaffold]. */
+private class BlockSlots(
+    val heart: @Composable () -> Unit,
+    val tally: @Composable (Modifier) -> Unit,
+    val figure: @Composable (Modifier, Boolean) -> Unit,
+    val track: @Composable (Modifier) -> Unit,
+)
 
 private fun Modifier.timedBlockKeys(
     enabled: Boolean,
@@ -247,9 +278,7 @@ private fun PortraitBlock(
     onAction: () -> Unit,
     onStop: () -> Unit,
     roomy: Boolean,
-    heart: @Composable () -> Unit,
-    tally: @Composable (Modifier) -> Unit,
-    figure: @Composable (Modifier) -> Unit,
+    slots: BlockSlots,
     zone: RingZone?,
 ) {
     Column(
@@ -258,7 +287,8 @@ private fun PortraitBlock(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.fillMaxWidth().height(Sizes.phaseBand).clip(Corners.full).drawBehind { drawRect(color()) })
-        TopRow(block, onStop, heart, Modifier.fillMaxWidth().padding(top = Spacing.space8))
+        TopRow(block, onStop, slots.heart, Modifier.fillMaxWidth().padding(top = Spacing.space8))
+        slots.track(Modifier.fillMaxWidth().padding(top = Spacing.space8))
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             val diameter = minOf(maxWidth, maxHeight, if (roomy) LiftSizes.ringMaxRoomy else Sizes.ringMax)
             Ring(block, color, progress, diameter, zone) { heat ->
@@ -278,7 +308,7 @@ private fun PortraitBlock(
                 }
             }
         }
-        FigureAndTally(figure, tally, clearBelow = true)
+        FigureAndTally(slots.figure, slots.tally, upright = true)
         ActionButton(block, color, onAction, Modifier.fillMaxWidth().padding(bottom = Spacing.space16))
     }
 }
@@ -297,9 +327,7 @@ private fun LandscapeBlock(
     sideWidth: Dp,
     onAction: () -> Unit,
     onStop: () -> Unit,
-    heart: @Composable () -> Unit,
-    tally: @Composable (Modifier) -> Unit,
-    figure: @Composable (Modifier) -> Unit,
+    slots: BlockSlots,
     zone: RingZone?,
 ) {
     Box(Modifier.fillMaxSize()) {
@@ -330,11 +358,12 @@ private fun LandscapeBlock(
                 Modifier.width(sideWidth).fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(Spacing.space8),
             ) {
-                TopRow(block, onStop, heart)
+                TopRow(block, onStop, slots.heart)
+                slots.track(Modifier.fillMaxWidth())
                 Spacer(Modifier.weight(1f))
                 PhaseWord(block, color)
                 TaskText(block.task)
-                FigureAndTally(figure, tally)
+                FigureAndTally(slots.figure, slots.tally)
                 Spacer(Modifier.weight(1f))
                 ActionButton(block, color, onAction, Modifier.fillMaxWidth())
             }
@@ -343,21 +372,22 @@ private fun LandscapeBlock(
 }
 
 /**
- * The block's figure and its tally on one line: the ghost beside the rounds, or alone. With [clearBelow] each
- * keeps room under itself, over the action, so the line takes none with neither on it.
+ * The block's figure and its tally on one line: the ghost beside the rounds, or alone. [upright] the figure is
+ * on its stage (see [BlockFigure]) and each keeps room under itself, over the action, so the line takes none with
+ * neither on it.
  */
 @Composable
 private fun FigureAndTally(
-    figure: @Composable (Modifier) -> Unit,
+    figure: @Composable (Modifier, Boolean) -> Unit,
     tally: @Composable (Modifier) -> Unit,
-    clearBelow: Boolean = false,
+    upright: Boolean = false,
 ) {
-    val each = if (clearBelow) Modifier.padding(bottom = Spacing.space16) else Modifier
+    val each = if (upright) Modifier.padding(bottom = Spacing.space16) else Modifier
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.space16),
     ) {
-        figure(each)
+        figure(each, upright)
         tally(each)
     }
 }
@@ -365,19 +395,51 @@ private fun FigureAndTally(
 /**
  * A timed block's lift done by a ghost ([ExerciseGhost]) in the workout's colours, [TimedBlockScaffold]'s figure:
  * the movement in the corner of the eye through the count-in, the work and the rest, [still] once the block is
- * over. Nothing for a lift with no figure.
+ * over. [staged], as it is upright between the ring and the action, it is larger and stands on a faint line of
+ * floor that fades out to either side; sideways it is a ghost's own size in the column beside the ring. Nothing
+ * for a lift with no figure.
  */
 @Composable
-internal fun BlockFigure(exercise: Exercise, double: Boolean, still: Boolean, modifier: Modifier = Modifier) {
+internal fun BlockFigure(
+    exercise: Exercise,
+    double: Boolean,
+    still: Boolean,
+    modifier: Modifier = Modifier,
+    staged: Boolean = false,
+) {
     val rep = exercise.rep ?: return
+    val floor = IntervalTheme.workout.onGroundDim
     ExerciseGhost(
         rep,
-        modifier,
+        if (staged) modifier.stageFloor(floor) else modifier,
         contentDescription = stringResource(Res.string.next_figure_cd, liftName(exercise, double)),
         paused = still,
         colors = ExerciseDemoColors.workout(),
+        size = if (staged) LiftSizes.blockFigure else Sizes.figureGhost,
     )
 }
+
+/** The line of floor a staged figure stands on: a hairline of [color] along its foot, gone by either end. */
+private fun Modifier.stageFloor(color: Color): Modifier = drawWithCache {
+    val reach = size.width * STAGE_FLOOR_REACH
+    val y = size.height * STAGE_FLOOR_AT
+    val line = Brush.horizontalGradient(
+        0f to Color.Transparent,
+        STAGE_FLOOR_FADE to color.copy(alpha = STAGE_FLOOR_ALPHA),
+        1f - STAGE_FLOOR_FADE to color.copy(alpha = STAGE_FLOOR_ALPHA),
+        1f to Color.Transparent,
+        startX = -reach,
+        endX = size.width + reach,
+    )
+    val stroke = Sizes.hairline.toPx()
+    onDrawBehind { drawLine(line, Offset(-reach, y), Offset(size.width + reach, y), stroke) }
+}
+
+/** The floor's line: how far past the figure it runs each side, where down the figure it lies, and how it fades. */
+private const val STAGE_FLOOR_REACH = 0.4f
+private const val STAGE_FLOOR_AT = 0.94f
+private const val STAGE_FLOOR_FADE = 0.3f
+private const val STAGE_FLOOR_ALPHA = 0.55f
 
 /** Stop, the heading ("Minute 3 of 10", "20 min cap") and the live heart rate. */
 @Composable

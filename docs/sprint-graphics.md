@@ -170,7 +170,7 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
 
 ### Week 2 — Active session stage, animated Welcome, share cards, and showcase
 
-**5. Active EMOM/Density stage, Done ring sheen, and Timeline/Log micro-polish** · S
+**5. Active EMOM/Density stage, Done ring sheen, and Timeline/Log micro-polish** (done) · S
 - **EMOM / Density stage** (`lift/lift-session/src/session/TimedBlockScaffold.kt`, `EmomScreen.kt`,
   `DensityScreen.kt`):
   - Scale up `ExerciseGhost` in portrait so it anchors the space between `ProgressRing` and the primary CTA with
@@ -188,6 +188,20 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
   - `11_lift_emom.png`, `10_summary.png`, and `12_log_week.png` show the upgraded balance and lighting without
     changing any semantics or hit targets.
   - `EmomScreenTest`, `DensityScreenTest`, `WorkoutSummaryTest`, and `HistoryScreenTest` pass.
+- As built: `TimedBlockScaffold`'s figure slot is told when it is on its stage (upright), where `BlockFigure`
+  draws the ghost at `LiftSizes.blockFigure` (112 dp; `ExerciseGhost` takes a `size`) on `stageFloor`, a cached
+  hairline fading at both ends; sideways it keeps a ghost's 64 dp. A new `track` slot under the top row holds
+  `MinutePips` (`MinutePips.kt`): done gold, the minute under way in the phase colour breathing
+  (`Motion.BREATH_*`, still under reduced motion), one bar past `MAX_MINUTE_PIPS` (20). The summary's ring has
+  `ringHalo` (a cached radial of the done colour coming up with the sweep) and core's new `Modifier.sheenSweep`
+  (`Tilt.kt`: `SHEEN_SKSL` drawn `SrcAtop` in an offscreen layer, so the light lies only on the ring's band; one
+  pass over `Motion.SHEEN_SWEEP_MILLIS` after the ring closes, a finished workout only, none under reduced
+  motion). `Timeline` draws from `drawWithCache`, a top-lit brush a phase and a hairline baseline. The Log's
+  week bars are `WeekStrip`'s stacked day bars (`HistoryCalendar.kt`): `topLit`, a lip of light over the stack's
+  top fifth and nothing under it, so each kind's colour stays exact (`HistoryScreenTest` reads it), one baseline
+  across the strip, and a staggered spring in place of the tween. core's `ProgressBar` and `Bars` are top-lit
+  too (`Bars` on a baseline), and the week's kind bars pass `ProgressBar`'s new `growIn`. Checked in light and
+  dark by `PreviewRenderTest`; the sheen's pass and the breathing were not watched moving, nor run on a device.
 
 **6. Animated Compose Welcome canvases** · S
 - Replace the three static XML panel illustrations in `apps/app/src/welcome/WelcomePages.kt`

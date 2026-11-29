@@ -2,12 +2,12 @@ package dev.justinsmith.interval.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -18,14 +18,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.CacheDrawScope
+import androidx.compose.ui.draw.DrawResult
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -48,7 +52,8 @@ private const val MAX_WAVEFORM_ROUNDS = 40
 /**
  * The workout's intensity profile as a stepped waveform: work intervals rise to full height in the accent, warm-up
  * and cool-down sit at mid-height in a medium wash, rests sit low in [IntervalPalette.timelineRest], and get-ready
- * leads in subtly in [IntervalPalette.surfaceVariant]. Each bar's width is proportional to its duration. Decorative:
+ * leads in subtly in [IntervalPalette.surfaceVariant]. Each bar's width is proportional to its duration, each is lit
+ * from the top, and all stand on a hairline. Decorative:
  * the text beside it says the same thing.
  */
 @Composable
@@ -62,56 +67,79 @@ fun Timeline(
 ) {
     val palette = IntervalTheme.palette
     val segments = remember(config, showPrep) { timelineSegments(config, showPrep) }
-    val workColor = work
-    val bookendColor = work.copy(alpha = BOOKEND_ALPHA)
-    val restColor = palette.timelineRest
-    val prepColor = palette.surfaceVariant
-    Canvas(
+    val inks = WaveInks(
+        work = work,
+        bookend = work.copy(alpha = BOOKEND_ALPHA),
+        rest = palette.timelineRest,
+        prep = palette.surfaceVariant,
+        baseline = palette.line,
+    )
+    Spacer(
         modifier
             .fillMaxWidth()
             .height(height)
-            .clearAndSetSemantics {},
-    ) {
-        drawWaveform(segments, gap.toPx(), workColor, bookendColor, restColor, prepColor)
-    }
+            .clearAndSetSemantics {}
+            .drawWithCache { waveform(segments, gap.toPx(), inks) },
+    )
 }
 
-private fun DrawScope.drawWaveform(
-    segments: List<Pair<Phase, Int>>,
-    gapPx: Float,
-    workColor: Color,
-    bookendColor: Color,
-    restColor: Color,
-    prepColor: Color,
-) {
+private data class WaveInks(val work: Color, val bookend: Color, val rest: Color, val prep: Color, val baseline: Color)
+
+/** A bar of the waveform, placed: built once a size in [waveform]. */
+private class WaveBar(val at: Offset, val size: Size, val radius: CornerRadius, val brush: Brush)
+
+/**
+ * The bars placed and their brushes built, once a size, set of segments and palette: each phase's bar lit from
+ * the top, a brighter lip falling to its own colour, and all of them standing on a hairline.
+ */
+private fun CacheDrawScope.waveform(segments: List<Pair<Phase, Int>>, gapPx: Float, inks: WaveInks): DrawResult {
     val totalSeconds = segments.sumOf { it.second }
-    if (segments.isEmpty() || totalSeconds <= 0) return
+    if (segments.isEmpty() || totalSeconds <= 0) return onDrawBehind {}
     val count = segments.size
     // Shrink gap smoothly when many rounds are packed into a narrow card so bars never vanish.
     val maxGap = if (count > 1) (size.width * MAX_GAP_SHARE / (count - 1)).coerceAtMost(gapPx) else 0f
     val availableWidth = (size.width - maxGap * (count - 1)).coerceAtLeast(1f)
-
+    val brushes = mapOf(
+        Phase.Prep to bevel(inks.prep, PREP_HEIGHT),
+        Phase.Work to bevel(inks.work, WORK_HEIGHT),
+        Phase.WarmUp to bevel(inks.bookend, BOOKEND_HEIGHT),
+        Phase.Rest to bevel(inks.rest, REST_HEIGHT),
+    )
     var x = 0f
-    for (i in segments.indices) {
-        val (phase, seconds) = segments[i]
+    val bars = segments.map { (phase, seconds) ->
         val w = (availableWidth * (seconds.toFloat() / totalSeconds)).coerceAtLeast(MIN_BAR_PX)
         val h = size.height * phaseHeight(phase)
-        val color = when (phase) {
-            Phase.Prep -> prepColor
-            Phase.Work -> workColor
-            Phase.WarmUp, Phase.CoolDown -> bookendColor
-            Phase.Rest, Phase.SetRest, Phase.Done -> restColor
+        val brush = when (phase) {
+            Phase.Prep -> brushes.getValue(Phase.Prep)
+            Phase.Work -> brushes.getValue(Phase.Work)
+            Phase.WarmUp, Phase.CoolDown -> brushes.getValue(Phase.WarmUp)
+            Phase.Rest, Phase.SetRest, Phase.Done -> brushes.getValue(Phase.Rest)
         }
-        val radius = CornerRadius(minOf(w / 2f, h / 2f, MAX_CORNER_PX))
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(x, size.height - h),
-            size = Size(w, h),
-            cornerRadius = radius,
+        val bar = WaveBar(
+            Offset(x, size.height - h),
+            Size(w, h),
+            CornerRadius(minOf(w / 2f, h / 2f, MAX_CORNER_PX)),
+            brush,
         )
         x += w + maxGap
+        bar
+    }
+    val hairline = Sizes.hairline.toPx()
+    val baseAt = size.height - hairline / 2f
+    return onDrawBehind {
+        bars.forEach { drawRoundRect(it.brush, it.at, it.size, it.radius) }
+        drawLine(inks.baseline, Offset(0f, baseAt), Offset(size.width, baseAt), hairline)
     }
 }
+
+/** [color] lit from the top over a bar [share] of the waveform's height: a brighter lip, its own colour, a shade. */
+private fun CacheDrawScope.bevel(color: Color, share: Float): Brush = Brush.verticalGradient(
+    0f to lerp(color, Color.White.copy(alpha = color.alpha), BEVEL_HIGHLIGHT),
+    BEVEL_STOP to color,
+    1f to lerp(color, Color.Black.copy(alpha = color.alpha), BEVEL_SHADE),
+    startY = size.height * (1f - share),
+    endY = size.height,
+)
 
 private fun phaseHeight(phase: Phase): Float = when (phase) {
     Phase.Work -> WORK_HEIGHT
@@ -206,6 +234,9 @@ private const val BOOKEND_ALPHA = 0.45f
 private const val MAX_GAP_SHARE = 0.30f
 private const val MIN_BAR_PX = 1.5f
 private const val MAX_CORNER_PX = 4f
+private const val BEVEL_HIGHLIGHT = 0.26f
+private const val BEVEL_STOP = 0.45f
+private const val BEVEL_SHADE = 0.14f
 
 @PreviewFormFactors
 @Composable

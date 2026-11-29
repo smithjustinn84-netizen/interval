@@ -175,7 +175,10 @@ internal fun WeekSummary(
     }
 }
 
-/** A row a kind: its name, a bar of what was done of it against the plan, and the two as "1 of 2". */
+/**
+ * A row a kind: its name, a bar of what was done of it against the plan, and the two as "1 of 2". The bars grow
+ * in as the week's card arrives, as it does on a switch to Week.
+ */
 @Composable
 private fun KindBars(tallies: List<KindTally>, modifier: Modifier = Modifier) {
     val palette = IntervalTheme.palette
@@ -202,7 +205,7 @@ private fun KindBars(tallies: List<KindTally>, modifier: Modifier = Modifier) {
                     // At its width at least, so the bars line up; wider with a large font, rather than wrapping.
                     modifier = Modifier.widthIn(min = IntervalSizes.kindLabel),
                 )
-                ProgressBar(tally.done.toFloat() / tally.of, kindColor(tally.kind), Modifier.weight(1f))
+                ProgressBar(tally.done.toFloat() / tally.of, kindColor(tally.kind), Modifier.weight(1f), growIn = true)
                 Text(
                     stringResource(Res.string.history_kind_tally, tally.done, tally.of),
                     style = IntervalTheme.type.meta,

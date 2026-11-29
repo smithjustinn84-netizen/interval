@@ -94,7 +94,7 @@ fun DensityScreen(
         modifier,
         heart,
         tally = { Rounds(run, state, it) },
-        figure = { BlockFigure(run.exercise, run.double, still = block.over, it) },
+        figure = { at, staged -> BlockFigure(run.exercise, run.double, still = block.over, at, staged) },
         zone = zone,
     )
 }

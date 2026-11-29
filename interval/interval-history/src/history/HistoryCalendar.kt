@@ -1,7 +1,8 @@
 package dev.justinsmith.interval.history
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,9 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -56,7 +59,6 @@ import dev.justinsmith.interval.plan.sportShort
 import dev.justinsmith.interval.platform.prefersReducedMotion
 import dev.justinsmith.interval.timer.DAYS_PER_WEEK
 import dev.justinsmith.interval.ui.Corners
-import dev.justinsmith.interval.ui.EnterEasing
 import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.Motion
@@ -68,6 +70,7 @@ import dev.justinsmith.interval.ui.WeekdayForm
 import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.surfaceButton
 import dev.justinsmith.interval.ui.weekdayText
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -84,7 +87,7 @@ internal fun WeekStrip(week: List<DayCell>, onDay: (Long) -> Unit, modifier: Mod
     val max = week.maxOfOrNull { it.seconds } ?: 0
     val sports = week.any { it.sport != null }
     Row(
-        modifier.fillMaxWidth(),
+        modifier.fillMaxWidth().weekBaseline(IntervalTheme.palette.line),
         horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
         verticalAlignment = Alignment.Bottom,
     ) {
@@ -177,6 +180,37 @@ private fun dayParts(day: DayCell): List<DayPart> {
     ).filter { it.seconds > 0 }
 }
 
+/**
+ * The line the week's bars stand on: a hairline across the strip at the foot of its bars, which every day keeps
+ * at the same height over its labels.
+ */
+private fun Modifier.weekBaseline(color: Color): Modifier = drawBehind {
+    val stroke = Sizes.hairline.toPx()
+    val y = IntervalSizes.weekBar.toPx() - stroke / 2f
+    drawLine(color, Offset(0f, y), Offset(size.width, y), stroke)
+}
+
+/**
+ * Light from above on a bar, over whatever colours it is stacked of: a brighter lip at its top and nothing under
+ * it, so each kind's share below the lip is its own colour exactly, which is what the bar is read by. The brush
+ * is built once a size.
+ */
+private fun Modifier.topLit(): Modifier = drawWithCache {
+    val light = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = BAR_LIP_ALPHA),
+        1f to Color.Transparent,
+    )
+    onDrawWithContent {
+        drawContent()
+        // The brush runs the height of what it fills: the lip alone.
+        drawRect(light, size = size.copy(height = size.height * BAR_LIP_STOP))
+    }
+}
+
+private const val GROW_DAMPING = 0.8f
+private const val BAR_LIP_ALPHA = 0.26f
+private const val BAR_LIP_STOP = 0.22f
+
 @Composable
 private fun DayBar(day: DayCell, share: Float, index: Int) {
     val palette = IntervalTheme.palette
@@ -197,7 +231,9 @@ private fun DayBar(day: DayCell, share: Float, index: Int) {
                 if (reducedMotion) {
                     grown.snapTo(share)
                 } else {
-                    grown.animateTo(share, tween(Motion.ENTER_MILLIS, index * Motion.STAGGER_MILLIS, EnterEasing))
+                    // One after another along the week, each springing up to its height with the slightest give.
+                    delay(index * Motion.STAGGER_MILLIS.toLong())
+                    grown.animateTo(share, spring(dampingRatio = GROW_DAMPING, stiffness = Spring.StiffnessLow))
                 }
             }
             Column(
@@ -211,7 +247,8 @@ private fun DayBar(day: DayCell, share: Float, index: Int) {
                         val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
                         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
                     }
-                    .clip(WeekBarShape),
+                    .clip(WeekBarShape)
+                    .topLit(),
             ) {
                 // Top to bottom: mobility over the interval workouts over Lift's sessions, each its share of the
                 // day in its kind's colour. A day with no time to share out (a session that took none) is Lift's.

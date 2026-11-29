@@ -31,7 +31,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * An EMOM, in the workout's look ([TimedBlockScaffold]): the phase colour on the band, the ring (the minute going
  * by), the phase word and Set done. Count-in amber, work red until the set is done, then rest green until the
- * next minute, its set shown as next. Under the ring a ghost does the lift ([BlockFigure]), the one every minute
+ * next minute, its set shown as next. Under the heading the minutes are a track of pips ([MinutePips]), those done
+ * gold and the one under way breathing; under the ring a ghost does the lift ([BlockFigure]), the one every minute
  * is. A haptic marks each change; the beeps come from the view model. As the last minute's set is done the EMOM
  * is landed: the ring is struck by a shockwave and the beat is the firmer one. [heart] is the live heart rate, at
  * the end of the top row while a sensor is in use.
@@ -87,8 +88,11 @@ fun EmomScreen(
         onStop,
         modifier,
         heart,
-        figure = { BlockFigure(run.exercise, run.double, still = block.over, it) },
+        figure = { at, staged -> BlockFigure(run.exercise, run.double, still = block.over, at, staged) },
         zone = zone,
+        track = {
+            MinutePips(done = if (block.over) state.minutes else state.minute - 1, state.minutes, block.color, it)
+        },
     )
 }
 
