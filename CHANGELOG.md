@@ -328,6 +328,13 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   is finished and empties at Monday's midnight without the app.
 
 ### Changed
+- Lift's diagrams are lit like its figure. The muscle map under Works (and on a session's summary and the
+  balance card) is shaded from the same studio light, each worked muscle graded across with a rim of light on the
+  ones worked most, fading in as the card arrives; the front now shows its sternum, abs and kneecaps and the back
+  its spine and shoulder blades, so the two read apart at a glance. The barbell under a bar's load has a lit steel
+  shaft with knurled grips, and its plates slide on and off the sleeve as you step the weight. The bells on your
+  rack are shaded cast iron with a lit handle and a shadow on the floor, and one you add or take away springs up
+  or sinks back. Under reduced motion all three stand still.
 - Train's three pillars now share Today's dark-pine editorial plate rhythm: Strength's Following card pairs a
   gear-matched studio plate (kettlebell, barbell, or bodyweight ring and chalk) with a larger grounded lead
   figure; Conditioning's Timer card carries a track-and-stopwatch plate; and Mobility opens with a rolled-mat

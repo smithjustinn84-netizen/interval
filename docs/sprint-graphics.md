@@ -138,7 +138,7 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
   `ProgramHeroArtTest`, added the conditioning plate to `TimerCard` in `PresetsScreen.kt`, and added the mobility
   plate header card in `MobilityScreen.kt`.
 
-**4. Sculpted Compose diagrams: MuscleBodyMap, BarbellDiagram, and KettlebellRack** · M
+**4. Sculpted Compose diagrams: MuscleBodyMap, BarbellDiagram, and KettlebellRack** (done) · M
 - **`MuscleBodyMap`** (`lift/lift-ui/src/ui/MuscleBodyMap.kt`):
   - Replace flat alpha fills with cached directional studio gradients aligned to `BodyShading.kt`'s key-light
     vector, subtle inner rim highlight on primary muscles, clearer front/back contour separation, and a
@@ -155,6 +155,18 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
   - `15_exercise.png` "Works" muscle map matches the studio-lit quality of the exercise figure above it.
   - `@PreviewFormFactors` renders cleanly in light and dark modes for all three components.
   - Existing `lift-ui` and `lift-today` tests pass with zero new detekt or lint suppressions.
+- As built: all three draw from `drawWithCache` (paths and brushes once a size, palette and input; `Canvas` gone).
+  core's `STUDIO_LIGHT_X` / `STUDIO_LIGHT_Y` are public so Lift's diagrams share the figure's key light.
+  `MuscleBodyMap`: the silhouette and every region graded along it (`litAcross`), a clipped inner rim on primary
+  muscles, crease paths a side (`MuscleBodyPaths.frontCreases` / `backCreases`: sternum, abs, collarbones,
+  kneecaps; spine, shoulder blades, glute folds, knee hollows), and the worked fills fading in over
+  `Motion.ENTER_MILLIS` (`rememberReveal`, read in the draw phase). `BarbellDiagram`: `steelBrush` cylinders for
+  shaft, sleeves and collars, crossed knurling as one path, a brush a plate size, and `PlateStack`, which keeps the
+  inner plates two loads share and springs the rest off and on the sleeve's end. `KettlebellRack`: iron graded
+  along the key light, a rim along the handle, a sheen, a shaded band and a flattened radial contact shadow; each
+  bell an `AnimatedVisibility` scaling from the floor (`RackBell`). Two new cases in `EquipmentGraphicsTest`, no new
+  suppression. Checked in light and dark by `PreviewRenderTest`, not
+  on a device.
 
 ### Week 2 — Active session stage, animated Welcome, share cards, and showcase
 

@@ -3,6 +3,10 @@
 package dev.justinsmith.lift.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import dev.justinsmith.interval.timer.WeightUnit
@@ -44,5 +48,31 @@ class EquipmentGraphicsTest {
         onNodeWithText("35", useUnmergedTree = true).assertExists()
         onNodeWithText("53", useUnmergedTree = true).assertExists()
         onNodeWithText("70", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun `kettlebell rack takes a sold bell off and sets a bought one down`() = runUiTest {
+        var owned by mutableStateOf(setOf(16.0, 24.0))
+        setThemedContent { KettlebellRack(owned) }
+        onNodeWithText("24", useUnmergedTree = true).assertExists()
+
+        owned = setOf(16.0, 32.0)
+        waitForIdle()
+
+        onNodeWithText("16", useUnmergedTree = true).assertExists()
+        onNodeWithText("32", useUnmergedTree = true).assertExists()
+        onNodeWithText("24", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `barbell diagram settles as its plates change and change back`() = runUiTest {
+        var kg by mutableDoubleStateOf(102.5)
+        setThemedContent { BarbellDiagram(totalKg = kg, barKg = DEFAULT_BAR_KG) }
+        kg = 140.0
+        waitForIdle()
+        kg = DEFAULT_BAR_KG
+        waitForIdle()
+        kg = 60.0
+        waitForIdle()
     }
 }

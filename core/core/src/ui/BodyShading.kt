@@ -208,9 +208,10 @@ internal fun DrawScope.drawBodyOcclusion(
 
 /**
  * Elevated front-top studio key light unit direction in Y-down screen coordinates (~55 deg elevation, facing right).
+ * Public so Lift's diagrams (the muscle map, the kettlebell rack) are lit from where the figure is.
  */
-internal const val STUDIO_LIGHT_X = 0.56f
-internal const val STUDIO_LIGHT_Y = -0.828f
+const val STUDIO_LIGHT_X = 0.56f
+const val STUDIO_LIGHT_Y = -0.828f
 
 private const val HALF = 0.5f
 private const val MIN_AXIS = 0.5f

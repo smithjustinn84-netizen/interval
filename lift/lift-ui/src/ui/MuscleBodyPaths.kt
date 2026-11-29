@@ -133,6 +133,37 @@ internal object MuscleBodyPaths {
         ),
     )
 
+    /**
+     * The front's creases, stroked over its muscles: the sternum and the line down the abs, the rows across
+     * them, the collarbones and the kneecaps.
+     */
+    val frontCreaseData: List<String> = listOf(
+        "M 50 45.5 L 50 103",
+        "M 43 75.5 L 57 75.5",
+        "M 43.6 84.5 L 56.4 84.5",
+        "M 44.4 93.5 L 55.6 93.5",
+        "M 45 37.5 C 41 38 37 39 34 41",
+        "M 55 37.5 C 59 38 63 39 66 41",
+        "M 36.5 158.5 C 38.5 162 42 162 44 158.5",
+        "M 63.5 158.5 C 61.5 162 58 162 56 158.5",
+    )
+
+    /**
+     * The back's creases: the spine, the shoulder blades' inner edges, the fold under each glute and the hollow
+     * behind each knee.
+     */
+    val backCreaseData: List<String> = listOf(
+        "M 50 31 L 50 99",
+        "M 41 50.5 C 39.5 55 40.5 60 44 63.5",
+        "M 59 50.5 C 60.5 55 59.5 60 56 63.5",
+        "M 34.5 121.5 C 38.5 124.5 44 124.5 48 122",
+        "M 65.5 121.5 C 61.5 124.5 56 124.5 52 122",
+        "M 37.5 159.5 L 43.5 159.5",
+        "M 62.5 159.5 L 56.5 159.5",
+    )
+
+    val frontCreases: List<Path> by lazy { frontCreaseData.map(::parse) }
+    val backCreases: List<Path> by lazy { backCreaseData.map(::parse) }
     val frontSilhouette: List<Path> by lazy { frontSilhouetteData.map(::parse) }
     val backSilhouette: List<Path> by lazy { backSilhouetteData.map(::parse) }
     val frontMuscles: Map<Muscle, List<Path>> by lazy { frontMuscleData.mapValues { (_, list) -> list.map(::parse) } }
