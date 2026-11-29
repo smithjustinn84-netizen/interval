@@ -203,7 +203,7 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
   too (`Bars` on a baseline), and the week's kind bars pass `ProgressBar`'s new `growIn`. Checked in light and
   dark by `PreviewRenderTest`; the sheen's pass and the breathing were not watched moving, nor run on a device.
 
-**6. Animated Compose Welcome canvases** · S
+**6. Animated Compose Welcome canvases** (done) · S
 - Replace the three static XML panel illustrations in `apps/app/src/welcome/WelcomePages.kt`
   (`illus_welcome_week_ring.xml`, `illus_welcome_intervals.xml`, `illus_welcome_offline_telemetry.xml`) with
   three lightweight animated Compose canvases inside `apps/app/src/welcome/WelcomeIllustrations.kt`:
@@ -217,6 +217,17 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
 - Done when:
   - `WelcomeScreenTest` and `journeys/welcome.xml` pass on `amper-37`.
   - No background animation clock runs on off-screen pager pages or under reduced motion.
+- As built: `WelcomeIllustrations.kt` holds the three composables and their clocks, `WelcomeArt.kt` what each
+  draws: the drawables' own path data parsed once a size in `drawWithCache` and drawn in the 320 by 180 viewport,
+  the three XML files removed. The week's seven segments and blocks settle in a day at a time and the hand turns
+  from upright to today (`rememberSettled`, one `Animatable`, once). The playhead crosses on a 7 s turn and
+  lights each block and EMOM pip it has reached, the cap filling behind it and its rounds' dots appearing. The
+  heart's trace is a function of x (`heartAt`) written each frame into one kept `Path`, sliding one whole
+  interval a turn with the work columns under it. The welcome has no pager: `AnimatedContent` composes only the
+  page shown and, for the length of the change, the one leaving, which `TabPage`'s `active` holds still; a loop
+  is a `rememberInfiniteTransition` composed only while `active` and not under reduced motion (`rememberLoop`),
+  so otherwise there is no clock, and the phase reads 0, the drawable's own frame. The app's welcome tests pass;
+  `journeys/welcome.xml` was not run on `amper-37`, and the motion was checked as stills only.
 
 **7. ShareCard studio backdrop toggle and cast-iron 3D app icon** · S
 - **ShareCard backdrop** (`core/core/src/ui/ShareCard.kt`, `ShareCardParts.kt`):

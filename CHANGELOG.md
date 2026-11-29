@@ -328,6 +328,10 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   is finished and empties at Monday's midnight without the app.
 
 ### Changed
+- The welcome's pictures move. Today's page settles its week in a day at a time, then the hand comes round to
+  today; Train's is crossed by a playhead that lights each interval, minute and round as it passes; Log's heart
+  rate runs across its chart. Each moves only on the page you are looking at, and under reduced motion all three
+  are the still pictures they were.
 - A clearer stage for Lift's timers, and light on what is done. An EMOM's page shows its minutes as a row of pips
   under the heading, those done in gold and the one under way breathing (one bar past 20 minutes), and on a phone
   held upright the figure doing the lift, on an EMOM and a time cap alike, is larger and stands on a line of

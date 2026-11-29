@@ -112,7 +112,7 @@ fun WelcomeScreen(page: Int, actions: WelcomeActions, modifier: Modifier = Modif
         ) {
             if (page > 0) PageBar(page, actions)
             AnimatedContent(page, Modifier.weight(1f).fillMaxWidth(), label = "welcome") { shown ->
-                if (shown == 0) Opening() else TabPage(shown)
+                if (shown == 0) Opening() else TabPage(shown, active = shown == page)
             }
             Foot(page, actions)
         }
