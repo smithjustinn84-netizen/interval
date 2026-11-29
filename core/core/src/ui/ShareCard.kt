@@ -52,6 +52,7 @@ import dev.justinsmith.core.resources.share_as_text
 import dev.justinsmith.core.resources.share_card_cd
 import dev.justinsmith.core.resources.share_card_cycle_pose
 import dev.justinsmith.core.resources.share_card_mark
+import dev.justinsmith.core.resources.share_card_toggle_backdrop
 import dev.justinsmith.core.resources.share_card_toggle_figure
 import dev.justinsmith.core.resources.share_card_toggle_hr
 import dev.justinsmith.core.resources.share_card_toggle_week
@@ -105,6 +106,11 @@ data class ShareCardConfig(
     val showWatermark: Boolean = true,
     /** Normalized kinematic phase in `[0, 1]`, or null to freeze at the movement's iconic [ExerciseRep.still]. */
     val movementProgress: Float? = null,
+    /**
+     * Whether the card is printed on the studio's chalked slate rather than the plain pine stock: the poster, not
+     * the readout. Off unless asked for.
+     */
+    val studioBackdrop: Boolean = false,
 )
 
 /**
@@ -139,7 +145,7 @@ fun ShareCard(
             val showWeek = week != null && config.showWeekBadge
             val showWatermark = movement != null && config.showWatermark
             Box(modifier.size(Sizes.shareCardWidth, Sizes.shareCardHeight)) {
-                ShareTelemetryBackdrop()
+                ShareTelemetryBackdrop(studio = config.studioBackdrop)
                 if (showWatermark) {
                     val watermarkAlign = if (showHeart) Alignment.TopEnd else Alignment.CenterEnd
                     val watermarkTop = if (showHeart) Spacing.space32 + Spacing.space24 else Spacing.space4
@@ -360,8 +366,9 @@ private fun ShareMark() {
 }
 
 /**
- * Share's interactive sheet: the [card] as it will be sent, scaled to fit, optional telemetry layer toggles and
- * horizontal kinematic pose scrubbing when [hasHeartRate], [hasWeekBadge], or [hasMovement] are available, then
+ * Share's interactive sheet: the [card] as it will be sent, scaled to fit, its layer toggles (Backdrop always,
+ * the telemetry layers and horizontal kinematic pose scrubbing when [hasHeartRate], [hasWeekBadge], or
+ * [hasMovement] are available), then
  * Share picture (capturing the configured 1080×1350 PNG) and Share as text.
  */
 @Composable
@@ -378,7 +385,6 @@ fun ShareCardSheet(
     val layer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
     var config by remember { mutableStateOf(ShareCardConfig()) }
-    val hasControls = hasHeartRate || hasWeekBadge || hasMovement
     IntervalSheet(stringResource(Res.string.share_sheet_title), onDismiss) { hide ->
         val description = stringResource(Res.string.share_card_cd)
         val scrubModifier = if (hasMovement && config.showWatermark) {
@@ -396,28 +402,26 @@ fun ShareCardSheet(
         Box(
             Modifier
                 .fillMaxWidth()
-                .padding(bottom = if (hasControls) Spacing.space12 else Spacing.space16)
+                .padding(bottom = Spacing.space12)
                 .semantics { contentDescription = description },
             contentAlignment = Alignment.Center,
         ) {
             FittedShareCard(
                 modifier = scrubModifier,
                 capture = layer,
-                windowShare = if (hasControls) SHARE_CARD_WINDOW_SHARE_INTERACTIVE else SHARE_CARD_WINDOW_SHARE,
+                windowShare = SHARE_CARD_WINDOW_SHARE_INTERACTIVE,
             ) {
                 card(config)
             }
         }
-        if (hasControls) {
-            ShareLayerControls(
-                config = config,
-                hasHeartRate = hasHeartRate,
-                hasWeekBadge = hasWeekBadge,
-                hasMovement = hasMovement,
-                onConfigChange = { config = it },
-                modifier = Modifier.padding(bottom = Spacing.space12),
-            )
-        }
+        ShareLayerControls(
+            config = config,
+            hasHeartRate = hasHeartRate,
+            hasWeekBadge = hasWeekBadge,
+            hasMovement = hasMovement,
+            onConfigChange = { config = it },
+            modifier = Modifier.padding(bottom = Spacing.space12),
+        )
         AccentButton(
             stringResource(Res.string.share_picture),
             onClick = {
@@ -468,6 +472,11 @@ private fun ShareLayerControls(
                 onClick = { onConfigChange(config.copy(showWeekBadge = !config.showWeekBadge)) },
             )
         }
+        ShareToggleChip(
+            label = stringResource(Res.string.share_card_toggle_backdrop),
+            active = config.studioBackdrop,
+            onClick = { onConfigChange(config.copy(studioBackdrop = !config.studioBackdrop)) },
+        )
         if (hasMovement) {
             ShareToggleChip(
                 label = stringResource(Res.string.share_card_toggle_figure),
@@ -600,10 +609,10 @@ private const val POSE_STOP_MID = 0.45f
 private const val POSE_STOP_LATE = 0.78f
 private const val POSE_EPSILON = 0.05f
 
-private val previewTelemetrySamples = listOf(
+internal val previewTelemetrySamples = listOf(
     104, 114, 128, 142, 154, 162, 171, 168, 148, 134, 146, 160, 174, 179, 166, 149, 136, 152, 168, 175, 154, 132,
 )
-private val previewTelemetryMarks = listOf(0.15f..0.38f, 0.52f..0.78f)
+internal val previewTelemetryMarks = listOf(0.15f..0.38f, 0.52f..0.78f)
 
 @PreviewFormFactors
 @Composable

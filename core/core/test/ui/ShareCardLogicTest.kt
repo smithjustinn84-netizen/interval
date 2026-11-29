@@ -36,4 +36,15 @@ class ShareCardLogicTest {
         assertTrue(third > second)
         assertNull(nextPoseProgress(third))
     }
+
+    @Test
+    fun `the studio backdrop is off until asked for and switching it leaves the other layers be`() {
+        val plain = ShareCardConfig(showHeartRate = false, movementProgress = 0.5f)
+        assertFalse(plain.studioBackdrop)
+
+        val poster = plain.copy(studioBackdrop = true)
+
+        assertTrue(poster.studioBackdrop)
+        assertEquals(plain, poster.copy(studioBackdrop = false))
+    }
 }

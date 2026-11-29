@@ -229,7 +229,7 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
   so otherwise there is no clock, and the phase reads 0, the drawable's own frame. The app's welcome tests pass;
   `journeys/welcome.xml` was not run on `amper-37`, and the motion was checked as stills only.
 
-**7. ShareCard studio backdrop toggle and cast-iron 3D app icon** · S
+**7. ShareCard studio backdrop toggle and cast-iron 3D app icon** (done) · S
 - **ShareCard backdrop** (`core/core/src/ui/ShareCard.kt`, `ShareCardParts.kt`):
   - Generate one lightweight tileable/full-bleed dark chalk-slate studio texture via Nano Banana (≤ 50 KB) and
     add a `"Backdrop"` toggle chip in `ShareLayerControls` (`ShareCardConfig.studioBackdrop: Boolean = false`)
@@ -243,6 +243,16 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
   - `ShareCardLogicTest` covers the new `studioBackdrop` config toggle and PNG export stays 1080×1350.
   - `tools/render_icon_3d.py` runs reproducibly and Settings' icon picker card (`Tilt.kt`) displays the updated
     cast-iron bell cleanly.
+- As built: one slate photograph from Recraft (`nano_banana_2`, 4:5), kept as
+  `core/core/composeResources/drawable/share_backdrop_slate.jpg` at half the card's size (540 by 675, 27 KB, the
+  texture soft enough for it). `ShareCardConfig.studioBackdrop` (off by default) has `ShareTelemetryBackdrop` paint
+  it across the card under the same grid, brackets and ruler; the Backdrop chip is always in `ShareLayerControls`,
+  so the sheet always shows its controls. `ShareCardLogicTest` covers the toggle; the card's size is unchanged
+  (`Sizes.shareCard*` in its own density), though no test captures a PNG with the backdrop on. In
+  `tools/render_icon_3d.py` the coat lies over cast iron (a coarser second bump and a roughness that wanders
+  `CAST_ROUGHNESS_WANDER` either side), the arcs are smoother under a clear coat (`ARC_ROUGHNESS`, `ARC_COAT`) so
+  their chamfers catch a hard highlight, and the rim light is warm (`RIM_WARMTH`); both scripts re-run, every
+  density, iOS's three icons and Settings' `app_icon_kettlebell.png` refreshed.
 
 --- *Cut line* ---
 

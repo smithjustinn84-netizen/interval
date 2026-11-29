@@ -328,6 +328,11 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   is finished and empties at Monday's midnight without the app.
 
 ### Changed
+- A studio backdrop for the picture you share, and a cast-iron app icon. Share's sheet has a Backdrop switch
+  beside its other layers: on, the card is printed on chalked slate under a warm light, a poster of the workout
+  or session; off, as before, it is the plain readout. Either way the picture is 1080 by 1350. The kettlebell
+  icon has a cast-iron grain under its coat, a warm light down its side and crisper highlights on the edges of
+  its three arcs, on the Home Screen, in Settings' App icon and on Android's launcher.
 - The welcome's pictures move. Today's page settles its week in a day at a time, then the hand comes round to
   today; Train's is crossed by a playhead that lights each interval, minute and round as it passes; Log's heart
   rate runs across its chart. Each moves only on the page you are looking at, and under reduced motion all three

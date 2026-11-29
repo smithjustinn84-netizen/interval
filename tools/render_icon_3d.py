@@ -55,6 +55,14 @@ RING_RADIUS = 0.565  # The arcs' centre line on the face
 RING_PROUD = 0.06  # How far the arcs stand off the face
 MICRO_BEVEL = 0.012
 
+# The finish. The arcs are machined and lacquered: smooth enough, under a clear coat, for their chamfers to catch a
+# hard highlight while their faces stay their colours. The bell's coat lies over cast iron, its roughness wandering
+# this far either side of its own. The rim light is a warm lamp (linear RGB).
+ARC_ROUGHNESS = 0.4
+ARC_COAT = 0.35
+CAST_ROUGHNESS_WANDER = 0.09
+RIM_WARMTH = (1.0, 0.84, 0.66)
+
 SCALE = RING_RADIUS / MARK_RING_RADIUS  # Mark units to bell units
 
 # How much of the frame's height the bell takes in a rendered layer, and where each output puts it.
@@ -135,7 +143,7 @@ def render_layers(out_dir, size, samples, arcs):
 
     # Materials ---------------------------------------------------------------------------------
 
-    def material(name, hex_color, roughness, metallic=0.0, grain=0.0):
+    def material(name, hex_color, roughness, metallic=0.0, grain=0.0, cast=0.0, coat=0.0):
         mat = bpy.data.materials.new(name)
         mat.use_nodes = True
         nodes, links = mat.node_tree.nodes, mat.node_tree.links
@@ -143,6 +151,9 @@ def render_layers(out_dir, size, samples, arcs):
         bsdf.inputs["Base Color"].default_value = srgb_to_linear(hex_color)
         bsdf.inputs["Roughness"].default_value = roughness
         bsdf.inputs["Metallic"].default_value = metallic
+        if coat:  # A machined part under a clear lacquer: its chamfers catch a hard, narrow highlight
+            bsdf.inputs["Coat Weight"].default_value = coat
+            bsdf.inputs["Coat Roughness"].default_value = 0.12
         if grain:  # A powder coat's orange peel: too fine to see as texture, enough to break a highlight up
             noise = nodes.new("ShaderNodeTexNoise")
             noise.inputs["Scale"].default_value = 260
@@ -151,20 +162,40 @@ def render_layers(out_dir, size, samples, arcs):
             bump.inputs["Strength"].default_value = grain
             bump.inputs["Distance"].default_value = 0.004
             links.new(noise.outputs["Fac"], bump.inputs["Height"])
-            links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+            normal = bump.outputs["Normal"]
+            if cast:  # Cast iron under the coat: the sand mould's pitting, coarser and shallower than the peel,
+                # and a roughness that wanders with it, so a highlight is broken into a sheen and never a mirror
+                pits = nodes.new("ShaderNodeTexNoise")
+                pits.inputs["Scale"].default_value = 46
+                pits.inputs["Detail"].default_value = 6
+                pits.inputs["Roughness"].default_value = 0.62
+                cast_bump = nodes.new("ShaderNodeBump")
+                cast_bump.inputs["Strength"].default_value = cast
+                cast_bump.inputs["Distance"].default_value = 0.012
+                links.new(pits.outputs["Fac"], cast_bump.inputs["Height"])
+                links.new(normal, cast_bump.inputs["Normal"])
+                normal = cast_bump.outputs["Normal"]
+                wander = nodes.new("ShaderNodeMapRange")
+                wander.inputs["To Min"].default_value = roughness - CAST_ROUGHNESS_WANDER
+                wander.inputs["To Max"].default_value = roughness + CAST_ROUGHNESS_WANDER
+                links.new(pits.outputs["Fac"], wander.inputs["Value"])
+                links.new(wander.outputs["Result"], bsdf.inputs["Roughness"])
+            links.new(normal, bsdf.inputs["Normal"])
         return mat
 
     def set_color(mat, hex_color, roughness=None, metallic=None):
         bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
         bsdf.inputs["Base Color"].default_value = srgb_to_linear(hex_color)
-        if roughness is not None:
+        if roughness is not None and not bsdf.inputs["Roughness"].is_linked:  # The cast coat's wanders on its own
             bsdf.inputs["Roughness"].default_value = roughness
         if metallic is not None:
             bsdf.inputs["Metallic"].default_value = metallic
 
-    coat = material("PowderCoat", CHARCOAL, 0.5, grain=0.12)
+    coat = material("PowderCoat", CHARCOAL, 0.52, grain=0.14, cast=0.2)
     chalk = material("Chalk", CHALK, 0.5)
-    arc_materials = {name: material(f"Arc.{name}", color, 0.48) for _, _, color, name in MARK_ARCS}
+    arc_materials = {
+        name: material(f"Arc.{name}", color, ARC_ROUGHNESS, coat=ARC_COAT) for _, _, color, name in MARK_ARCS
+    }
 
     # The bell ----------------------------------------------------------------------------------
 
@@ -310,6 +341,7 @@ def render_layers(out_dir, size, samples, arcs):
     key = light("Key", (-4.0, 4.5, 6.0), 6.0, 460)
     fill = light("Fill", (5.0, 0.5, 5.0), 7.0, 130)
     rim = light("Rim", (2.5, 5.0, -4.5), 3.5, 420)
+    rim.color = RIM_WARMTH  # A lamp's warmth down the bell's side, against the key's white
     kicker = light("Kicker", (-5.0, 1.0, -3.5), 3.0, 0)  # Only after dark: the left edge off a dark ground
     rim.use_shadow = kicker.use_shadow = False  # The floor takes the key's shadow alone
 
@@ -349,7 +381,7 @@ def render_layers(out_dir, size, samples, arcs):
     def paint(arc_colors, others, ink, body):
         for _, _, color, name in MARK_ARCS:
             if arcs == "phases" or name == "work":
-                set_color(arc_materials[name], arc_colors.get(name, color), 0.48, 0.0)
+                set_color(arc_materials[name], arc_colors.get(name, color), ARC_ROUGHNESS, 0.0)
             else:
                 set_color(arc_materials[name], *others)
         set_color(chalk, ink)

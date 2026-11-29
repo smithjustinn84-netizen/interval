@@ -127,5 +127,6 @@
     <string name="share_card_toggle_hr">HR</string>
     <string name="share_card_toggle_week">Week</string>
     <string name="share_card_toggle_figure">Figure</string>
+    <string name="share_card_toggle_backdrop">Backdrop</string>
     <string name="share_card_cycle_pose">Pose</string>
 </resources>

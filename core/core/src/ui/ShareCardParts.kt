@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.paint
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -29,10 +30,12 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.justinsmith.core.resources.Res
 import dev.justinsmith.core.resources.heart_rate_zone_short
+import dev.justinsmith.core.resources.share_backdrop_slate
 import dev.justinsmith.core.resources.share_card_heart_rate
 import dev.justinsmith.core.resources.share_card_hr_avg_peak
 import dev.justinsmith.core.resources.share_card_hr_peak
@@ -44,19 +47,23 @@ import dev.justinsmith.interval.platform.HeartRateZone
 import dev.justinsmith.interval.platform.heartRateZone
 import dev.justinsmith.interval.platform.zoneSeconds
 import dev.justinsmith.interval.timer.WeekStanding
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * Printed industrial telemetry backdrop for [ShareCard]: a dark pine stock surface with a top accent registration
- * bar, subtle calibration dot grid, corner crop brackets, and fine right-margin ruler ticks.
+ * bar, subtle calibration dot grid, corner crop brackets, and fine right-margin ruler ticks. With [studio] the
+ * stock is the studio's chalked slate, a photograph laid across the card under the same print marks.
  */
 @Composable
-internal fun ShareTelemetryBackdrop(modifier: Modifier = Modifier) {
+internal fun ShareTelemetryBackdrop(modifier: Modifier = Modifier, studio: Boolean = false) {
     val palette = IntervalTheme.palette
+    val slate = if (studio) painterResource(Res.drawable.share_backdrop_slate) else null
     Spacer(
         modifier
             .fillMaxSize()
             .background(palette.background)
+            .then(if (slate != null) Modifier.paint(slate, contentScale = ContentScale.Crop) else Modifier)
             .drawWithCache {
                 val ruleHeight = Sizes.shareHeaderRule.toPx()
                 val inset = Spacing.space12.toPx()
@@ -441,3 +448,22 @@ private const val MICRO_LABEL_SP = 10f
 private const val MICRO_LABEL_LINE_SP = 12f
 private const val TRACKING_WIDE_SP = 0.8f
 private const val HR_SUMMARY_SP = 13f
+
+@PreviewFormFactors
+@Composable
+private fun ShareCardStudioPreview() = FittedShareCard {
+    ShareCard(
+        eyebrow = "Sunday, Nov 22 · 7:05 AM",
+        title = "Kettlebell Snatch",
+        subtitle = "15s on · 15s off · ×20",
+        week = WeekStanding(count = 4, goal = 5, streak = 3),
+        heartRate = ShareHeartRate(previewTelemetrySamples, marks = previewTelemetryMarks),
+        movement = KettlebellReps.Snatch,
+        stats = listOf(
+            ShareStat("3,200", "Volume", unit = "kg"),
+            ShareStat("179", "Peak BPM", unit = "bpm", accent = true),
+            ShareStat("5:00", "Under tension"),
+        ),
+        config = ShareCardConfig(studioBackdrop = true),
+    )
+}
