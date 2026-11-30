@@ -285,8 +285,9 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
   every call outlived the connector and returned no URL. The plates' clips were downloaded from the account by
   hand and are in `docs/assets/video/`, their letterbox cut off (1034 by 256): `strength_chalk_dust.mp4` and two
   takes of the conditioning plate, `conditioning_light_drift.mp4` (the light crosses, the hand holds) and
-  `conditioning_light_drift_take2.mp4` (the hand jumps). No clip of the hero was among them, so the loop shipped
-  is drawn by `tools/render_hero_loop.py`: chalk motes adrift over the still and its light breathing, seamless by
+  `conditioning_light_drift_take2.mp4` (the hand jumps). The hero's clip came after, `hero_chalk_dust.mp4`
+  (1358 by 678): it is framed tighter than the still, the bell cut off at the right edge, and drifts, so it is
+  kept as B-roll and the loop shipped is drawn by `tools/render_hero_loop.py`: chalk motes adrift over the still and its light breathing, seamless by
   construction.
 
 ## Explicitly not this sprint
