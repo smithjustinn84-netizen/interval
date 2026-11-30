@@ -368,7 +368,7 @@ The order follows dependencies and risk:
   with Backdrop on. The notification prompt was declined each time. **Not checked on a device**:
   `journeys/exercise-library.xml`, `lift-emom-screen-off.xml` and `settings.xml` as journeys, reduced motion, and
   the share card's exported PNG.
-- The journeys' words have drifted from the app, the app being right each time: Set up asks "What do you train
+- (Both journey files were brought in step after this run.) The journeys' words had drifted from the app, the app being right each time: Set up asks "What do you train
   with?" before the bells; a summary's button is "Close", not "Done"; with a session already done today the
   coach's line over the program's day is "One more today." and putting that day off leaves the day "done", not a
   rest day (the journey's "Not today" step holds only on a day with nothing done); and 5 minutes lists Hangboard
