@@ -357,17 +357,27 @@ The order follows dependencies and risk:
 - 1 is green on `main` at `823c406d`: `./kotlin check lint detekt`, `./kotlin test -p jvm -p android`, the full
   `./kotlin build` (iOS linked), `check_module_rules.py`, `check_ios_shards.py` and `check_versions.py`. This is the
   first `-p android` run of the sprint; tickets 5 and 7 had left it out.
-- 2 in part. The debug build was installed on `amper-37` over the data it held (a program followed, a free session
-  open) and looked at, not walked as journeys: Today, Train's three pillars, the exercise library and an exercise's
-  page (the icons on all five chips, a still a row, the lit muscle map), Settings with the cast-iron icon card, the
-  same in the light theme, Today and Train at a font scale of 2 (every plate left out), and Conditioning on the
-  tablet. Nothing seamed, clipped or unlit. **Not checked on a device**: `journeys/welcome.xml` and
-  `journeys/today.xml` (both need the app's data cleared, which was not done), an EMOM's stage and minute pips,
-  the summary ring's halo and sheen, the share card's backdrop, reduced motion, and anything moving, which stills
-  don't show.
+- 2: the debug build was looked at on `amper-37` over the data it held (a program followed, a free session open):
+  Today, Train's three pillars, the exercise library and an exercise's page (the icons on all five chips, a still
+  a row, the lit muscle map), Settings with the cast-iron icon card, the same in the light theme, Today and Train
+  at a font scale of 2 (every plate left out), and Conditioning on the tablet. Nothing seamed, clipped or unlit.
+  Then, with the app's data cleared, `journeys/welcome.xml` and `journeys/today.xml` were walked whole and pass:
+  the welcome's three drawings move (the playhead lighting what it has reached, the heart's trace running) and
+  hold through a turn of the phone. On the way an EMOM's stage was seen running (the minute pips, the larger ghost
+  on its floor line), a finished flow's summary with its halo and the sheen crossing the ring, and the share card
+  with Backdrop on. The notification prompt was declined each time. **Not checked on a device**:
+  `journeys/exercise-library.xml`, `lift-emom-screen-off.xml` and `settings.xml` as journeys, reduced motion, and
+  the share card's exported PNG.
+- The journeys' words have drifted from the app, the app being right each time: Set up asks "What do you train
+  with?" before the bells; a summary's button is "Close", not "Done"; with a session already done today the
+  coach's line over the program's day is "One more today." and putting that day off leaves the day "done", not a
+  rest day (the journey's "Not today" step holds only on a day with nothing done); and 5 minutes lists Hangboard
+  (5:20) over Tabata.
 - 3 and 5 hold (`LiftIconsTest`; the changelog's lines; `mkdocs build --strict` passed with ticket 8). 4's export
   with the backdrop on is covered by `ShareCardLogicTest`, with no PNG captured.
 - Seen in passing, none of it this sprint's: at a font scale of 2 Train's pillar picker cuts its names short
   ("Stren…", "Condi…"); Strength's card wraps "Resume session" onto two lines beside "Start day 1"; a free
   session left open for days reads its time as minutes ("12085:14"); and Today offers "Resume session" under the
-  program's day while the session open is a free one.
+  program's day while the session open is a free one. From the journeys: on a day done with nothing more due,
+  "Done for today" and "Nothing more due" wear the same plate one over the other; and the notification prompt
+  comes up again at the next workout's start after it is declined.
