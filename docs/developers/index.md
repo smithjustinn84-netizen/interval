@@ -90,7 +90,9 @@ The 3D kettlebell app icon and framed storefront mockups are rendered headlessly
 ```sh
 uv run --with pillow tools/render_icon_3d.py     # iOS app icon & Android adaptive foreground
 /Applications/Blender.app/Contents/MacOS/Blender --background \
-  --python tools/render_store_frames.py        # transparent portrait & landscape device renders
+  --python tools/render_store_frames.py        # transparent device renders, to build/store_frames/
+uv run --with pillow tools/compose_store_frames.py   # those on the studio ground with a headline: docs/assets/store/
+uv run --with pillow tools/render_hero_loop.py       # the landing page's loop over docs/hero.png (needs ffmpeg)
 ```
 
 ## Version control

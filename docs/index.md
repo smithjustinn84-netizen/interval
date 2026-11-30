@@ -7,14 +7,26 @@ hide:
 
 <div class="hero">
   <div class="hero__frame">
-    <img
+    <video
       class="hero__img"
-      src="hero.png"
-      alt="Overhead studio view of a matte black kettlebell beside an industrial chronograph timer dial"
+      poster="hero.png"
+      aria-label="Overhead studio view of a matte black kettlebell beside an industrial chronograph timer dial, chalk dust drifting over them"
       width="1376"
       height="688"
-      fetchpriority="high"
-    />
+      muted
+      loop
+      playsinline
+      preload="auto"
+      onloadedmetadata="if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.play()"
+    >
+      <source src="assets/hero.mp4" type="video/mp4" />
+      <img
+        src="hero.png"
+        alt="Overhead studio view of a matte black kettlebell beside an industrial chronograph timer dial"
+        width="1376"
+        height="688"
+      />
+    </video>
     <div class="hero__copy">
       <h1 class="hero__title">Interval</h1>
       <p class="hero__tagline">Conditioning · Strength · Mobility</p>

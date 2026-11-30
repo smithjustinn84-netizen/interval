@@ -91,6 +91,12 @@
   margin: 0;
 }
 
+/* The hero is a muted loop over its poster, started only where motion isn't reduced (index.md); its box is the
+   poster's before either has loaded. */
+.md-typeset video.hero__img {
+  aspect-ratio: 2 / 1;
+}
+
 .hero__copy {
   display: flex;
   flex-direction: column;

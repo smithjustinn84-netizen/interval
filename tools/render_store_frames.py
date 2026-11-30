@@ -15,7 +15,7 @@ Optional arguments (after `--`):
     --formats portrait landscape
     --samples 96
     --screenshots-dir docs/screenshots
-    --output-dir docs/assets/store
+    --output-dir build/store_frames   # then tools/compose_store_frames.py sets them in the studio
     --save-blend              # Also save .blend files alongside renders for inspection
 """
 
@@ -40,7 +40,7 @@ from mathutils import Euler, Matrix, Vector
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SCREENSHOTS_DIR = REPO_ROOT / "docs" / "screenshots"
-DEFAULT_OUTPUT_DIR = REPO_ROOT / "docs" / "assets" / "store"
+DEFAULT_OUTPUT_DIR = REPO_ROOT / "build" / "store_frames"
 
 FORMATS: dict[str, tuple[int, int]] = {
     "portrait": (1290, 2796),

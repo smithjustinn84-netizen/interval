@@ -258,7 +258,7 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
 
 ### Below the cut line (Days 9–10 — External showcase, docs hero video, and storefront)
 
-**8. Framed storefront renders and Recraft B-roll video showcase** · S
+**8. Framed storefront renders and Recraft B-roll video showcase** (done; the hero loop is drawn locally, not Recraft's) · S
 - **Atmospheric B-roll clips (Recraft `image_to_video`)**:
   - Animate `today_art_strength.jpg` (slow chalk dust drifting across the rim-lit bell) and
     `today_art_conditioning.jpg` (dramatic lighting drift over the track stopwatch) into 3–5 s seamless loops.
@@ -275,6 +275,19 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
 - Done when:
   - `docs/assets/store/*` and `docs/screenshots/*` reflect the sprint's visual upgrades.
   - `mkdocs build --strict` passes with zero broken links or warnings.
+- As built: all sixteen `docs/screenshots/` were drawn again from the whole app over a seeded week (a throwaway
+  `test@jvm` capture, deleted after). `render_store_frames.py` now writes its transparent renders to
+  `build/store_frames/`, and a new `tools/compose_store_frames.py` (Pillow) sets each on the slate ground under a
+  chalk glow, with the track's lanes as hairline arcs and a Barlow Condensed headline, into `docs/assets/store/`.
+  The landing page's hero is a `<video>` over its poster (`docs/assets/hero.mp4`, 226 KB, six seconds), started
+  by the page only where motion isn't reduced. **The hero clip is not Recraft's**: `image_to_video` (Seedance,
+  four seconds, first frame as last) was called for `docs/hero.png` and both Today plates, 308 credits in all, but
+  every call outlived the connector and returned no URL. The plates' clips were downloaded from the account by
+  hand and are in `docs/assets/video/`, their letterbox cut off (1034 by 256): `strength_chalk_dust.mp4` and two
+  takes of the conditioning plate, `conditioning_light_drift.mp4` (the light crosses, the hand holds) and
+  `conditioning_light_drift_take2.mp4` (the hand jumps). No clip of the hero was among them, so the loop shipped
+  is drawn by `tools/render_hero_loop.py`: chalk motes adrift over the still and its light breathing, seamless by
+  construction.
 
 ## Explicitly not this sprint
 

@@ -44,6 +44,10 @@ python3 tools/check_module_rules.py     # Every module dependency keeps the laye
                                         # diagram draws the modules as they are (run in CI); --write-diagram redraws it
 uv run --with pillow tools/generate_icons.py  # Regenerate app icons and launch screens from the vector mark
 uv run --with pillow tools/render_icon_3d.py  # Render iOS's app icon and Android's foreground in Blender; --draft is quick
+uv run --with pillow tools/compose_store_frames.py   # The store mockups: Blender's device renders
+                                        # (tools/render_store_frames.py, to build/store_frames/) set on the studio
+                                        # ground under a headline, to docs/assets/store/
+uv run --with pillow tools/render_hero_loop.py       # The docs landing page's loop (docs/assets/hero.mp4) over docs/hero.png
 uv run --with-requirements tools/docs-requirements.txt mkdocs serve   # The docs site (mkdocs.yml, docs/) at
                                         # localhost:8000/interval/; `mkdocs build --strict` as Pages' CI does
 ./kotlin show modules | settings | dependencies | tasks
