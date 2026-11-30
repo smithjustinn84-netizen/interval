@@ -58,7 +58,7 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
 
 ### Week 1 — Measure, then the frame
 
-**1. A baseline, and the findings checked** · S
+**1. A baseline, and the findings checked** (done) · S
 - `tools/perf_frames.sh [serial]`: resets `gfxinfo`, waits while a stretch is driven by hand or by an agent,
   and prints the frame count, janky share, 90th and 99th percentiles. The stretches, each a minute: a Tabata
   running; the same paused; its summary; a Lift session's page with a rest running; an EMOM; an exercise's page
@@ -67,6 +67,18 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   `ProgressBar`, the ring's halo and `TimedBlockScaffold`), and strike or reword any that no longer holds.
 - Done when: a table of the seven stretches' numbers is in this file under "Baseline", with the device and the
   build, and every later ticket names the stretch it expects to move.
+
+- As built: `tools/perf_frames.sh` (`-s` serial, `-t` seconds, `-l` label, and after `--` a command run over and
+  over for the stretch) clears `gfxinfo`, waits, and prints one tab-separated row: frames, janky share, the 50th,
+  90th and 99th percentile. The table is under "Baseline" below, from the debug build on `amper-37`: no phone was
+  on USB, so the R8 build on a real one is still to take. The findings were read against the code again and all
+  hold as worded but one: the summary draws nothing once it has settled (0 frames in a minute), so the lanes
+  finding is the paused workout's alone, and ticket 4 says so now. Read, not measured: `status()` made at every
+  change of the run, `RingColors` and `WorkoutActions` new at each composition, `CelebrationInterlude` new at
+  each (compact and detail), `SessionViewModel`'s three flows `Eagerly`, both `importAll`s mapping on the
+  caller's thread, and no change of thread on a sync's path. Seen besides: nine other ViewModels share
+  `Eagerly` (Today, Plan, Trends, Presets, Settings, the Log's pages); none is driven by a tick, so ticket 6
+  leaves them.
 
 **2. One compiled shader a source on Android** · S
 - `shaderProgram` (`core/core/src@android/ui/`) makes a `RuntimeShader` at every call, where Skia keeps one
@@ -89,15 +101,16 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   (`PreviewRenderTest`, before and after compared); the exercise page's stretch is no worse.
 
 **4. The workout at rest** · S
-- `WorkoutLanes` keeps its clock running paused and on the summary, a frame every vsync for as long as either
-  is up; `SetupLanes` stops. Pass it `paused`.
+- `WorkoutLanes` keeps its clock running paused, a frame every vsync for as long as the pause lasts (the
+  baseline: 3,603 frames in a minute paused, as many as running); `SetupLanes` stops. Pass it `paused`. The
+  summary was in the audit's finding too, and draws nothing once settled.
 - `WorkoutSession` makes the notification's `status()` (a walk of the course and an outline) at every 100 ms
   tick while the workout is kept: make it once a shown second, as the screen's state is (`shownKey`).
 - `WorkoutActions` is new at each composition, so nothing handed it skips; `ProgressRing` makes a new
   `RingColors` at each, so its draw cache (strokes, dash effect, shader paint) is rebuilt with every
   recomposition. Remember both.
-- Done when: paused and on the summary no frame is drawn once the entrance has settled (the paused stretch's
-  frame count near nothing), a test counts `status()` once a second and the ring's cache built once across a
+- Done when: paused no frame is drawn once the pause has settled ("Tabata paused" near nothing, "Summary"
+  still at nothing), a test counts `status()` once a second and the ring's cache built once across a
   run of ticks.
 
 ### Week 2 — The ticks, the screen off, the main thread
@@ -152,6 +165,28 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
 - On a day done with nothing more due, "Done for today" and "Nothing more due" wear the same plate one over the
   other: the second goes without.
 - Done when: each is fixed with its screen test or acceptance step, in light, dark and large text.
+
+## Baseline
+
+2026-11-30, the debug build on `amper-37` (API 37, the phone size, 60 Hz), a minute a stretch, by
+`tools/perf_frames.sh`. An emulator draws through the host's GPU, so the times say little and nothing here is
+janky; what the table shows is how many frames each stretch asks for. A minute at 60 Hz is 3,600.
+
+| Stretch | Frames | Janky | p50 | p90 | p99 | Ticket it should move |
+|---|---|---|---|---|---|---|
+| Tabata running | 3,594 | 0.17% | 19 ms | 21 ms | 25 ms | 4 (the ring's cache, the status a second): times, not frames |
+| Tabata paused | 3,603 | 0% | 19 ms | 21 ms | 23 ms | 4: frames to near nothing |
+| Summary, settled | 0 | – | – | – | – | none: holds at nothing |
+| Lift session, a rest running | 3,604 | 0% | 21 ms | 22 ms | 24 ms | 5 (recompositions, by test); 3 (the card's figure): times |
+| EMOM | 3,602 | 0% | 20 ms | 22 ms | 26 ms | 2 and 3: times |
+| Exercise page, the figure playing | 4,433 | 0% | 17 ms | 18 ms | 19 ms | 3: times |
+| Today, scrolled up and down | 3,607 | 0% | 17 ms | 18 ms | 19 ms | none expected |
+| Today, left alone (30 s) | 515 | 0% | 17 ms | 18 ms | 20 ms | none: the lanes stop once idle |
+
+The exercise page is a sheet, a window of its own over the page behind, and both windows' frames are counted,
+which is how a minute holds more than 3,600. Every running stretch draws every frame, as a clock and a moving
+figure must; so on this device tickets 2, 3 and 5 can show only in frame times, which an emulator blurs, and in
+their tests' counts. A phone on the release build is where their numbers are worth taking.
 
 ## Explicitly not this sprint
 
