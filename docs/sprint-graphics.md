@@ -351,3 +351,23 @@ The order follows dependencies and risk:
 4. `ShareCard` exports clean 1080×1350 PNGs in both telemetry and studio-backdrop modes.
 5. `CHANGELOG.md` under `## [0.6.0] — Unreleased` records the user-visible upgrades, and `mkdocs build --strict`
    passes with refreshed screenshots and storefront art.
+
+### As run, 2026-11-30
+
+- 1 is green on `main` at `823c406d`: `./kotlin check lint detekt`, `./kotlin test -p jvm -p android`, the full
+  `./kotlin build` (iOS linked), `check_module_rules.py`, `check_ios_shards.py` and `check_versions.py`. This is the
+  first `-p android` run of the sprint; tickets 5 and 7 had left it out.
+- 2 in part. The debug build was installed on `amper-37` over the data it held (a program followed, a free session
+  open) and looked at, not walked as journeys: Today, Train's three pillars, the exercise library and an exercise's
+  page (the icons on all five chips, a still a row, the lit muscle map), Settings with the cast-iron icon card, the
+  same in the light theme, Today and Train at a font scale of 2 (every plate left out), and Conditioning on the
+  tablet. Nothing seamed, clipped or unlit. **Not checked on a device**: `journeys/welcome.xml` and
+  `journeys/today.xml` (both need the app's data cleared, which was not done), an EMOM's stage and minute pips,
+  the summary ring's halo and sheen, the share card's backdrop, reduced motion, and anything moving, which stills
+  don't show.
+- 3 and 5 hold (`LiftIconsTest`; the changelog's lines; `mkdocs build --strict` passed with ticket 8). 4's export
+  with the backdrop on is covered by `ShareCardLogicTest`, with no PNG captured.
+- Seen in passing, none of it this sprint's: at a font scale of 2 Train's pillar picker cuts its names short
+  ("Stren…", "Condi…"); Strength's card wraps "Resume session" onto two lines beside "Start day 1"; a free
+  session left open for days reads its time as minutes ("12085:14"); and Today offers "Resume session" under the
+  program's day while the session open is a free one.
