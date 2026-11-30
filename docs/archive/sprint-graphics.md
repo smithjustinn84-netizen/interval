@@ -8,7 +8,11 @@ asks for one, never as a ticket.
 
 ## Context
 
-`0.6.0` is feature-complete on `main` (unreleased; last sprint: [archive/sprint-0.6.md](archive/sprint-0.6.md)).
+Every ticket of this sprint is built, and the sprint was verified as a whole on 2026-11-30 (the last section says
+what was run and what was not). The plan below is kept as it was written; what came next:
+[sprint-performance.md](../sprint-performance.md).
+
+`0.6.0` is feature-complete on `main` (unreleased; last sprint: [archive/sprint-0.6.md](sprint-0.6.md)).
 The visual system already has strong foundations: the deep pine & warm chalk palette (`Theme.kt`), Barlow
 Condensed tabular numerals, custom SkSL/AGSL shaders (`RingShader`, `HeartRateChartShader`, `SensorPulseShader`,
 `SHEEN_SKSL`), sculpted Bézier anatomy (`BodyShading`, `BodySilhouette`), and Blender 3D hardware mockups
@@ -297,7 +301,7 @@ after ticket 7; ticket 8 (external showcase video and framed store renders) sits
 - **Room or export schema changes.** Zero database migrations and zero `ExportBundle.SCHEMA` bumps.
 - **Tagging a release.** Releases happen only on explicit user request (`docs/release.md`).
 - **Unscheduled product and performance items.** Everything else waiting for a sprint remains in
-  [backlog.md](backlog.md).
+  [backlog.md](../backlog.md).
 
 ## Suggested order and calendar
 

@@ -1,0 +1,204 @@
+# Performance Sprint — "Nothing works while nothing moves"
+
+Two weeks, 2026-12-01 to 2026-12-12, one developer and Claude Code, ten working days. The goal is to take the
+2026-11-22 performance audit's nine findings from "read in the code" to "measured, fixed and measured again",
+with no change to what the app does, no Room or export schema change, and nothing new on screen. A release tag
+happens only when the user asks for one, never as a ticket.
+
+## Context
+
+`0.6.0` is feature-complete on `main` and untagged; the graphics sprint before this one is done
+([archive/sprint-graphics.md](archive/sprint-graphics.md), verified on 2026-11-30). That sprint added to what is
+drawn each frame (lit diagrams, a larger ghost on an EMOM's stage, minute pips that breathe, the summary's
+sheen, three moving drawings on the welcome), so the audit's findings about per-frame work weigh a little more
+than when they were written.
+
+The audit (2026-11-22) found no ANR and no crash on either phone, and frames were smooth on the Pixel (0.44%
+janky on a debug build). None of its findings has been felt. They are what reading the code found: work done
+every frame or every tick that the screen doesn't need, work done with the screen off, and work on the main
+thread that a large backup or a long class would make long. Each was checked against the code again on
+2026-11-30 where a grep could (the widget's `finish()` outside a `finally`, Android's `RuntimeShader` made at
+every `shaderProgram` call, `clocks()` read in composition on Lift's session page); ticket 1 checks the rest
+before anything is changed.
+
+## How this sprint measures
+
+Nothing in the toolchain benchmarks (no Macrobenchmark, no screenshot tests: [testing.md](testing.md)), so the
+sprint keeps to what a phone and a JVM test can say:
+
+- **Frames**: `adb shell dumpsys gfxinfo dev.justinsmith.interval framestats` (reset, drive a fixed stretch,
+  read the janky share and the 90th and 99th percentile frame times), on the R8 release build on a real phone
+  where one is on USB, else the debug build on `amper-37`, saying which. An emulator's absolute numbers mean
+  little; before and after on the same device do.
+- **Work that should not happen**: counted in a JVM test. A composable that should skip is held by a
+  recomposition counter (`SideEffect` in a test wrapper), a draw cache by how often its builder runs, a clock by
+  whether one is composed (as the welcome's `rememberLoop` is tested), a thread by a dispatcher the test owns.
+- **The screen off**: `adb shell dumpsys batterystats` over a ten-minute workout with the screen off, and
+  whether the mapping's collectors are subscribed, by test.
+
+A ticket that can't show its number moving says so in its "As built", with what it checked instead.
+
+## Definition of done (every ticket)
+
+- `./kotlin build` (full, links iOS), `./kotlin check lint detekt`, `./kotlin test -p jvm -p android`,
+  `python3 tools/check_module_rules.py` and `python3 tools/check_ios_shards.py` pass.
+- A before and an after for the thing the ticket is about, by one of the three ways above, written under the
+  ticket's "As built".
+- A test that holds the fix where one can (a counter, a dispatcher, a cache's size), in the owning module.
+- No behaviour changes: the journey specs and their `.xml` are untouched unless a ticket says why.
+- A line under `## [0.6.0] — Unreleased` in `CHANGELOG.md` only where a user could tell (battery through a
+  workout, an import that no longer hitches). Most tickets have none.
+- One commit per ticket on `main` (`jj`), message in the repo's
+  `Area: what changed` style.
+
+Sizes: XS ≤ half a day, S ≈ 1 day, M ≈ 2 days. Tickets 1 to 8 come to eight days. The cut line is after
+ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits below it for days 9 and 10.
+
+## The backlog, in order
+
+### Week 1 — Measure, then the frame
+
+**1. A baseline, and the findings checked** · S
+- `tools/perf_frames.sh [serial]`: resets `gfxinfo`, waits while a stretch is driven by hand or by an agent,
+  and prints the frame count, janky share, 90th and 99th percentiles. The stretches, each a minute: a Tabata
+  running; the same paused; its summary; a Lift session's page with a rest running; an EMOM; an exercise's page
+  with the figure playing; Today scrolled top to bottom.
+- Read each of the audit's findings against the code as it now is (the graphics sprint moved `Timeline`,
+  `ProgressBar`, the ring's halo and `TimedBlockScaffold`), and strike or reword any that no longer holds.
+- Done when: a table of the seven stretches' numbers is in this file under "Baseline", with the device and the
+  build, and every later ticket names the stretch it expects to move.
+
+**2. One compiled shader a source on Android** · S
+- `shaderProgram` (`core/core/src@android/ui/`) makes a `RuntimeShader` at every call, where Skia keeps one
+  `RuntimeEffect` a source: the rest's clock compiles at each rest, a record's burst and figure at each record.
+- A `RuntimeShader` holds its uniforms, so one can't simply be shared between two composables drawing at once.
+  Find what Android lets be kept (the compiled program behind equal sources, or a small pool a source that hands
+  an instance out and takes it back), and keep `ShaderSourcesTest` holding every source.
+- Done when: a second ring, clock or shockwave of the same source costs no compile (timed in a test on Android,
+  or by trace on the phone), and two rings on screen at once still draw their own uniforms.
+
+**3. The figure without a brush a limb a frame** · M
+- `BodyShading` and `BodyProps` make a gradient brush a limb, form and prop each frame of the compact and
+  detail figures (a session card's band, a flow's move, an exercise's page), a native shader each on Android.
+  Build them once a size and palette in the draw cache and move them with the limb (a brush in the limb's own
+  space under a transform, or a small set keyed by what changes).
+- `ExerciseDemoCanvas`'s cache takes a new `CelebrationInterlude` at each composition, so each recomposition
+  samples the rep's 121 poses again: make its key stable.
+- Done when: a test counts the brushes made over 60 frames of one figure (a handful, not thousands) and the
+  pose sampling over ten recompositions (once); the figure's previews are pixel-for-pixel what they were
+  (`PreviewRenderTest`, before and after compared); the exercise page's stretch is no worse.
+
+**4. The workout at rest** · S
+- `WorkoutLanes` keeps its clock running paused and on the summary, a frame every vsync for as long as either
+  is up; `SetupLanes` stops. Pass it `paused`.
+- `WorkoutSession` makes the notification's `status()` (a walk of the course and an outline) at every 100 ms
+  tick while the workout is kept: make it once a shown second, as the screen's state is (`shownKey`).
+- `WorkoutActions` is new at each composition, so nothing handed it skips; `ProgressRing` makes a new
+  `RingColors` at each, so its draw cache (strokes, dash effect, shader paint) is rebuilt with every
+  recomposition. Remember both.
+- Done when: paused and on the summary no frame is drawn once the entrance has settled (the paused stretch's
+  frame count near nothing), a test counts `status()` once a second and the ring's cache built once across a
+  run of ticks.
+
+### Week 2 — The ticks, the screen off, the main thread
+
+**5. Lift's session page follows the second, not the tick** · S
+- `SessionFoot` (`heart = clocks().restHeart`), `SessionTiles` and the title bar's actions read `clocks()` in
+  composition, and the hold's state keeps a `progress` its countdown never reads (rest, EMOM and density strip
+  theirs), so the page and the Log sheet follow the timers' 250 ms ticks for text that changes once a second.
+- Read what moves in the draw phase or behind `derivedStateOf`, as `SessionLayout`'s rest already does, and
+  strip the hold's `progress`.
+- Done when: a test with a rest running counts the page's and the Log sheet's recompositions at one a second,
+  not four.
+
+**6. The screen's state rests with the screen off** · XS
+- `WorkoutViewModel.state` and `progress` and `SessionViewModel.clocks` are `SharingStarted.Eagerly`, so the
+  screen's mapping runs with the phone locked. The session and the timers must keep ticking (the service reads
+  `WorkoutSession` and `SessionTimers`, not the ViewModels); the mapping need not.
+- Done when: with no collector the mapping doesn't run (a test), the workout and Lift's timers off screen
+  behave as before (`journeys/start-workout.xml`'s screen-off steps and `lift-emom-screen-off.xml` on a
+  device), and the ten-minute screen-off workout's CPU time is written down before and after.
+
+**7. Import and a sensor's sync off the main thread** · S
+- `SettingsViewModel.confirmImport` reaches both repositories' `importAll`, which build and JSON-encode every
+  entry, class (up to 17,280 samples each), session and set on the caller's thread before the writer takes
+  them; only the file's read is off it.
+- From `ClassSensorViewModel` nothing on a Verity Sense sync's path moves thread, so the accelerometer's
+  magnitudes, `classSamples` and `encodeSamples` run on Main: roughly 50 to 300 ms for a class of an hour or
+  two.
+- Move the mapping and the encoding to a background dispatcher that is injected, so tests own it.
+- Done when: a test that fails any work on its main dispatcher beyond the launch passes for both, and an
+  import of a large made-up backup (a year of days, fifty classes) is timed before and after on the phone.
+
+**8. The widget's receiver always finishes** · XS
+- `WeekWidgetReceiver` calls `result.finish()` after `WidgetDayAlarm.arm`, not in a `finally`, so a throw
+  before it holds the broadcast to its deadline.
+- Done when: `finish()` is in a `finally` (the alarm still armed when the draw fails), with a test if the
+  receiver can be driven from one, else read and run on the emulator through the day's turn
+  (`journeys/widget.xml`).
+
+--- *Cut line* ---
+
+### Below the cut line (days 9 and 10)
+
+**9. What the graphics sprint's device check saw in passing** · S
+- At a font scale of 2 Train's pillar picker cuts its names short ("Stren…", "Condi…"): let it wrap, shrink or
+  stack under large text.
+- Strength's card wraps "Resume session" onto two lines beside "Start day 1".
+- A free session left open for days reads its time as minutes ("12085:14"): hours past an hour, and decide
+  whether a session that old should still be offered.
+- Today offers "Resume session" under the program's day while the session open is a free one: say what is
+  open, or resume the program's day only when that is the session.
+- On a day done with nothing more due, "Done for today" and "Nothing more due" wear the same plate one over the
+  other: the second goes without.
+- Done when: each is fixed with its screen test or acceptance step, in light, dark and large text.
+
+## Explicitly not this sprint
+
+- **Features.** Nothing new on screen but ticket 9's fixes.
+- **Room or export schema changes.**
+- **A benchmark harness in CI.** The toolchain has none; the numbers here are taken by hand and written down.
+- **The heart rate on real sensors, round tags, and the rest of the unscheduled work**: [backlog.md](backlog.md).
+- **Tagging a release.** Only on the user's request ([release.md](release.md)).
+
+## Suggested order and calendar
+
+| Day | Tickets |
+|---|---|
+| 1 | 1 the baseline and the findings checked |
+| 2 | 2 one shader a source on Android |
+| 3–4 | 3 the figure's brushes and its cache key |
+| 5 | 4 the workout at rest |
+| 6 | 5 Lift's session page |
+| 7 | 6 the mapping with the screen off; 8 the widget's receiver |
+| 8 | 7 import and the sync off the main thread |
+| 9–10 | 9 the five things seen in passing; the stretches measured again, whole |
+
+Ticket 1 is first because every later one is judged by it. 2 to 4 are the frame, taken while the draw phase is
+fresh; 5 and 6 are the ticks; 7 and 8 stand alone and can move anywhere after 1.
+
+## Risks
+
+- **A fix that changes how something looks.** The figure's brushes built once must shade as they did.
+  - Mitigation: `PreviewRenderTest`'s PNGs compared before and after for tickets 3 and 4, in light and dark.
+- **A shared shader drawing another's uniforms** (ticket 2).
+  - Mitigation: the test with two rings at once; if Android offers nothing safe to keep, the ticket ends as a
+    written finding and the backlog's line says why.
+- **The mapping stopped, and something off screen was leaning on it** (ticket 6).
+  - Mitigation: grep every reader of the three flows first; the screen-off journeys on a device before the
+    ticket is called done.
+- **Numbers from an emulator read as truth.**
+  - Mitigation: every table says its device and build; a real phone on the release build wherever one is on
+    USB, and the claim made is only the difference.
+- **Nothing measurable moves.** The audit said none of this is felt.
+  - Mitigation: that is a result. The ticket still lands if the work it removes is counted by a test; it is
+    dropped if it buys nothing and costs clarity.
+
+## Verification of the sprint as a whole
+
+1. `./kotlin check lint detekt`, `./kotlin test -p jvm -p android`, `./kotlin build`,
+   `python3 tools/check_module_rules.py` and `python3 tools/check_ios_shards.py` are green on `main`.
+2. The seven stretches measured again on the baseline's device and build, the two tables side by side here.
+3. `journeys/start-workout.xml`, `lift-emom-screen-off.xml`, `widget.xml` and `backup.xml` pass on a device.
+4. Every finding is either fixed here or written back into [backlog.md](backlog.md) with what was learned
+   (the audit's section moved from there into these tickets when the sprint was planned).
