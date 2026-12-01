@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.LocalNotices
 import dev.justinsmith.interval.ui.NoticeAction
@@ -114,7 +115,7 @@ private fun NextSetCard(
             )
             LiftHeading(set.exercise, set.double, actions.onOpenExercise)
             next.superset?.let { place ->
-                Text(
+                JoinedText(
                     supersetLine(place, next.toPartner, next.switchRest, next.round, next.rounds),
                     style = IntervalTheme.type.meta,
                     color = palette.accent,

@@ -37,6 +37,7 @@ import dev.justinsmith.interval.ui.IconAction
 import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalSheet
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.LinkRow
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.LocalNotices
@@ -385,7 +386,7 @@ private fun ProgramDays(program: Program, restSeconds: Int) {
                             color = palette.text,
                         )
                         places[j]?.let {
-                            Text(
+                            JoinedText(
                                 supersetLine(it, toNext = false),
                                 style = IntervalTheme.type.meta,
                                 color = palette.accent,

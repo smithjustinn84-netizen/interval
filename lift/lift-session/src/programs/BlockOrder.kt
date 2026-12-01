@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.Role
 import dev.justinsmith.interval.ui.DragHandle
 import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
@@ -110,7 +111,11 @@ private fun BlockRow(
             Column(Modifier.weight(1f)) {
                 Text(liftName(block.exercise, block.double), style = IntervalTheme.type.label, color = palette.text)
                 superset?.let {
-                    Text(supersetLine(it, toNext = false), style = IntervalTheme.type.meta, color = palette.accent)
+                    JoinedText(
+                        supersetLine(it, toNext = false),
+                        style = IntervalTheme.type.meta,
+                        color = palette.accent,
+                    )
                 }
                 Text(blockLine(block, bands), style = IntervalTheme.type.meta, color = palette.textDim)
             }

@@ -24,6 +24,7 @@ import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalSheet
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.SecondaryButton
@@ -143,7 +144,7 @@ internal fun PlanSheet(state: SessionUiState, onOpen: (Int) -> Unit, onDismiss: 
                                 color = palette.text,
                             )
                             row.superset?.let { place ->
-                                Text(
+                                JoinedText(
                                     supersetLine(place, toNext = false),
                                     style = IntervalTheme.type.meta,
                                     color = palette.accent,
