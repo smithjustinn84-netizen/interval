@@ -102,6 +102,13 @@ findings are that sprint's tickets 1 to 8. What neither holds:
 
 ## Left out on purpose
 
+- **The figure's gradients, a brush a limb a frame.** `BodyShading` makes 14 gradient brushes a frame of a detail
+  figure. Measured in the performance sprint (2026-11-30, the debug build on `amper-37`): the figure's whole draw
+  is about 0.7 ms a frame, and about 0.1 ms of it is all of those gradients together. Each turns with its limb
+  and takes its colours from the limb's angle to the light, so keeping them means drawing each limb in the
+  brush's space ([sprint-performance.md](sprint-performance.md), ticket 3). *Brings it in:* a figure's frames
+  running long on a real phone, with a trace that puts the time in its shaders.
+
 - **One compiled shader a source on Android.** `shaderProgram` makes a `RuntimeShader` at each call where Skia
   keeps one effect a source. Measured in the performance sprint (2026-11-30, the debug build on `amper-37`): 0.2
   to 0.6 ms for the ring's source and under 0.2 ms for the clock's, once as a composable appears. A pool to save

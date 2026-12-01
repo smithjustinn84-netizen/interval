@@ -101,7 +101,7 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   between instances of one source, which the log's falling times suggest but don't show. It is in
   [backlog.md](backlog.md)'s "Left out on purpose" with what would bring it back.
 
-**3. The figure without a brush a limb a frame** · M
+**3. The figure without a brush a limb a frame** (done: the cache key fixed, the brushes measured and left) · M
 - `BodyShading` and `BodyProps` make a gradient brush a limb, form and prop each frame of the compact and
   detail figures (a session card's band, a flow's move, an exercise's page), a native shader each on Android.
   Build them once a size and palette in the draw cache and move them with the limb (a brush in the limb's own
@@ -111,6 +111,23 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
 - Done when: a test counts the brushes made over 60 frames of one figure (a handful, not thousands) and the
   pose sampling over ten recompositions (once); the figure's previews are pixel-for-pixel what they were
   (`PreviewRenderTest`, before and after compared); the exercise page's stretch is no worse.
+
+- As built, the cache key: `CelebrationInterlude` was made anew at each composition and the draw cache is built
+  round it, so every recomposition of a figure built its `DemoStage` again, the whole rep sampled. A throwaway
+  test scrubbing a figure through eight steps counted 17 stage builds before and 1 after. It is now one `@Stable`
+  holder a figure, remembered, its gesture a state inside it (`rememberCelebrationInterlude`, internal so
+  `CelebrationInterludeTest` can hold that a scrub's recompositions all get the same one). core's tests had no
+  Compose UI test library, since `core-ui-testing` depends on core: `test-dependencies@jvm` takes `$compose.uiTest`
+  and the desktop renderer directly.
+- As built, the brushes: measured and left. A probe for the run (taken out again) timed the figure's whole draw
+  on the exercise page, the debug build on `amper-37`, 240 frames a turn, with its gradients and then with flat
+  fills in their place: 14 gradients a frame, and five turns each way averaged 0.68 ms a frame with them and
+  0.56 ms without. So every gradient the figure makes costs about 0.1 ms of a 16.7 ms frame between them, and a
+  cache could save only part of that: a limb's gradient turns with the limb and its colours follow its angle to
+  the light, so one brush can't serve two frames unless each limb's path is carried into the brush's own space
+  and back, twice a limb a frame, with the shading no longer the same to the pixel. The props' radial gradients
+  (`BodyProps`) were not timed apart; they are fewer. Not measured on a real phone. In
+  [backlog.md](backlog.md)'s "Left out on purpose".
 
 **4. The workout at rest** · S
 - `WorkoutLanes` keeps its clock running paused, a frame every vsync for as long as the pause lasts (the

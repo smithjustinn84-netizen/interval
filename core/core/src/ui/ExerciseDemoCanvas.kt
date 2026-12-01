@@ -221,13 +221,22 @@ fun ExerciseDemoCanvas(
 /** Where a celebration's shockwave sets out from: what the figure raises, or the hips of one that bows. */
 private fun BodyFrame.celebrated(hold: RepHold): Offset = if (hold == RepHold.Free) hips else kettlebellCenter
 
-private class CelebrationInterlude(val rep: ExerciseRep?, val progress: Animatable<Float, *>)
+/**
+ * The gesture a record plays in place of the rep, and how far through it is. One a figure for as long as it is
+ * composed: the draw cache is built round it, so a new one at each composition would have the cache, and the
+ * stage's sampling of the whole rep, made again whenever the figure is recomposed (at every step of a scrub).
+ */
+@Stable
+internal class CelebrationInterlude(val progress: Animatable<Float, *>) {
+    /** The gesture playing now, null while the rep itself runs. */
+    var rep: ExerciseRep? by mutableStateOf(null)
+}
 
-/** A figure's interlude where none is ever played: never under way, its progress never run. */
-private val NoCelebration = CelebrationInterlude(null, Animatable(0f))
+/** What a thumb and a ghost share: they never celebrate, so its gesture is never set. */
+private val NoCelebration = CelebrationInterlude(Animatable(0f))
 
 @Composable
-private fun rememberCelebrationInterlude(
+internal fun rememberCelebrationInterlude(
     rep: ExerciseRep,
     position: RepPosition,
     held: Float?,
@@ -239,22 +248,21 @@ private fun rememberCelebrationInterlude(
     if (mode == DemoDisplayMode.Thumb || mode == DemoDisplayMode.Ghost) return NoCelebration
     val key by rememberUpdatedState(celebrating)
     val stillMotion = prefersReducedMotion()
-    var interlude by remember { mutableStateOf<ExerciseRep?>(null) }
-    val run = remember { Animatable(0f) }
+    val interlude = remember { CelebrationInterlude(Animatable(0f)) }
     LaunchedEffect(rep, position, stillMotion, mode) {
         if (stillMotion || mode == DemoDisplayMode.Thumb || mode == DemoDisplayMode.Ghost) return@LaunchedEffect
         snapshotFlow { key }.filterNotNull().collect {
             val gesture = rep.celebrating(held ?: position.share) ?: return@collect
-            interlude = gesture
+            interlude.rep = gesture
             try {
-                run.snapTo(0f)
-                run.animateTo(1f, tween(Celebration.MILLIS, easing = LinearEasing))
+                interlude.progress.snapTo(0f)
+                interlude.progress.animateTo(1f, tween(Celebration.MILLIS, easing = LinearEasing))
             } finally {
-                interlude = null
+                interlude.rep = null
             }
         }
     }
-    return CelebrationInterlude(interlude, run)
+    return interlude
 }
 
 @Composable
