@@ -250,6 +250,66 @@
         <item>Pull the bar to the lower ribs</item>
         <item>Lower it under control without standing up</item>
     </string-array>
+    <string-array name="cues_dumbbell_goblet_squat">
+        <item>Hold one dumbbell on end at your chest, elbows down</item>
+        <item>Sit between your heels with the chest up</item>
+        <item>Drive up through the whole foot</item>
+    </string-array>
+    <string-array name="cues_dumbbell_split_squat">
+        <item>A dumbbell at each side, one foot a long step back</item>
+        <item>Drop the back knee straight down, the front shin near upright</item>
+        <item>Drive up through the front foot</item>
+    </string-array>
+    <string-array name="cues_dumbbell_step_up">
+        <item>A dumbbell at each side, one whole foot on the box</item>
+        <item>Stand up through that leg without pushing off the floor</item>
+        <item>Lower slowly and touch down lightly</item>
+    </string-array>
+    <string-array name="cues_dumbbell_romanian_deadlift">
+        <item>Stand tall, dumbbells at your thighs, knees soft</item>
+        <item>Push the hips back and slide them down your legs, back flat</item>
+        <item>Stand by squeezing the glutes once the hamstrings pull</item>
+    </string-array>
+    <string-array name="cues_dumbbell_bench_press">
+        <item>Lie on the bench, dumbbells over the chest, feet planted</item>
+        <item>Lower them to the sides of the chest, elbows under the wrists</item>
+        <item>Press up and together without banging them</item>
+    </string-array>
+    <string-array name="cues_dumbbell_floor_press">
+        <item>Lie on the floor, knees bent, dumbbells over the chest</item>
+        <item>Lower until the upper arms rest on the floor</item>
+        <item>Pause, then press back to straight arms</item>
+    </string-array>
+    <string-array name="cues_dumbbell_overhead_press">
+        <item>Dumbbells at the shoulders, ribs down, glutes tight</item>
+        <item>Press straight up until the arms are by the ears</item>
+        <item>Lower to the shoulders under control</item>
+    </string-array>
+    <string-array name="cues_dumbbell_row">
+        <item>One hand on a bench or a knee, back flat</item>
+        <item>Pull the dumbbell to your hip, elbow close</item>
+        <item>Lower it all the way without twisting</item>
+    </string-array>
+    <string-array name="cues_dumbbell_curl">
+        <item>Stand tall, dumbbells at your sides, palms forward</item>
+        <item>Curl them up with the elbows pinned to your ribs</item>
+        <item>Lower slowly to straight arms</item>
+    </string-array>
+    <string-array name="cues_dumbbell_lateral_raise">
+        <item>Dumbbells at your sides, a soft bend in the elbows</item>
+        <item>Raise them out to shoulder height, no higher</item>
+        <item>Lower slowly without swinging</item>
+    </string-array>
+    <string-array name="cues_dumbbell_snatch">
+        <item>Hinge with the dumbbell between your feet, back flat</item>
+        <item>Drive the hips and pull it up close to the body</item>
+        <item>Punch through to a straight arm overhead</item>
+    </string-array>
+    <string-array name="cues_dumbbell_farmers_carry">
+        <item>Deadlift a dumbbell in each hand and stand tall, shoulders down and back</item>
+        <item>Brace your ribs over your hips and walk with short, steady steps</item>
+        <item>Hinge to set them down before your grip gives way</item>
+    </string-array>
     <string-array name="cues_push_up">
         <item>Hands under the shoulders, body in one line</item>
         <item>Lower the chest to the floor, elbows at about 45 degrees</item>

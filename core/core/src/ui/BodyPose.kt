@@ -27,6 +27,24 @@ enum class RepRoot { Ankle, Toe, Hand, Hips }
 enum class RepHold { BothHands, NearHand, Pair, Bar, Free }
 
 /**
+ * What a held weight is, where the hands hold one ([RepHold.BothHands], [RepHold.NearHand], [RepHold.Pair]): a
+ * [Kettlebell], hanging from its handle, or a dumbbell, gripped at its middle so it sits in the fist. A dumbbell
+ * is seen along its length, across the forearm ([Dumbbell]: a row's, a carry's); end on, as the one head toward the
+ * viewer ([DumbbellEndOn]: a press's seen from the side, a raise's from the front); or stood on end
+ * ([DumbbellUpright]: a goblet squat's, cupped at the chest).
+ */
+enum class RepImplement {
+    Kettlebell,
+    Dumbbell,
+    DumbbellEndOn,
+    DumbbellUpright,
+    ;
+
+    /** Whether the weight sits in the fist, rather than hanging from it as a bell does. */
+    val inFist: Boolean get() = this != Kettlebell
+}
+
+/**
  * How long each part of the figure is, as a share of its standing height: the floor is 0 and the top of the head
  * 1. The lengths are fixed, so a pose can only turn the joints between them, never stretch a limb.
  */
@@ -232,7 +250,8 @@ data class BodyPose(
             farPalmOpen != palmOpen || farWristDeg != wristDeg || farLegsScale != legsScale
 
     /**
-     * Where the joints are for this stance under [root], [anchor], [facing], and [hold].
+     * Where the joints are for this stance under [root], [anchor], [facing], and [hold], the weight held an
+     * [implement].
      */
     fun joints(
         root: RepRoot = RepRoot.Ankle,
@@ -241,9 +260,10 @@ data class BodyPose(
         hold: RepHold = RepHold.NearHand,
         bellSwingOverride: Float = Float.NaN,
         farBellSwingOverride: Float = Float.NaN,
+        implement: RepImplement = RepImplement.Kettlebell,
     ): BodyJoints {
         val frame = BodyFrame()
-        frame.place(angles(), root, anchor, facing, hold, bellSwingOverride, farBellSwingOverride)
+        frame.place(angles(), root, anchor, facing, hold, bellSwingOverride, farBellSwingOverride, implement)
         return frame.joints()
     }
 

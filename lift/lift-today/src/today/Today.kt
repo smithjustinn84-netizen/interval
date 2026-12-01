@@ -458,19 +458,19 @@ private fun BlockRow(block: Block, state: TodayUiState, modifier: Modifier = Mod
         LiftIconTile(block.exercise, block.double)
         Column(Modifier.weight(1f)) {
             Text(liftName(block.exercise, block.double), style = IntervalTheme.type.label, color = palette.text)
-            // A bell's or a bar's load shows beside it, as planned or as last used.
+            // A bell's, a bar's or a dumbbell's load shows beside it, as planned or as last used.
             Text(
                 blockLine(block, withLoad = !block.exercise.hasSuggestedLoad),
                 style = IntervalTheme.type.meta,
                 color = palette.textDim,
             )
         }
-        // Only a bell or a bar has a weight to suggest ahead of the session.
+        // Only a bell, a bar or a dumbbell has a weight to suggest ahead of the session.
         if (block.exercise.hasSuggestedLoad) {
             val suggested = state.suggestedKg(block)
             Text(
-                if (block.double) {
-                    pairWeightValue(suggested)
+                if (block.exercise.doubled(block.double)) {
+                    pairWeightValue(suggested, equipment = block.exercise.equipment)
                 } else {
                     weightValue(suggested, block.exercise.equipment)
                 },
@@ -687,6 +687,6 @@ private fun TodayScreenTaxedPreview() {
     }
 }
 
-/** Whether Today suggests a weight for [this] ahead of the session: a bell lift's, or a barbell lift's. */
+/** Whether Today suggests a weight for [this] ahead of the session: a bell, a barbell or a dumbbell lift's. */
 private val Exercise.hasSuggestedLoad: Boolean
-    get() = equipment == Equipment.Kettlebell || equipment == Equipment.Barbell
+    get() = equipment == Equipment.Kettlebell || equipment == Equipment.Barbell || equipment == Equipment.Dumbbell

@@ -3,12 +3,16 @@
 package dev.justinsmith.lift.acceptance
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isOff
@@ -19,6 +23,7 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -45,7 +50,7 @@ class LiftAcceptanceDriver(ui: DesktopComposeUiTest, val app: LiftAppFixture) : 
 
     fun seeNoSessionsYet() {
         see("No sessions yet")
-        see("Bells, barbells, bodyweight, bands and the mat")
+        see("Bells, barbells, dumbbells, bodyweight, bands and the mat")
     }
 
     fun startSession() {
@@ -246,6 +251,12 @@ class LiftAcceptanceDriver(ui: DesktopComposeUiTest, val app: LiftAppFixture) : 
 
     /** Picks a chip on the sheet: a band, a bell, an added weight or a side. */
     fun choose(chip: String) = tap(chip)
+
+    /** Picks the bar that weighs [chip]: of the chips under Your bar, where a bell or a dumbbell may weigh the same. */
+    fun chooseBar(chip: String) = tap(
+        hasText(chip) and hasClickAction() and
+            hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup)),
+    )
 
     fun seeChosen(chip: String) =
         ui.onAllNodes(hasText(chip) and hasClickAction()).onLast().assertIsSelected()
@@ -647,7 +658,11 @@ class LiftAcceptanceDriver(ui: DesktopComposeUiTest, val app: LiftAppFixture) : 
 
     // Navigation
 
-    fun goBack() = tapDescribed("Back")
+    /** Back from a page, from its top: a long one scrolls its title bar away with it. */
+    fun goBack() {
+        runCatching { ui.onAllNodes(hasScrollToIndexAction()).onLast().performScrollToIndex(0) }
+        tapDescribed("Back")
+    }
 
     fun pressSystemBack() {
         app.back()

@@ -8,7 +8,7 @@
   <actions>
     <action>On the welcome, which a fresh install opens on, tap "Skip to Set up", then "Skip for now" on "Set up"</action>
     <action>Tap the "Train" tab, which opens on "Strength"</action>
-    <action>Verify that "No sessions yet" is shown and an "Exercises" card says "Bells, barbells, bodyweight, bands and the mat"</action>
+    <action>Verify that "No sessions yet" is shown and an "Exercises" card says "Bells, barbells, dumbbells, bodyweight, bands and the mat"</action>
     <action>Tap "Start session"</action>
     <action>Verify that the session screen is shown with "Time", "Moved" at "0 kg", "Next set" with a figure doing the two-hand swing over "Two-hand swing", "Add set or EMOM" in the title bar, and "Log set" at the bottom</action>
     <action>Tap "Add set or EMOM" in the title bar</action>

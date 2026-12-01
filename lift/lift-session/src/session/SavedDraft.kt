@@ -18,6 +18,7 @@ internal fun SavedStateHandle.keep(draft: SetDraft) {
     this[DOUBLE] = draft.double
     this[ADDED_KG] = draft.addedKg
     this[BAR_KG] = draft.barKg
+    this[DUMBBELL_KG] = draft.dumbbellKg
     this[SECONDS] = draft.seconds
     this[BAND] = draft.band.id
     this[WARM_UP] = draft.warmUp
@@ -29,18 +30,22 @@ internal fun SavedStateHandle.restoredDraft(made: List<CustomExercise>, bands: L
     val blank = SetDraft()
     return SetDraft(
         exercise = exercise,
-        bellKg = get<Double>(BELL_KG) ?: blank.bellKg,
+        bellKg = kg(BELL_KG, blank.bellKg),
         reps = get<Int>(REPS) ?: blank.reps,
         side = Side.entries.firstOrNull { it.name == get<String>(SIDE) } ?: blank.side,
         minutes = get<Int>(MINUTES) ?: blank.minutes,
         double = get<Boolean>(DOUBLE) ?: blank.double,
-        addedKg = get<Double>(ADDED_KG) ?: blank.addedKg,
-        barKg = get<Double>(BAR_KG) ?: blank.barKg,
+        addedKg = kg(ADDED_KG, blank.addedKg),
+        barKg = kg(BAR_KG, blank.barKg),
+        dumbbellKg = kg(DUMBBELL_KG, blank.dumbbellKg),
         seconds = get<Int>(SECONDS) ?: blank.seconds,
         band = get<String>(BAND)?.let { bandOf(it, bands) } ?: blank.band,
         warmUp = get<Boolean>(WARM_UP) ?: blank.warmUp,
     )
 }
+
+/** The weight kept under [key], or [fallback] with none: each kind of load keeps its own. */
+private fun SavedStateHandle.kg(key: String, fallback: Double): Double = get<Double>(key) ?: fallback
 
 /** Marks the session's page as opened, for [openedBefore] in the process after this one. */
 internal fun SavedStateHandle.markOpened() {
@@ -59,6 +64,7 @@ private const val MINUTES = "set_minutes"
 private const val DOUBLE = "set_double"
 private const val ADDED_KG = "set_added_kg"
 private const val BAR_KG = "set_bar_kg"
+private const val DUMBBELL_KG = "set_dumbbell_kg"
 private const val SECONDS = "set_seconds"
 private const val BAND = "set_band"
 private const val WARM_UP = "set_warm_up"

@@ -67,7 +67,7 @@ private fun DrawScope.drawBody(
     place: (Offset) -> Offset,
 ) {
     if (joints.front) {
-        drawFrontBody(rep.hold, joints, pen, bellColor, colors, place)
+        drawFrontBody(rep.hold, rep.implement, joints, pen, bellColor, colors, place)
     } else {
         drawSideBody(rep, joints, pen, bellColor, colors, place)
     }
@@ -215,18 +215,18 @@ private fun DrawScope.drawSideBody(
     val head = place(joints.headCenter)
     val bell = place(joints.kettlebellCenter)
 
-    drawSideFarLimbs(hold, joints, pen, hip, shoulder, bellColor, colors.far, place)
+    drawSideFarLimbs(rep, joints, pen, hip, shoulder, bellColor, colors.far, place)
 
     val bellHeld = hold != RepHold.Free && hold != RepHold.Bar
     val behindHead = bellHeld && bell.x < shoulder.x && bell.y < shoulder.y
     val swinging = hold == RepHold.BothHands || rep.bellLag > 0f || rep.showsTrail
     val betweenLegs = bell.y > hip.y && swinging
-    if (behindHead) drawNearArmAndBell(hold, joints, pen, bellColor, colors.body, place)
+    if (behindHead) drawNearArmAndBell(rep, joints, pen, bellColor, colors.body, place)
 
     pen.ink(colors.body)
     drawSideTrunk(pen, hip, shoulder, head, joints.spineBow)
 
-    if (betweenLegs) drawNearArmAndBell(hold, joints, pen, bellColor, colors.body, place)
+    if (betweenLegs) drawNearArmAndBell(rep, joints, pen, bellColor, colors.body, place)
 
     pen.ink(colors.body)
     drawContouredLeg(
@@ -239,7 +239,7 @@ private fun DrawScope.drawSideBody(
     )
     drawHipFlexionShade(pen, hip, knee, shoulder)
 
-    if (!behindHead && !betweenLegs) drawNearArmAndBell(hold, joints, pen, bellColor, colors.body, place)
+    if (!behindHead && !betweenLegs) drawNearArmAndBell(rep, joints, pen, bellColor, colors.body, place)
 }
 
 /** Subtle anatomical hip-crease occlusion shadow when the near thigh folds toward the trunk (squat/hinge/lunge). */
@@ -258,7 +258,7 @@ private fun DrawScope.drawHipFlexionShade(pen: BodyPen, hip: Offset, knee: Offse
 }
 
 private fun DrawScope.drawSideFarLimbs(
-    hold: RepHold,
+    rep: ExerciseRep,
     joints: BodyFrame,
     pen: BodyPen,
     hip: Offset,
@@ -267,6 +267,7 @@ private fun DrawScope.drawSideFarLimbs(
     farColor: Color,
     place: (Offset) -> Offset,
 ) {
+    val hold = rep.hold
     val legOffset = if (joints.showsFarSide) BodyProportions.FAR_LEG_OFFSET else FAR_STANCE_LEG_OFFSET
     val farShift = Offset(-legOffset * pen.scale, 0f)
     val farKnee = place(joints.farKnee) + farShift
@@ -312,11 +313,11 @@ private fun DrawScope.drawSideFarLimbs(
         val castAt = farShoulder + farArmDir * ((FAR_CAST_SHIFT * pen.scale) / farArmLen).coerceAtMost(MAX_CAST_SHARE)
         drawBodyOcclusion(pen, castAt, FAR_ARM_CAST_RADIUS * pen.scale, strength = FAR_CAST_STRENGTH)
     }
-    if (hold == RepHold.Pair) gapped(pen, bellColor) { drawSculptedKettlebell(pen, farHand, farBell) }
+    if (hold == RepHold.Pair) gapped(pen, bellColor) { drawHeldWeight(pen, rep.implement, farElbow, farHand, farBell) }
 }
 
 private fun DrawScope.drawNearArmAndBell(
-    hold: RepHold,
+    rep: ExerciseRep,
     joints: BodyFrame,
     pen: BodyPen,
     bellColor: Color,
@@ -327,9 +328,12 @@ private fun DrawScope.drawNearArmAndBell(
     val wrist = place(joints.wrist)
     val hand = place(joints.kettlebellAnchor)
     val bell = place(joints.kettlebellCenter)
+    val hold = rep.hold
+    val implement = rep.implement
     val held = hold == RepHold.BothHands || hold == RepHold.NearHand || hold == RepHold.Pair
-    val resting = held && hold != RepHold.BothHands && bellRestsOnForearm(elbow, hand, bell)
-    if (held && !resting) gapped(pen, bellColor) { drawSculptedKettlebell(pen, hand, bell) }
+    // Over the arm: a bell lying back on the forearm, and a dumbbell end on, its near head this side of the fist.
+    val resting = held && weightOverArm(implement, hold == RepHold.BothHands, elbow, hand, bell)
+    if (held && !resting) gapped(pen, bellColor) { drawHeldWeight(pen, implement, elbow, hand, bell) }
     gapped(pen, bodyColor) {
         drawContouredArm(
             pen,
@@ -343,7 +347,7 @@ private fun DrawScope.drawNearArmAndBell(
     }
     if (resting) {
         drawBodyOcclusion(pen, bell, BELL_CAST_RADIUS * pen.scale, strength = BELL_CAST_STRENGTH)
-        gapped(pen, bellColor) { drawSculptedKettlebell(pen, hand, bell) }
+        gapped(pen, bellColor) { drawHeldWeight(pen, implement, elbow, hand, bell) }
     }
 }
 

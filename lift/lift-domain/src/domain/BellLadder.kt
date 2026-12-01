@@ -72,7 +72,7 @@ enum class StepKind {
     /** A harder lift, or two bells, at the same bell. */
     Variation,
 
-    /** The next bell, back where the block started. */
+    /** The next bell, or the next dumbbell, back where the block started. */
     Bell,
 
     /** More weight of another kind: the bar, weight added, a band. */
@@ -89,8 +89,8 @@ private fun jumpTo(from: Double, next: Double?): Jump = when {
     else -> Jump.Big
 }
 
-/** [block], a bell lift done at [at], a rung up, as [rungOf] lays the rungs out. */
-internal fun bellRung(block: Block, at: Load.Bell, bells: List<Double>, pairs: Set<Double>, rest: Int): Rung {
+/** [block], a bell or dumbbell lift done at [at], a rung up among [bells], its sizes: [rungOf]'s rungs. */
+internal fun bellRung(block: Block, at: Load.Sized, bells: List<Double>, pairs: Set<Double>, rest: Int): Rung {
     val start = block.startingShape()
     val next = bellsFor(start, bells, pairs).filter { it > at.kg }.minOrNull()
     val jump = jumpTo(at.kg, next)
@@ -98,13 +98,13 @@ internal fun bellRung(block: Block, at: Load.Bell, bells: List<Double>, pairs: S
     val atThisBell = when (jump) {
         Jump.Small -> null
         Jump.Medium -> denserOrMore(block, rest)
-        Jump.Big, Jump.None -> denserOrMore(block, rest) ?: variation(block, at, pairs)
+        Jump.Big, Jump.None -> denserOrMore(block, rest) ?: (at as? Load.Bell)?.let { variation(block, it, pairs) }
     }
     val climb = reps ?: atThisBell
     return when {
         climb != null -> Rung.Step(climb)
 
-        next != null -> Rung.Step(start.withLoad(Load.Bell(next, start.double)))
+        next != null -> Rung.Step(start.withLoad(at.sized(next)))
 
         block.kind == BlockKind.Sets && block.ranged == null && block.addsARep -> Rung.Step(
             block.copy(
@@ -131,13 +131,13 @@ private val Block.addsARep: Boolean
  * next bell, back at the seconds it started at, so the grip is loaded more rather than hung on for longer. Topped
  * out at a minute with no bell heavier.
  */
-internal fun bellHoldRung(block: Block, at: Load.Bell, bells: List<Double>, pairs: Set<Double>, step: Int): Rung {
+internal fun bellHoldRung(block: Block, at: Load.Sized, bells: List<Double>, pairs: Set<Double>, step: Int): Rung {
     if (block.reps + step <= CARRY_MAX_SECONDS) {
         return Rung.Step(block.copy(reps = block.reps + step, origin = block.origin ?: block))
     }
     val start = block.startingShape()
     val next = bellsFor(start, bells, pairs).filter { it > at.kg }.minOrNull() ?: return Rung.ToppedOut
-    return Rung.Step(start.withLoad(Load.Bell(next, start.double)))
+    return Rung.Step(start.withLoad(at.sized(next)))
 }
 
 /**
@@ -230,7 +230,7 @@ private fun bellsFor(block: Block, bells: List<Double>, pairs: Set<Double>): Lis
 /** What kind of step [from] to [to] is, as [rungOf] takes them: for a summary to say why. */
 fun stepKind(from: Block, to: Block): StepKind = when {
     to.exercise != from.exercise || to.double != from.double -> if (to.onDetour) StepKind.Variation else StepKind.Bell
-    to.load != from.load -> if (to.load is Load.Bell) StepKind.Bell else StepKind.Load
+    to.load != from.load -> if (to.load is Load.Sized) StepKind.Bell else StepKind.Load
     (to.rest ?: Int.MAX_VALUE) < (from.rest ?: Int.MAX_VALUE) -> StepKind.Denser
     to.rounds > from.rounds || to.rungs.size > from.rungs.size -> StepKind.Volume
     to.kind == BlockKind.Emom && to.ranged == null && to.origin != null -> StepKind.Volume

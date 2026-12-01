@@ -22,6 +22,7 @@ class InMemoryGearStore(private val usedBands: Set<String> = emptySet()) : GearS
     override val bells = MutableStateFlow(emptyList<Double>())
     override val pairs = MutableStateFlow(emptySet<Double>())
     override val bar = MutableStateFlow<Double?>(null)
+    override val dumbbells = MutableStateFlow(emptyList<Double>())
     private val changed = MutableStateFlow(emptyList<Band>())
     private val all = MutableStateFlow(bands(emptyList()))
     override val bands: StateFlow<List<Band>> get() = all
@@ -37,6 +38,10 @@ class InMemoryGearStore(private val usedBands: Set<String> = emptySet()) : GearS
 
     override fun setBar(kg: Double?) {
         bar.value = kg
+    }
+
+    override fun setDumbbell(kg: Double, owned: Boolean) {
+        dumbbells.update { (if (owned) it + kg else it - kg).distinct().sorted() }
     }
 
     override fun saveBand(band: Band) = saveBands(listOf(band.copy(name = band.name.trim())))

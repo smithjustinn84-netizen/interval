@@ -88,7 +88,15 @@ class TodayPlanEditor(
             val (plan, _) = today(session) ?: return@changeSessionPlan null
             val next = next(session, before, draft) ?: return@changeSessionPlan null
             val bells = gearStore.bells.value.ifEmpty { standardBells }
-            next.load.stepped(step, bells, gearStore.bar.value, offeredBands(gearStore.bands.value), unit)
+            next.load
+                .stepped(
+                    step,
+                    bells,
+                    gearStore.bar.value,
+                    offeredBands(gearStore.bands.value),
+                    unit,
+                    gearStore.dumbbells.value,
+                )
                 ?.let { load -> plan.change(next.block) { it.withLoad(load) } }
         }
     }
@@ -100,7 +108,8 @@ class TodayPlanEditor(
     fun next(session: LiftSession?, before: List<SetLog>, draft: SetDraft): UpNext? {
         val day = session?.let(::dayOf) ?: return null
         val bands = offeredBands(gearStore.bands.value)
-        return upNext(day, session.sets, before, gearStore.bar.value, bands, draft, gearStore.bells.value)
+        val bells = gearStore.bells.value
+        return upNext(day, session.sets, before, gearStore.bar.value, bands, draft, bells, gearStore.dumbbells.value)
     }
 
     /**
@@ -145,12 +154,13 @@ internal fun upNext(
     bands: List<Band>,
     draft: SetDraft,
     owned: List<Double>,
+    dumbbells: List<Double> = emptyList(),
 ): UpNext? {
     val next = day.nextSet(logged) ?: return null
     val history = before + logged
     return UpNext(
         set = next.set,
-        load = plannedLoad(next.set, history, bar, bands, draft.bellKg, draft.band, owned),
+        load = plannedLoad(next.set, history, bar, bands, draft.bellKg, draft.band, owned, dumbbells),
         number = next.number,
         total = next.total,
         emomMinutes = next.emomMinutes,

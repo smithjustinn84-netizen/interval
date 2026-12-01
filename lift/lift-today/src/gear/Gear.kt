@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.core.resources.ic_equip_bands
+import dev.justinsmith.core.resources.ic_equip_dumbbell
 import dev.justinsmith.core.resources.ic_equip_kettlebell
 import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.BackAction
@@ -28,6 +29,7 @@ import dev.justinsmith.interval.ui.IntervalSheet
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.LinkRow
 import dev.justinsmith.interval.ui.ListCard
+import dev.justinsmith.interval.ui.LocalWeightUnit
 import dev.justinsmith.interval.ui.NameField
 import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.RowDivider
@@ -42,6 +44,7 @@ import dev.justinsmith.lift.domain.MAX_BAND_NAME
 import dev.justinsmith.lift.domain.SetLog
 import dev.justinsmith.lift.domain.bands
 import dev.justinsmith.lift.domain.bars
+import dev.justinsmith.lift.domain.dumbbellSizes
 import dev.justinsmith.lift.domain.offeredBands
 import dev.justinsmith.lift.domain.personalRecords
 import dev.justinsmith.lift.domain.standardBells
@@ -70,6 +73,8 @@ import dev.justinsmith.lift.today.resources.bells_owned_hint
 import dev.justinsmith.lift.today.resources.bells_records
 import dev.justinsmith.lift.today.resources.bells_records_empty
 import dev.justinsmith.lift.today.resources.bells_title
+import dev.justinsmith.lift.today.resources.dumbbells_owned
+import dev.justinsmith.lift.today.resources.dumbbells_owned_hint
 import dev.justinsmith.lift.ui.Choice
 import dev.justinsmith.lift.ui.ChoiceRow
 import dev.justinsmith.lift.ui.KettlebellRack
@@ -96,14 +101,21 @@ fun GearRoute(onBack: () -> Unit) {
     val actions = remember(viewModel) {
         BandActions(viewModel::saveBand, viewModel::move, viewModel::remove, viewModel::restore)
     }
-    GearScreen(state, onToggle = viewModel::toggle, onBack = onBack, bandActions = actions, onBar = viewModel::setBar)
+    GearScreen(
+        state,
+        onToggle = viewModel::toggle,
+        onBack = onBack,
+        bandActions = actions,
+        onBar = viewModel::setBar,
+        onDumbbell = viewModel::toggleDumbbell,
+    )
 }
 
 /**
- * What the user has, opened from Lift: every standard bell size, the owned ones selected; their bar; their bands,
- * lightest first, each opening to rename, recolour, move or archive, and a new one to add; then the records.
- * Each sits in a card under its label, as a column's cell: on a wider window the bar sits beside the bells, and
- * the bands and the records fill whichever column is shorter.
+ * What the user has, opened from Lift: every standard bell size, the owned ones selected; their bar; the sizes
+ * dumbbells come in, the owned ones selected; their bands, lightest first, each opening to rename, recolour, move
+ * or archive, and a new one to add; then the records. Each sits in a card under its label, as a column's cell: on a
+ * wider window the bar sits beside the bells, and the rest fill whichever column is shorter.
  */
 @Composable
 fun GearScreen(
@@ -113,6 +125,7 @@ fun GearScreen(
     modifier: Modifier = Modifier,
     bandActions: BandActions = BandActions(),
     onBar: (Double?) -> Unit = {},
+    onDumbbell: (Double) -> Unit = {},
 ) {
     val palette = IntervalTheme.palette
     val card = Modifier.padding(horizontal = Spacing.space16)
@@ -124,6 +137,9 @@ fun GearScreen(
         }
         item(key = "bar") {
             BarSection(state.bar, onBar, card)
+        }
+        item(key = "dumbbells") {
+            DumbbellsSection(state.dumbbells, onDumbbell, card)
         }
         item(key = "bands") {
             BandsSection(state.bands, onOpen = { editing = it.id }, onAdd = { editing = NEW_BAND }, modifier = card)
@@ -201,6 +217,49 @@ private fun BellsSection(owned: Set<Double>, onToggle: (Double) -> Unit, modifie
         }
         Text(
             stringResource(Res.string.bells_owned_hint),
+            style = IntervalTheme.type.meta,
+            color = IntervalTheme.palette.textDim,
+            modifier = Modifier.padding(top = Spacing.space8),
+        )
+    }
+}
+
+/**
+ * The sizes dumbbells come in for the unit the user counts in, in even rows of [BELL_COLUMNS], the owned ones
+ * selected; one owned under the other unit stays among them, so it can be let go.
+ */
+@Composable
+private fun DumbbellsSection(owned: Set<Double>, onToggle: (Double) -> Unit, modifier: Modifier = Modifier) {
+    val unit = LocalWeightUnit.current
+    val sizes = remember(unit, owned) { (dumbbellSizes(unit) + owned).distinct().sorted() }
+    Column(modifier) {
+        GroupLabel(stringResource(Res.string.dumbbells_owned), icon = CoreRes.drawable.ic_equip_dumbbell)
+        ListCard {
+            Column(
+                Modifier.padding(Spacing.space16),
+                verticalArrangement = Arrangement.spacedBy(Spacing.space8),
+            ) {
+                sizes.chunked(BELL_COLUMNS).forEach { row ->
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+                    ) {
+                        row.forEach { kg ->
+                            Choice(
+                                weightValue(kg, Equipment.Dumbbell),
+                                kg in owned,
+                                onClick = { onToggle(kg) },
+                                modifier = Modifier.weight(1f),
+                                role = Role.Checkbox,
+                            )
+                        }
+                        repeat(BELL_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+        }
+        Text(
+            stringResource(Res.string.dumbbells_owned_hint),
             style = IntervalTheme.type.meta,
             color = IntervalTheme.palette.textDim,
             modifier = Modifier.padding(top = Spacing.space8),
@@ -377,6 +436,7 @@ private const val NEW_BAND = ""
 
 /** Bell sizes on a row, so every pill in the card shares the width evenly. */
 private const val BELL_COLUMNS = 4
+private const val PREVIEW_DUMBBELL = 10.0
 
 @PreviewFormFactors
 @Composable
@@ -388,7 +448,12 @@ private fun GearScreenPreview() {
     )
     IntervalTheme {
         GearScreen(
-            GearUiState(owned = sets.map { it.load.kg }.toSet(), bar = 20.0, records = personalRecords(sets)),
+            GearUiState(
+                owned = sets.map { it.load.kg }.toSet(),
+                bar = 20.0,
+                records = personalRecords(sets),
+                dumbbells = setOf(PREVIEW_DUMBBELL, PREVIEW_DUMBBELL + PREVIEW_DUMBBELL),
+            ),
             onToggle = {},
             onBack = {},
         )

@@ -65,15 +65,17 @@ fun barWeight(kg: Double, unit: WeightUnit): Double = when (unit) {
 fun displayWeight(kg: Double, equipment: Equipment, unit: WeightUnit): Double = when (equipment) {
     Equipment.Kettlebell, Equipment.Bodyweight -> bellWeight(kg, unit)
     Equipment.Barbell -> barWeight(kg, unit)
+    Equipment.Dumbbell -> dumbbellWeight(kg, unit)
     Equipment.Band, Equipment.Mat -> 0.0
 }
 
-/** The weight one rep of this load moves, in [unit]: both bells of a pair, or 0 for bands and the mat. */
+/** The weight one rep of this load moves, in [unit]: both bells or dumbbells of a pair; 0 for bands and the mat. */
 fun Load.movedWeight(unit: WeightUnit): Double = when (unit) {
     WeightUnit.Kg -> movedKg
 
     WeightUnit.Lb -> when (this) {
         is Load.Bell -> bellWeight(kg, WeightUnit.Lb) * (if (double) 2 else 1)
+        is Load.Dumbbell -> dumbbellWeight(kg, WeightUnit.Lb) * (if (double) 2 else 1)
         is Load.Bar -> barWeight(kg, WeightUnit.Lb)
         is Load.Bodyweight -> bellWeight(kg, WeightUnit.Lb)
         is Load.Banded, Load.Mat -> 0.0

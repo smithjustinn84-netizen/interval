@@ -3,7 +3,7 @@ package dev.justinsmith.lift.domain
 import dev.justinsmith.interval.timer.WeightUnit
 
 /**
- * What a set is done with, and how heavy: a bell or a pair of them, a bar as loaded, weight added to
+ * What a set is done with, and how heavy: a bell or a pair of them, a dumbbell or two, a bar as loaded, weight added to
  * bodyweight, a band, or the mat, which takes nothing. A new kind of equipment is a case here; every `when`
  * over it then says where it needs rules or words of its own.
  */
@@ -17,10 +17,31 @@ sealed interface Load {
     /** The weight one rep moves: both bells of a pair; a band and the mat move none that can be weighed. */
     val movedKg: Double get() = kg
 
-    /** A bell of [kg], or a pair of them when [double]. */
-    data class Bell(override val kg: Double, val double: Boolean = false) : Load {
-        override val equipment: Equipment get() = Equipment.Kettlebell
+    /**
+     * A load that comes in fixed sizes, held one or two at a time: a bell or a dumbbell. Its [kg] is one of them;
+     * with two ([double]) a rep moves both.
+     */
+    sealed interface Sized : Load {
+        val double: Boolean
+
+        /** This load at another size, as many held. */
+        fun sized(kg: Double): Sized
+
         override val movedKg: Double get() = if (double) kg * 2 else kg
+    }
+
+    /** A bell of [kg], or a pair of them when [double]. */
+    data class Bell(override val kg: Double, override val double: Boolean = false) : Sized {
+        override val equipment: Equipment get() = Equipment.Kettlebell
+
+        override fun sized(kg: Double): Bell = copy(kg = kg)
+    }
+
+    /** A dumbbell of [kg], or one in each hand when [double]: [kg] is one dumbbell's weight either way. */
+    data class Dumbbell(override val kg: Double, override val double: Boolean = false) : Sized {
+        override val equipment: Equipment get() = Equipment.Dumbbell
+
+        override fun sized(kg: Double): Dumbbell = copy(kg = kg)
     }
 
     /** A bar loaded to [kg] in all. */
@@ -47,13 +68,15 @@ sealed interface Load {
 
     companion object {
         /**
-         * The load done with [equipment] at [kg] (a bell's, the bar's total, the weight added), with two bells
-         * when [double], or with [band]: what a set's stored parts make. The one place equipment becomes a load.
+         * The load done with [equipment] at [kg] (a bell's or a dumbbell's, the bar's total, the weight added), with
+         * two of them when [double], or with [band]: what a set's stored parts make. The one place equipment
+         * becomes a load.
          */
         fun of(equipment: Equipment, kg: Double, double: Boolean = false, band: Band? = null): Load =
             when (equipment) {
                 Equipment.Kettlebell -> Bell(kg, double)
                 Equipment.Barbell -> Bar(kg)
+                Equipment.Dumbbell -> Dumbbell(kg, double)
                 Equipment.Bodyweight -> Bodyweight(kg)
                 Equipment.Band -> Banded(band)
                 Equipment.Mat -> Mat
@@ -66,8 +89,11 @@ sealed interface Load {
          */
         fun named(equipment: Equipment, kg: Double?, double: Boolean = false, band: Band? = null): Load? =
             when (equipment) {
-                Equipment.Kettlebell, Equipment.Barbell, Equipment.Bodyweight -> kg?.let { of(equipment, it, double) }
+                Equipment.Kettlebell, Equipment.Barbell, Equipment.Dumbbell, Equipment.Bodyweight ->
+                    kg?.let { of(equipment, it, double) }
+
                 Equipment.Band -> band?.let(::Banded)
+
                 Equipment.Mat -> null
             }
     }
@@ -79,23 +105,24 @@ sealed interface Load {
  */
 fun Exercise.taking(load: Load): Load = Load.of(equipment, load.kg, doubled(load.double), load.band)
 
-/** Whether it is done with two bells. */
-val Load.double: Boolean get() = this is Load.Bell && double
+/** Whether it is done with two bells, or two dumbbells. */
+val Load.double: Boolean get() = this is Load.Sized && double
 
 /** The band it is done with, if a band it is. */
 val Load.band: Band? get() = (this as? Load.Banded)?.band
 
 /** Its weight where it is weighed, as a plan stores it: none for a band or the mat. */
 val Load.weighedKg: Double? get() = when (this) {
-    is Load.Bell, is Load.Bar, is Load.Bodyweight -> kg
+    is Load.Bell, is Load.Dumbbell, is Load.Bar, is Load.Bodyweight -> kg
     is Load.Banded, Load.Mat -> null
 }
 
 /**
  * This load one [step] (−1 lighter, +1 heavier) among what the user can load: the next of their [bells], the
  * bar a step in [unit] ([BAR_KG_STEP] or [BAR_LB_STEP]) either way but never below the empty [bar], weight added to
- * bodyweight (none, then a bell's weight), or the next of the [offered] bands. A weight between two bells goes to
- * the next one that way. Null at either end, and for the mat.
+ * bodyweight (none, then a bell's weight), the next of their [dumbbells] (with none said, of the sizes dumbbells
+ * come in, [dumbbellSizes]), or the next of the [offered] bands. A weight between two sizes goes to the next one
+ * that way. Null at either end, and for the mat.
  */
 fun Load.stepped(
     step: Int,
@@ -103,8 +130,10 @@ fun Load.stepped(
     bar: Double?,
     offered: List<Band>,
     unit: WeightUnit = WeightUnit.Kg,
+    dumbbells: List<Double> = emptyList(),
 ): Load? = when (this) {
     is Load.Bell -> nextOf(bells, kg, step)?.let { copy(kg = it) }
+    is Load.Dumbbell -> nextOf(dumbbells.ifEmpty { dumbbellSizes(unit) }, kg, step)?.let { copy(kg = it) }
     is Load.Bodyweight -> nextOf(listOf(0.0) + bells, kg, step)?.let { copy(kg = it) }
     is Load.Bar -> stepBarKg(kg, step, bar, unit)?.let(Load::Bar)
     is Load.Banded -> steppedBand(band, step, offered)?.let(Load::Banded)

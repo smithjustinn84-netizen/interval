@@ -128,9 +128,12 @@ interface ExerciseStore {
     fun setArchived(uid: String, archived: Boolean)
 }
 
-/** The bells the user owns, their bar and their bands. */
+/** The bells the user owns, their bar, their dumbbells and their bands. */
 interface GearStore {
     val bells: StateFlow<List<Double>>
+
+    /** The dumbbell sizes the user owns, by one dumbbell's weight, lightest first: each a pair. */
+    val dumbbells: StateFlow<List<Double>>
 
     /** The bells, of [bells], the user owns two of. */
     val pairs: StateFlow<Set<Double>>
@@ -143,6 +146,9 @@ interface GearStore {
     fun setPair(kg: Double, pair: Boolean)
 
     fun setBar(kg: Double?)
+
+    /** Whether the user owns the dumbbells of [kg] each. */
+    fun setDumbbell(kg: Double, owned: Boolean)
 
     fun saveBand(band: Band)
 

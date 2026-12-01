@@ -62,9 +62,13 @@ internal enum class ProgramArt {
 internal fun ProgramDay?.heroArt(): ProgramArt {
     val equipment = this?.blocks?.map { it.exercise.equipment }.orEmpty()
     return when {
-        Equipment.Barbell in equipment -> ProgramArt.Barbell
+        // Dumbbells have no plate of their own yet: the bar's iron stands in.
+        Equipment.Barbell in equipment || Equipment.Dumbbell in equipment -> ProgramArt.Barbell
+
         Equipment.Kettlebell in equipment -> ProgramArt.Kettlebell
+
         equipment.isNotEmpty() -> ProgramArt.Bodyweight
+
         else -> ProgramArt.Kettlebell
     }
 }

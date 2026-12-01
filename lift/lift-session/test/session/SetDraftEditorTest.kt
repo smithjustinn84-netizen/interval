@@ -58,6 +58,41 @@ class SetDraftEditorTest {
     }
 
     @Test
+    fun `a dumbbell lift keeps a dumbbell of its own and starts at the size the lift does`() {
+        context = context.copy(dumbbells = listOf(4.0, 8.0, 12.0))
+        editor.update { it.copy(exercise = BuiltInExercise.DumbbellBenchPress, bellKg = 24.0) }
+        // The bench press is only ever done with two; the bell in hand before it stays where it was.
+        assertEquals(Load.Dumbbell(8.0, double = true), draft.load)
+        assertEquals(24.0, draft.bellKg)
+
+        editor.stepLoad(1)
+        assertEquals(Load.Dumbbell(12.0, double = true), draft.load)
+        editor.stepLoad(1)
+        assertEquals(12.0, draft.dumbbellKg)
+
+        // A curl is no press: it starts at the lightest end, and at what it was last done with once it has been.
+        editor.update { it.copy(exercise = BuiltInExercise.DumbbellCurl) }
+        assertEquals(4.0, draft.dumbbellKg)
+        val curled = SetLog.of(9, BuiltInExercise.DumbbellCurl, 8.0, 10, null, 9, double = true)
+        context = context.copy(history = listOf(curled))
+        editor.update { it.copy(exercise = BuiltInExercise.DumbbellRow) }
+        editor.update { it.copy(exercise = BuiltInExercise.DumbbellCurl) }
+        assertEquals(8.0, draft.dumbbellKg)
+    }
+
+    @Test
+    fun `with no dumbbells said the load steps through every size they come in`() {
+        editor.update { it.copy(exercise = BuiltInExercise.DumbbellRow) }
+        assertEquals(Load.Dumbbell(10.0), draft.load)
+        editor.stepLoad(1)
+        assertEquals(12.5, draft.dumbbellKg)
+        editor.stepLoad(-1)
+        editor.stepLoad(-1)
+        assertEquals(9.0, draft.dumbbellKg)
+        assertEquals(10.0, draft.withKg(10.0).dumbbellKg)
+    }
+
+    @Test
     fun `the load steps through the bells offered and stops at either end`() {
         editor.start(owned = emptyList(), restored = null, last = null)
         editor.stepLoad(1)

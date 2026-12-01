@@ -25,6 +25,7 @@ data class DraftContext(
     val logged: List<SetLog>,
     val made: List<CustomExercise>,
     val unit: WeightUnit = WeightUnit.Kg,
+    val dumbbells: List<Double> = emptyList(),
 )
 
 /**
@@ -68,7 +69,7 @@ class SetDraftEditor(private val context: () -> DraftContext) {
             // A lift picked starts from what it was last done with: a snatch is no deadlift, a press no swing.
             val suggested =
                 if (changed.exercise != before.exercise) {
-                    changed.suggested(context.history, context.bar, context.bands)
+                    changed.suggested(context.history, context.bar, context.bands, context.dumbbells)
                 } else {
                     changed
                 }
@@ -83,7 +84,8 @@ class SetDraftEditor(private val context: () -> DraftContext) {
     fun stepLoad(step: Int) {
         val context = context()
         update { d ->
-            d.load.stepped(step, context.bells, context.bar, context.bands, context.unit)?.let(d::keeping)
+            d.load.stepped(step, context.bells, context.bar, context.bands, context.unit, context.dumbbells)
+                ?.let(d::keeping)
                 ?: d
         }
     }

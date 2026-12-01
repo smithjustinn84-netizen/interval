@@ -1,7 +1,7 @@
 # Strength
 
-Train's **Strength** pillar is Lift: kettlebell, barbell, bodyweight, band and mat training by program or on
-your own.
+Train's **Strength** pillar is Lift: kettlebell, barbell, dumbbell, bodyweight, band and mat training by program
+or on your own.
 
 <div class="shots" markdown>
 <figure markdown>![Strength pillar](../screenshots/03_train_strength.png)<figcaption>The Strength pillar</figcaption></figure>
@@ -27,21 +27,28 @@ your own.
 
 ## Programs
 
-27 built-in programs in six families: Beginner, Classic, Dan John (*Armor Building Formula*, *Easy Strength*,
-*One-stop shop*), Grappling, Mixed and Barbell. Each day says about how long it takes (*about 20 min*), from its
-sets, each lift's pace and your rest between sets.
+30 built-in programs in seven families: Beginner, Classic, Dan John (*Armor Building Formula*, *Easy Strength*,
+*One-stop shop*), Grappling, Mixed, Barbell and Dumbbell. Each day says about how long it takes (*about 20 min*),
+from its sets, each lift's pace and your rest between sets.
+
+The barbell's programs show once you have said which bar you have, and the dumbbells' once you own a size; until
+then each family is a row that shows them. With dumbbells there are two: **Dumbbell full body**, three days a week
+with nothing needed but the dumbbells, and **Dumbbell upper and lower**, four days a week with a bench. With both a
+bar and dumbbells, **Barbell and dumbbells** leads each of its three days under the bar and does the rest (rows,
+split squats, curls, raises and a carry) with dumbbells.
 
 - **Make it yours** copies a built-in into your own (*(yours)*) to change rep ranges, holds, bands, a pair of
   bells or the schedule, keeping your day and progression.
 - **Progression** builds reps within a range, then works denser, then a harder lift at the same bell, and only
-  then steps to the next bell or band. Two bells step up only to a weight you own two of.
+  then steps to the next bell or band. Two bells step up only to a weight you own two of. A dumbbell lift climbs
+  the same way among the sizes you own, with no harder lift to turn to.
 - A **Very hard** or **All out** on a session holds the next step up back until you approve it.
 - A free session can take a day of any program: **Do a program day**, under its Next set card.
 
 ## A session
 
-Log each set's load (a visual kettlebell rack for one bell or two, a barbell plate loader, bodyweight plus a load,
-or a band) and reps; the rest timer starts on its own. With a heart-rate strap paired, a live heart-rate
+Log each set's load (a visual kettlebell rack for one bell or two, a barbell plate loader, a dumbbell or one in
+each hand, bodyweight plus a load, or a band) and reps; the rest timer starts on its own. With a heart-rate strap paired, a live heart-rate
 card sits under the session's numbers and rests read whether your heart is *high*, *easing* or *ready*. A block
 can be:
 
@@ -64,16 +71,19 @@ as you go (heaviest, most reps, longest carry), and the next lift's figure raise
 
 ## The exercise library
 
-134 lifts across kettlebell (with 18, 22, 26 and 30 kg competition bells, half snatches, push presses, and
-farmer's, suitcase, rack and bottoms-up carries), barbell, bodyweight, band and mat Pilates. Every one is shown by
-a full-body animated figure doing a rep (with **Step**, **Slow** and **Pause**, its cues lit in turn) and a
+146 lifts across kettlebell (with 18, 22, 26 and 30 kg competition bells, half snatches, push presses, and
+farmer's, suitcase, rack and bottoms-up carries), barbell, dumbbell (the goblet squat, split squat, step-up,
+Romanian deadlift, bench press, floor press, overhead press, row, curl, lateral raise, snatch and farmer's carry),
+bodyweight, band and mat Pilates. A dumbbell set says one dumbbell's weight, and *2 ×* it when one is in each
+hand. Every lift is shown by a full-body animated figure doing a rep (with **Step**, **Slow** and **Pause**, its cues lit in turn) and a
 front-and-back muscle body map. Each exercise's page draws your best set each session (weight × reps) over your
 latest 24, a dashed rule at each move to another bell, with lifetime totals and best pace. Add your own exercises
 too, and pick any built-in figure to show them by.
 
 ## Gear, challenges and tests
 
-- **Gear**: the bells you own (and pairs), a bar and plates, bands, and your records.
+- **Gear**: the bells you own (and pairs), a bar and plates, the dumbbell sizes you own (each a pair; for an
+  adjustable set, every size it goes to), bands, and your records.
 - **Challenges** under the program: 10,000 swings, the snatch test, the Armor Building Complex's best twenty
   minutes, a get-up at your body weight.
 - **Tests** are attempts done on purpose (the snatch test, the complex, the press, push-ups, pull-ups, the

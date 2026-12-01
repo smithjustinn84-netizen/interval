@@ -15,6 +15,7 @@ import dev.justinsmith.interval.ui.performClick
 import dev.justinsmith.interval.ui.scrollToText
 import dev.justinsmith.interval.ui.waitForText
 import dev.justinsmith.lift.data.BarEntity
+import dev.justinsmith.lift.data.DumbbellEntity
 import dev.justinsmith.lift.data.FollowingEntity
 import dev.justinsmith.lift.data.SessionEntity
 import dev.justinsmith.lift.domain.ProgramId
@@ -197,6 +198,30 @@ class ProgramsPageTest {
         scrollToText("Barbell 5×5")
         onNodeWithText("For plain strength under a bar").assertExists()
         onNodeWithText("Show barbell programs").assertDoesNotExist()
+    }
+
+    @Test
+    fun `with no dumbbells their programs are folded until asked for`() = liftAppTest {
+        onNodeWithText("Follow a program").performClick()
+        scrollToText("Show dumbbell programs")
+        onNodeWithText("Dumbbell full body").assertDoesNotExist()
+        onNodeWithText("Show dumbbell programs").performClick()
+        scrollToText("Dumbbell full body")
+        onNodeWithText("For training everything with dumbbells and nothing else").assertExists()
+        onNodeWithText("Show dumbbell programs").assertDoesNotExist()
+    }
+
+    @Test
+    fun `with a bar and dumbbells owned the program that uses both is among the barbell's`() = liftAppTest(
+        FakeLiftStorage().apply {
+            bells.bar.value = BarEntity(kg = 20.0)
+            bells.dumbbells.value = listOf(DumbbellEntity(10.0))
+        },
+    ) {
+        onNodeWithText("Follow a program").performClick()
+        scrollToText("Barbell and dumbbells")
+        scrollToText("Dumbbell upper and lower")
+        onNodeWithText("Show dumbbell programs").assertDoesNotExist()
     }
 
     @Test

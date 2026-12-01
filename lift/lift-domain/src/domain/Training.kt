@@ -61,7 +61,7 @@ private const val CUSTOM_EXERCISE_PREFIX = "custom:"
 
 /**
  * An exercise the user added, by its [uid], named as they wrote it, with [cues] to remember mid-set. An
- * [archived] one is out of the picker but keeps its sets. A kettlebell one can be done with two bells. It is
+ * [archived] one is out of the picker but keeps its sets. A kettlebell or dumbbell one can be done with two. It is
  * shown by the [figure] of a built-in done with the same equipment that moves as it does, or by none.
  */
 data class CustomExercise(
@@ -77,7 +77,7 @@ data class CustomExercise(
 ) : Exercise {
     override val key: String get() = CUSTOM_EXERCISE_PREFIX + uid
 
-    override val doubles: Doubles get() = if (equipment == Equipment.Kettlebell) Doubles.Optional else Doubles.Never
+    override val doubles: Doubles get() = if (equipment.sized) Doubles.Optional else Doubles.Never
 }
 
 /**
@@ -114,7 +114,8 @@ data class ExerciseDraft(
 
 /**
  * The exercises that ship with the app, stored by name: a name, once shipped, never changes. Screens name
- * them from the app's strings. Only a kettlebell lift can be done with two bells.
+ * them from the app's strings. Only a kettlebell lift can be done with two bells, and a dumbbell lift with two
+ * dumbbells: each dumbbell lift says whether it is.
  */
 enum class BuiltInExercise(
     override val equipment: Equipment,
@@ -216,6 +217,39 @@ enum class BuiltInExercise(
     BarbellOverheadPress(Equipment.Barbell, perSide = false, Focus.UpperBody),
     BarbellRow(Equipment.Barbell, perSide = false, Focus.UpperBody),
 
+    // Dumbbells: the essentials, each saying whether it takes one dumbbell or two. Prefixed, so a key never
+    // clashes with a bell lift's or the bar's.
+
+    /** One dumbbell held on end at the chest in both hands. */
+    DumbbellGobletSquat(Equipment.Dumbbell, perSide = false, Focus.LowerBody, doubles = Doubles.Never),
+
+    /** A dumbbell at each side, one leg back: a side at a time, both dumbbells held throughout ([sided]). */
+    DumbbellSplitSquat(Equipment.Dumbbell, perSide = true, Focus.LowerBody, doubles = Doubles.Always),
+
+    /** A dumbbell at each side, stepping up onto a box or bench, a side at a time. */
+    DumbbellStepUp(Equipment.Dumbbell, perSide = true, Focus.LowerBody, doubles = Doubles.Always),
+    DumbbellRomanianDeadlift(Equipment.Dumbbell, perSide = false, Focus.LowerBody, doubles = Doubles.Always),
+
+    /** On a bench, a dumbbell in each hand. */
+    DumbbellBenchPress(Equipment.Dumbbell, perSide = false, Focus.UpperBody, doubles = Doubles.Always),
+
+    /** The bench press from the floor, the upper arms stopping on it: no bench needed. */
+    DumbbellFloorPress(Equipment.Dumbbell, perSide = false, Focus.UpperBody, doubles = Doubles.Always),
+
+    /** Pressed overhead standing: one dumbbell a side at a time, or both together. */
+    DumbbellOverheadPress(Equipment.Dumbbell, perSide = true, Focus.UpperBody, doubles = Doubles.Optional),
+
+    /** One dumbbell rowed to the hip, the other hand on a bench or a knee. */
+    DumbbellRow(Equipment.Dumbbell, perSide = true, Focus.UpperBody, doubles = Doubles.Never),
+    DumbbellCurl(Equipment.Dumbbell, perSide = false, Focus.UpperBody, doubles = Doubles.Always),
+    DumbbellLateralRaise(Equipment.Dumbbell, perSide = false, Focus.UpperBody, doubles = Doubles.Always),
+
+    /** One dumbbell from between the feet to overhead in one pull. */
+    DumbbellSnatch(Equipment.Dumbbell, perSide = true, Focus.FullBody, doubles = Doubles.Never),
+
+    /** Walking tall with a heavy dumbbell in each hand at your sides. */
+    DumbbellFarmersCarry(Equipment.Dumbbell, perSide = false, Focus.FullBody, Measure.Time, Doubles.Always),
+
     PushUp(Equipment.Bodyweight, perSide = false, Focus.UpperBody),
     InclinePushUp(Equipment.Bodyweight, perSide = false, Focus.UpperBody),
     PikePushUp(Equipment.Bodyweight, perSide = false, Focus.UpperBody),
@@ -314,6 +348,10 @@ enum class BuiltInExercise(
     ;
 
     override val key: String get() = name
+
+    /** A split stance works one leg at a time whatever is held: two dumbbells never make it both sides at once. */
+    override fun sided(double: Boolean): Boolean =
+        perSide && (!double || this == DumbbellSplitSquat || this == DumbbellStepUp)
 }
 
 /** The built-in kettlebell lifts, in order. */
@@ -322,8 +360,14 @@ val kettlebellLifts: List<BuiltInExercise> = BuiltInExercise.entries.filter { it
 /** The built-in barbell lifts, in order. */
 val barbellLifts: List<BuiltInExercise> = BuiltInExercise.entries.filter { it.equipment == Equipment.Barbell }
 
+/** The built-in dumbbell lifts, in order. */
+val dumbbellLifts: List<BuiltInExercise> = BuiltInExercise.entries.filter { it.equipment == Equipment.Dumbbell }
+
 /** What an exercise is done with. */
-enum class Equipment { Kettlebell, Barbell, Bodyweight, Band, Mat }
+enum class Equipment { Kettlebell, Barbell, Dumbbell, Bodyweight, Band, Mat }
+
+/** Whether it comes in fixed sizes held one or two at a time: a kettlebell or a dumbbell ([Load.Sized]). */
+val Equipment.sized: Boolean get() = this == Equipment.Kettlebell || this == Equipment.Dumbbell
 
 /** How a set is counted: reps, or the time held. */
 enum class Measure { Reps, Time }
@@ -362,7 +406,7 @@ data class SetLog(
      */
     val warmUp: Boolean = false,
 ) {
-    /** Whether it was done with two bells. */
+    /** Whether it was done with two bells, or two dumbbells. */
     val double: Boolean get() = load.double
 
     /** The weight moved: what one rep of its [load] moves, times the reps. */

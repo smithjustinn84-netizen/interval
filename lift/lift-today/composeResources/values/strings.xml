@@ -11,13 +11,15 @@
     <string name="today_none_text">Start one, log each set as you go, and it lands in your log.</string>
     <string name="today_start">Start session</string>
     <string name="today_resume">Resume session</string>
-    <string name="library_entry_text">Bells, barbells, bodyweight, bands and the mat</string>
+    <string name="library_entry_text">Bells, barbells, dumbbells, bodyweight, bands and the mat</string>
     <string name="bells_title">Your equipment</string>
     <string name="bells_owned">Your bells</string>
     <string name="bar_owned">Your bar</string>
     <string name="bar_none">None</string>
     <string name="bar_owned_hint">What the bar weighs empty, to work out the plates a side</string>
     <string name="bells_owned_hint">Tap the sizes you own; the log offers just those.</string>
+    <string name="dumbbells_owned">Your dumbbells</string>
+    <string name="dumbbells_owned_hint">Tap the sizes you own, each a pair; for an adjustable set, every size it goes to.</string>
     <string name="bands_owned">Your bands</string>
     <string name="bands_owned_hint">Lightest first. Tap one to rename, recolour or move it.</string>
     <string name="bands_archived">Archived bands</string>
@@ -85,7 +87,7 @@
     <string name="today_group_kit">Exercises and equipment</string>
     <string name="today_group_lately">Lately</string>
     <string name="today_all_programs">All programs</string>
-    <string name="today_all_programs_hint">Beginner, classics, barbell and your own</string>
+    <string name="today_all_programs_hint">Beginner, classics, barbell, dumbbells and your own</string>
     <string name="today_free_session_hint">Log each set as you go</string>
     <string name="today_new_program_cd">New program</string>
     <string name="today_equipment_hint">Bells, bar, bands and records</string>

@@ -201,6 +201,8 @@ data class SessionUiState(
     /** The bells the sheet offers: the user's own, or every standard size until they have said. */
     val bells: List<Double> = standardBells,
     val ownsBells: Boolean = false,
+    /** The dumbbell sizes owned; with none said the pickers offer every size. */
+    val dumbbells: List<Double> = emptyList(),
     /** What the user's barbell weighs empty; null until they have said. */
     val bar: Double? = null,
     /** The bands the sheet offers, lightest first. */

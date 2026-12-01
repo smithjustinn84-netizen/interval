@@ -35,6 +35,9 @@ import dev.justinsmith.lift.ui.resources.program_band_basics_summary
 import dev.justinsmith.lift.ui.resources.program_bands_bells_for
 import dev.justinsmith.lift.ui.resources.program_bands_bells_name
 import dev.justinsmith.lift.ui.resources.program_bands_bells_summary
+import dev.justinsmith.lift.ui.resources.program_bar_and_dumbbells_for
+import dev.justinsmith.lift.ui.resources.program_bar_and_dumbbells_name
+import dev.justinsmith.lift.ui.resources.program_bar_and_dumbbells_summary
 import dev.justinsmith.lift.ui.resources.program_beginner_full_body_for
 import dev.justinsmith.lift.ui.resources.program_beginner_full_body_name
 import dev.justinsmith.lift.ui.resources.program_beginner_full_body_summary
@@ -65,6 +68,12 @@ import dev.justinsmith.lift.ui.resources.program_daily_summary
 import dev.justinsmith.lift.ui.resources.program_day
 import dev.justinsmith.lift.ui.resources.program_days_a_week
 import dev.justinsmith.lift.ui.resources.program_days_count
+import dev.justinsmith.lift.ui.resources.program_dumbbell_full_body_for
+import dev.justinsmith.lift.ui.resources.program_dumbbell_full_body_name
+import dev.justinsmith.lift.ui.resources.program_dumbbell_full_body_summary
+import dev.justinsmith.lift.ui.resources.program_dumbbell_upper_lower_for
+import dev.justinsmith.lift.ui.resources.program_dumbbell_upper_lower_name
+import dev.justinsmith.lift.ui.resources.program_dumbbell_upper_lower_summary
 import dev.justinsmith.lift.ui.resources.program_easy_strength_for
 import dev.justinsmith.lift.ui.resources.program_easy_strength_name
 import dev.justinsmith.lift.ui.resources.program_easy_strength_summary
@@ -201,6 +210,9 @@ fun programName(id: ProgramId): String = stringResource(
         ProgramId.CoreOnTheMat -> Res.string.program_core_mat_name
         ProgramId.OlympicFoundations -> Res.string.program_olympic_foundations_name
         ProgramId.BarbellFiveByFive -> Res.string.program_five_by_five_name
+        ProgramId.DumbbellFullBody -> Res.string.program_dumbbell_full_body_name
+        ProgramId.DumbbellUpperLower -> Res.string.program_dumbbell_upper_lower_name
+        ProgramId.BarbellAndDumbbells -> Res.string.program_bar_and_dumbbells_name
     },
 )
 
@@ -231,6 +243,9 @@ fun programFor(program: Program): String? {
         ProgramId.BandBasics -> Res.string.program_band_basics_for
         ProgramId.OlympicFoundations -> Res.string.program_olympic_foundations_for
         ProgramId.BarbellFiveByFive -> Res.string.program_five_by_five_for
+        ProgramId.DumbbellFullBody -> Res.string.program_dumbbell_full_body_for
+        ProgramId.DumbbellUpperLower -> Res.string.program_dumbbell_upper_lower_for
+        ProgramId.BarbellAndDumbbells -> Res.string.program_bar_and_dumbbells_for
         else -> null
     }
     return words?.let { stringResource(it) }
@@ -316,6 +331,9 @@ private fun programAbout(id: ProgramId): String = stringResource(
         ProgramId.CoreOnTheMat -> Res.string.program_core_mat_summary
         ProgramId.OlympicFoundations -> Res.string.program_olympic_foundations_summary
         ProgramId.BarbellFiveByFive -> Res.string.program_five_by_five_summary
+        ProgramId.DumbbellFullBody -> Res.string.program_dumbbell_full_body_summary
+        ProgramId.DumbbellUpperLower -> Res.string.program_dumbbell_upper_lower_summary
+        ProgramId.BarbellAndDumbbells -> Res.string.program_bar_and_dumbbells_summary
     },
 )
 
@@ -342,7 +360,11 @@ fun blockLine(block: Block, bands: List<Band> = emptyList(), withLoad: Boolean =
 fun blockLoad(block: Block, bands: List<Band> = emptyList()): String? = when (val load = block.load) {
     null, Load.Mat -> null
 
-    is Load.Bell -> if (load.double) pairWeightValue(load.kg) else weightValue(load.kg, Equipment.Kettlebell)
+    is Load.Sized -> if (load.double) {
+        pairWeightValue(load.kg, equipment = load.equipment)
+    } else {
+        weightValue(load.kg, load.equipment)
+    }
 
     is Load.Bar -> weightValue(load.kg, Equipment.Barbell)
 

@@ -51,7 +51,7 @@ internal val Exercise.healthMove: HealthMove
 
 private val Equipment.healthMove: HealthMove
     get() = when (this) {
-        Equipment.Kettlebell, Equipment.Barbell -> HealthMove.Weightlifting
+        Equipment.Kettlebell, Equipment.Barbell, Equipment.Dumbbell -> HealthMove.Weightlifting
         Equipment.Bodyweight, Equipment.Band, Equipment.Mat -> HealthMove.Other
     }
 
@@ -62,19 +62,24 @@ private val BuiltInExercise.builtInMove: HealthMove
 
         BuiltInExercise.GobletSquat, BuiltInExercise.FrontSquat, BuiltInExercise.AirSquat,
         BuiltInExercise.BarbellBackSquat, BuiltInExercise.BarbellFrontSquat, BuiltInExercise.BarbellOverheadSquat,
+        BuiltInExercise.DumbbellGobletSquat,
         -> HealthMove.Squat
 
         BuiltInExercise.Deadlift, BuiltInExercise.BarbellDeadlift, BuiltInExercise.BarbellRomanianDeadlift,
+        BuiltInExercise.DumbbellRomanianDeadlift,
         -> HealthMove.Deadlift
 
         BuiltInExercise.Press, BuiltInExercise.PushPress, BuiltInExercise.BottomsUpPress,
         BuiltInExercise.BarbellOverheadPress, BuiltInExercise.BarbellPushPress, BuiltInExercise.BandOverheadPress,
+        BuiltInExercise.DumbbellOverheadPress,
         -> HealthMove.ShoulderPress
 
-        BuiltInExercise.BarbellBenchPress, BuiltInExercise.BandChestPress -> HealthMove.BenchPress
+        BuiltInExercise.BarbellBenchPress, BuiltInExercise.BandChestPress, BuiltInExercise.DumbbellBenchPress,
+        BuiltInExercise.DumbbellFloorPress,
+        -> HealthMove.BenchPress
 
         BuiltInExercise.Row, BuiltInExercise.RenegadeRow, BuiltInExercise.BarbellRow, BuiltInExercise.InvertedRow,
-        BuiltInExercise.BandSeatedRow,
+        BuiltInExercise.BandSeatedRow, BuiltInExercise.DumbbellRow,
         -> HealthMove.Row
 
         BuiltInExercise.PullUp, BuiltInExercise.ChinUp, BuiltInExercise.BandLatPulldown -> HealthMove.PullUp
@@ -83,6 +88,7 @@ private val BuiltInExercise.builtInMove: HealthMove
 
         BuiltInExercise.RackedLunge, BuiltInExercise.WalkingLunge, BuiltInExercise.SplitSquat,
         BuiltInExercise.ReverseLunge, BuiltInExercise.BulgarianSplitSquat, BuiltInExercise.StepUp,
+        BuiltInExercise.DumbbellSplitSquat, BuiltInExercise.DumbbellStepUp,
         -> HealthMove.Lunge
 
         BuiltInExercise.GluteBridge, BuiltInExercise.SingleLegGluteBridge -> HealthMove.HipThrust

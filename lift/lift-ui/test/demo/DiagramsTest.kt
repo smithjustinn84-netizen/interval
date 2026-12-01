@@ -28,7 +28,10 @@ class DiagramsTest {
             BuiltInExercise.GetUp to KettlebellReps.GetUp,
             BuiltInExercise.CleanAndPress to KettlebellReps.CleanAndPress,
         ).forEach { (exercise, rep) -> assertSame(rep, exercise.rep, exercise.key) }
-        assertEquals(19, namedPhaseLifts.size)
+        // The dumbbell's goblet squat and overhead press are the bell's reps, a dumbbell in the hand.
+        assertEquals(KettlebellReps.GobletSquat.keyframes, BuiltInExercise.DumbbellGobletSquat.rep?.keyframes)
+        assertEquals(KettlebellReps.Press.keyframes, BuiltInExercise.DumbbellOverheadPress.rep?.keyframes)
+        assertEquals(21, namedPhaseLifts.size)
     }
 
     @Test

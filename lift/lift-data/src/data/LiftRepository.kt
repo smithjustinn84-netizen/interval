@@ -92,6 +92,7 @@ class LiftRepository(
             programs = import.programs.mapNotNull { it.importRow(now) },
             bands = import.bands.map { it.toEntity(now) },
             bells = import.bellsKg.map { BellEntity(it, pair = it in import.pairsKg) },
+            dumbbells = import.dumbbellsKg.map(::DumbbellEntity),
             bar = import.barKg?.let { BarEntity(kg = it) },
             following = import.following?.let {
                 FollowingEntity(

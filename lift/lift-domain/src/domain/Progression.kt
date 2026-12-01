@@ -90,7 +90,8 @@ fun nextStep(
  *
  * A block done with two bells steps only to a weight of [Gear.pairs], the bells owned two of, once the user has said
  * which those are; with none said, to any of [Gear.bells]. It moves to two bells at the same bell only once
- * [Gear.pairs] has it.
+ * [Gear.pairs] has it. A dumbbell lift climbs the same ladder among [Gear.dumbbells], every size a pair, with no
+ * harder lift to turn to.
  */
 fun rungOf(
     block: Block,
@@ -103,16 +104,28 @@ fun rungOf(
     val sets = doneInFull(block, done) ?: return null
     val at = loadDone(block, sets, gear.bands) ?: return null
     return when {
-        block.exercise.measure == Measure.Time && at is Load.Bell ->
-            bellHoldRung(block, at, gear.bells, gear.pairs, HOLD_STEP)
+        block.exercise.measure == Measure.Time && at is Load.Sized ->
+            bellHoldRung(block, at, gear.sizesOf(at), gear.pairsOf(at), HOLD_STEP)
 
         block.exercise.measure == Measure.Time ->
             block.copy(reps = block.reps + HOLD_STEP).takeIf { it.reps <= CORE_HOLD_MAX_SECONDS }?.let(Rung::Step)
 
-        at is Load.Bell -> bellRung(block, at, gear.bells, gear.pairs, rest)
+        at is Load.Sized -> bellRung(block, at, gear.sizesOf(at), gear.pairsOf(at), rest)
 
         else -> otherRung(block, at, gear.bands, unit)
     }
+}
+
+/** The sizes [at] steps among: the bells, or the dumbbells. */
+private fun Gear.sizesOf(at: Load.Sized): List<Double> = when (at) {
+    is Load.Bell -> bells
+    is Load.Dumbbell -> dumbbells
+}
+
+/** Of those, the sizes owned two of once any are said: a bell's pairs; every dumbbell is one of a pair. */
+private fun Gear.pairsOf(at: Load.Sized): Set<Double> = when (at) {
+    is Load.Bell -> pairs
+    is Load.Dumbbell -> emptySet()
 }
 
 /** [block], done at [at], a load other than a bell, a rung up, as [rungOf] lays its steps out. */
@@ -146,7 +159,7 @@ private fun loadDone(block: Block, sets: List<SetLog>, bands: List<Band>): Load?
     val kg = block.load?.kg ?: sets.minOf { it.load.kg }
     return when (val at = Load.of(block.exercise.equipment, kg, block.double)) {
         is Load.Banded -> bandUsed(block, sets, bands)?.let(Load::Banded)
-        is Load.Bell, is Load.Bar, is Load.Bodyweight, Load.Mat -> at
+        is Load.Bell, is Load.Dumbbell, is Load.Bar, is Load.Bodyweight, Load.Mat -> at
     }
 }
 
@@ -168,7 +181,7 @@ private fun heavier(block: Block, at: Load, bands: List<Band>, unit: WeightUnit)
         is Load.Banded -> at.band?.let { b -> bands.firstOrNull { it.position > b.position && !it.archived } }
             ?.let(Load::Banded)
 
-        is Load.Bell, Load.Mat -> null
+        is Load.Bell, is Load.Dumbbell, Load.Mat -> null
     }
     return next?.let { block.copy(load = it) }
 }

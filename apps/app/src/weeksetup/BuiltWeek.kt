@@ -27,6 +27,7 @@ import dev.justinsmith.lift.domain.starterProgram
 enum class SetupEquipment {
     Kettlebells,
     Barbell,
+    Dumbbells,
     Bands,
     PullUpBar,
     Bodyweight,
@@ -231,6 +232,7 @@ private fun WeekAnswers.starterGear(): StarterGear {
         oneBell = hasKettlebells && !hasPairs,
         pairOfBells = hasPairs,
         barbell = SetupEquipment.Barbell in eq,
+        dumbbells = SetupEquipment.Dumbbells in eq,
         bands = SetupEquipment.Bands in eq,
         pullUpBar = SetupEquipment.PullUpBar in eq,
         bodyweight = SetupEquipment.Bodyweight in eq,

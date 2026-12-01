@@ -94,7 +94,7 @@ private fun nextProgram(recap: ProgramRecap, gear: Gear, restSeconds: Int): Prog
     val id = (program.key as? ProgramKey.BuiltIn)?.id
     if (id?.family != ProgramFamily.Beginner || recap.completion < MOVE_ON_FROM) return null
     val owned = gear.starterGear()
-    val candidates = programCatalogue(bar = owned.barbell)
+    val candidates = programCatalogue(bar = owned.barbell, dumbbells = owned.dumbbells)
         .filter { it.key != program.key && (it.key as? ProgramKey.BuiltIn)?.id?.family != ProgramFamily.Beginner }
     return starterProgram(
         minutes = program.dayMinutes(restSeconds).last,
@@ -110,6 +110,7 @@ fun Gear.starterGear(): StarterGear = StarterGear(
     pairOfBells = pairs.isNotEmpty(),
     barbell = bar != null,
     bodyweight = true,
+    dumbbells = dumbbells.isNotEmpty(),
 )
 
 /**

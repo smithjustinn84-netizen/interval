@@ -78,6 +78,7 @@ private class Phone(val now: Long) {
         lift.gear.bells.value,
         lift.gear.pairs.value,
         lift.gear.bar.value,
+        lift.gear.dumbbells.value,
     )
 }
 
@@ -148,6 +149,7 @@ class AppDataImporterTest {
         lift.gear.setOwned(20.0, owned = true)
         lift.gear.setPair(20.0, pair = true)
         lift.gear.setBar(15.0)
+        lift.gear.setDumbbell(12.5, owned = true)
         // Shown by a built-in's figure, schema 16's.
         val press = lift.exercises.saveExercise(
             null,
@@ -382,6 +384,8 @@ class AppDataImporterTest {
         // Linked to the preset as it landed here, not to the other phone's id.
         assertEquals(target.intervals.presets.customPresets.value.single().id, plan.presetId)
         assertEquals(listOf(16.0, 24.0), target.lift.gear.bells.value)
+        // A file from before dumbbells were kept owns none.
+        assertTrue(target.lift.gear.dumbbells.value.isEmpty())
         assertEquals(120, target.lift.sets.restSeconds.value)
         assertEquals(10, target.lift.sessions.sessions.value.single().sets.single().reps)
         assertEquals(82.0, target.intervals.settings.appSettings.value.body.weightKg)

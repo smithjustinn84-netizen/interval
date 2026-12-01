@@ -62,6 +62,18 @@ import dev.justinsmith.lift.ui.resources.cues_deadlift
 import dev.justinsmith.lift.ui.resources.cues_deep_squat
 import dev.justinsmith.lift.ui.resources.cues_double_leg_stretch
 import dev.justinsmith.lift.ui.resources.cues_downward_dog
+import dev.justinsmith.lift.ui.resources.cues_dumbbell_bench_press
+import dev.justinsmith.lift.ui.resources.cues_dumbbell_curl
+import dev.justinsmith.lift.ui.resources.cues_dumbbell_farmers_carry
+import dev.justinsmith.lift.ui.resources.cues_dumbbell_floor_press
+import dev.justinsmith.lift.ui.resources.cues_dumbbell_goblet_squat
+import dev.justinsmith.lift.ui.resources.cues_dumbbell_lateral_raise
+import dev.justinsmith.lift.ui.resources.cues_dumbbell_overhead_press
+import dev.justinsmith.lift.ui.resources.cues_dumbbell_romanian_deadlift
+import dev.justinsmith.lift.ui.resources.cues_dumbbell_row
+import dev.justinsmith.lift.ui.resources.cues_dumbbell_snatch
+import dev.justinsmith.lift.ui.resources.cues_dumbbell_split_squat
+import dev.justinsmith.lift.ui.resources.cues_dumbbell_step_up
 import dev.justinsmith.lift.ui.resources.cues_farmers_walk
 import dev.justinsmith.lift.ui.resources.cues_finger_pulls
 import dev.justinsmith.lift.ui.resources.cues_forearm_stretch
@@ -197,6 +209,18 @@ fun BuiltInExercise.cues(): StringArrayResource = when (this) {
     BuiltInExercise.BarbellBenchPress -> Res.array.cues_barbell_bench_press
     BuiltInExercise.BarbellOverheadPress -> Res.array.cues_barbell_overhead_press
     BuiltInExercise.BarbellRow -> Res.array.cues_barbell_row
+    BuiltInExercise.DumbbellGobletSquat -> Res.array.cues_dumbbell_goblet_squat
+    BuiltInExercise.DumbbellSplitSquat -> Res.array.cues_dumbbell_split_squat
+    BuiltInExercise.DumbbellStepUp -> Res.array.cues_dumbbell_step_up
+    BuiltInExercise.DumbbellRomanianDeadlift -> Res.array.cues_dumbbell_romanian_deadlift
+    BuiltInExercise.DumbbellBenchPress -> Res.array.cues_dumbbell_bench_press
+    BuiltInExercise.DumbbellFloorPress -> Res.array.cues_dumbbell_floor_press
+    BuiltInExercise.DumbbellOverheadPress -> Res.array.cues_dumbbell_overhead_press
+    BuiltInExercise.DumbbellRow -> Res.array.cues_dumbbell_row
+    BuiltInExercise.DumbbellCurl -> Res.array.cues_dumbbell_curl
+    BuiltInExercise.DumbbellLateralRaise -> Res.array.cues_dumbbell_lateral_raise
+    BuiltInExercise.DumbbellSnatch -> Res.array.cues_dumbbell_snatch
+    BuiltInExercise.DumbbellFarmersCarry -> Res.array.cues_dumbbell_farmers_carry
     BuiltInExercise.PushUp -> Res.array.cues_push_up
     BuiltInExercise.InclinePushUp -> Res.array.cues_incline_push_up
     BuiltInExercise.PikePushUp -> Res.array.cues_pike_push_up

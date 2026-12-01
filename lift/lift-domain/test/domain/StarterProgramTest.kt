@@ -38,6 +38,10 @@ class StarterProgramTest {
             ProgramId.BandBasics,
             ProgramId.OlympicFoundations,
             ProgramId.BarbellFiveByFive,
+            // Dumbbells, alone or beside the bar.
+            ProgramId.DumbbellFullBody,
+            ProgramId.DumbbellUpperLower,
+            ProgramId.BarbellAndDumbbells,
         )
         assertEquals(ProgramId.entries.toSet() - not, oneBell)
     }
@@ -138,6 +142,28 @@ class StarterProgramTest {
         assertEquals(ProgramId.BodyweightBasics, pickFor(20, StarterGear(pullUpBar = true)))
         assertEquals(ProgramId.BodyweightFloor, pickFor(20, StarterGear(bodyweight = true)))
         assertEquals(ProgramId.BodyweightBasics, pickFor(20, StarterGear(pullUpBar = true, bodyweight = true)))
+    }
+
+    @Test
+    fun `dumbbells alone pick the full body and with a bar the program that uses both`() {
+        assertEquals(ProgramId.DumbbellFullBody, pickFor(45, StarterGear(dumbbells = true)))
+        // Too short for any of it: still the full body, the one that needs no bench.
+        assertEquals(ProgramId.DumbbellFullBody, pickFor(10, StarterGear(dumbbells = true)))
+        assertEquals(ProgramId.BarbellAndDumbbells, pickFor(60, StarterGear(barbell = true, dumbbells = true)))
+        assertEquals(ProgramId.BarbellFiveByFive, pickFor(10, StarterGear(barbell = true, dumbbells = true)))
+        // A bell owned keeps the kettlebell programs first.
+        val withBell = pickFor(30, StarterGear(oneBell = true, dumbbells = true))
+        assertTrue(program(withBell!!).days.flatten().none { it.exercise.equipment == Equipment.Dumbbell })
+    }
+
+    @Test
+    fun `dumbbells alone never get a program that wants a bench`() {
+        val dumbbells = StarterGear(dumbbells = true)
+        assertTrue(program(ProgramId.DumbbellFullBody).supportedBy(dumbbells))
+        assertFalse(program(ProgramId.DumbbellUpperLower).supportedBy(dumbbells))
+        assertFalse(program(ProgramId.BarbellAndDumbbells).supportedBy(dumbbells))
+        assertTrue(program(ProgramId.BarbellAndDumbbells).supportedBy(StarterGear(barbell = true, dumbbells = true)))
+        assertFalse(program(ProgramId.BarbellAndDumbbells).supportedBy(StarterGear(barbell = true)))
     }
 
     @Test

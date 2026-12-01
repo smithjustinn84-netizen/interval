@@ -59,6 +59,18 @@ import dev.justinsmith.lift.domain.BuiltInExercise.Deadlift
 import dev.justinsmith.lift.domain.BuiltInExercise.DeepSquat
 import dev.justinsmith.lift.domain.BuiltInExercise.DoubleLegStretch
 import dev.justinsmith.lift.domain.BuiltInExercise.DownwardDog
+import dev.justinsmith.lift.domain.BuiltInExercise.DumbbellBenchPress
+import dev.justinsmith.lift.domain.BuiltInExercise.DumbbellCurl
+import dev.justinsmith.lift.domain.BuiltInExercise.DumbbellFarmersCarry
+import dev.justinsmith.lift.domain.BuiltInExercise.DumbbellFloorPress
+import dev.justinsmith.lift.domain.BuiltInExercise.DumbbellGobletSquat
+import dev.justinsmith.lift.domain.BuiltInExercise.DumbbellLateralRaise
+import dev.justinsmith.lift.domain.BuiltInExercise.DumbbellOverheadPress
+import dev.justinsmith.lift.domain.BuiltInExercise.DumbbellRomanianDeadlift
+import dev.justinsmith.lift.domain.BuiltInExercise.DumbbellRow
+import dev.justinsmith.lift.domain.BuiltInExercise.DumbbellSnatch
+import dev.justinsmith.lift.domain.BuiltInExercise.DumbbellSplitSquat
+import dev.justinsmith.lift.domain.BuiltInExercise.DumbbellStepUp
 import dev.justinsmith.lift.domain.BuiltInExercise.FarmersWalk
 import dev.justinsmith.lift.domain.BuiltInExercise.FingerPulls
 import dev.justinsmith.lift.domain.BuiltInExercise.ForearmStretch
@@ -196,6 +208,8 @@ val BuiltInExercise.movement: Movement
 
         BarbellJerk, BarbellPushPress, PushPress -> ballistic(Pattern.Press, grip = 1)
 
+        DumbbellSnatch -> ballistic(Pattern.Hinge, grip = 2)
+
         Burpee, MountainClimber -> ballistic(Pattern.Other, grip = 0)
 
         // Slow under the bell.
@@ -223,8 +237,24 @@ val BuiltInExercise.movement: Movement
 
         Halo -> grind(Pattern.Press, grip = 1)
 
+        // Dumbbells, slow: pressed, squatted, hinged and pulled as the bar's lifts are.
+        DumbbellBenchPress, DumbbellFloorPress, DumbbellOverheadPress, DumbbellLateralRaise -> grind(
+            Pattern.Press,
+            grip = 1,
+        )
+
+        DumbbellGobletSquat -> grind(Pattern.Squat, grip = 1)
+
+        DumbbellRomanianDeadlift -> grind(Pattern.Hinge, grip = 2)
+
+        DumbbellSplitSquat, DumbbellStepUp -> grind(Pattern.Lunge, grip = 2)
+
+        DumbbellRow -> grind(Pattern.Pull, grip = 2)
+
+        DumbbellCurl -> grind(Pattern.Pull, grip = 1)
+
         // Carried and held.
-        FarmersWalk, BottomsUpCarry -> hold(Pattern.Carry, grip = 3)
+        FarmersWalk, BottomsUpCarry, DumbbellFarmersCarry -> hold(Pattern.Carry, grip = 3)
 
         SuitcaseCarry -> hold(Pattern.Carry, grip = 2)
 
@@ -293,14 +323,16 @@ val BuiltInExercise.movement: Movement
 
 /**
  * How any lift moves: a built-in's own; one the user made worked out from its equipment and how it is counted, a
- * hold for one timed, else a grind, light on the grip under a bell or a bar.
+ * hold for one timed, else a grind, light on the grip under a bell, a bar or a dumbbell.
  */
+private val gripped = setOf(Equipment.Kettlebell, Equipment.Barbell, Equipment.Dumbbell)
+
 val Exercise.movement: Movement
     get() = when (this) {
         is BuiltInExercise -> movement
 
         else -> {
-            val grip = if (equipment == Equipment.Kettlebell || equipment == Equipment.Barbell) 1 else 0
+            val grip = if (equipment in gripped) 1 else 0
             if (measure == Measure.Time) hold(Pattern.Other, grip) else grind(Pattern.Other, grip)
         }
     }

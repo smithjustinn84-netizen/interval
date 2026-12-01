@@ -309,6 +309,22 @@ class WeekSetupAcceptanceTest {
     }
 
     @Test
+    fun `dumbbell setup builds the full body and keeps the sizes ticked`() = acceptanceScenario {
+        openSetUpFromToday()
+        answerSport("Nothing else")
+        trainWith("Dumbbells")
+        ownDumbbells("10 kg", "15 kg")
+        sessionOf(30)
+
+        seeYourWeek("Dumbbell full body", "Mon, Wed, Fri")
+        seeGoalToBe(3)
+        buildMyWeek()
+
+        weekHolds(sportDays = 0, programDays = 3, program = ProgramId.DumbbellFullBody, bells = emptyList(), goal = 3)
+        assertEquals(listOf(10.0, 15.0), app.koin.koin.get<LiftRepository>().gear.dumbbells.value)
+    }
+
+    @Test
     fun `bodyweight and conditioning only setups build without bells`() = acceptanceScenario {
         openSetUpFromToday()
         answerSport("Nothing else")

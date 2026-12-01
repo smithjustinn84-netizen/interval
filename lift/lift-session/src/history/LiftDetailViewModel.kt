@@ -45,6 +45,7 @@ data class LiftDetailUiState(
     /** Gear offered when editing a logged set on the detail page. */
     val bells: List<Double> = standardBells,
     val ownsBells: Boolean = false,
+    val dumbbells: List<Double> = emptyList(),
     val bar: Double? = null,
     val bands: List<Band> = offeredBands(emptyList()),
     /** Where the session's week stood with it in, for its share card's standing badge. */
@@ -55,6 +56,7 @@ private data class GearSnapshot(
     val bells: List<Double>,
     val bar: Double?,
     val bands: List<Band>,
+    val dumbbells: List<Double>,
 )
 
 private data class IntervalSnapshot(
@@ -75,7 +77,7 @@ class LiftDetailViewModel(
     private val health: HealthStore,
     private val intervals: IntervalActivity,
 ) : ViewModel() {
-    private val gear = combine(gearStore.bells, gearStore.bar, gearStore.bands, ::GearSnapshot)
+    private val gear = combine(gearStore.bells, gearStore.bar, gearStore.bands, gearStore.dumbbells, ::GearSnapshot)
     private val intervalSnapshot = combine(
         intervals.maxHeartRate,
         intervals.workouts,
@@ -98,7 +100,12 @@ class LiftDetailViewModel(
                         intervals.sportDays.value,
                         intervals.weeklyGoal.value,
                     ),
-                    GearSnapshot(gearStore.bells.value, gearStore.bar.value, gearStore.bands.value),
+                    GearSnapshot(
+                        gearStore.bells.value,
+                        gearStore.bar.value,
+                        gearStore.bands.value,
+                        gearStore.dumbbells.value,
+                    ),
                 ),
             )
 
@@ -180,6 +187,7 @@ class LiftDetailViewModel(
             program = session.program?.let { key -> (shippedPrograms + custom).firstOrNull { it.key == key } },
             bells = gear.bells.ifEmpty { standardBells },
             ownsBells = gear.bells.isNotEmpty(),
+            dumbbells = gear.dumbbells,
             bar = gear.bar,
             bands = offeredBands(gear.bands),
             week = weekStanding(trainedDays, sessionDay, interval.weeklyGoal),

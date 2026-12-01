@@ -2,6 +2,7 @@ package dev.justinsmith.lift.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -313,11 +314,12 @@ class TrainingTest {
     }
 
     @Test
-    fun `the starter catalogue has 134 exercises across five kinds of equipment`() {
+    fun `the starter catalogue has 146 exercises across six kinds of equipment`() {
         assertEquals(
             mapOf(
                 Equipment.Kettlebell to 30,
                 Equipment.Barbell to 20,
+                Equipment.Dumbbell to 12,
                 Equipment.Bodyweight to 22,
                 Equipment.Band to 15,
                 Equipment.Mat to 18 + stretches.size + floorDrills.size,
@@ -326,6 +328,7 @@ class TrainingTest {
         )
         assertEquals(BuiltInExercise.entries.take(30), kettlebellLifts)
         assertEquals(BuiltInExercise.entries.drop(30).take(20), barbellLifts)
+        assertEquals(BuiltInExercise.entries.drop(50).take(12), dumbbellLifts)
         assertTrue(standardBells.containsAll((8..32 step 2).map { it.toDouble() }))
     }
 
@@ -344,10 +347,55 @@ class TrainingTest {
     }
 
     @Test
-    fun `only kettlebell lifts can be done with two bells`() {
-        BuiltInExercise.entries.filter { it.equipment != Equipment.Kettlebell }.forEach {
+    fun `only kettlebell and dumbbell lifts can be done with two`() {
+        BuiltInExercise.entries.filterNot { it.equipment.sized }.forEach {
             assertEquals(Doubles.Never, it.doubles, it.key)
         }
+    }
+
+    @Test
+    fun `every dumbbell lift is prefixed and says whether it takes one dumbbell or two`() {
+        dumbbellLifts.forEach { assertTrue(it.key.startsWith("Dumbbell"), it.key) }
+        assertEquals(
+            mapOf(
+                Doubles.Never to listOf(
+                    BuiltInExercise.DumbbellGobletSquat,
+                    BuiltInExercise.DumbbellRow,
+                    BuiltInExercise.DumbbellSnatch,
+                ),
+                Doubles.Always to listOf(
+                    BuiltInExercise.DumbbellSplitSquat,
+                    BuiltInExercise.DumbbellStepUp,
+                    BuiltInExercise.DumbbellRomanianDeadlift,
+                    BuiltInExercise.DumbbellBenchPress,
+                    BuiltInExercise.DumbbellFloorPress,
+                    BuiltInExercise.DumbbellCurl,
+                    BuiltInExercise.DumbbellLateralRaise,
+                    BuiltInExercise.DumbbellFarmersCarry,
+                ),
+                Doubles.Optional to listOf(BuiltInExercise.DumbbellOverheadPress),
+            ),
+            dumbbellLifts.groupBy { it.doubles },
+        )
+    }
+
+    @Test
+    fun `a split stance stays a side at a time with a dumbbell in each hand`() {
+        assertTrue(BuiltInExercise.DumbbellSplitSquat.sided(double = true))
+        assertTrue(BuiltInExercise.DumbbellStepUp.sided(double = true))
+        // A press with both dumbbells is both arms at once; with one, a side at a time.
+        assertFalse(BuiltInExercise.DumbbellOverheadPress.sided(double = true))
+        assertTrue(BuiltInExercise.DumbbellOverheadPress.sided(double = false))
+        val block = Block(BuiltInExercise.DumbbellSplitSquat, rounds = 2, reps = 8, double = true)
+        assertEquals(listOf(Side.Left, Side.Right, Side.Left, Side.Right), block.plannedSets().map { it.side })
+    }
+
+    @Test
+    fun `a set with two dumbbells moves both and one of them is what it records`() {
+        val set = SetLog.of(1, BuiltInExercise.DumbbellBenchPress, 20.0, 10, null, 0, double = true)
+        assertEquals(Load.Dumbbell(20.0, double = true), set.load)
+        assertEquals(400.0, set.tonnageKg)
+        assertEquals(100.0, SetLog.of(2, BuiltInExercise.DumbbellRow, 20.0, 5, Side.Left, 0).tonnageKg)
     }
 
     @Test
@@ -358,6 +406,7 @@ class TrainingTest {
                 BuiltInExercise.SuitcaseCarry,
                 BuiltInExercise.RackCarry,
                 BuiltInExercise.BottomsUpCarry,
+                BuiltInExercise.DumbbellFarmersCarry,
                 BuiltInExercise.WallSit,
                 BuiltInExercise.Plank,
                 BuiltInExercise.SidePlank,

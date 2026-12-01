@@ -17,6 +17,12 @@ private val needsBarOrBench = setOf<Exercise>(
 )
 
 /**
+ * The dumbbell lifts that need a bench or a box. Dumbbells alone don't bring one; a barbell does, since its own
+ * programs press from a bench.
+ */
+private val needsBench = setOf<Exercise>(BuiltInExercise.DumbbellBenchPress, BuiltInExercise.DumbbellStepUp)
+
+/**
  * What the user has available when Set up picks a starter program.
  */
 data class StarterGear(
@@ -26,8 +32,9 @@ data class StarterGear(
     val bands: Boolean = false,
     val pullUpBar: Boolean = false,
     val bodyweight: Boolean = false,
+    val dumbbells: Boolean = false,
 ) {
-    val hasAny: Boolean get() = oneBell || pairOfBells || barbell || bands || pullUpBar || bodyweight
+    val hasAny: Boolean get() = oneBell || pairOfBells || barbell || bands || pullUpBar || bodyweight || dumbbells
 
     val hasBells: Boolean get() = oneBell || pairOfBells
 }
@@ -43,6 +50,7 @@ fun Program.supportedBy(gear: StarterGear): Boolean {
         when (exercise.equipment) {
             Equipment.Kettlebell -> if (exercise.doubled(block.double)) gear.pairOfBells else gear.hasBells
             Equipment.Barbell -> gear.barbell
+            Equipment.Dumbbell -> gear.dumbbells && (exercise !in needsBench || gear.barbell)
             Equipment.Band -> gear.bands
             Equipment.Bodyweight, Equipment.Mat -> exercise !in needsBarOrBench || gear.pullUpBar
         }
@@ -103,7 +111,7 @@ fun starterProgram(
     gear: StarterGear,
     sport: StarterSport? = null,
     prefer: ProgramFamily? = null,
-    programs: List<Program> = programCatalogue(bar = gear.barbell),
+    programs: List<Program> = programCatalogue(bar = gear.barbell, dumbbells = gear.dumbbells),
 ): Program? {
     val owned = programs.filter { it.supportedBy(gear) }
     if (owned.isEmpty()) return null
@@ -118,12 +126,18 @@ fun starterProgram(
 }
 
 private fun shortestCandidate(candidates: List<Pair<Program, Int>>, gear: StarterGear): Program? =
-    if (!gear.hasBells && gear.barbell) {
-        candidates.findBuiltIn(ProgramId.BarbellFiveByFive)
-            ?: candidates.minByOrNull { (_, longest) -> longest }?.first
-    } else {
-        candidates.minByOrNull { (_, longest) -> longest }?.first
-    }
+    gear.houseProgram()?.let(candidates::findBuiltIn) ?: candidates.minByOrNull { (_, longest) -> longest }?.first
+
+/**
+ * The program made for someone with no bells and a bar, dumbbells or both: five by five under the bar, the full
+ * body with dumbbells. Null with a bell owned, or neither.
+ */
+private fun StarterGear.houseProgram(): ProgramId? = when {
+    hasBells -> null
+    barbell -> ProgramId.BarbellFiveByFive
+    dumbbells -> ProgramId.DumbbellFullBody
+    else -> null
+}
 
 private fun pickFitting(
     candidates: List<Pair<Program, Int>>,
@@ -134,7 +148,10 @@ private fun pickFitting(
     prefer: ProgramFamily?,
 ): Program? {
     val special = sportPick(candidates, fitting, minutes, gear, sport)
-        ?: fitting.findBuiltIn(ProgramId.BarbellFiveByFive).takeIf { !gear.hasBells && gear.barbell }
+        ?: fitting.findBuiltIn(ProgramId.BarbellAndDumbbells).takeIf {
+            !gear.hasBells && gear.barbell && gear.dumbbells
+        }
+        ?: gear.houseProgram()?.let(fitting::findBuiltIn)
     if (special != null) return special
     val preferredFamily = prefer ?: ProgramFamily.Grappling.takeIf { sport == StarterSport.Grappling }
     val families = listOfNotNull(preferredFamily, ProgramFamily.Beginner)
@@ -152,6 +169,7 @@ private fun primaryPool(owned: List<Program>, gear: StarterGear): List<Program> 
     val narrowed = when {
         gear.hasBells -> owned.filter { it.usesEquipment(Equipment.Kettlebell) }
         gear.barbell -> owned.filter { it.family == ProgramFamily.Barbell }
+        gear.dumbbells -> owned.filter { it.family == ProgramFamily.Dumbbell }
         gear.bands -> owned.filter { it.usesEquipment(Equipment.Band) }
         gear.pullUpBar -> owned.filter { it.usesBarOrBench() }
         else -> owned

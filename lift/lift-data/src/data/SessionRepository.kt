@@ -159,7 +159,7 @@ class SessionRepository(
         val bands = offeredBands(gear.bands.value)
         val owned = gear.bells.value
         val session = day.doneAsPlanned(finishedAtEpochMillis, before, restSeconds.value) { set ->
-            plannedLoad(set, history, bar, bands, DEFAULT_BELL_KG, Band.Default, owned)
+            plannedLoad(set, history, bar, bands, DEFAULT_BELL_KG, Band.Default, owned, gear.dumbbells.value)
         } ?: return null
         val counted = session.within(followed.startedAtEpochMillis, clock.nowMillis())
         return logPastSession(day.program.key, day.number, title, counted)

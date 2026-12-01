@@ -38,6 +38,7 @@ import dev.justinsmith.lift.domain.RestClock
 import dev.justinsmith.lift.domain.barbellLifts
 import dev.justinsmith.lift.domain.besideTheMat
 import dev.justinsmith.lift.domain.challenges
+import dev.justinsmith.lift.domain.dumbbellLifts
 import dev.justinsmith.lift.domain.estimatedMinutes
 import dev.justinsmith.lift.domain.gripLoad
 import dev.justinsmith.lift.domain.kettlebellLifts
@@ -49,6 +50,7 @@ import dev.justinsmith.lift.domain.sets
 import dev.justinsmith.lift.domain.setsOldestFirst
 import dev.justinsmith.lift.domain.shippedPrograms
 import dev.justinsmith.lift.domain.startingBellKg
+import dev.justinsmith.lift.domain.startingDumbbellKg
 import dev.justinsmith.lift.domain.startingLoadKg
 import dev.justinsmith.lift.domain.suggestedBar
 import dev.justinsmith.lift.domain.suggestedBell
@@ -133,7 +135,7 @@ class TodayViewModel(
         combine(
             sessionStore.sessions,
             sessionStore.active,
-            combine(gearStore.bar, gearStore.bells, ::Pair),
+            combine(gearStore.bar, gearStore.bells, gearStore.dumbbells, ::Triple),
             combine(intervals.sportDays, intervals.workouts, ::Pair),
             clock.days(timestamps, dayCheckMillis),
         ) { sessions, active, gear, (sportDays, workouts), _ -> build(sessions, active, gear, sportDays, workouts) }
@@ -174,7 +176,7 @@ class TodayViewModel(
                 build(
                     sessionStore.sessions.value,
                     sessionStore.active.value,
-                    gearStore.bar.value to gearStore.bells.value,
+                    Triple(gearStore.bar.value, gearStore.bells.value, gearStore.dumbbells.value),
                     intervals.sportDays.value,
                     intervals.workouts.value,
                 ).withProgram(
@@ -227,11 +229,11 @@ class TodayViewModel(
     private fun build(
         sessions: List<LiftSession>,
         active: LiftSession?,
-        gear: Pair<Double?, List<Double>>,
+        gear: Triple<Double?, List<Double>, List<Double>>,
         sportDays: List<SportDay>,
         workouts: List<IntervalWorkout>,
     ): TodayUiState {
-        val (bar, owned) = gear
+        val (bar, owned, dumbbells) = gear
         val now = clock.nowMillis()
         val today = timestamps.dayNumber(now)
         val balanceFrom = today - BALANCE_DAYS + 1
@@ -266,7 +268,10 @@ class TodayViewModel(
                     listOf(it to false, it to true)
                 }.associateWith { (exercise, double) ->
                     suggestedBell(exercise, double, history, startingBellKg(exercise, owned))
-                } + barbellLifts.associate { (it to false) to suggestedBar(it, history, bar) }
+                } + barbellLifts.associate { (it to false) to suggestedBar(it, history, bar) } +
+                    dumbbellLifts.flatMap { listOf(it to false, it to true) }.associateWith { (exercise, double) ->
+                        suggestedBell(exercise, double, history, startingDumbbellKg(exercise, dumbbells))
+                    }
             },
         )
     }

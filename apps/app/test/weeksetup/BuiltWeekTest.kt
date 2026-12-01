@@ -282,6 +282,18 @@ class BuiltWeekTest {
     }
 
     @Test
+    fun `dumbbells get the full body and with a bar the program that uses both`() {
+        val dumbbells = build(WeekAnswers(minutes = 30, equipment = setOf(SetupEquipment.Dumbbells)))
+        assertEquals(ProgramId.DumbbellFullBody, dumbbells.programId)
+        assertEquals(setOf(MON, WED, FRI), dumbbells.liftDays)
+
+        val both = setOf(SetupEquipment.Barbell, SetupEquipment.Dumbbells)
+        assertEquals(ProgramId.BarbellAndDumbbells, build(WeekAnswers(minutes = 60, equipment = both)).programId)
+        // Too short a session for it: the bar's own five by five, as with the bar alone.
+        assertEquals(ProgramId.BarbellFiveByFive, build(WeekAnswers(minutes = 10, equipment = both)).programId)
+    }
+
+    @Test
     fun `conditioning only schedules weekly intervals without a lift program`() {
         val alone = build(WeekAnswers(minutes = 15, equipment = setOf(SetupEquipment.ConditioningOnly)))
         assertNull(alone.program)

@@ -94,6 +94,7 @@ class FinishSession(
             bells = gearStore.bells.value.ifEmpty { standardBells },
             pairs = gearStore.pairs.value,
             bands = offeredBands(gearStore.bands.value),
+            dumbbells = gearStore.dumbbells.value,
         )
         val day = programDay(programStore.programDay.value, programStore.programs, session)
         // A test's attempt is said as its own line, against the last at its load: it changes no program, and the

@@ -24,6 +24,7 @@ data class ProgramsUiState(
     val custom: List<Program> = emptyList(),
     val restSeconds: Int = RestClock.DEFAULT_SECONDS,
     val bar: Boolean = false,
+    val dumbbells: Boolean = false,
 )
 
 /** The built-in programs, the ones the user made, which one is followed and its next day. */
@@ -38,8 +39,10 @@ class ProgramsViewModel(
             programStore.programDay,
             programStore.customPrograms,
             setStore.restSeconds,
-            gearStore.bar,
-        ) { following, day, custom, rest, bar -> ProgramsUiState(following, day, custom, rest, bar != null) }
+            combine(gearStore.bar, gearStore.dumbbells) { bar, dumbbells -> (bar != null) to dumbbells.isNotEmpty() },
+        ) { following, day, custom, rest, (bar, dumbbells) ->
+            ProgramsUiState(following, day, custom, rest, bar, dumbbells)
+        }
             .stateIn(
                 viewModelScope,
                 SharingStarted.Eagerly,
@@ -49,6 +52,7 @@ class ProgramsViewModel(
                     programStore.customPrograms.value,
                     setStore.restSeconds.value,
                     gearStore.bar.value != null,
+                    gearStore.dumbbells.value.isNotEmpty(),
                 ),
             )
 

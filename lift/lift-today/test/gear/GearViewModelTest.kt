@@ -49,6 +49,21 @@ class GearViewModelTest {
     }
 
     @Test
+    fun `a dumbbell size toggled is owned and toggled again let go and the bells are left alone`() {
+        val viewModel = viewModel()
+        viewModel.toggle(16.0)
+
+        viewModel.toggleDumbbell(12.5)
+        viewModel.toggleDumbbell(5.0)
+        assertEquals(setOf(5.0, 12.5), viewModel.state.value.dumbbells)
+        assertEquals(listOf(5.0, 12.5), gear.dumbbells.value)
+
+        viewModel.toggleDumbbell(5.0)
+        assertEquals(setOf(12.5), viewModel.state.value.dumbbells)
+        assertEquals(setOf(16.0), viewModel.state.value.owned)
+    }
+
+    @Test
     fun `the bar is set and taken away`() {
         val viewModel = viewModel()
 

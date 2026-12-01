@@ -34,7 +34,7 @@ enum class Celebration {
 val ExerciseRep.celebration: Celebration?
     get() {
         if (root == RepRoot.Hand || facing != RepFacing.Side || crop != null) return null
-        val joints = keyframes.map { it.pose.joints(root, anchor, facing, hold) }
+        val joints = keyframes.map { it.pose.joints(root, anchor, facing, hold, implement = implement) }
         if (joints.none { it.isStanding } || joints.any { it.isLying }) return null
         return if (hold == RepHold.Free) Celebration.Bow else Celebration.RaisedBell
     }
@@ -90,6 +90,7 @@ fun ExerciseRep.celebrating(at: Float): ExerciseRep? {
         seconds = Celebration.SECONDS,
         stillAt = GESTURE_INDEX,
         hold = hold,
+        implement = implement,
         facing = facing,
         root = root,
         anchor = anchor,

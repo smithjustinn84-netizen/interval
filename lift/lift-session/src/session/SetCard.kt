@@ -123,7 +123,9 @@ internal fun LiftHeading(
 internal fun LoadStep(load: Load, state: SessionUiState, onStep: (Int) -> Unit) {
     val unit = LocalWeightUnit.current
     val line = loadLine(load) ?: return
-    val canStep = { step: Int -> load.stepped(step, state.bells, state.bar, state.bands, unit) != null }
+    val canStep = { step: Int ->
+        load.stepped(step, state.bells, state.bar, state.bands, unit, state.dumbbells) != null
+    }
     LoadStepper(
         line,
         canLower = canStep(-1),

@@ -184,12 +184,18 @@ class EasierDay(
         val bar = gearStore.bar.value
         val bands = offeredBands(gearStore.bands.value)
         val owned = gearStore.bells.value
+        val dumbbells = gearStore.dumbbells.value
         return day.today.easier(
             loadOf = { block ->
                 block.plannedSets().firstOrNull()
-                    ?.let { plannedLoad(it, history, bar, bands, DEFAULT_BELL_KG, Band.Default, owned) }
+                    ?.let { plannedLoad(it, history, bar, bands, DEFAULT_BELL_KG, Band.Default, owned, dumbbells) }
             },
-            gear = Gear(gearStore.bells.value.ifEmpty { standardBells }, gearStore.pairs.value, bar),
+            gear = Gear(
+                gearStore.bells.value.ifEmpty { standardBells },
+                gearStore.pairs.value,
+                bar,
+                dumbbells = dumbbells,
+            ),
             baseRest = setStore.restSeconds.value,
             unit = intervals.weightUnit.value,
         )

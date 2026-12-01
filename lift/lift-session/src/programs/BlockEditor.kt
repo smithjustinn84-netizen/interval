@@ -83,6 +83,8 @@ data class BlockChoices(
     val library: LibraryList,
     /** What the user's barbell weighs empty; null until they have said. */
     val bar: Double? = null,
+    /** The dumbbell sizes owned; every size offered until some are. */
+    val dumbbells: List<Double> = emptyList(),
 )
 
 /**
@@ -97,6 +99,7 @@ internal fun blockChoices(
     filters: ExerciseFilters,
     history: List<SetLog>,
     bar: Double? = null,
+    dumbbells: List<Double> = emptyList(),
 ): BlockChoices {
     val offered = offeredExercises(made)
     return BlockChoices(
@@ -106,9 +109,10 @@ internal fun blockChoices(
             offered,
             recentExercises(history, offered),
             filters.copy(showArchived = false),
-            ownedEquipment(owned, bands, bar),
+            ownedEquipment(owned, bands, bar, dumbbells),
         ),
         bar,
+        dumbbells,
     )
 }
 
@@ -137,6 +141,7 @@ internal fun BlockLoad(
             onDouble = { onChange { it.withDouble(!it.double) } },
             lastTime = true,
             bar = choices.bar,
+            dumbbells = choices.dumbbells,
         )
         Text(
             stringResource(Res.string.load_last_time_hint),

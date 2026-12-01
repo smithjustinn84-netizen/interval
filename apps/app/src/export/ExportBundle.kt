@@ -20,7 +20,8 @@ import kotlinx.serialization.Serializable
  * the classes recorded on a heart-rate sensor, `classes`; schema 15 the max heart rate in the settings and a
  * workout's or a session's heart rate as a sensor read it live, `heartRateSamples`; schema 16 the built-in an
  * exercise of the user's own is shown by, `figure`, a set logged as a warm-up, `warmUp`, and how the superset a
- * block is one of rests, `superset`, the rest absent from older files). [SCHEMA] moves at most once between
+ * block is one of rests, `superset`, and the dumbbell sizes owned, `dumbbellsKg`, the rest absent from older
+ * files). [SCHEMA] moves at most once between
  * releases: a field added after the cycle's bump joins that number's entry. Lift's sessions carry their sets but
  * not how a day's plan was changed: the sets are the record.
  */
@@ -221,6 +222,8 @@ data class LiftExport(
     /** Of [bellsKg], those owned two of; none, and in schema 1 to 8. */
     val pairsKg: List<Double> = emptyList(),
     val barKg: Double?,
+    /** The dumbbell sizes owned, by one dumbbell's weight; none, and in a file from before they were kept. */
+    val dumbbellsKg: List<Double> = emptyList(),
     val restSeconds: Int,
     val bands: List<BandExport>,
     val exercises: List<ExerciseExport>,

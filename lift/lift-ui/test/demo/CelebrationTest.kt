@@ -31,6 +31,17 @@ class CelebrationTest {
         BuiltInExercise.FrogStretch,
     )
 
+    private val fromTheFront = setOf(
+        BuiltInExercise.WristCircles,
+        BuiltInExercise.FingerPulls,
+        BuiltInExercise.ForearmStretch,
+        BuiltInExercise.Halo,
+        BuiltInExercise.Windmill,
+        BuiltInExercise.DumbbellLateralRaise,
+        BuiltInExercise.BandPullApart,
+        BuiltInExercise.BandLateralWalk,
+    )
+
     @Test
     fun `a lift on its feet raises its load or bows and one lying or hanging or seen from the front gives none`() {
         val none = reps.filterValues { it.celebration == null }.keys
@@ -38,6 +49,8 @@ class CelebrationTest {
             BuiltInExercise.GetUp,
             BuiltInExercise.KettlebellDeadBug,
             BuiltInExercise.BarbellBenchPress,
+            BuiltInExercise.DumbbellBenchPress,
+            BuiltInExercise.DumbbellFloorPress,
             BuiltInExercise.GluteBridge,
             BuiltInExercise.SingleLegGluteBridge,
             BuiltInExercise.HollowHold,
@@ -94,15 +107,6 @@ class CelebrationTest {
             BuiltInExercise.HalfSplit,
             BuiltInExercise.Pigeon,
             BuiltInExercise.LyingTwist,
-        )
-        val fromTheFront = setOf(
-            BuiltInExercise.WristCircles,
-            BuiltInExercise.FingerPulls,
-            BuiltInExercise.ForearmStretch,
-            BuiltInExercise.Halo,
-            BuiltInExercise.Windmill,
-            BuiltInExercise.BandPullApart,
-            BuiltInExercise.BandLateralWalk,
         )
         assertEquals(lying + onTheHands + seated + onTheMat + stretching + floorDrills + fromTheFront, none)
         reps.forEach { (exercise, rep) ->

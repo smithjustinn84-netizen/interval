@@ -142,6 +142,9 @@ interface LiftImportDao {
     suspend fun upsertBells(rows: List<BellEntity>)
 
     @Upsert
+    suspend fun upsertDumbbells(rows: List<DumbbellEntity>)
+
+    @Upsert
     suspend fun upsertBar(bar: BarEntity)
 
     @Upsert
@@ -156,6 +159,7 @@ interface LiftImportDao {
         insertExercises(rows.exercises)
         upsertBands(rows.bands)
         upsertBells(rows.bells)
+        upsertDumbbells(rows.dumbbells)
         insertPrograms(rows.programs)
         insertSessions(rows.sessions)
         insertSets(rows.sets)
@@ -173,6 +177,7 @@ data class LiftImportRows(
     val programs: List<CustomProgramEntity> = emptyList(),
     val bands: List<BandEntity> = emptyList(),
     val bells: List<BellEntity> = emptyList(),
+    val dumbbells: List<DumbbellEntity> = emptyList(),
     val bar: BarEntity? = null,
     val following: FollowingEntity? = null,
     val rest: RestEntity? = null,
@@ -244,7 +249,8 @@ interface CustomExerciseDao {
     suspend fun upsert(exercise: CustomExerciseEntity)
 }
 
-/** The bells the user owns, their barbell, and how long they rest between sets. */
+/** The bells and dumbbells the user owns, their barbell, and how long they rest between sets. */
+@Suppress("detekt.TooManyFunctions") // A read and a write or two for each of the four small tables it holds.
 @Dao
 interface BellDao {
     @Query("SELECT * FROM bell ORDER BY kg")
@@ -258,6 +264,15 @@ interface BellDao {
 
     @Query("UPDATE bell SET pair = :pair WHERE kg = :kg")
     suspend fun setPair(kg: Double, pair: Boolean)
+
+    @Query("SELECT * FROM dumbbell ORDER BY kg")
+    fun observeDumbbells(): Flow<List<DumbbellEntity>>
+
+    @Upsert
+    suspend fun upsertDumbbell(dumbbell: DumbbellEntity)
+
+    @Query("DELETE FROM dumbbell WHERE kg = :kg")
+    suspend fun deleteDumbbell(kg: Double)
 
     @Query("SELECT * FROM bar WHERE id = 0")
     fun observeBar(): Flow<BarEntity?>

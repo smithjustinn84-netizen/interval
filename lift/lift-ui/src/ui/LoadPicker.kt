@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import dev.justinsmith.interval.timer.WeightUnit
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.ListCard
@@ -17,10 +18,12 @@ import dev.justinsmith.lift.domain.Doubles
 import dev.justinsmith.lift.domain.Equipment
 import dev.justinsmith.lift.domain.Exercise
 import dev.justinsmith.lift.domain.Load
+import dev.justinsmith.lift.domain.displayWeight
+import dev.justinsmith.lift.domain.dumbbellSizes
+import dev.justinsmith.lift.domain.formatWeightNumber
 import dev.justinsmith.lift.domain.stepped
 import dev.justinsmith.lift.domain.steppedBand
 import dev.justinsmith.lift.ui.resources.Res
-import dev.justinsmith.lift.ui.resources.lift_double
 import dev.justinsmith.lift.ui.resources.load_last_time
 import dev.justinsmith.lift.ui.resources.load_set_weight
 import dev.justinsmith.lift.ui.resources.log_added
@@ -28,16 +31,19 @@ import dev.justinsmith.lift.ui.resources.log_added_none
 import dev.justinsmith.lift.ui.resources.log_band
 import dev.justinsmith.lift.ui.resources.log_bar_weight
 import dev.justinsmith.lift.ui.resources.log_bell
+import dev.justinsmith.lift.ui.resources.log_dumbbell
 import dev.justinsmith.lift.ui.resources.log_heavier
 import dev.justinsmith.lift.ui.resources.log_lighter
 import dev.justinsmith.lift.ui.resources.log_no_bells
+import dev.justinsmith.lift.ui.resources.log_no_dumbbells
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The load [exercise] takes: a bell (or two, when [double]), the total on the user's [bar], weight added to
- * bodyweight, a band, or nothing on the mat. [kg] is the bell, the total or the weight added, [band] the band,
- * each among [bells] and [bands]. With [lastTime], a plan's load, it can also be left to what was used last
- * time: null. Without [ownsBells] a hint says where to add them.
+ * The load [exercise] takes: a bell (or two, when [double]), a dumbbell (or two), the total on the user's [bar],
+ * weight added to bodyweight, a band, or nothing on the mat. [kg] is the bell, the dumbbell, the total or the weight
+ * added, [band] the band, each among [bells], [dumbbells] and [bands]. With [lastTime], a plan's load, it can also
+ * be left to what was used last time: null. Without [ownsBells] a hint says where to add them, and with no
+ * [dumbbells] said every size dumbbells come in shows, with where to say which are owned.
  */
 @Composable
 fun LoadPicker(
@@ -54,11 +60,17 @@ fun LoadPicker(
     lastTime: Boolean = false,
     ownsBells: Boolean = true,
     bar: Double? = null,
+    dumbbells: List<Double> = emptyList(),
 ) {
     val nothing: List<Nothing?> = if (lastTime) listOf(null) else emptyList()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
         when (exercise.equipment) {
-            Equipment.Kettlebell -> BellChoices(exercise, double, kg, nothing + bells, onKg, onDouble, ownsBells)
+            Equipment.Kettlebell -> SizedChoices(exercise, double, kg, nothing + bells, onKg, onDouble, ownsBells)
+
+            Equipment.Dumbbell -> {
+                val sizes = dumbbells.ifEmpty { dumbbellSizes(LocalWeightUnit.current) }
+                SizedChoices(exercise, double, kg, nothing + sizes, onKg, onDouble, owns = dumbbells.isNotEmpty())
+            }
 
             Equipment.Barbell -> BarChoices(kg, bar, lastTime, onKg)
 
@@ -85,36 +97,45 @@ fun LoadPicker(
     }
 }
 
-/** A bell to pick among [options] (null for last time), two of it when [double], and where to add bells. */
+/**
+ * A bell, or a dumbbell, to pick among [options] (null for last time), two of it when [double], and without
+ * [owns] where to say which are owned.
+ */
 @Composable
-private fun BellChoices(
+private fun SizedChoices(
     exercise: Exercise,
     double: Boolean,
     kg: Double?,
     options: List<Double?>,
     onKg: (Double?) -> Unit,
     onDouble: () -> Unit,
-    ownsBells: Boolean,
+    owns: Boolean,
 ) {
+    val dumbbell = exercise.equipment == Equipment.Dumbbell
+    val unit = LocalWeightUnit.current
     val last = stringResource(Res.string.load_last_time)
-    GroupLabel(stringResource(Res.string.log_bell))
+    GroupLabel(stringResource(if (dumbbell) Res.string.log_dumbbell else Res.string.log_bell))
     if (kg != null && null !in options) {
-        KgStepper(Load.Bell(kg, exercise.doubled(double)), options, onKg)
+        KgStepper(Load.of(exercise.equipment, kg, exercise.doubled(double)), options, onKg)
     }
-    ChoiceRow(options, kg, { it?.let { size -> bellNumber(size) } ?: last }, onKg)
-    if (!ownsBells) {
+    ChoiceRow(options, kg, { it?.let { size -> sizeNumber(size, exercise.equipment, unit) } ?: last }, onKg)
+    if (!owns) {
         Text(
-            stringResource(Res.string.log_no_bells),
+            stringResource(if (dumbbell) Res.string.log_no_dumbbells else Res.string.log_no_bells),
             style = IntervalTheme.type.meta,
             color = IntervalTheme.palette.textDim,
         )
     }
     if (exercise.doubles == Doubles.Optional) {
         ListCard {
-            ToggleRow(stringResource(Res.string.lift_double), null, checked = double, onToggle = onDouble)
+            ToggleRow(doubleLabel(exercise.equipment), null, checked = double, onToggle = onDouble)
         }
     }
 }
+
+/** A bell's or a dumbbell's bare weight number in [unit], for a chip: "16", "35", "12.5". */
+private fun sizeNumber(kg: Double, equipment: Equipment, unit: WeightUnit): String =
+    formatWeightNumber(displayWeight(kg, equipment, unit))
 
 /** Weight added to bodyweight, among [options]: none (0), a bell's weight, or null for last time. */
 @Composable
@@ -184,11 +205,11 @@ fun LoadStepper(
     }
 }
 
-/** [load], a bell or weight added, a step at a time among [options]. */
+/** [load], a bell, a dumbbell or weight added, a step at a time among [options]. */
 @Composable
 private fun KgStepper(load: Load, options: List<Double?>, onKg: (Double?) -> Unit) {
-    val bells = options.filterNotNull()
-    val stepped = { step: Int -> load.stepped(step, bells, bar = null, offered = emptyList()) }
+    val sizes = options.filterNotNull()
+    val stepped = { step: Int -> load.stepped(step, sizes, bar = null, offered = emptyList(), dumbbells = sizes) }
     LoadStepper(
         loadLine(load).orEmpty(),
         canLower = stepped(-1) != null,

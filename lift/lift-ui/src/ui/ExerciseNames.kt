@@ -61,6 +61,18 @@ import dev.justinsmith.lift.ui.resources.exercise_deadlift
 import dev.justinsmith.lift.ui.resources.exercise_deep_squat
 import dev.justinsmith.lift.ui.resources.exercise_double_leg_stretch
 import dev.justinsmith.lift.ui.resources.exercise_downward_dog
+import dev.justinsmith.lift.ui.resources.exercise_dumbbell_bench_press
+import dev.justinsmith.lift.ui.resources.exercise_dumbbell_curl
+import dev.justinsmith.lift.ui.resources.exercise_dumbbell_farmers_carry
+import dev.justinsmith.lift.ui.resources.exercise_dumbbell_floor_press
+import dev.justinsmith.lift.ui.resources.exercise_dumbbell_goblet_squat
+import dev.justinsmith.lift.ui.resources.exercise_dumbbell_lateral_raise
+import dev.justinsmith.lift.ui.resources.exercise_dumbbell_overhead_press
+import dev.justinsmith.lift.ui.resources.exercise_dumbbell_romanian_deadlift
+import dev.justinsmith.lift.ui.resources.exercise_dumbbell_row
+import dev.justinsmith.lift.ui.resources.exercise_dumbbell_snatch
+import dev.justinsmith.lift.ui.resources.exercise_dumbbell_split_squat
+import dev.justinsmith.lift.ui.resources.exercise_dumbbell_step_up
 import dev.justinsmith.lift.ui.resources.exercise_farmers_walk
 import dev.justinsmith.lift.ui.resources.exercise_finger_pulls
 import dev.justinsmith.lift.ui.resources.exercise_forearm_stretch
@@ -191,6 +203,18 @@ internal fun BuiltInExercise.label(): StringResource = when (this) {
     BuiltInExercise.BarbellBenchPress -> Res.string.exercise_barbell_bench_press
     BuiltInExercise.BarbellOverheadPress -> Res.string.exercise_barbell_overhead_press
     BuiltInExercise.BarbellRow -> Res.string.exercise_barbell_row
+    BuiltInExercise.DumbbellGobletSquat -> Res.string.exercise_dumbbell_goblet_squat
+    BuiltInExercise.DumbbellSplitSquat -> Res.string.exercise_dumbbell_split_squat
+    BuiltInExercise.DumbbellStepUp -> Res.string.exercise_dumbbell_step_up
+    BuiltInExercise.DumbbellRomanianDeadlift -> Res.string.exercise_dumbbell_romanian_deadlift
+    BuiltInExercise.DumbbellBenchPress -> Res.string.exercise_dumbbell_bench_press
+    BuiltInExercise.DumbbellFloorPress -> Res.string.exercise_dumbbell_floor_press
+    BuiltInExercise.DumbbellOverheadPress -> Res.string.exercise_dumbbell_overhead_press
+    BuiltInExercise.DumbbellRow -> Res.string.exercise_dumbbell_row
+    BuiltInExercise.DumbbellCurl -> Res.string.exercise_dumbbell_curl
+    BuiltInExercise.DumbbellLateralRaise -> Res.string.exercise_dumbbell_lateral_raise
+    BuiltInExercise.DumbbellSnatch -> Res.string.exercise_dumbbell_snatch
+    BuiltInExercise.DumbbellFarmersCarry -> Res.string.exercise_dumbbell_farmers_carry
     BuiltInExercise.PushUp -> Res.string.exercise_push_up
     BuiltInExercise.InclinePushUp -> Res.string.exercise_incline_push_up
     BuiltInExercise.PikePushUp -> Res.string.exercise_pike_push_up

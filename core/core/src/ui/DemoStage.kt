@@ -127,7 +127,8 @@ internal class DemoStage(
 
         if (mode == DemoDisplayMode.Detail && rep.showsTrajectory) {
             keyMarks = rep.keyframes.filterNot { it.passing }
-                .map { place(it.pose.joints(rep.root, rep.anchor, rep.facing, rep.hold).kettlebellCenter) }
+                .map { it.pose.joints(rep.root, rep.anchor, rep.facing, rep.hold, implement = rep.implement) }
+                .map { place(it.kettlebellCenter) }
                 .distinct()
             layPath(samples.map { place(it.kettlebellCenter) })
         } else {
@@ -166,7 +167,7 @@ internal class DemoStage(
             lagBell = Float.NaN
             lagFarBell = Float.NaN
         }
-        frame.place(angles, rep.root, rep.anchor, rep.facing, rep.hold, lagBell, lagFarBell)
+        frame.place(angles, rep.root, rep.anchor, rep.facing, rep.hold, lagBell, lagFarBell, rep.implement)
         return frame
     }
 

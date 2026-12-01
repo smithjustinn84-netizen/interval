@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 
 /**
- * The bells the user owns, their bar and their bands: Lift's [GearStore]. Read with the database, on [scope],
+ * The bells the user owns, their bar, their dumbbells and their bands: Lift's [GearStore]. Read with the database, on [scope],
  * and written through [writer], the queue every Lift repository shares: a band removed lands behind the set
  * just logged with it, which counts.
  */
@@ -55,6 +55,11 @@ class GearRepository(
     /** The bells the user owns two of. */
     override val pairs: StateFlow<Set<Double>> = _pairs.asStateFlow()
 
+    private val _dumbbells = MutableStateFlow(emptyList<Double>())
+
+    /** The dumbbell sizes the user owns, lightest first. */
+    override val dumbbells: StateFlow<List<Double>> = _dumbbells.asStateFlow()
+
     private val _bar = MutableStateFlow<Double?>(null)
 
     /** What the user's barbell weighs empty, or null until they say they have one. */
@@ -67,7 +72,7 @@ class GearRepository(
 
     private val _ready = MutableStateFlow(false)
 
-    /** True once the bells, the bar and the bands have been read. */
+    /** True once the bells, the bar, the dumbbells and the bands have been read. */
     val ready: StateFlow<Boolean> = _ready.asStateFlow()
 
     init {
@@ -75,6 +80,13 @@ class GearRepository(
             val bellsLoaded = CompletableDeferred<Unit>()
             val barLoaded = CompletableDeferred<Unit>()
             val bandsLoaded = CompletableDeferred<Unit>()
+            val dumbbellsLoaded = CompletableDeferred<Unit>()
+            launch {
+                bellDao.observeDumbbells().orEmptyOnError("dumbbells", log).collect { rows ->
+                    _dumbbells.value = rows.map { it.kg }
+                    dumbbellsLoaded.complete(Unit)
+                }
+            }
             launch {
                 bellDao.observeAll().orEmptyOnError("bells", log).collect { rows ->
                     _bells.value = rows.map { it.kg }
@@ -97,6 +109,7 @@ class GearRepository(
             bellsLoaded.await()
             barLoaded.await()
             bandsLoaded.await()
+            dumbbellsLoaded.await()
             _ready.value = true
         }
     }
@@ -112,6 +125,10 @@ class GearRepository(
     /** Sets the user's barbell to one weighing [kg] empty, or to none. */
     override fun setBar(kg: Double?) {
         writer.persist { if (kg != null) bellDao.upsertBar(BarEntity(kg = kg)) else bellDao.clearBar() }
+    }
+
+    override fun setDumbbell(kg: Double, owned: Boolean) {
+        writer.persist { if (owned) bellDao.upsertDumbbell(DumbbellEntity(kg)) else bellDao.deleteDumbbell(kg) }
     }
 
     /** Saves [band] as changed: renamed (blank for its starting words), recoloured or archived. */

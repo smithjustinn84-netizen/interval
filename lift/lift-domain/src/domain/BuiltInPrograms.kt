@@ -15,8 +15,11 @@ enum class ProgramFamily {
     /** Bodyweight alone, or with bells, bands and the mat. */
     Mixed,
 
-    /** The barbell: the Olympic lifts, and the strength lifts under them. */
+    /** The barbell: the Olympic lifts, and the strength lifts under them, alone or with dumbbells beside them. */
     Barbell,
+
+    /** Dumbbells alone. */
+    Dumbbell,
 }
 
 /** The built-in programs, by a stable id that is stored. Screens name them from the app's strings. */
@@ -57,6 +60,9 @@ enum class ProgramId(val family: ProgramFamily = ProgramFamily.Classic) {
     CoreOnTheMat(ProgramFamily.Mixed),
     OlympicFoundations(ProgramFamily.Barbell),
     BarbellFiveByFive(ProgramFamily.Barbell),
+    DumbbellFullBody(ProgramFamily.Dumbbell),
+    DumbbellUpperLower(ProgramFamily.Dumbbell),
+    BarbellAndDumbbells(ProgramFamily.Barbell),
 }
 
 internal fun builtIn(id: ProgramId, days: List<List<Block>>, daysPerWeek: Int, weeks: Int) =
@@ -84,7 +90,7 @@ private fun swingDay(reps: Int) = listOf(
  * This block building from its reps up to [top], and only then a heavier bell or band: a house program's way to
  * step, so a day done in full asks a rep more rather than a bell a size up, and an EMOM keeps its minutes.
  */
-private fun Block.upTo(top: Int) = withRange(RepRange(reps, top))
+internal fun Block.upTo(top: Int) = withRange(RepRange(reps, top))
 
 /** Six minutes of [exercise], [reps] at the top of each building to [top]: as long as a round on the mat. */
 private fun round(exercise: Exercise, reps: Int, top: Int) =
@@ -628,7 +634,7 @@ val builtInPrograms: List<Program> = listOf(
         daysPerWeek = 2,
         weeks = 6,
     ),
-) + barbellPrograms
+) + barbellPrograms + dumbbellPrograms
 
 /**
  * The built-ins no longer offered: each said better by another, too hard on a shoulder, a grip or the knees to be
@@ -666,12 +672,18 @@ val Program.retired: Boolean get() = (key as? ProgramKey.BuiltIn)?.id in retired
 /** Whether this is a built-in done under a barbell, which someone with no bar is shown only on asking. */
 val Program.barbell: Boolean get() = (key as? ProgramKey.BuiltIn)?.id?.family == ProgramFamily.Barbell
 
+/** Whether this is a built-in that asks for dumbbells, which someone with none is shown only on asking. */
+val Program.dumbbell: Boolean
+    get() = key is ProgramKey.BuiltIn && days.any { day -> day.any { it.exercise.equipment == Equipment.Dumbbell } }
+
 /**
- * The built-ins on offer: all but the [retiredPrograms], and the [barbell] ones only with a [bar]; of those left
- * out, the one [following] is kept, in its place.
+ * The built-ins on offer: all but the [retiredPrograms], the [barbell] ones only with a [bar] and those that ask
+ * for [dumbbells] ([dumbbell]) only with some; of those left out, the one [following] is kept, in its place.
  */
-fun programCatalogue(following: ProgramKey? = null, bar: Boolean = true): List<Program> =
-    builtInPrograms.filter { it.key == following || (!it.retired && (bar || !it.barbell)) }
+fun programCatalogue(following: ProgramKey? = null, bar: Boolean = true, dumbbells: Boolean = true): List<Program> =
+    builtInPrograms.filter {
+        it.key == following || (!it.retired && (bar || !it.barbell) && (dumbbells || !it.dumbbell))
+    }
 
 /**
  * The programs to put before someone who trains on the mat or the wall, the first that suit what they own first:

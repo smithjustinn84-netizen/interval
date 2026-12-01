@@ -70,6 +70,7 @@ fun WeekSetupRoute(onBack: () -> Unit, onShowWeek: () -> Unit, onPrograms: () ->
             onBell = viewModel::toggleBell,
             onPair = viewModel::togglePair,
             onBar = viewModel::setBar,
+            onDumbbell = viewModel::toggleDumbbell,
             onUnit = viewModel::setUnit,
             onMinutes = viewModel::setMinutes,
             onPrograms = { programs() },
@@ -102,6 +103,8 @@ class WeekSetupActions(
     val onPair: (Double) -> Unit = {},
     /** Picks the empty barbell weight, in kg. */
     val onBar: (Double) -> Unit = {},
+    /** Ticks or unticks a dumbbell size, by one dumbbell's kg. */
+    val onDumbbell: (Double) -> Unit = {},
     /** Switches the weight unit shown for bells and bar (and saved on build). */
     val onUnit: (WeightUnit) -> Unit = {},
     val onMinutes: (Int) -> Unit = {},
@@ -155,6 +158,14 @@ fun WeekSetupScreen(state: WeekSetupUiState, actions: WeekSetupActions, modifier
                 }
                 AnimatedVisibility(state.hasBarbell) {
                     BarbellQuestion(state, actions.onBar, actions.onUnit, showUnit = !state.hasKettlebells)
+                }
+                AnimatedVisibility(state.hasDumbbells) {
+                    DumbbellsQuestion(
+                        state,
+                        actions.onDumbbell,
+                        actions.onUnit,
+                        showUnit = !state.hasKettlebells && !state.hasBarbell,
+                    )
                 }
                 MinutesQuestion(state.minutes, actions.onMinutes)
                 YourWeek(state, actions.onPrograms)

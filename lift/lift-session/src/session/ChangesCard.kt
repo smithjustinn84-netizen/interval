@@ -219,8 +219,8 @@ private fun changeTitle(change: BlockChange): String {
  */
 @Composable
 private fun stepWhy(nudge: BlockChange, bands: List<Band>): String? {
-    // Only a bell waits: every other load has its own steps, which say themselves.
-    if (nudge.to.load !is Load.Bell) return null
+    // Only a bell or a dumbbell waits: every other load has its own steps, which say themselves.
+    if (nudge.to.load !is Load.Sized) return null
     val load = blockLoad(nudge.to, bands)
     return when (stepKind(nudge.from, nudge.to)) {
         StepKind.Denser -> stringResource(Res.string.step_denser)

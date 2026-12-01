@@ -112,6 +112,7 @@ internal val Exercise.secondsPerRep: Int
 
         BuiltInExercise.TwoHandSwing, BuiltInExercise.OneHandSwing, BuiltInExercise.Snatch,
         BuiltInExercise.HalfSnatch, BuiltInExercise.Clean, BuiltInExercise.HighPull, BuiltInExercise.Jerk,
+        BuiltInExercise.DumbbellSnatch,
         -> 2
 
         BuiltInExercise.Thruster, BuiltInExercise.BottomsUpPress, BuiltInExercise.RenegadeRow -> 4

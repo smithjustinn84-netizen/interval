@@ -290,6 +290,44 @@ class WeekSetupViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `dumbbell setup keeps the sizes ticked and follows the dumbbell full body`() {
+        viewModel.toggleDumbbell(10.0)
+        viewModel.toggleDumbbell(15.0)
+        viewModel.toggleDumbbell(20.0)
+        viewModel.toggleDumbbell(20.0)
+        assertTrue(viewModel.state.value.hasDumbbells)
+        // The answers outlive the view model, the sizes with them.
+        assertEquals(setOf(10.0, 15.0), viewModel().state.value.dumbbells)
+
+        assertTrue(viewModel().build())
+        assertEquals(listOf(10.0, 15.0), lift.gear.dumbbells.value)
+        assertEquals(ProgramId.DumbbellFullBody, followed)
+        assertEquals(setOf(MON, WED, FRI), weekly(PlanWorkout.Lift.ProgramDay))
+    }
+
+    @Test
+    fun `set up opens on the dumbbells owned and unticking dumbbells lets them go`() {
+        lift.gear.setDumbbell(12.5, owned = true)
+        val reopened = viewModel()
+        assertTrue(reopened.state.value.hasDumbbells)
+        assertEquals(setOf(12.5), reopened.state.value.dumbbells)
+        assertTrue(12.5 in reopened.state.value.dumbbellChoices)
+
+        reopened.toggleEquipment(SetupEquipment.Dumbbells)
+        reopened.toggleBell(16.0)
+        assertTrue(reopened.build())
+        assertTrue(lift.gear.dumbbells.value.isEmpty())
+    }
+
+    @Test
+    fun `the dumbbell sizes offered follow the unit`() {
+        assertEquals(setupDumbbells(WeightUnit.Kg), viewModel.state.value.dumbbellChoices)
+        viewModel.setUnit(WeightUnit.Lb)
+        assertEquals(12, viewModel.state.value.dumbbellChoices.size)
+        assertEquals(setupDumbbells(WeightUnit.Lb), viewModel.state.value.dumbbellChoices)
+    }
+
+    @Test
     fun `conditioning only is mutually exclusive with strength gear and plans intervals`() {
         viewModel.toggleBell(16.0)
         assertTrue(viewModel.state.value.hasKettlebells)

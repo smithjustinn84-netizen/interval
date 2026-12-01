@@ -5,6 +5,7 @@ import dev.justinsmith.core.resources.ic_equip_bands
 import dev.justinsmith.core.resources.ic_equip_barbell
 import dev.justinsmith.core.resources.ic_equip_bodyweight
 import dev.justinsmith.core.resources.ic_equip_double_kb
+import dev.justinsmith.core.resources.ic_equip_dumbbell
 import dev.justinsmith.core.resources.ic_equip_kettlebell
 import dev.justinsmith.core.resources.ic_equip_mat
 import dev.justinsmith.core.resources.ic_equip_pullup_bar
@@ -28,6 +29,7 @@ import org.jetbrains.compose.resources.DrawableResource
 fun Equipment.iconRes(doubleBell: Boolean = false): DrawableResource = when (this) {
     Equipment.Kettlebell -> if (doubleBell) Res.drawable.ic_equip_double_kb else Res.drawable.ic_equip_kettlebell
     Equipment.Barbell -> Res.drawable.ic_equip_barbell
+    Equipment.Dumbbell -> Res.drawable.ic_equip_dumbbell
     Equipment.Bodyweight -> Res.drawable.ic_equip_bodyweight
     Equipment.Band -> Res.drawable.ic_equip_bands
     Equipment.Mat -> Res.drawable.ic_equip_mat

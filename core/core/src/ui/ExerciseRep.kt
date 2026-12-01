@@ -170,6 +170,8 @@ data class ExerciseRep(
     val follows: Boolean = false,
     val continuousLoop: Boolean = false,
     val explicitSpans: List<RepSpan> = emptyList(),
+    /** What the weight held is: a kettlebell, unless the rep says a dumbbell. */
+    val implement: RepImplement = RepImplement.Kettlebell,
 ) {
     init {
         require(keyframes.size > 2 && BodyPose.sameStance(keyframes.first().pose, keyframes.last().pose)) {
@@ -345,7 +347,7 @@ data class ExerciseRep(
             lagFarBell = Float.NaN
         }
         val frame = BodyFrame()
-        frame.place(angles, root, anchor, facing, hold, lagBell, lagFarBell)
+        frame.place(angles, root, anchor, facing, hold, lagBell, lagFarBell, implement)
         return frame.joints()
     }
 

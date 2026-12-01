@@ -60,7 +60,13 @@ internal class Logged(
 }
 
 /** The user's gear as it stands, and the rest between sets. */
-internal data class Gear(val owned: List<Double>, val bands: List<Band>, val bar: Double?, val restSeconds: Int)
+internal data class Gear(
+    val owned: List<Double>,
+    val bands: List<Band>,
+    val bar: Double?,
+    val restSeconds: Int,
+    val dumbbells: List<Double> = emptyList(),
+)
 
 /**
  * Everything the state is worked out from, as it last changed: [programDay] is the day to do next of the program
@@ -93,12 +99,13 @@ internal data class Inputs(
             session = active,
             bells = owned.ifEmpty { standardBells },
             ownsBells = owned.isNotEmpty(),
+            dumbbells = gear.dumbbells,
             bar = bar,
             bands = offered,
             draft = draft,
             free = active != null && plan == null,
             draftLastTime = if (plan == null) lastTime(before.oldestFirst, draft.exercise, draft.doubled) else null,
-            upNext = plan?.let { upNext(it, sets, before.oldestFirst, bar, offered, draft, owned) },
+            upNext = plan?.let { upNext(it, sets, before.oldestFirst, bar, offered, draft, owned, gear.dumbbells) },
             dayDone = plan != null && nextPlanned(plan.plannedSets(), sets) == null,
             plan = plan?.planRows(sets).orEmpty(),
             programDay = plan,
@@ -119,7 +126,7 @@ internal data class Inputs(
                 logged.exercises,
                 logged.recent,
                 filters.copy(showArchived = false),
-                ownedEquipment(owned, bands, bar),
+                ownedEquipment(owned, bands, bar, gear.dumbbells),
             ),
         )
     }

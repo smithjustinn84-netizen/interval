@@ -41,6 +41,7 @@ import dev.justinsmith.lift.ui.resources.common_joined
 import dev.justinsmith.lift.ui.resources.equipment_band
 import dev.justinsmith.lift.ui.resources.equipment_barbell
 import dev.justinsmith.lift.ui.resources.equipment_bodyweight
+import dev.justinsmith.lift.ui.resources.equipment_dumbbell
 import dev.justinsmith.lift.ui.resources.equipment_kettlebell
 import dev.justinsmith.lift.ui.resources.equipment_mat
 import dev.justinsmith.lift.ui.resources.exercise_measure_a_side
@@ -97,8 +98,8 @@ fun setLine(set: SetLog): String {
 }
 
 /**
- * A set in words, by its [load]: a bell "24 kg × 10", two "2 × 16 kg × 5"; a bar "62.5 kg × 3"; bodyweight
- * "× 15", or "+10 kg × 6" with weight added; a band "Medium × 20"; the mat "× 10"; a hold or carry "0:45",
+ * A set in words, by its [load]: a bell or a dumbbell "24 kg × 10", two "2 × 16 kg × 5"; a bar "62.5 kg × 3";
+ * bodyweight "× 15", or "+10 kg × 6" with weight added; a band "Medium × 20"; the mat "× 10"; a hold or carry "0:45",
  * "24 kg · 0:30", "2 × 24 kg · 0:45" or "+10 kg · 0:45". A one-sided set adds its side: "24 kg × 10 · Left".
  */
 @Composable
@@ -114,7 +115,7 @@ fun setLine(load: Load, reps: Int, side: Side?, seconds: Int? = null): String {
 
 @Composable
 private fun heldLoadLine(load: Load): String? = when (load) {
-    is Load.Bell, is Load.Bar -> loadLine(load).takeIf { load.kg > 0 }
+    is Load.Sized, is Load.Bar -> loadLine(load).takeIf { load.kg > 0 }
 
     is Load.Bodyweight -> if (load.kg > 0) {
         stringResource(Res.string.load_added, weightValue(load.kg, Equipment.Bodyweight))
@@ -129,8 +130,8 @@ private fun heldLoadLine(load: Load): String? = when (load) {
 
 @Composable
 private fun repsLine(load: Load, reps: Int): String = when (load) {
-    is Load.Bell -> {
-        val w = weightValue(load.kg, Equipment.Kettlebell)
+    is Load.Sized -> {
+        val w = weightValue(load.kg, load.equipment)
         if (load.double) {
             stringResource(
                 Res.string.set_line_double,
@@ -157,15 +158,15 @@ private fun repsLine(load: Load, reps: Int): String = when (load) {
 }
 
 /**
- * The load alone, as Up next steps it: a bell "24 kg" / "53 lb", two "2 × 16 kg", a bar "62.5 kg" / "135 lb",
- * weight added to bodyweight "+10 kg" or none, a band by name; null on the mat, or a band not yet known.
+ * The load alone, as Up next steps it: a bell or a dumbbell "24 kg" / "53 lb", two "2 × 16 kg", a bar "62.5 kg" /
+ * "135 lb", weight added to bodyweight "+10 kg" or none, a band by name; null on the mat, or a band not yet known.
  */
 @Composable
 fun loadLine(load: Load): String? = when (load) {
-    is Load.Bell -> if (load.double) {
-        stringResource(Res.string.load_double, weightValue(load.kg, Equipment.Kettlebell))
+    is Load.Sized -> if (load.double) {
+        stringResource(Res.string.load_double, weightValue(load.kg, load.equipment))
     } else {
-        weightValue(load.kg, Equipment.Kettlebell)
+        weightValue(load.kg, load.equipment)
     }
 
     is Load.Bar -> weightValue(load.kg, Equipment.Barbell)
@@ -240,6 +241,7 @@ fun equipmentName(equipment: Equipment): String = stringResource(
     when (equipment) {
         Equipment.Kettlebell -> Res.string.equipment_kettlebell
         Equipment.Barbell -> Res.string.equipment_barbell
+        Equipment.Dumbbell -> Res.string.equipment_dumbbell
         Equipment.Bodyweight -> Res.string.equipment_bodyweight
         Equipment.Band -> Res.string.equipment_band
         Equipment.Mat -> Res.string.equipment_mat

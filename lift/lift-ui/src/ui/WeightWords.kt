@@ -32,10 +32,13 @@ fun weightValue(kg: Double, equipment: Equipment, unit: WeightUnit = LocalWeight
         unitLabel(unit),
     )
 
-/** A pair of bells of [kg] each, formatted in [unit]: "2 × 16 kg" or "2 × 35 lb". */
+/** A pair of bells, or of dumbbells ([equipment]), of [kg] each, formatted in [unit]: "2 × 16 kg" or "2 × 35 lb". */
 @Composable
-fun pairWeightValue(kg: Double, unit: WeightUnit = LocalWeightUnit.current): String =
-    stringResource(Res.string.load_double, weightValue(kg, Equipment.Kettlebell, unit))
+fun pairWeightValue(
+    kg: Double,
+    unit: WeightUnit = LocalWeightUnit.current,
+    equipment: Equipment = Equipment.Kettlebell,
+): String = stringResource(Res.string.load_double, weightValue(kg, equipment, unit))
 
 /** Total tonnage already computed in [unit], formatted with its label: "412.5 kg" or "900 lb". */
 @Composable

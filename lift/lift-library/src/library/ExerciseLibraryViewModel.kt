@@ -56,7 +56,7 @@ class ExerciseLibraryViewModel(
         sessionStore.sessions,
         sessionStore.active,
         filters.filters,
-        combine(gearStore.bells, gearStore.bands, gearStore.bar, ::ownedEquipment),
+        combine(gearStore.bells, gearStore.bands, gearStore.bar, gearStore.dumbbells, ::ownedEquipment),
     ) { made, sessions, active, narrowed, owned ->
         val offered = offeredExercises(made, archived = narrowed.showArchived)
         val history = sessions.setsOldestFirst() + active?.sets.orEmpty()

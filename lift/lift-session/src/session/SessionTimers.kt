@@ -54,7 +54,7 @@ class RunClock(private val wall: WallClock, timeSource: TimeSource.WithComparabl
  * The set a rest leads to: its lift, and the bell when it is the lift's first at a new one
  * ([dev.justinsmith.lift.domain.firstAtBell]).
  */
-data class ComingSet(val exercise: Exercise, val newBell: Load.Bell? = null)
+data class ComingSet(val exercise: Exercise, val newBell: Load.Sized? = null)
 
 /**
  * The session's timers at one tick: [now] on the [RunClock], and the rest, EMOM, hold and density block, any of
@@ -119,7 +119,7 @@ class SessionTimers(
     private var taxedDay = false
 
     /** The lifts and bells told to groove light first this session, so each is told once. */
-    private val grooved = mutableSetOf<Pair<String, Load.Bell>>()
+    private val grooved = mutableSetOf<Pair<String, Load.Sized>>()
     private var stopEarlySaid = false
 
     /** What the timers say: a set-up cue gives way to a safety line due. */

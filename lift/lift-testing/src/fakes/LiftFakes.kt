@@ -18,6 +18,7 @@ import dev.justinsmith.lift.data.CustomExerciseDao
 import dev.justinsmith.lift.data.CustomExerciseEntity
 import dev.justinsmith.lift.data.CustomProgramDao
 import dev.justinsmith.lift.data.CustomProgramEntity
+import dev.justinsmith.lift.data.DumbbellEntity
 import dev.justinsmith.lift.data.FollowingDao
 import dev.justinsmith.lift.data.FollowingEntity
 import dev.justinsmith.lift.data.IntervalActivity
@@ -188,6 +189,15 @@ class FakeBellDao : BellDao {
     override suspend fun setPair(kg: Double, pair: Boolean) =
         rows.update { all -> all.map { if (it.kg == kg) it.copy(pair = pair) else it } }
 
+    val dumbbells = MutableStateFlow(emptyList<DumbbellEntity>())
+
+    override fun observeDumbbells(): Flow<List<DumbbellEntity>> = dumbbells.map { all -> all.sortedBy { it.kg } }
+
+    override suspend fun upsertDumbbell(dumbbell: DumbbellEntity) =
+        dumbbells.update { all -> all.filterNot { it.kg == dumbbell.kg } + dumbbell }
+
+    override suspend fun deleteDumbbell(kg: Double) = dumbbells.update { all -> all.filterNot { it.kg == kg } }
+
     val bar = MutableStateFlow<BarEntity?>(null)
 
     override fun observeBar(): Flow<BarEntity?> = bar
@@ -314,6 +324,8 @@ class FakeLiftImportDao(
     override suspend fun upsertBands(rows: List<BandEntity>) = bands.upsert(rows)
 
     override suspend fun upsertBells(rows: List<BellEntity>) = rows.forEach { bells.upsert(it) }
+
+    override suspend fun upsertDumbbells(rows: List<DumbbellEntity>) = rows.forEach { bells.upsertDumbbell(it) }
 
     override suspend fun upsertBar(bar: BarEntity) = bells.upsertBar(bar)
 

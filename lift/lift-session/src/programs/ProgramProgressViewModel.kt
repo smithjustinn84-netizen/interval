@@ -45,9 +45,10 @@ class ProgramProgressViewModel(
     private val gearStore: GearStore,
     private val setStore: SetStore,
 ) : ViewModel() {
-    private val gear = combine(gearStore.bells, gearStore.pairs, gearStore.bar) { bells, pairs, bar ->
-        Gear(bells, pairs, bar)
-    }
+    private val gear =
+        combine(gearStore.bells, gearStore.pairs, gearStore.bar, gearStore.dumbbells) { bells, pairs, bar, dumbbells ->
+            Gear(bells, pairs, bar, dumbbells = dumbbells)
+        }
 
     val state: StateFlow<ProgramProgressUiState> =
         combine(programStore.followed, sessionStore.sessions, gear, setStore.restSeconds, ::build)
@@ -57,7 +58,12 @@ class ProgramProgressViewModel(
                 build(
                     programStore.followed.value,
                     sessionStore.sessions.value,
-                    Gear(gearStore.bells.value, gearStore.pairs.value, gearStore.bar.value),
+                    Gear(
+                        gearStore.bells.value,
+                        gearStore.pairs.value,
+                        gearStore.bar.value,
+                        dumbbells = gearStore.dumbbells.value,
+                    ),
                     setStore.restSeconds.value,
                 ),
             )

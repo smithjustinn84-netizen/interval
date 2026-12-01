@@ -4,6 +4,7 @@ import dev.justinsmith.lift.domain.Band
 import dev.justinsmith.lift.domain.BuiltInExercise
 import dev.justinsmith.lift.domain.DEFAULT_BAR_KG
 import dev.justinsmith.lift.domain.DEFAULT_BELL_KG
+import dev.justinsmith.lift.domain.DEFAULT_DUMBBELL_KG
 import dev.justinsmith.lift.domain.Equipment
 import dev.justinsmith.lift.domain.Exercise
 import dev.justinsmith.lift.domain.Load
@@ -12,6 +13,7 @@ import dev.justinsmith.lift.domain.Measure
 import dev.justinsmith.lift.domain.SetLog
 import dev.justinsmith.lift.domain.Side
 import dev.justinsmith.lift.domain.other
+import dev.justinsmith.lift.domain.startingDumbbellKg
 import dev.justinsmith.lift.domain.suggestedFor
 
 /**
@@ -31,22 +33,25 @@ data class SetDraft(
     val addedKg: Double = 0.0,
     /** The total on the bar, for a barbell lift. */
     val barKg: Double = DEFAULT_BAR_KG,
+    /** One dumbbell's weight, for a dumbbell lift: two of them with [doubled]. */
+    val dumbbellKg: Double = DEFAULT_DUMBBELL_KG,
     /** How long a hold lasted. */
     val seconds: Int = DEFAULT_SECONDS,
     val band: Band = Band.Default,
     /** Logged as a warm-up: switched on for a set, off again once it is logged. */
     val warmUp: Boolean = false,
 ) {
-    /** Whether the set is done with two bells. */
+    /** Whether the set is done with two bells, or two dumbbells. */
     val doubled: Boolean get() = exercise.doubled(double)
 
     /**
-     * The load the set is logged with, as the lift's equipment takes it: the bell (or two), the bar, the weight
-     * added, the band, or the mat.
+     * The load the set is logged with, as the lift's equipment takes it: the bell (or two), the dumbbell (or two),
+     * the bar, the weight added, the band, or the mat.
      */
     val load: Load get() = when (exercise.equipment) {
         Equipment.Kettlebell -> Load.Bell(bellKg, doubled)
         Equipment.Barbell -> Load.Bar(barKg)
+        Equipment.Dumbbell -> Load.Dumbbell(dumbbellKg, doubled)
         Equipment.Bodyweight -> Load.Bodyweight(addedKg)
         Equipment.Band -> Load.Banded(band)
         Equipment.Mat -> Load.Mat
@@ -56,10 +61,14 @@ data class SetDraft(
     fun keeping(load: Load): SetDraft = when (load) {
         is Load.Bell -> copy(bellKg = load.kg)
         is Load.Bar -> copy(barKg = load.kg)
+        is Load.Dumbbell -> copy(dumbbellKg = load.kg)
         is Load.Bodyweight -> copy(addedKg = load.kg)
         is Load.Banded -> load.band?.let { copy(band = it) } ?: this
         Load.Mat -> this
     }
+
+    /** This draft at [kg], the weight of its lift's kind of load: nothing for a band or the mat. */
+    fun withKg(kg: Double): SetDraft = keeping(Load.of(exercise.equipment, kg, doubled, band))
 
     /** Whether the set is a hold, timed rather than counted. */
     val held: Boolean get() = exercise.measure == Measure.Time
@@ -77,9 +86,23 @@ data class SetDraft(
     }
 }
 
-/** This draft's load as its lift was last done in [history], or as it is when the lift has none. */
-internal fun SetDraft.suggested(history: List<SetLog>, bar: Double?, bands: List<Band>): SetDraft =
-    keeping(load.suggestedFor(exercise, history, bar, bands))
+/**
+ * This draft's load as its lift was last done in [history], or as it is when the lift has none: but a dumbbell
+ * lift never done starts at its own dumbbell among [dumbbells] ([startingDumbbellKg]), a curl no press.
+ */
+internal fun SetDraft.suggested(
+    history: List<SetLog>,
+    bar: Double?,
+    bands: List<Band>,
+    dumbbells: List<Double> = emptyList(),
+): SetDraft {
+    val start = if (exercise.equipment == Equipment.Dumbbell) {
+        copy(dumbbellKg = startingDumbbellKg(exercise, dumbbells))
+    } else {
+        this
+    }
+    return start.keeping(start.load.suggestedFor(exercise, history, bar, bands))
+}
 
 /** This draft with each count in its range, and the bar loaded with no less than the user's [bar] weighs. */
 internal fun SetDraft.clamped(bar: Double?): SetDraft = copy(

@@ -30,6 +30,7 @@ import dev.justinsmith.lift.domain.ProgramId
 import dev.justinsmith.lift.domain.ProgramKey
 import dev.justinsmith.lift.domain.bars
 import dev.justinsmith.lift.domain.dayMinutes
+import dev.justinsmith.lift.domain.dumbbellSizes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -45,6 +46,18 @@ val SPORT_NONE = Sport.OTHER + 1
 /** The bell sizes Set up offers, in kg; the gear page has every size. */
 val SETUP_BELLS = listOf(8.0, 12.0, 16.0, 20.0, 24.0, 32.0)
 
+/**
+ * The dumbbell sizes Set up offers in [unit], in kilograms as they are kept: the common ones of the rack, a dozen
+ * either way (4 to 30 kg, 5 to 60 lb). Every other size is on Your equipment.
+ */
+fun setupDumbbells(unit: WeightUnit): List<Double> = when (unit) {
+    WeightUnit.Kg -> SETUP_DUMBBELLS_KG
+    WeightUnit.Lb -> dumbbellSizes(WeightUnit.Lb).take(SETUP_DUMBBELLS_LB)
+}
+
+private val SETUP_DUMBBELLS_KG = listOf(4.0, 6.0, 8.0, 10.0, 12.5, 15.0, 17.5, 20.0, 22.5, 25.0, 27.5, 30.0)
+private const val SETUP_DUMBBELLS_LB = 12
+
 /** The session's length Set up opens on. */
 const val DEFAULT_SESSION_MINUTES = 15
 
@@ -52,7 +65,8 @@ const val DEFAULT_SESSION_MINUTES = 15
  * Set up as it stands: the answers and the [week] they build. [sport] is a place among [Sport.named],
  * [Sport.OTHER] (named by [sportName]), [SPORT_NONE] or [SPORT_UNANSWERED]; [weekdays] a bit per day, Monday
  * bit 0; [equipment] what the user trains with; [bellChoices] the sizes offered, the [bells] owned among them;
- * [barKg] the empty bar weight when [SetupEquipment.Barbell] is picked; [programMinutes] about how long the
+ * [barKg] the empty bar weight when [SetupEquipment.Barbell] is picked; [dumbbells] the sizes owned, each a pair,
+ * among [dumbbellChoices]; [programMinutes] about how long the
  * week's program takes a day.
  */
 data class WeekSetupUiState(
@@ -64,6 +78,7 @@ data class WeekSetupUiState(
     val bells: Set<Double> = emptySet(),
     val pairs: Set<Double> = emptySet(),
     val barKg: Double = DEFAULT_BAR_KG,
+    val dumbbells: Set<Double> = emptySet(),
     val unit: WeightUnit = WeightUnit.Kg,
     val minutes: Int = DEFAULT_SESSION_MINUTES,
     val week: BuiltWeek = BuiltWeek(),
@@ -81,6 +96,12 @@ data class WeekSetupUiState(
     /** Whether a barbell is selected in [equipment]. */
     val hasBarbell: Boolean get() = SetupEquipment.Barbell in equipment
 
+    /** Whether dumbbells are selected in [equipment]. */
+    val hasDumbbells: Boolean get() = SetupEquipment.Dumbbells in equipment
+
+    /** The dumbbell sizes offered: the common ones in the unit counted in, and any owned besides. */
+    val dumbbellChoices: List<Double> get() = (setupDumbbells(unit) + dumbbells).distinct().sorted()
+
     /** Whether conditioning-only is selected in [equipment]. */
     val isConditioningOnly: Boolean get() = SetupEquipment.ConditioningOnly in equipment
 
@@ -91,7 +112,7 @@ data class WeekSetupUiState(
     /** Whether the answers come to anything to build. */
     val canBuild: Boolean
         get() = week.sport != null || week.program != null || week.conditioningDays.isNotEmpty() ||
-            bells.isNotEmpty() || hasBarbell
+            bells.isNotEmpty() || hasBarbell || hasDumbbells
 }
 
 private const val KEY_SPORT = "setup_sport"
@@ -101,6 +122,7 @@ private const val KEY_EQUIPMENT = "setup_equipment"
 private const val KEY_BELLS = "setup_bells"
 private const val KEY_PAIRS = "setup_pairs"
 private const val KEY_BAR = "setup_bar"
+private const val KEY_DUMBBELLS = "setup_dumbbells"
 private const val KEY_UNIT = "setup_unit"
 private const val KEY_MINUTES = "setup_minutes"
 
@@ -168,15 +190,15 @@ class WeekSetupViewModel(
             item == SetupEquipment.ConditioningOnly -> if (item in current.equipment) {
                 current.copy(equipment = emptySet())
             } else {
-                current.copy(equipment = setOf(item), bells = emptySet(), pairs = emptySet())
+                current.copy(equipment = setOf(item), bells = emptySet(), pairs = emptySet(), dumbbells = emptySet())
             }
 
             item in current.equipment -> {
                 val next = current.equipment - item
-                if (item == SetupEquipment.Kettlebells) {
-                    current.copy(equipment = next, bells = emptySet(), pairs = emptySet())
-                } else {
-                    current.copy(equipment = next)
+                when (item) {
+                    SetupEquipment.Kettlebells -> current.copy(equipment = next, bells = emptySet(), pairs = emptySet())
+                    SetupEquipment.Dumbbells -> current.copy(equipment = next, dumbbells = emptySet())
+                    else -> current.copy(equipment = next)
                 }
             }
 
@@ -202,6 +224,18 @@ class WeekSetupViewModel(
             kg in it.pairs -> it.copy(pairs = it.pairs - kg)
             kg in it.bells -> it.copy(pairs = it.pairs + kg)
             else -> it
+        }
+    }
+
+    /** Ticks or unticks the dumbbells of [kg] each. */
+    fun toggleDumbbell(kg: Double) = answer {
+        if (kg in it.dumbbells) {
+            it.copy(dumbbells = it.dumbbells - kg)
+        } else {
+            it.copy(
+                equipment = (it.equipment - SetupEquipment.ConditioningOnly) + SetupEquipment.Dumbbells,
+                dumbbells = it.dumbbells + kg,
+            )
         }
     }
 
@@ -240,7 +274,7 @@ class WeekSetupViewModel(
             planStore.planWeekly(preset.asPlan(), week.conditioningDays)
         }
         week.program?.takeIf { !week.keepsProgram }?.let { programStore.follow(it.key) }
-        syncGear(state)
+        gearStore.sync(state, chips, hadBar)
         settingsStore.updateAppSettings {
             it.copy(
                 weeklyGoal = week.goal ?: it.weeklyGoal,
@@ -250,22 +284,6 @@ class WeekSetupViewModel(
             )
         }
         return true
-    }
-
-    private fun syncGear(state: WeekSetupUiState) {
-        val effectiveBells = if (state.hasKettlebells) state.bells else emptySet()
-        val effectivePairs = if (state.hasKettlebells) state.pairs else emptySet()
-        val owned = gearStore.bells.value.toSet()
-        chips.filter { (it in owned) != (it in effectiveBells) }
-            .forEach { gearStore.setOwned(it, it in effectiveBells) }
-        val pairs = gearStore.pairs.value
-        effectiveBells.filter { (it in pairs) != (it in effectivePairs) }
-            .forEach { gearStore.setPair(it, it in effectivePairs) }
-        if (state.hasBarbell) {
-            if (gearStore.bar.value != state.barKg) gearStore.setBar(state.barKg)
-        } else if (hadBar) {
-            gearStore.setBar(null)
-        }
     }
 
     private fun answer(change: (Answers) -> Answers) {
@@ -278,6 +296,7 @@ class WeekSetupViewModel(
         savedState[KEY_BELLS] = next.bells.sorted().joinToString(ITEM_SEPARATOR)
         savedState[KEY_PAIRS] = next.pairs.sorted().joinToString(ITEM_SEPARATOR)
         savedState[KEY_BAR] = next.barKg
+        savedState[KEY_DUMBBELLS] = next.dumbbells.sorted().joinToString(ITEM_SEPARATOR)
         savedState[KEY_UNIT] = next.unit.name
         savedState[KEY_MINUTES] = next.minutes
     }
@@ -297,6 +316,7 @@ class WeekSetupViewModel(
             bells = savedState.get<String>(KEY_BELLS).bellsSaved(),
             pairs = savedState.get<String>(KEY_PAIRS).bellsSaved(),
             barKg = savedState.get<Double>(KEY_BAR) ?: DEFAULT_BAR_KG,
+            dumbbells = savedState.get<String>(KEY_DUMBBELLS).bellsSaved(),
             unit = savedUnit,
             minutes = savedState.get<Int>(KEY_MINUTES) ?: DEFAULT_SESSION_MINUTES,
         )
@@ -310,26 +330,12 @@ class WeekSetupViewModel(
             .mapNotNull { (it.schedule as? PlanSchedule.Weekly)?.weekday }
         val ownedBells = gearStore.bells.value.toSet()
         val ownedBar = gearStore.bar.value
+        val ownedDumbbells = gearStore.dumbbells.value.toSet()
         val followed = programStore.following.value
         val hasWeeklyInterval = planStore.planned.value.any {
             it.schedule is PlanSchedule.Weekly && it.workout is PlanWorkout.Interval
         }
-        val equipment = buildSet {
-            if (ownedBells.isNotEmpty()) add(SetupEquipment.Kettlebells)
-            if (ownedBar != null) add(SetupEquipment.Barbell)
-            if (followed != null) {
-                val blocks = followed.days.flatten()
-                if (blocks.any { it.exercise.equipment == Equipment.Band }) add(SetupEquipment.Bands)
-                when ((followed.key as? ProgramKey.BuiltIn)?.id) {
-                    ProgramId.BodyweightBasics -> add(SetupEquipment.PullUpBar)
-                    ProgramId.BodyweightFloor -> add(SetupEquipment.Bodyweight)
-                    else -> Unit
-                }
-            }
-            if (isEmpty() && followed == null && hasWeeklyInterval) {
-                add(SetupEquipment.ConditioningOnly)
-            }
-        }
+        val equipment = standingEquipment(gearStore, followed, hasWeeklyInterval)
         return Answers(
             sport = when {
                 was == null -> SPORT_UNANSWERED
@@ -342,6 +348,7 @@ class WeekSetupViewModel(
             bells = ownedBells,
             pairs = gearStore.pairs.value intersect ownedBells,
             barKg = ownedBar ?: DEFAULT_BAR_KG,
+            dumbbells = ownedDumbbells,
             unit = settingsStore.appSettings.value.body.unit,
             minutes = settingsStore.appSettings.value.sessionMinutes ?: DEFAULT_SESSION_MINUTES,
         )
@@ -363,6 +370,7 @@ class WeekSetupViewModel(
             bells = answers.bells,
             pairs = answers.pairs,
             barKg = answers.barKg,
+            dumbbells = answers.dumbbells,
             unit = answers.unit,
             minutes = answers.minutes,
         )
@@ -406,6 +414,7 @@ private data class Answers(
     val pairs: Set<Double> = emptySet(),
     val barKg: Double = DEFAULT_BAR_KG,
     val unit: WeightUnit = WeightUnit.Kg,
+    val dumbbells: Set<Double> = emptySet(),
 )
 
 /** The sport planned every week, the first of them when there are several; null with none. */
@@ -413,3 +422,57 @@ private fun List<PlannedWorkout>.weeklySport(): Sport? =
     firstNotNullOfOrNull { plan ->
         (plan.workout as? PlanWorkout.SportDay)?.sport.takeIf { plan.schedule is PlanSchedule.Weekly }
     }
+
+/**
+ * Owns the dumbbells [state] ticks and lets go of those it unticks. Dumbbells ticked with no size said stay as they
+ * are: the sizes are Your equipment's to say.
+ */
+private fun GearStore.syncDumbbells(state: WeekSetupUiState) {
+    val owned = dumbbells.value.toSet()
+    val wanted = if (state.hasDumbbells) state.dumbbells.ifEmpty { owned } else emptySet()
+    (owned + wanted).filter { (it in owned) != (it in wanted) }.forEach { setDumbbell(it, it in wanted) }
+}
+
+/**
+ * The equipment Set up opens on: what [gear] says is owned, what the program [followed] is done with, and with
+ * neither and a workout planned every week ([hasWeeklyInterval]), conditioning alone.
+ */
+private fun standingEquipment(gear: GearStore, followed: Program?, hasWeeklyInterval: Boolean): Set<SetupEquipment> =
+    buildSet {
+        if (gear.bells.value.isNotEmpty()) add(SetupEquipment.Kettlebells)
+        if (gear.bar.value != null) add(SetupEquipment.Barbell)
+        if (gear.dumbbells.value.isNotEmpty()) add(SetupEquipment.Dumbbells)
+        if (followed != null) addAll(followed.asksFor())
+        if (isEmpty() && followed == null && hasWeeklyInterval) add(SetupEquipment.ConditioningOnly)
+    }
+
+/** The equipment this program says is in hand beyond what the gear holds: bands, dumbbells, a bar to hang from. */
+private fun Program.asksFor(): Set<SetupEquipment> = buildSet {
+    val used = days.flatten().map { it.exercise.equipment }.toSet()
+    if (Equipment.Band in used) add(SetupEquipment.Bands)
+    if (Equipment.Dumbbell in used) add(SetupEquipment.Dumbbells)
+    when ((key as? ProgramKey.BuiltIn)?.id) {
+        ProgramId.BodyweightBasics -> add(SetupEquipment.PullUpBar)
+        ProgramId.BodyweightFloor -> add(SetupEquipment.Bodyweight)
+        else -> Unit
+    }
+}
+
+/**
+ * Makes the gear what [state] answers: the bells of [chips] ticked or not, which of them are pairs, the bar picked
+ * (or none, if there [hadBar] been one), and the dumbbells.
+ */
+private fun GearStore.sync(state: WeekSetupUiState, chips: List<Double>, hadBar: Boolean) {
+    val effectiveBells = if (state.hasKettlebells) state.bells else emptySet()
+    val effectivePairs = if (state.hasKettlebells) state.pairs else emptySet()
+    val owned = bells.value.toSet()
+    chips.filter { (it in owned) != (it in effectiveBells) }.forEach { setOwned(it, it in effectiveBells) }
+    val paired = pairs.value
+    effectiveBells.filter { (it in paired) != (it in effectivePairs) }.forEach { setPair(it, it in effectivePairs) }
+    if (state.hasBarbell) {
+        if (bar.value != state.barKg) setBar(state.barKg)
+    } else if (hadBar) {
+        setBar(null)
+    }
+    syncDumbbells(state)
+}

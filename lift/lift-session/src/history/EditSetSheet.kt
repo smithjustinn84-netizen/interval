@@ -19,9 +19,9 @@ import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.SheetColumns
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.sheetIsSideways
-import dev.justinsmith.lift.domain.Equipment
 import dev.justinsmith.lift.domain.SetLog
 import dev.justinsmith.lift.domain.Side
+import dev.justinsmith.lift.domain.weighedKg
 import dev.justinsmith.lift.session.ExerciseCard
 import dev.justinsmith.lift.session.SetDraft
 import dev.justinsmith.lift.session.WarmUpSwitch
@@ -69,27 +69,16 @@ internal fun EditSetSheet(
             LoadPicker(
                 exercise = draft.exercise,
                 double = draft.double,
-                kg = when (draft.exercise.equipment) {
-                    Equipment.Bodyweight -> draft.addedKg
-                    Equipment.Barbell -> draft.barKg
-                    else -> draft.bellKg
-                },
+                kg = draft.load.weighedKg,
                 band = draft.band,
                 bells = state.bells,
                 bands = state.bands,
-                onKg = { kg ->
-                    kg?.let { picked ->
-                        draft = when (draft.exercise.equipment) {
-                            Equipment.Bodyweight -> draft.copy(addedKg = picked)
-                            Equipment.Barbell -> draft.copy(barKg = picked)
-                            else -> draft.copy(bellKg = picked)
-                        }.clamped(state.bar)
-                    }
-                },
+                onKg = { kg -> kg?.let { picked -> draft = draft.withKg(picked).clamped(state.bar) } },
                 onBand = { band -> band?.let { draft = draft.copy(band = it) } },
                 onDouble = { draft = draft.copy(double = !draft.double) },
                 ownsBells = state.ownsBells,
                 bar = state.bar,
+                dumbbells = state.dumbbells,
             )
         }
         val howMuch: @Composable ColumnScope.() -> Unit = {

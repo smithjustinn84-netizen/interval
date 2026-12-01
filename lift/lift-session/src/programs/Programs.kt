@@ -86,6 +86,9 @@ import dev.justinsmith.lift.session.resources.programs_barbell_show
 import dev.justinsmith.lift.session.resources.programs_beginner
 import dev.justinsmith.lift.session.resources.programs_classics
 import dev.justinsmith.lift.session.resources.programs_dan_john
+import dev.justinsmith.lift.session.resources.programs_dumbbell
+import dev.justinsmith.lift.session.resources.programs_dumbbell_hint
+import dev.justinsmith.lift.session.resources.programs_dumbbell_show
 import dev.justinsmith.lift.session.resources.programs_edit_cd
 import dev.justinsmith.lift.session.resources.programs_grappling
 import dev.justinsmith.lift.session.resources.programs_mixed
@@ -135,6 +138,7 @@ fun ProgramsRoute(
         followingDay = state.followingDay,
         restSeconds = state.restSeconds,
         bar = state.bar,
+        dumbbells = state.dumbbells,
         actions = ProgramsActions(
             onFollow = {
                 viewModel.follow(it)
@@ -172,9 +176,13 @@ fun ProgramsScreen(
     restSeconds: Int = RestClock.DEFAULT_SECONDS,
     open: String? = null,
     bar: Boolean = true,
+    dumbbells: Boolean = true,
 ) {
-    var showBarbell by rememberSaveable { mutableStateOf(false) }
-    val families = programCatalogue(following, bar = bar || showBarbell).groupBy { it.family }
+    // The families shown on asking, by name: a family is not saveable.
+    var shown by rememberSaveable { mutableStateOf("") }
+    val folded = foldedFamilies(bar, dumbbells, shown)
+    val families = programCatalogue(following, ProgramFamily.Barbell !in folded, ProgramFamily.Dumbbell !in folded)
+        .groupBy { it.family }
     // Saved by their stored keys: a program is not saveable.
     var previewing by rememberSaveable { mutableStateOf(open) }
     var switching by rememberSaveable { mutableStateOf<String?>(null) }
@@ -184,8 +192,7 @@ fun ProgramsScreen(
     val gutter = Modifier.padding(horizontal = Spacing.space16)
     // One column on a phone; wider windows lay the families out side by side.
     TabGrid(stringResource(Res.string.programs_title), modifier, navigation = { BackAction(actions.onBack) }) {
-        val folded = !bar && !showBarbell
-        familyItems(families, folded, onShowBarbell = { showBarbell = true }) { family, programs ->
+        familyItems(families, folded, onShow = { shown += it.name + SHOWN_SEPARATOR }) { family, programs ->
             ProgramGroup(familyName(family), programs, following, restSeconds, onOpen, actions, gutter)
         }
         item(key = "yours") { YoursGroup(custom, following, restSeconds, onOpen, actions, gutter) }
@@ -255,6 +262,19 @@ fun ProgramsScreen(
     }
 }
 
+/**
+ * The families left folded: the barbell's with no [bar] and the dumbbells' with no [dumbbells], but for those
+ * [shown] on asking, their names joined by [SHOWN_SEPARATOR].
+ */
+private fun foldedFamilies(bar: Boolean, dumbbells: Boolean, shown: String): Set<ProgramFamily> {
+    val asked = shown.split(SHOWN_SEPARATOR)
+    return setOfNotNull(ProgramFamily.Barbell.takeIf { !bar }, ProgramFamily.Dumbbell.takeIf { !dumbbells })
+        .filterNot { it.name in asked }
+        .toSet()
+}
+
+private const val SHOWN_SEPARATOR = ","
+
 /** The heading over a family of built-in programs. */
 @Composable
 private fun familyName(family: ProgramFamily): String = stringResource(
@@ -265,6 +285,7 @@ private fun familyName(family: ProgramFamily): String = stringResource(
         ProgramFamily.Grappling -> Res.string.programs_grappling
         ProgramFamily.Mixed -> Res.string.programs_mixed
         ProgramFamily.Barbell -> Res.string.programs_barbell
+        ProgramFamily.Dumbbell -> Res.string.programs_dumbbell
     },
 )
 
@@ -444,40 +465,50 @@ private fun ProgramGroup(
 
 /**
  * A card a family of the built-ins on offer, drawn by [group], in [ProgramFamily]'s order; one with none drawn not
- * at all. The barbell's, while [folded] for someone with no bar, is a row that [onShowBarbell]s it, under the one of
- * them followed when there is one.
+ * at all. A family [folded], the barbell's for someone with no bar and the dumbbells' for someone with none, is a row
+ * that [onShow]s it, under the one of them followed when there is one.
  */
 private fun LazyStaggeredGridScope.familyItems(
     families: Map<ProgramFamily?, List<Program>>,
-    folded: Boolean,
-    onShowBarbell: () -> Unit,
+    folded: Set<ProgramFamily>,
+    onShow: (ProgramFamily) -> Unit,
     group: @Composable (ProgramFamily, List<Program>) -> Unit,
 ) {
     val gutter = Modifier.padding(horizontal = Spacing.space16)
     ProgramFamily.entries.forEach { family ->
         val programs = families[family].orEmpty()
-        val unfold = folded && family == ProgramFamily.Barbell
+        val unfold = family in folded
         if (programs.isNotEmpty() || unfold) {
             item(key = family.name) {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
                     if (programs.isNotEmpty()) group(family, programs)
                     // Under the one followed, the row alone: the heading is over it already.
-                    if (unfold) FoldedGroup(familyName(family).takeIf { programs.isEmpty() }, onShowBarbell, gutter)
+                    if (unfold) {
+                        FoldedGroup(
+                            family,
+                            familyName(family).takeIf {
+                                programs.isEmpty()
+                            },
+                            { onShow(family) },
+                            gutter,
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-/** A family left folded, as the barbell's is for someone with no bar: a row that shows its programs. */
+/** A [family] left folded, as the barbell's is for someone with no bar: a row that shows its programs. */
 @Composable
-private fun FoldedGroup(title: String?, onShow: () -> Unit, modifier: Modifier = Modifier) {
+private fun FoldedGroup(family: ProgramFamily, title: String?, onShow: () -> Unit, modifier: Modifier = Modifier) {
+    val dumbbell = family == ProgramFamily.Dumbbell
     Column(modifier) {
         title?.let { GroupLabel(it) }
         ListCard {
             LinkRow(
-                stringResource(Res.string.programs_barbell_show),
-                stringResource(Res.string.programs_barbell_hint),
+                stringResource(if (dumbbell) Res.string.programs_dumbbell_show else Res.string.programs_barbell_show),
+                stringResource(if (dumbbell) Res.string.programs_dumbbell_hint else Res.string.programs_barbell_hint),
                 onClick = onShow,
             )
         }

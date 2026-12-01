@@ -124,6 +124,10 @@ data class BandEntity(
 @Entity(tableName = "bell")
 data class BellEntity(@PrimaryKey val kg: Double, @ColumnInfo(defaultValue = "0") val pair: Boolean = false)
 
+/** A dumbbell size the user owns, by one dumbbell's weight: every size is a pair. */
+@Entity(tableName = "dumbbell")
+data class DumbbellEntity(@PrimaryKey val kg: Double)
+
 /** The user's barbell, by what it weighs empty: one row at most, [id] 0. */
 @Entity(tableName = "bar")
 data class BarEntity(@PrimaryKey val id: Int = 0, val kg: Double)

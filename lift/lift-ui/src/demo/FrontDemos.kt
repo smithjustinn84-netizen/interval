@@ -6,6 +6,7 @@ package dev.justinsmith.lift.ui.demo
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import dev.justinsmith.interval.ui.ExerciseRep
+import dev.justinsmith.interval.ui.RepImplement
 import dev.justinsmith.interval.ui.nearestTurn
 import kotlin.math.PI
 import kotlin.math.acos
@@ -178,6 +179,33 @@ val BandPullApartDemo: ExerciseRep = run {
         props = listOf(Band(BandEnd.Hand, BandEnd.FarHand)),
         facing = Facing.Front,
     )
+}
+
+/**
+ * The lateral raise: a dumbbell at each side, raised out to shoulder height with a soft bend in the elbows, and
+ * lowered slowly. The handles run front to back, so each dumbbell is seen end on.
+ */
+val DumbbellLateralRaiseDemo: ExerciseRep = run {
+    val down = facing(stance = 5f).copy(upperArm = 6f, forearm = 10f, farUpperArm = -6f, farForearm = -10f)
+    val half = down.copy(upperArm = 46f, forearm = 54f, farUpperArm = -46f, farForearm = -54f)
+    val out = down.copy(upperArm = 84f, forearm = 92f, farUpperArm = -84f, farForearm = -92f)
+    repOf(
+        keyframes = listOf(
+            Keyframe(at = 0f, pose = down),
+            Keyframe(at = 0.1f, pose = down),
+            Keyframe(at = 0.26f, pose = half),
+            Keyframe(at = 0.4f, pose = out),
+            Keyframe(at = 0.5f, pose = out),
+            Keyframe(at = 0.76f, pose = half),
+            Keyframe(at = 1f, pose = down),
+        ),
+        phases = phases(0.1f to 0, 0.5f to 1, 1f to 2),
+        hold = Hold.Pair,
+        secondsPerRep = 3f,
+        still = 0.45f,
+        anchor = frontAnchor,
+        facing = Facing.Front,
+    ).copy(implement = RepImplement.DumbbellEndOn)
 }
 
 /**

@@ -27,7 +27,6 @@ import dev.justinsmith.lift.session.resources.common_joined
 import dev.justinsmith.lift.session.resources.exercise_editor_new
 import dev.justinsmith.lift.session.resources.hold_time_it
 import dev.justinsmith.lift.session.resources.library_title
-import dev.justinsmith.lift.session.resources.lift_double
 import dev.justinsmith.lift.session.resources.log_fewer_reps
 import dev.justinsmith.lift.session.resources.log_less_time
 import dev.justinsmith.lift.session.resources.log_more_reps
@@ -37,6 +36,7 @@ import dev.justinsmith.lift.session.resources.next_free_title
 import dev.justinsmith.lift.ui.Choice
 import dev.justinsmith.lift.ui.Stepper
 import dev.justinsmith.lift.ui.countLine
+import dev.justinsmith.lift.ui.doubleLabel
 import dev.justinsmith.lift.ui.sideName
 import org.jetbrains.compose.resources.stringResource
 
@@ -102,7 +102,7 @@ private fun DraftOptions(draft: SetDraft, actions: SessionActions) {
         }
         if (canDouble) {
             Choice(
-                stringResource(Res.string.lift_double),
+                doubleLabel(draft.exercise.equipment),
                 selected = draft.double,
                 onClick = { actions.onDraft { it.copy(double = !it.double) } },
                 role = Role.Checkbox,

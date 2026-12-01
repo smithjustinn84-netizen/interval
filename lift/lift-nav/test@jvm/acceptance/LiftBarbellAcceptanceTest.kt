@@ -13,7 +13,7 @@ class LiftBarbellAcceptanceTest {
     fun `a barbell program starts on the empty bar and a lift off the plan shows its plates`() = liftScenario {
         openEquipment()
         seeChosen("None")
-        choose("20 kg")
+        chooseBar("20 kg")
         goBack()
 
         followProgram("Barbell 5×5")
@@ -54,7 +54,7 @@ class LiftBarbellAcceptanceTest {
     ) {
         openEquipment()
         seeChosen("None")
-        choose("45 lb")
+        chooseBar("45 lb")
         goBack()
 
         followProgram("Barbell 5×5")

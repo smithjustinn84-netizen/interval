@@ -43,6 +43,7 @@ import dev.justinsmith.interval.ui.surfaceButton
 import dev.justinsmith.lift.domain.BuiltInExercise
 import dev.justinsmith.lift.domain.CustomExercise
 import dev.justinsmith.lift.domain.Doubles
+import dev.justinsmith.lift.domain.Equipment
 import dev.justinsmith.lift.domain.Exercise
 import dev.justinsmith.lift.domain.Side
 import dev.justinsmith.lift.domain.UnknownExercise
@@ -50,12 +51,14 @@ import dev.justinsmith.lift.ui.resources.Res
 import dev.justinsmith.lift.ui.resources.common_joined
 import dev.justinsmith.lift.ui.resources.exercise_unknown
 import dev.justinsmith.lift.ui.resources.lift_double
+import dev.justinsmith.lift.ui.resources.lift_double_dumbbells
 import dev.justinsmith.lift.ui.resources.record_tag
 import dev.justinsmith.lift.ui.resources.session_title_more
 import dev.justinsmith.lift.ui.resources.session_title_two
 import dev.justinsmith.lift.ui.resources.side_left
 import dev.justinsmith.lift.ui.resources.side_right
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -79,10 +82,17 @@ suspend fun exerciseNameOf(exercise: Exercise): String = when (exercise) {
 suspend fun liftNameOf(exercise: Exercise, double: Boolean): String = if (double &&
     exercise.doubles == Doubles.Optional
 ) {
-    getString(Res.string.common_joined, exerciseNameOf(exercise), getString(Res.string.lift_double))
+    getString(Res.string.common_joined, exerciseNameOf(exercise), getString(exercise.equipment.doubleWords()))
 } else {
     exerciseNameOf(exercise)
 }
+
+private fun Equipment.doubleWords(): StringResource =
+    if (this == Equipment.Dumbbell) Res.string.lift_double_dumbbells else Res.string.lift_double
+
+/** What a lift done with two of [equipment] is said to be done with: "Two bells", or "Two dumbbells". */
+@Composable
+fun doubleLabel(equipment: Equipment): String = stringResource(equipment.doubleWords())
 
 /**
  * A lift's name, saying when it is done with two bells: "Press · Two bells". A lift only done with two, like
@@ -90,7 +100,7 @@ suspend fun liftNameOf(exercise: Exercise, double: Boolean): String = if (double
  */
 @Composable
 fun liftName(exercise: Exercise, double: Boolean): String = if (double && exercise.doubles == Doubles.Optional) {
-    stringResource(Res.string.common_joined, exerciseName(exercise), stringResource(Res.string.lift_double))
+    stringResource(Res.string.common_joined, exerciseName(exercise), doubleLabel(exercise.equipment))
 } else {
     exerciseName(exercise)
 }

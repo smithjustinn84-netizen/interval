@@ -8,6 +8,8 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -18,20 +20,33 @@ import dev.justinsmith.lift.ui.liftAppTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Your equipment: the bells owned, the bar, and the bands, renamed, moved, archived and added. */
+/** Your equipment: the bells and dumbbells owned, the bar, and the bands, renamed, moved, archived and added. */
 class GearScreenTest {
     private fun DesktopComposeUiTest.openEquipment() {
         // Its row under On your own, which the grid composes only once it is scrolled to.
         onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Your equipment"))
         onNodeWithText("Your equipment").performClick()
-        waitForText("Your bands")
+        waitForText("Your bar")
+        // Under the dumbbells, which the grid composes only once it is scrolled to.
+        onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Your bands"))
+    }
+
+    @Test
+    fun `a dumbbell size ticked is owned and ticked again let go`() = liftAppTest { app ->
+        openEquipment()
+        onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Your dumbbells"))
+        onNodeWithText("12.5 kg").performScrollTo().performClick()
+        waitUntil { app.storage.bells.dumbbells.value.map { it.kg } == listOf(12.5) }
+        onNodeWithText("12.5 kg").performScrollTo().performClick()
+        waitUntil { app.storage.bells.dumbbells.value.isEmpty() }
     }
 
     @Test
     fun `the bar chosen is stored and none clears it`() = liftAppTest { app ->
         openEquipment()
-        onNodeWithText("Your bar").performScrollTo()
-        onNodeWithText("15 kg").performScrollTo().performClick()
+        onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Your bar"))
+        // The bar's chip: a dumbbell weighs 15 kg too.
+        onAllNodesWithText("15 kg").onFirst().performScrollTo().performClick()
         waitUntil { app.storage.bells.bar.value?.kg == 15.0 }
         onNodeWithText("None").performScrollTo().performClick()
         waitUntil { app.storage.bells.bar.value == null }

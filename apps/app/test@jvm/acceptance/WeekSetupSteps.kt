@@ -51,6 +51,10 @@ fun IntervalAcceptanceDriver.ownBells(vararg kg: Int, twoOf: List<Int> = emptyLi
     twoOf.forEach { tap(hasContentDescription("Two of $it kg") and isToggleable()) }
 }
 
+/** Ticks the dumbbells of each of [sizes], as its chip is described: "10 kg", "25 lb". */
+fun IntervalAcceptanceDriver.ownDumbbells(vararg sizes: String) =
+    sizes.forEach { tap(hasContentDescription("$it dumbbells") and isToggleable()) }
+
 /** Switches Set up's bell unit picker ("kg" or "lb"). */
 fun IntervalAcceptanceDriver.pickWeightUnit(unit: String) = tap(hasText(unit) and isSelectable())
 

@@ -48,7 +48,7 @@ class ExerciseFigureTest {
     }
 
     @Test
-    fun `the unified canvas draws bells bars benches bands front and above views at any moment`() = runUiTest {
+    fun `the unified canvas draws bells bars dumbbells benches bands and every view at any moment`() = runUiTest {
         val reps = listOf(
             KettlebellReps.GetUp,
             ArmorBuildingComplexRep,
@@ -60,6 +60,11 @@ class ExerciseFigureTest {
             BandClamshellDemo,
             BarbellBackSquatDemo,
             HipEscapeDemo,
+            // A dumbbell seen along its length, end on (from the side and the front) and stood on end.
+            DumbbellRowDemo,
+            DumbbellBenchPressDemo,
+            DumbbellLateralRaiseDemo,
+            DumbbellGobletSquatDemo,
         )
         setThemedContent {
             Column {

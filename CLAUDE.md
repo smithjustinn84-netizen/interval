@@ -209,14 +209,16 @@ interval/            the interval timer
 
 lift/                Lift, the strength side (packages `dev.justinsmith.lift.*`)
   lift-domain        Lift's pure domain (`dev.justinsmith.lift.domain`): exercises, programs, sets and
-                     sessions, a set's `Load` (sealed: bell, bar, bodyweight, band, mat) and a block's (null
-                     for none named; `Load.named`, `Block.withLoad`), what the lifter owns as one value (`Gear`: bells,
-                     pairs, bar, bands, which a step up and an easier day go by), records,
+                     sessions, a set's `Load` (sealed: bell, dumbbell, bar, bodyweight, band, mat; a bell and a
+                     dumbbell are `Load.Sized`, a fixed size held one or two at a time, its `kg` one of them) and a
+                     block's (null for none named; `Load.named`, `Block.withLoad`), what the lifter owns as one value
+                     (`Gear`: bells, pairs, bar, bands, dumbbells by size, each a pair, which a step up and an easier
+                     day go by; `Dumbbells.kt`: the sizes they come in by unit, and where a lift starts), records,
                      `EmomClock`/`HoldClock`/`RestClock`/`DensityClock` (a density block, `BlockKind.Density`:
                      as many rounds as fit a cap, planned as its first round, which takes every round logged within
                      the cap, `plannedRounds`, and steps a rep a round by `densityStep`; the ABC's two protocols, `AbcProtocol`), suggestions, the ladder past fixed bell sizes (`Progression.kt`'s `rungOf`: reps, denser, more, a harder lift
                      at the same bell from `Variations.kt`, then the next bell back at the block's `origin`, by how big
-                     the jump is), about how long a program's day takes
+                     the jump is; a dumbbell lift climbs it too, among the sizes owned, with no harder lift), about how long a program's day takes
                      (`Estimate.kt`, from its sets, each lift's pace and the rest between sets), the program to
                      start someone on with one bell (`StarterProgram.kt`). The coaching (docs/kettlebell-coaching.md):
                      how each lift moves (`Movement.kt`: pattern, tempo ballistic/grind/hold, grip, lifts in a rep),
@@ -267,7 +269,8 @@ lift/                Lift, the strength side (packages `dev.justinsmith.lift.*`)
                      renderer — contoured torso, limbs, sculpted kettlebell/barbell shading, ground shadow, breathing,
                      drive glow, tapered trail, a soft cast shadow where a far limb passes behind, no joint dots (core's
                      `BodySilhouette`/`BodyLimbs`/`BodyFront` the anatomy, `BodyShading` the studio light, `BodyProps`
-                     the gear), and `DemoDisplayMode.Detail` plumb line &
+                     the gear; what is held is a kettlebell unless the rep's `RepImplement` says a dumbbell, which sits
+                     in the fist seen along its length, end on or stood on end, `DumbbellDemos.kt`), and `DemoDisplayMode.Detail` plumb line &
                      dashed trajectory; `Exercise.rep` in `ExerciseReps.kt`, `CustomExercise.figure` for user exercises,
                      `RepFacing.Side` / `Front` / `Above` in `FrontDemos.kt`, `RepSetUp`, `RepProp` benches/walls/rails/bands,
                      `RepPlayer`, `PhaseTrack`, `Celebration` raised bell or bow on record sets, and `follows`/`crop` framing),
@@ -696,14 +699,17 @@ which the toolchain can't name, so `compose-material3` and the nav suite are cat
   `app` because building writes four stores across both sides (`PlanStore`, `SettingsStore`, Lift's `GearStore`
   and `ProgramStore`), which no feature may reach together. Its two decisions are pure: `starterProgram`
   (`lift-domain`, `StarterProgram.kt`) picks among the built-ins one bell is enough for (`Program.oneBell`: no
-  lift with two bells, none under a bar or against a band, none that needs a bar to hang from or a bench;
+  lift with two bells, none under a bar, with a dumbbell or against a band, none that needs a bar to hang from or a bench;
   `StarterProgramTest` pins the set, so a new built-in says which side it is on; never one of `retiredPrograms`,
   the built-ins `programCatalogue` no longer offers but whoever follows one keeps, since a program is stored by its id;
   `ProgramsTest` pins what it offers, a short list a family, each with its line of who it is for, `programFor` in
-  lift-ui, and the barbell's shown on the Programs page only with a bar owned, `programCatalogue(bar =)`, or on a tap), or with a pair of bells owned
+  lift-ui, and the barbell's shown on the Programs page only with a bar owned, `programCatalogue(bar =)`, or on a tap,
+  as those that ask for dumbbells are only with a size owned, `dumbbells =`: the Dumbbell family's two, and
+  `BarbellAndDumbbells`, the Barbell family's one that wants both), or with a pair of bells owned
   (`GearStore.pairs`, asked under the bells) those two are enough for (`Program.pairOfBells`), those whose longest
   day fits the session, a grappler's first for BJJ (`BjjKettlebell` with a pair, else `BjjOneBell`, once it fits), then a beginner's,
-  then any; `buildWeek` (`BuiltWeek.kt`) puts the sport on its days and the program's on the free ones, spread
+  then any; with no bell, a bar picks `BarbellFiveByFive`, dumbbells `DumbbellFullBody` (the one that needs no
+  bench: `needsBench`, which a bar owned waives) and both `BarbellAndDumbbells` once it fits; `buildWeek` (`BuiltWeek.kt`) puts the sport on its days and the program's on the free ones, spread
   evenly with a rest day left (`spreadWeekdays`, interval-domain, the Plan sheet's too), beside either of those two (`grapplersPrograms`)
   with the sport on two days or fewer the 15:15 preset (`snatchIntervals`) on a third (`conditioningDay`), only
   for someone who has snatched (a snatch set in Lift, a 15:15 in History, or one planned every week already:

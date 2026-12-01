@@ -230,7 +230,12 @@ class ProgramsTest {
                     ProgramId.BandsAndBells,
                     ProgramId.BandBasics,
                 ),
-                ProgramFamily.Barbell to listOf(ProgramId.OlympicFoundations, ProgramId.BarbellFiveByFive),
+                ProgramFamily.Barbell to listOf(
+                    ProgramId.OlympicFoundations,
+                    ProgramId.BarbellFiveByFive,
+                    ProgramId.BarbellAndDumbbells,
+                ),
+                ProgramFamily.Dumbbell to listOf(ProgramId.DumbbellFullBody, ProgramId.DumbbellUpperLower),
             ),
             offered,
         )
@@ -319,10 +324,11 @@ class ProgramsTest {
     }
 
     @Test
-    fun `only the mixed and barbell programs go past bells and bodyweight and the grapplers have their own family`() {
+    fun `only the mixed and bar and dumbbell programs go past bells and bodyweight and grapplers have a family`() {
         // Nothing to buy beyond a bell: bodyweight is allowed, bands, the mat and a bar are not.
         builtInPrograms.filter {
-            (it.key as ProgramKey.BuiltIn).id.family !in setOf(ProgramFamily.Mixed, ProgramFamily.Barbell)
+            (it.key as ProgramKey.BuiltIn).id.family !in
+                setOf(ProgramFamily.Mixed, ProgramFamily.Barbell, ProgramFamily.Dumbbell)
         }
             .flatMap { it.days.flatten() }
             .forEach {
@@ -342,9 +348,9 @@ class ProgramsTest {
     }
 
     @Test
-    fun `the barbell family is Olympic foundations and a 5x5 of barbell lifts alone`() {
+    fun `the barbell family is Olympic foundations and a 5x5 of barbell lifts alone and one with dumbbells`() {
         assertEquals(
-            listOf(ProgramId.OlympicFoundations, ProgramId.BarbellFiveByFive),
+            listOf(ProgramId.OlympicFoundations, ProgramId.BarbellFiveByFive, ProgramId.BarbellAndDumbbells),
             ProgramId.entries.filter { it.family == ProgramFamily.Barbell },
         )
         listOf(ProgramId.OlympicFoundations, ProgramId.BarbellFiveByFive).forEach { id ->
@@ -355,6 +361,58 @@ class ProgramsTest {
         }
         assertEquals(36, program(ProgramId.BarbellFiveByFive).totalDays)
         assertEquals(24, program(ProgramId.OlympicFoundations).totalDays)
+    }
+
+    @Test
+    fun `the dumbbell family is two programs of dumbbell lifts alone building within a range`() {
+        assertEquals(
+            listOf(ProgramId.DumbbellFullBody, ProgramId.DumbbellUpperLower),
+            ProgramId.entries.filter { it.family == ProgramFamily.Dumbbell },
+        )
+        listOf(ProgramId.DumbbellFullBody, ProgramId.DumbbellUpperLower).forEach { id ->
+            program(id).days.flatten().forEach {
+                assertTrue(it.exercise in dumbbellLifts, it.exercise.key)
+                assertNull(it.load)
+                assertEquals(it.exercise.doubled(it.double), it.double, it.exercise.key)
+                // The snatch is thrown and the carry held; everything else earns its next dumbbell by reps.
+                val plain = setOf<Exercise>(BuiltInExercise.DumbbellSnatch, BuiltInExercise.DumbbellFarmersCarry)
+                assertEquals(it.exercise !in plain, it.ranged != null, it.exercise.key)
+            }
+        }
+        assertEquals(24, program(ProgramId.DumbbellFullBody).totalDays)
+        assertEquals(32, program(ProgramId.DumbbellUpperLower).totalDays)
+        // The full body needs nothing but the dumbbells: no bench, no box.
+        val bench = setOf<Exercise>(BuiltInExercise.DumbbellBenchPress, BuiltInExercise.DumbbellStepUp)
+        assertTrue(program(ProgramId.DumbbellFullBody).days.flatten().none { it.exercise in bench })
+    }
+
+    @Test
+    fun `the bar and dumbbells program leads each day under the bar and names no load`() {
+        val both = program(ProgramId.BarbellAndDumbbells)
+        both.days.forEach { day ->
+            assertEquals(Equipment.Barbell, day.first().exercise.equipment)
+            assertTrue(day.any { it.exercise.equipment == Equipment.Dumbbell })
+            day.forEach {
+                assertTrue(it.exercise in barbellLifts + dumbbellLifts, it.exercise.key)
+                assertNull(it.load)
+            }
+        }
+        assertEquals(24, both.totalDays)
+    }
+
+    @Test
+    fun `with no dumbbells the programs that ask for them are off the catalogue unless one is followed`() {
+        val without = programCatalogue(dumbbells = false)
+        assertEquals(programCatalogue().filterNot { it.dumbbell }, without)
+        assertTrue(without.none { it.family == ProgramFamily.Dumbbell })
+        assertTrue(without.none { it.key == ProgramKey.BuiltIn(ProgramId.BarbellAndDumbbells) })
+        val fullBody = ProgramKey.BuiltIn(ProgramId.DumbbellFullBody)
+        assertEquals(
+            listOf(program(ProgramId.DumbbellFullBody)),
+            programCatalogue(fullBody, dumbbells = false) - without,
+        )
+        // The one with both wants both.
+        assertTrue(programCatalogue(bar = false).none { it.key == ProgramKey.BuiltIn(ProgramId.BarbellAndDumbbells) })
     }
 
     @Test

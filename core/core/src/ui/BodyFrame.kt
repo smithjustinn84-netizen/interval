@@ -93,8 +93,9 @@ internal class BodyFrame {
     /**
      * Puts the joints where [angles] have them ([BodyPose.angles]' order) under [root], [anchor], [facing], and
      * [hold]. Optional [bellSwingOverride] and [farBellSwingOverride] supply lagged bell hang angles (in degrees)
-     * without allocating.
+     * without allocating. A weight that sits in the fist ([RepImplement.inFist]) is centred on the grip: nothing hangs.
      */
+    @Suppress("detekt.LongParameterList") // What a stance is placed by, each a rep's own setting.
     fun place(
         angles: FloatArray,
         root: RepRoot = RepRoot.Ankle,
@@ -103,11 +104,20 @@ internal class BodyFrame {
         hold: RepHold = RepHold.NearHand,
         bellSwingOverride: Float = Float.NaN,
         farBellSwingOverride: Float = Float.NaN,
+        implement: RepImplement = RepImplement.Kettlebell,
     ) {
         if (facing == RepFacing.Side) {
             placeSide(angles, hold, bellSwingOverride, farBellSwingOverride)
         } else {
             placeFront(angles, hold, bellSwingOverride, farBellSwingOverride)
+        }
+        if (implement.inFist) {
+            kettlebellCenter = if (front && hold == RepHold.BothHands) {
+                Offset((kettlebellAnchor.x + farBellAnchor.x) * HALF, (kettlebellAnchor.y + farBellAnchor.y) * HALF)
+            } else {
+                kettlebellAnchor
+            }
+            farBellCenter = farBellAnchor
         }
         val turn = angles[BodyPose.BODY_TURN]
         if (turn != 0f) rotateAbout(hips, turn)

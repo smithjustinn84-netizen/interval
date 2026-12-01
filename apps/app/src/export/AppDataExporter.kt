@@ -68,6 +68,7 @@ class AppDataExporter(
             bellsKg = lift.gear.bells.value,
             pairsKg = lift.gear.pairs.value.sorted(),
             barKg = lift.gear.bar.value,
+            dumbbellsKg = lift.gear.dumbbells.value,
             restSeconds = lift.sets.restSeconds.value,
             bands = lift.gear.bands.value.map { it.export() },
             exercises = lift.exercises.customExercises.value.map { it.export() },

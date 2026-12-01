@@ -9,7 +9,8 @@ import dev.justinsmith.lift.domain.Program
 /**
  * What an import adds to Lift, as plain models: finished [sessions] with their sets, the user's [exercises],
  * [programs] (their own, by [dev.justinsmith.lift.domain.ProgramKey.Custom]) and [bands], the bells owned
- * ([bellsKg]). [barKg], [following] and [restSeconds] are set when not null, and left as they are when null.
+ * ([bellsKg]) and the dumbbell sizes ([dumbbellsKg]). [barKg], [following] and [restSeconds] are set when not
+ * null, and left as they are when null.
  */
 data class LiftImport(
     val sessions: List<LiftSession> = emptyList(),
@@ -20,6 +21,7 @@ data class LiftImport(
     /** Of [bellsKg], those owned two of. */
     val pairsKg: Set<Double> = emptySet(),
     val barKg: Double? = null,
+    val dumbbellsKg: List<Double> = emptyList(),
     val following: Followed? = null,
     val restSeconds: Int? = null,
 )

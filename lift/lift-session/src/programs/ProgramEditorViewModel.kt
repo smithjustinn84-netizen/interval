@@ -88,12 +88,12 @@ class ProgramEditorViewModel(
 
     // The history follows the sessions, so one finished while the editor is open is among the recent.
     private val choices = combine(
-        combine(gearStore.bells, gearStore.bands, gearStore.bar, ::Triple),
+        combine(gearStore.bells, gearStore.bands, gearStore.bar, gearStore.dumbbells, ::OwnedGear),
         exerciseStore.customExercises,
         filters.filters,
         sessionStore.sessions.map { it.setsOldestFirst() },
-    ) { (owned, bands, bar), made, narrowed, history ->
-        blockChoices(owned, bands, made, narrowed, history, bar)
+    ) { gear, made, narrowed, history ->
+        blockChoices(gear.bells, gear.bands, made, narrowed, history, gear.bar, gear.dumbbells)
     }
 
     val state: StateFlow<ProgramEditorUiState> = combine(_state, choices) { editing, choices ->
@@ -152,3 +152,11 @@ private fun persistDraft(savedState: SavedStateHandle, draft: ProgramDraft) {
     savedState[KEY_DRAFT_WEEKS] = draft.weeks
     savedState[KEY_DRAFT_DAYS] = encodeDays(draft.days)
 }
+
+/** The gear the block editor plans with, as the stores hold it. */
+private data class OwnedGear(
+    val bells: List<Double>,
+    val bands: List<Band>,
+    val bar: Double?,
+    val dumbbells: List<Double>,
+)

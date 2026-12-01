@@ -33,6 +33,7 @@ import dev.justinsmith.lift.domain.Program
 import dev.justinsmith.lift.domain.ProgramDay
 import dev.justinsmith.lift.domain.ProgramKey
 import dev.justinsmith.lift.domain.barbell
+import dev.justinsmith.lift.domain.dumbbell
 import dev.justinsmith.lift.domain.estimatedMinutes
 import dev.justinsmith.lift.domain.retired
 import dev.justinsmith.lift.session.resources.Res
@@ -83,13 +84,13 @@ internal fun ProgramDaySheet(state: SessionUiState, onPick: (Program, Int) -> Un
 
 /**
  * The programs to take a day of, in groups: the one followed, the user's own, the built-ins on offer, the barbell's
- * only with a bar owned.
+ * only with a bar owned and those that ask for dumbbells only with some.
  */
 @Composable
 private fun ProgramChoices(state: SessionUiState, onOpen: (Program) -> Unit) {
     val following = state.followingDay?.program
     val (yours, builtIn) = state.programs
-        .filter { it.key != following?.key && !it.retired && (state.bar != null || !it.barbell) }
+        .filter { it.key != following?.key && it.offeredWith(state) }
         .partition { it.key is ProgramKey.Custom }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
         following?.let { ProgramGroup(stringResource(Res.string.program_following), listOf(it), onOpen) }
@@ -155,3 +156,7 @@ private fun DayChoices(program: Program, next: ProgramDay?, restSeconds: Int, on
         }
     }
 }
+
+/** Whether this program is among those offered to someone with [state]'s bar and dumbbells. */
+private fun Program.offeredWith(state: SessionUiState): Boolean =
+    !retired && (state.bar != null || !barbell) && (state.dumbbells.isNotEmpty() || !dumbbell)

@@ -137,6 +137,16 @@ private val swingCues = mapOf(
     RepPhase.HikePass to 0,
 )
 
+private val pressCues =
+    mapOf(RepPhase.Press to 1, RepPhase.Lockout to 2, RepPhase.Lower to 2, RepPhase.Rack to 0)
+
+private val gobletCues = mapOf(
+    RepPhase.Descend to 1,
+    RepPhase.Bottom to 1,
+    RepPhase.Drive to 2,
+    RepPhase.Stand to 0,
+)
+
 private val namedPhaseCues: Map<BuiltInExercise, Map<RepPhase, Int>> = mapOf(
     BuiltInExercise.TwoHandSwing to swingCues,
     BuiltInExercise.OneHandSwing to swingCues,
@@ -149,13 +159,10 @@ private val namedPhaseCues: Map<BuiltInExercise, Map<RepPhase, Int>> = mapOf(
         RepPhase.Drop to 2,
         RepPhase.HikePass to 2,
     ),
-    BuiltInExercise.Press to mapOf(RepPhase.Press to 1, RepPhase.Lockout to 2, RepPhase.Lower to 2, RepPhase.Rack to 0),
-    BuiltInExercise.GobletSquat to mapOf(
-        RepPhase.Descend to 1,
-        RepPhase.Bottom to 1,
-        RepPhase.Drive to 2,
-        RepPhase.Stand to 0,
-    ),
+    BuiltInExercise.Press to pressCues,
+    BuiltInExercise.DumbbellOverheadPress to pressCues,
+    BuiltInExercise.GobletSquat to gobletCues,
+    BuiltInExercise.DumbbellGobletSquat to gobletCues,
     BuiltInExercise.GetUp to mapOf(
         RepPhase.FloorPress to 0,
         RepPhase.RollToElbow to 1,
@@ -283,6 +290,18 @@ private val drawnReps: Map<Exercise, ExerciseRep> by lazy {
     mapOf(
         BuiltInExercise.TwoHandSwing to KettlebellReps.Swing,
         BuiltInExercise.GobletSquat to KettlebellReps.GobletSquat,
+        BuiltInExercise.DumbbellGobletSquat to DumbbellGobletSquatDemo,
+        BuiltInExercise.DumbbellSplitSquat to DumbbellSplitSquatDemo,
+        BuiltInExercise.DumbbellStepUp to DumbbellStepUpDemo,
+        BuiltInExercise.DumbbellRomanianDeadlift to DumbbellRomanianDeadliftDemo,
+        BuiltInExercise.DumbbellBenchPress to DumbbellBenchPressDemo,
+        BuiltInExercise.DumbbellFloorPress to DumbbellFloorPressDemo,
+        BuiltInExercise.DumbbellOverheadPress to DumbbellOverheadPressDemo,
+        BuiltInExercise.DumbbellRow to DumbbellRowDemo,
+        BuiltInExercise.DumbbellCurl to DumbbellCurlDemo,
+        BuiltInExercise.DumbbellLateralRaise to DumbbellLateralRaiseDemo,
+        BuiltInExercise.DumbbellSnatch to DumbbellSnatchDemo,
+        BuiltInExercise.DumbbellFarmersCarry to DumbbellFarmersCarryDemo,
         BuiltInExercise.OneHandSwing to KettlebellReps.OneHandSwing,
         BuiltInExercise.Deadlift to DeadliftRep,
         BuiltInExercise.HighPull to HighPullRep,

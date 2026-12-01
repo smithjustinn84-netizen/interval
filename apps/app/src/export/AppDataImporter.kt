@@ -76,6 +76,7 @@ class AppDataImporter(
         bands = lift.gear.bands.value,
         bellsKg = lift.gear.bells.value,
         barKg = lift.gear.bar.value,
+        dumbbellsKg = lift.gear.dumbbells.value,
         followed = lift.programs.followed.value,
     )
 }

@@ -28,6 +28,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import dev.justinsmith.lift.domain.PerceivedEffort as LiftEffort
 
 class ExportTest {
@@ -101,6 +102,22 @@ class ExportTest {
 
         assertEquals(ExportBundle.SCHEMA, json.getValue("schema").jsonPrimitive.int)
         assertEquals(ExportBundle.APP, json.getValue("app").jsonPrimitive.content)
+    }
+
+    @Test
+    fun `the dumbbells owned go in the file and a set done with them says so`() {
+        bells.gear.setDumbbell(12.5, owned = true)
+        bells.gear.setDumbbell(7.5, owned = true)
+        bells.sessions.startSession()
+        bells.sets.logSet(BuiltInExercise.DumbbellBenchPress, Load.Dumbbell(12.5, double = true), reps = 8, side = null)
+        bells.sessions.finishSession("Presses")
+
+        val lift = exporter.bundle(now).lift
+        assertEquals(listOf(7.5, 12.5), lift.dumbbellsKg)
+        val set = lift.sessions.single().sets.single()
+        assertEquals("Dumbbell", set.equipment)
+        assertEquals(12.5, set.bellKg)
+        assertTrue(set.double)
     }
 
     @Test

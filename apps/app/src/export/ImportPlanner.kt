@@ -72,6 +72,7 @@ data class Holdings(
     val bands: List<Band> = emptyList(),
     val bellsKg: List<Double> = emptyList(),
     val barKg: Double? = null,
+    val dumbbellsKg: List<Double> = emptyList(),
     val followed: Followed? = null,
 )
 
@@ -238,6 +239,7 @@ private class LiftPlan(file: LiftExport, holdings: Holdings) {
         bellsKg = file.bellsKg.filter { it > 0 && it !in holdings.bellsKg }.distinct(),
         pairsKg = file.pairsKg.toSet(),
         barKg = file.barKg?.takeIf { holdings.barKg == null && it > 0 },
+        dumbbellsKg = file.dumbbellsKg.filter { it > 0 && it !in holdings.dumbbellsKg }.distinct(),
         following = following,
     )
 }

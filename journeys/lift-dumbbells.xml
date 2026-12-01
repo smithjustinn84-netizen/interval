@@ -1,0 +1,33 @@
+<journey name="Lift: dumbbells and their programs">
+  <description>
+    See the dumbbell programs folded, own three sizes under Your equipment, follow Dumbbell full body, log day 1's
+    first goblet squat at the dumbbell nearest 10 kg, then a bench press off the plan with one in each hand, and
+    finish. Run on a fresh install (adb shell pm clear dev.justinsmith.interval).
+  </description>
+  <actions>
+    <action>On the welcome, which a fresh install opens on, tap "Skip to Set up", then "Skip for now" on "Set up"</action>
+    <action>Tap the "Train" tab, which opens on "Strength", then tap "Follow a program"</action>
+    <action>Scroll to the "Dumbbells" group and verify it shows only "Show dumbbell programs", then go back</action>
+    <action>Scroll to "Your equipment" under "Exercises and equipment" and tap it</action>
+    <action>Verify that "Your dumbbells" sits between "Your bar" and "Your bands", listing sizes from "1 kg" to "50 kg" with none selected</action>
+    <action>Tap "5 kg", "9 kg" and "12.5 kg" under "Your dumbbells", then go back</action>
+    <action>Tap "Follow a program"</action>
+    <action>Scroll to the "Dumbbells" group and verify it lists "Dumbbell full body" and "Dumbbell upper and lower"</action>
+    <action>Tap "Dumbbell full body", then "Follow this program"</action>
+    <action>Verify that Lift shows "Day 1 of 24 · week 1", "Dumbbell goblet squat" "3 × 8 (8–12)" with "9 kg", "Dumbbell floor press" with "2 × 9 kg", "Dumbbell row", and "Start day 1"</action>
+    <action>Tap "Start day 1"</action>
+    <action>Verify that the session shows "Up next · 1 of 15 sets", "Dumbbell goblet squat" and "9 kg", a figure squatting with a dumbbell stood on end at the chest, and "Log set" at the bottom</action>
+    <action>Tap "Log set"</action>
+    <action>Verify that the session lists "Dumbbell goblet squat" with a set "9 kg × 8" and "Moved" at "72 kg"</action>
+    <action>Tap "Add set or EMOM" in the title bar, then "Change" on the exercise card, and type "dumbbell bench" into "Search exercises"</action>
+    <action>Tap "Dumbbell bench press"</action>
+    <action>Verify that the exercise card reads "Dumbbell bench press" over "Dumbbell · Reps · Upper body", "Dumbbell" offers "5", "9" and "12.5" with "9" selected, and there is no "Two dumbbells" switch</action>
+    <action>Tap "12.5"</action>
+    <action>Tap "Log set" at the bottom of the sheet</action>
+    <action>Verify that the session shows "Dumbbell bench press" with a set "2 × 12.5 kg × 8", and "Moved" reads "272 kg"</action>
+    <action>Tap "Finish"</action>
+    <action>Verify that the summary lists "Dumbbell goblet squat" with "Heaviest 9 kg × 8" and "Dumbbell bench press" with "Heaviest 12.5 kg × 8" under "New records"</action>
+    <action>Tap "Close"</action>
+    <action>Verify that Lift shows "Day 2 of 24 · week 1" with "Dumbbell Romanian deadlift", "Dumbbell overhead press · Two dumbbells", "Dumbbell split squat" and "Dumbbell curl"</action>
+  </actions>
+</journey>

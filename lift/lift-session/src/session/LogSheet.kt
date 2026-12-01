@@ -42,11 +42,11 @@ import dev.justinsmith.interval.ui.SheetColumns
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.sheetIsSideways
 import dev.justinsmith.lift.domain.CustomExercise
-import dev.justinsmith.lift.domain.Equipment
 import dev.justinsmith.lift.domain.Exercise
 import dev.justinsmith.lift.domain.HoldPhase
 import dev.justinsmith.lift.domain.HoldState
 import dev.justinsmith.lift.domain.Side
+import dev.justinsmith.lift.domain.weighedKg
 import dev.justinsmith.lift.library.ExerciseDetailContent
 import dev.justinsmith.lift.library.ExerciseDetailUiState
 import dev.justinsmith.lift.session.resources.Res
@@ -367,36 +367,23 @@ private fun MeasurePicker(
     }
 }
 
-/** The load the set takes, from the draft: a bell (or two), the bar, weight added to bodyweight, a band, or none. */
+/** The load the set takes, from the draft: a bell or a dumbbell (or two), the bar, weight added, a band, or none. */
 @Composable
 private fun DraftLoad(state: SessionUiState, actions: SessionActions) {
     val draft = state.draft
     LoadPicker(
         draft.exercise,
         draft.double,
-        kg = when (draft.exercise.equipment) {
-            Equipment.Bodyweight -> draft.addedKg
-            Equipment.Barbell -> draft.barKg
-            else -> draft.bellKg
-        },
+        kg = draft.load.weighedKg,
         band = draft.band,
         bells = state.bells,
         bands = state.bands,
-        onKg = { kg ->
-            kg?.let { picked ->
-                actions.onDraft {
-                    when (it.exercise.equipment) {
-                        Equipment.Bodyweight -> it.copy(addedKg = picked)
-                        Equipment.Barbell -> it.copy(barKg = picked)
-                        else -> it.copy(bellKg = picked)
-                    }
-                }
-            }
-        },
+        onKg = { kg -> kg?.let { picked -> actions.onDraft { it.withKg(picked) } } },
         onBand = { band -> band?.let { picked -> actions.onDraft { it.copy(band = picked) } } },
         onDouble = { actions.onDraft { it.copy(double = !it.double) } },
         ownsBells = state.ownsBells,
         bar = state.bar,
+        dumbbells = state.dumbbells,
     )
 }
 

@@ -14,13 +14,16 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
  */
 internal fun DrawScope.drawFrontBody(
     hold: RepHold,
+    implement: RepImplement,
     frame: BodyFrame,
     pen: BodyPen,
     bellColor: Color,
     colors: ExerciseDemoColors,
     place: (Offset) -> Offset,
 ) {
-    if (frame.armsBehind) drawFrontArms(hold, frame, pen, bellColor, colors.far, far = true, place = place)
+    if (frame.armsBehind) {
+        drawFrontArms(hold, implement, frame, pen, bellColor, colors.far, far = true, place = place)
+    }
 
     pen.ink(colors.body)
     drawFrontTrunk(
@@ -50,7 +53,9 @@ internal fun DrawScope.drawFrontBody(
         toe = place(frame.toe),
     )
 
-    if (!frame.armsBehind) drawFrontArms(hold, frame, pen, bellColor, colors.body, far = false, place = place)
+    if (!frame.armsBehind) {
+        drawFrontArms(hold, implement, frame, pen, bellColor, colors.body, far = false, place = place)
+    }
 }
 
 /**
@@ -139,6 +144,7 @@ private fun DrawScope.drawFrontTrunk(
 @Suppress("detekt.LongParameterList") // Matches BodyFront's draw order helper without intermediate wrappers.
 private fun DrawScope.drawFrontArms(
     hold: RepHold,
+    implement: RepImplement,
     frame: BodyFrame,
     pen: BodyPen,
     bellColor: Color,
@@ -155,11 +161,13 @@ private fun DrawScope.drawFrontArms(
     val farElbow = place(frame.farElbow)
     val grip = if (both) (hand + farHand) * HALF else hand
     val near = both || hold == RepHold.NearHand || hold == RepHold.Pair
-    val resting = near && if (both) bell.y < grip.y else bellRestsOnForearm(elbow, hand, bell)
-    val farResting = hold == RepHold.Pair && bellRestsOnForearm(farElbow, farHand, farBell)
+    val resting = near && restsOverHands(implement, both, elbow, grip, bell)
+    val farResting = hold == RepHold.Pair && weightOverArm(implement, false, farElbow, farHand, farBell)
 
-    if (hold == RepHold.Pair && !farResting) gapped(pen, bellColor) { drawSculptedKettlebell(pen, farHand, farBell) }
-    if (near && !resting) gapped(pen, bellColor) { drawSculptedKettlebell(pen, grip, bell) }
+    if (hold == RepHold.Pair && !farResting) {
+        gapped(pen, bellColor) { drawHeldWeight(pen, implement, farElbow, farHand, farBell) }
+    }
+    if (near && !resting) gapped(pen, bellColor) { drawHeldWeight(pen, implement, elbow, grip, bell) }
 
     val drawBothArms = {
         drawContouredArm(
@@ -190,9 +198,16 @@ private fun DrawScope.drawFrontArms(
         gapped(pen, armColor) { drawBothArms() }
     }
 
-    if (farResting) gapped(pen, bellColor) { drawSculptedKettlebell(pen, farHand, farBell) }
-    if (resting) gapped(pen, bellColor) { drawSculptedKettlebell(pen, grip, bell) }
+    if (farResting) gapped(pen, bellColor) { drawHeldWeight(pen, implement, farElbow, farHand, farBell) }
+    if (resting) gapped(pen, bellColor) { drawHeldWeight(pen, implement, elbow, grip, bell) }
 }
+
+/**
+ * Whether the near weight is drawn over the arms from the front: a bell held by the horns in [both] hands once it
+ * is above the grip, else as [weightOverArm] has it.
+ */
+private fun restsOverHands(implement: RepImplement, both: Boolean, elbow: Offset, grip: Offset, bell: Offset) =
+    if (both && !implement.inFist) bell.y < grip.y else weightOverArm(implement, both, elbow, grip, bell)
 
 private const val HALF = 0.5f
 private const val MIN_AXIS = 0.5f

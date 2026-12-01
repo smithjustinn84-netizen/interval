@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import dev.justinsmith.core.resources.ic_equip_double_kb
+import dev.justinsmith.core.resources.ic_equip_dumbbell
 import dev.justinsmith.core.resources.ic_equip_kettlebell
 import dev.justinsmith.interval.model.AppSettings
 import dev.justinsmith.interval.model.Sport
@@ -30,10 +31,14 @@ import dev.justinsmith.interval.resources.setup_bell_cd
 import dev.justinsmith.interval.resources.setup_bells
 import dev.justinsmith.interval.resources.setup_bells_lb
 import dev.justinsmith.interval.resources.setup_days
+import dev.justinsmith.interval.resources.setup_dumbbell_cd
+import dev.justinsmith.interval.resources.setup_dumbbells
+import dev.justinsmith.interval.resources.setup_dumbbells_lb
 import dev.justinsmith.interval.resources.setup_equip_bands
 import dev.justinsmith.interval.resources.setup_equip_barbell
 import dev.justinsmith.interval.resources.setup_equip_bodyweight
 import dev.justinsmith.interval.resources.setup_equip_conditioning
+import dev.justinsmith.interval.resources.setup_equip_dumbbells
 import dev.justinsmith.interval.resources.setup_equip_kettlebells
 import dev.justinsmith.interval.resources.setup_equip_pullup_bar
 import dev.justinsmith.interval.resources.setup_equipment
@@ -76,6 +81,8 @@ import dev.justinsmith.interval.ui.joined
 import dev.justinsmith.interval.ui.weekdayText
 import dev.justinsmith.lift.domain.Equipment
 import dev.justinsmith.lift.domain.bars
+import dev.justinsmith.lift.domain.dumbbellWeight
+import dev.justinsmith.lift.domain.formatWeightNumber
 import dev.justinsmith.lift.ui.Choice
 import dev.justinsmith.lift.ui.ChoiceRow
 import dev.justinsmith.lift.ui.bellNumber
@@ -143,6 +150,7 @@ internal fun EquipmentQuestion(selected: Set<SetupEquipment>, onToggle: (SetupEq
                     when (item) {
                         SetupEquipment.Kettlebells -> Res.string.setup_equip_kettlebells
                         SetupEquipment.Barbell -> Res.string.setup_equip_barbell
+                        SetupEquipment.Dumbbells -> Res.string.setup_equip_dumbbells
                         SetupEquipment.Bands -> Res.string.setup_equip_bands
                         SetupEquipment.PullUpBar -> Res.string.setup_equip_pullup_bar
                         SetupEquipment.Bodyweight -> Res.string.setup_equip_bodyweight
@@ -248,6 +256,52 @@ internal fun BarbellQuestion(
             label = { weightValue(it, Equipment.Barbell, state.unit) },
             onSelect = onBar,
         )
+    }
+}
+
+/**
+ * The dumbbells owned, each size a pair in the chosen unit to tick, plus a kg/lb toggle when no question above
+ * shows one ([showUnit]).
+ */
+@Composable
+internal fun DumbbellsQuestion(
+    state: WeekSetupUiState,
+    onToggle: (Double) -> Unit,
+    onUnit: (WeightUnit) -> Unit,
+    showUnit: Boolean,
+) {
+    Column {
+        val heading = if (state.unit == WeightUnit.Lb) Res.string.setup_dumbbells_lb else Res.string.setup_dumbbells
+        GroupLabel(stringResource(heading), icon = CoreRes.drawable.ic_equip_dumbbell)
+        if (showUnit) {
+            SegmentedPicker(
+                WeightUnit.entries,
+                state.unit,
+                label = {
+                    stringResource(if (it == WeightUnit.Lb) Res.string.setup_unit_lb else Res.string.setup_unit_kg)
+                },
+                onSelect = onUnit,
+                modifier = Modifier.padding(bottom = Spacing.space12),
+            )
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+            verticalArrangement = Arrangement.spacedBy(Spacing.space8),
+        ) {
+            state.dumbbellChoices.forEach { kg ->
+                val described = stringResource(
+                    Res.string.setup_dumbbell_cd,
+                    weightValue(kg, Equipment.Dumbbell, state.unit),
+                )
+                Choice(
+                    formatWeightNumber(dumbbellWeight(kg, state.unit)),
+                    kg in state.dumbbells,
+                    onClick = { onToggle(kg) },
+                    modifier = Modifier.semantics { contentDescription = described },
+                    role = Role.Checkbox,
+                )
+            }
+        }
     }
 }
 

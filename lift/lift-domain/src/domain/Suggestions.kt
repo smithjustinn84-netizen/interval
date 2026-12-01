@@ -18,12 +18,13 @@ fun suggestedBell(exercise: Exercise, double: Boolean, history: List<SetLog>, fa
 
 /**
  * This load as [exercise] was last done with in [history], its kind kept: the bell last used (two or one, as
- * this is), the bar's last total or the user's [bar], the weight last added (none at first), the band last used
- * while still among [bands]; else as it is. The mat stays the mat.
+ * this is), the dumbbell last used likewise, the bar's last total or the user's [bar], the weight last added (none
+ * at first), the band last used while still among [bands]; else as it is. The mat stays the mat.
  */
 fun Load.suggestedFor(exercise: Exercise, history: List<SetLog>, bar: Double?, bands: List<Band>): Load =
     when (this) {
         is Load.Bell -> copy(kg = suggestedBell(exercise, double, history, fallback = kg))
+        is Load.Dumbbell -> copy(kg = suggestedBell(exercise, double, history, fallback = kg))
         is Load.Bar -> Load.Bar(suggestedBar(exercise, history, bar))
         is Load.Bodyweight -> Load.Bodyweight(suggestedBell(exercise, double = false, history, fallback = 0.0))
         is Load.Banded -> Load.Banded(suggestedBand(exercise, history, bands, band ?: Band.Default))
@@ -53,16 +54,22 @@ private val lightPatterns = setOf(Pattern.Press, Pattern.GetUp, Pattern.Core)
 fun startingBellKg(exercise: Exercise, owned: List<Double>, fallback: Double = DEFAULT_BELL_KG): Double =
     if (exercise.startsLight) minOf(fallback, owned.minOrNull() ?: LIGHT_BELL_KG) else fallback
 
-/** What [exercise] starts at with nothing to go on: the standard bar for a barbell lift, else [DEFAULT_BELL_KG]. */
-fun startingLoadKg(exercise: Exercise): Double =
-    if (exercise.equipment == Equipment.Barbell) DEFAULT_BAR_KG else DEFAULT_BELL_KG
+/**
+ * What [exercise] starts at with nothing to go on: the standard bar for a barbell lift, a dumbbell lift's
+ * [startingDumbbellKg], else [DEFAULT_BELL_KG].
+ */
+fun startingLoadKg(exercise: Exercise): Double = when (exercise.equipment) {
+    Equipment.Barbell -> DEFAULT_BAR_KG
+    Equipment.Dumbbell -> startingDumbbellKg(exercise)
+    else -> DEFAULT_BELL_KG
+}
 
 /**
  * The load to suggest for [set]: the plan's, when it names one, else of its lift's equipment as it was last done
  * in [history] ([suggestedFor]). With nothing to go on a bell is [bellKg], or for a lift that starts light the
- * lightest of those [owned] ([startingBellKg]), a bar the user's [bar], weight added to bodyweight none and a band
- * [band]. A band the plan names stands only while still [offered]; else the one last
- * used for it.
+ * lightest of those [owned] ([startingBellKg]), a dumbbell the one of [dumbbells] a lift starts at
+ * ([startingDumbbellKg]), a bar the user's [bar], weight added to bodyweight none and a band [band]. A band the
+ * plan names stands only while still [offered]; else the one last used for it.
  */
 @Suppress("detekt.LongParameterList") // What a suggestion goes by.
 fun plannedLoad(
@@ -73,8 +80,14 @@ fun plannedLoad(
     bellKg: Double,
     band: Band,
     owned: List<Double>,
+    dumbbells: List<Double> = emptyList(),
 ): Load {
-    val unnamed = Load.of(set.exercise.equipment, startingBellKg(set.exercise, owned, bellKg), set.double, band)
+    val startKg = if (set.exercise.equipment == Equipment.Dumbbell) {
+        startingDumbbellKg(set.exercise, dumbbells)
+    } else {
+        startingBellKg(set.exercise, owned, bellKg)
+    }
+    val unnamed = Load.of(set.exercise.equipment, startKg, set.exercise.doubled(set.double), band)
     return when (val named = set.load) {
         null -> unnamed.suggestedFor(set.exercise, history, bar, offered)
 
@@ -82,6 +95,6 @@ fun plannedLoad(
             ?.let(Load::Banded)
             ?: unnamed.suggestedFor(set.exercise, history, bar, offered)
 
-        is Load.Bell, is Load.Bar, is Load.Bodyweight, Load.Mat -> named
+        is Load.Bell, is Load.Dumbbell, is Load.Bar, is Load.Bodyweight, Load.Mat -> named
     }
 }

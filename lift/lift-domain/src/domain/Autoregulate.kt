@@ -36,10 +36,11 @@ fun restFor(block: Block, base: Int): Int {
 
 /**
  * [block] made easier for a taxed day: a grind a bell lighter than [at], the load it would be done at (of
- * [Gear.pairs], the bells owned two of, with two bells once any are known; else of [Gear.bells]), or the bar a step
- * lighter, no lighter than the user's [Gear.bar]; a ballistic EMOM or density block a quarter of its minutes shorter
- * (a cap no shorter than [DensityClock.MIN_MINUTES]), ballistic sets a round fewer; every block but those on the
- * clock resting by its tempo ([restFor]) against the [baseRest] set on Lift.
+ * [Gear.pairs], the bells owned two of, with two bells once any are known; else of [Gear.bells]), the next
+ * dumbbell lighter of [Gear.dumbbells], or the bar a step lighter, no lighter than the user's [Gear.bar]; a
+ * ballistic EMOM or density block a quarter of its minutes shorter (a cap no shorter than
+ * [DensityClock.MIN_MINUTES]), ballistic sets a round fewer; every block but those on the clock resting by its tempo
+ * ([restFor]) against the [baseRest] set on Lift.
  */
 fun Block.easier(at: Load?, gear: Gear, baseRest: Int, unit: WeightUnit = WeightUnit.Kg): Block {
     val tempo = exercise.movement.tempo
@@ -65,6 +66,8 @@ private fun Load.lighter(double: Boolean, gear: Gear, unit: WeightUnit): Load? =
             val owned = if (double && gear.pairs.isNotEmpty()) gear.bells.filter { it in gear.pairs } else gear.bells
             owned.filter { it < kg }.maxOrNull()?.let { copy(kg = it) }
         }
+
+        is Load.Dumbbell -> gear.dumbbells.filter { it < kg }.maxOrNull()?.let { copy(kg = it) }
 
         is Load.Bar -> stepped(-1, gear.bells, gear.bar, emptyList(), unit)
 

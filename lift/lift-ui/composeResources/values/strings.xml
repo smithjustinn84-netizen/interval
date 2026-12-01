@@ -12,6 +12,7 @@
     <string name="set_line_band">%1$s × %2$d</string>
     <string name="equipment_kettlebell">Kettlebell</string>
     <string name="equipment_barbell">Barbell</string>
+    <string name="equipment_dumbbell">Dumbbell</string>
     <string name="equipment_bodyweight">Bodyweight</string>
     <string name="equipment_band">Band</string>
     <string name="equipment_mat">Mat</string>
@@ -22,6 +23,7 @@
     <string name="band_extra_heavy">Extra heavy</string>
     <string name="band_unnamed">Band</string>
     <string name="lift_double">Two bells</string>
+    <string name="lift_double_dumbbells">Two dumbbells</string>
     <string name="common_joined">%1$s · %2$s</string>
     <string name="exercise_two_hand_swing">Two-hand swing</string>
     <string name="exercise_one_hand_swing">One-hand swing</string>
@@ -73,6 +75,18 @@
     <string name="exercise_barbell_bench_press">Bench press</string>
     <string name="exercise_barbell_overhead_press">Overhead press</string>
     <string name="exercise_barbell_row">Barbell row</string>
+    <string name="exercise_dumbbell_goblet_squat">Dumbbell goblet squat</string>
+    <string name="exercise_dumbbell_split_squat">Dumbbell split squat</string>
+    <string name="exercise_dumbbell_step_up">Dumbbell step-up</string>
+    <string name="exercise_dumbbell_romanian_deadlift">Dumbbell Romanian deadlift</string>
+    <string name="exercise_dumbbell_bench_press">Dumbbell bench press</string>
+    <string name="exercise_dumbbell_floor_press">Dumbbell floor press</string>
+    <string name="exercise_dumbbell_overhead_press">Dumbbell overhead press</string>
+    <string name="exercise_dumbbell_row">Dumbbell row</string>
+    <string name="exercise_dumbbell_curl">Dumbbell curl</string>
+    <string name="exercise_dumbbell_lateral_raise">Lateral raise</string>
+    <string name="exercise_dumbbell_snatch">Dumbbell snatch</string>
+    <string name="exercise_dumbbell_farmers_carry">Dumbbell farmer’s carry</string>
     <string name="exercise_unknown">Unknown exercise</string>
     <string name="exercise_push_up">Push-up</string>
     <string name="exercise_incline_push_up">Incline push-up</string>
@@ -195,6 +209,7 @@
     <string name="log_added_none">None</string>
     <string name="log_band">Band</string>
     <string name="log_bell">Bell</string>
+    <string name="log_dumbbell">Dumbbell</string>
     <string name="log_bar_weight">On the bar</string>
     <string name="log_lighter">Lighter</string>
     <string name="log_heavier">Heavier</string>
@@ -205,6 +220,7 @@
     <string name="bar_unloadable">%1$s bar · not loadable with standard plates</string>
     <string name="log_no_bar">Set your bar under Your equipment on Lift to see the plates a side.</string>
     <string name="log_no_bells">Add the bells you own under Your equipment on Lift; until then every size shows.</string>
+    <string name="log_no_dumbbells">Add the dumbbells you own under Your equipment on Lift; until then every size shows.</string>
     <string name="summary_reps">Reps</string>
     <string name="summary_records">New records</string>
     <string name="record_tag">Record</string>
@@ -302,6 +318,12 @@
     <string name="program_olympic_foundations_summary">Power snatches, overhead squats and snatch pulls; power cleans, push presses and clean pulls; then the full snatch and clean and jerk, with a squat each day</string>
     <string name="program_five_by_five_name">Barbell 5×5</string>
     <string name="program_five_by_five_summary">Back squats every day, with bench presses and rows, or overhead presses and a set of deadlifts</string>
+    <string name="program_dumbbell_full_body_name">Dumbbell full body</string>
+    <string name="program_dumbbell_full_body_summary">Goblet squats, floor presses and rows; Romanian deadlifts, overhead presses and split squats; then squats, presses and rows again with snatches, and curls, raises and carries to finish</string>
+    <string name="program_dumbbell_upper_lower_name">Dumbbell upper and lower</string>
+    <string name="program_dumbbell_upper_lower_summary">Bench presses, rows and overhead presses one day; goblet squats, Romanian deadlifts and step-ups or split squats the next</string>
+    <string name="program_bar_and_dumbbells_name">Barbell and dumbbells</string>
+    <string name="program_bar_and_dumbbells_summary">A squat or a deadlift and a press under the bar each day, then rows, split squats, presses and carries with dumbbells</string>
     <string name="program_goblet_row_for">For a short session with one bell</string>
     <string name="program_easy_strength_for">For strength that leaves something for your sport</string>
     <string name="program_abf_for">For muscle and work capacity with a pair of bells</string>
@@ -321,6 +343,9 @@
     <string name="program_band_basics_for">For full-body strength with bands alone</string>
     <string name="program_olympic_foundations_for">For learning the snatch and the clean and jerk</string>
     <string name="program_five_by_five_for">For plain strength under a bar</string>
+    <string name="program_dumbbell_full_body_for">For training everything with dumbbells and nothing else</string>
+    <string name="program_dumbbell_upper_lower_for">For four days a week with dumbbells and a bench</string>
+    <string name="program_bar_and_dumbbells_for">For strength under a bar, with dumbbells for the rest</string>
     <plurals name="program_days_count">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>

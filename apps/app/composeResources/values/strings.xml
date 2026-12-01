@@ -112,6 +112,7 @@
     <string name="setup_equipment">What do you train with?</string>
     <string name="setup_equip_kettlebells">Kettlebells</string>
     <string name="setup_equip_barbell">Barbell</string>
+    <string name="setup_equip_dumbbells">Dumbbells</string>
     <string name="setup_equip_bands">Bands</string>
     <string name="setup_equip_pullup_bar">Pull-up bar</string>
     <string name="setup_equip_bodyweight">Bodyweight</string>
@@ -122,6 +123,9 @@
     <string name="setup_pairs">Which do you have two of?</string>
     <string name="setup_pair_cd">Two of %1$s</string>
     <string name="setup_bar">Which bar do you use?</string>
+    <string name="setup_dumbbells">Which dumbbells do you have a pair of, in kg?</string>
+    <string name="setup_dumbbells_lb">Which dumbbells do you have a pair of, in lb?</string>
+    <string name="setup_dumbbell_cd">%1$s dumbbells</string>
     <string name="setup_unit_kg">kg</string>
     <string name="setup_unit_lb">lb</string>
     <string name="setup_minutes">How long is a session?</string>

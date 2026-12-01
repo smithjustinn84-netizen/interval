@@ -33,6 +33,7 @@ import dev.justinsmith.lift.domain.other
 import dev.justinsmith.lift.domain.sets
 import dev.justinsmith.lift.domain.shippedPrograms
 import dev.justinsmith.lift.domain.standardBells
+import dev.justinsmith.lift.domain.standardDumbbells
 import dev.justinsmith.lift.domain.testOf
 import dev.justinsmith.lift.library.ExerciseDetailUiState
 import dev.justinsmith.lift.library.exerciseDetail
@@ -121,6 +122,7 @@ class SessionViewModel(
             logged = sessionStore.active.value?.sets.orEmpty(),
             made = exerciseStore.customExercises.value,
             unit = intervals.weightUnit.value,
+            dumbbells = gearStore.dumbbells.value,
         )
     }.apply {
         // A session resumed goes on where it left off: the sheet as it was, if a killed process left it half set,
@@ -155,7 +157,7 @@ class SessionViewModel(
 
     private val inputs: Flow<Inputs> = combine(
         combine(logged, programStore.programDay, programStore.customPrograms, ::Triple),
-        combine(gearStore.bells, gearStore.bands, gearStore.bar, setStore.restSeconds, ::Gear),
+        combine(gearStore.bells, gearStore.bands, gearStore.bar, setStore.restSeconds, gearStore.dumbbells, ::Gear),
         combine(draft.draft, draft.editing, summary.finished, ::Triple),
         timers.state.map { Triple(it.emom, it.hold, it.density) }.distinctUntilChanged(),
         filters.filters,
@@ -190,8 +192,12 @@ class SessionViewModel(
     ) { coming, before, active, workouts, owned ->
         coming?.let { (exercise, load) ->
             val history = before.oldestFirst + active?.sets.orEmpty() + workouts.snatchSets.sets
-            val bell = (load as? Load.Bell)?.takeIf {
-                exercise.firstAtBell(it, owned.ifEmpty { standardBells }, history)
+            val bell = (load as? Load.Sized)?.takeIf {
+                val sizes = when (it) {
+                    is Load.Bell -> owned.ifEmpty { standardBells }
+                    is Load.Dumbbell -> gearStore.dumbbells.value.ifEmpty { standardDumbbells }
+                }
+                exercise.firstAtBell(it, sizes, history)
             }
             ComingSet(exercise, bell)
         }
@@ -480,7 +486,13 @@ class SessionViewModel(
             Logged.of(before.value, sessionStore.active.value, exerciseStore.customExercises.value),
             programStore.programDay.value,
             programStore.programs,
-            Gear(gearStore.bells.value, gearStore.bands.value, gearStore.bar.value, setStore.restSeconds.value),
+            Gear(
+                gearStore.bells.value,
+                gearStore.bands.value,
+                gearStore.bar.value,
+                setStore.restSeconds.value,
+                gearStore.dumbbells.value,
+            ),
             draft.draft.value,
             draft.editing.value,
             summary.finished.value,
