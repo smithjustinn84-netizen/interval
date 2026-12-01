@@ -2,7 +2,6 @@ package dev.justinsmith.interval.history
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -96,6 +94,7 @@ import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.StreakBadge
 import dev.justinsmith.interval.ui.TextScaleAtMost
+import dev.justinsmith.interval.ui.glassCard
 import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.joined
 import dev.justinsmith.interval.ui.popOnce
@@ -133,9 +132,7 @@ fun SummaryCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.
     Column(
         modifier
             .fillMaxWidth()
-            .clip(Corners.radius18)
-            .background(IntervalTheme.palette.surface)
-            .border(Sizes.hairline, IntervalTheme.palette.line, Corners.radius18)
+            .glassCard(hero = true)
             .padding(horizontal = Spacing.space20, vertical = Spacing.space16),
         verticalArrangement = Arrangement.spacedBy(Spacing.space16),
         content = content,

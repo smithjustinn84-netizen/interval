@@ -23,11 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import dev.justinsmith.interval.platform.LiveHeartRateState
@@ -106,6 +108,8 @@ fun ProgressRing(
     val program = remember { shaderProgram(RING_SKSL) }
     val ticks = remember(dial?.seconds) { dial?.let { dialTicks(it.seconds) } }
     val beats = !prefersReducedMotion()
+    // The band's light on a dark ground. On a light one a glow is a smudge, so there is none.
+    val bloom = remember(workout) { RingBloom().takeIf { workout.ground.luminance() < DARK_GROUND } }
     Spacer(
         modifier.clearAndSetSemantics {}.drawWithCache {
             val strokes = RingStrokes(
@@ -128,6 +132,7 @@ fun ProgressRing(
                 val sweep = (if (glide) shown.value else latest()).coerceIn(0f, 1f)
                 val ink = accent()
                 val diameter = drawLane(laps?.invoke()?.takeIf { it.count > 0 }, width, ink, strokes, colors)
+                bloom?.run { draw(ink, diameter / 2, width) }
                 if (shader != null) {
                     val left = dial?.secondsLeft(sweep) ?: 0f
                     val urgent = dial?.urgentSeconds ?: 0f
@@ -146,6 +151,43 @@ fun ProgressRing(
         },
     )
 }
+
+/**
+ * The band's bloom: its colour spilt softly to either side of it, fading out by [BLOOM_REACH] band widths. One
+ * gradient, kept until the colour or the ring's size changes, which is a phase's crossfade or a swell, so a
+ * ring ticking down builds none.
+ */
+private class RingBloom {
+    private var color = Color.Unspecified
+    private var radius = 0f
+    private var width = 0f
+    private var brush: Brush? = null
+
+    fun DrawScope.draw(ink: Color, radius: Float, width: Float) {
+        val reach = radius + width * BLOOM_REACH
+        if (ink != color || radius != this@RingBloom.radius || width != this@RingBloom.width) {
+            color = ink
+            this@RingBloom.radius = radius
+            this@RingBloom.width = width
+            val inner = ((radius - width * BLOOM_REACH) / reach).coerceAtLeast(0f)
+            brush = Brush.radialGradient(
+                inner to Color.Transparent,
+                radius / reach to ink.copy(alpha = BLOOM_ALPHA),
+                1f to Color.Transparent,
+                center = center,
+                radius = reach,
+            )
+        }
+        brush?.let { drawCircle(it, reach) }
+    }
+}
+
+/** How far the bloom spills from the band's centre line, in band widths, and how strong it is on the line. */
+private const val BLOOM_REACH = 2.2f
+private const val BLOOM_ALPHA = 0.2f
+
+/** A ground darker than this is a dark one. */
+private const val DARK_GROUND = 0.5f
 
 /** The beat of an urgent second before the countdown's is this strong as it starts, and full by the end. */
 private const val SOFT_BEAT = 0.4f

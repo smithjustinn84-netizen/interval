@@ -127,6 +127,18 @@ data class ExerciseDemoColors(
             )
         }
 
+        /**
+         * A figure on [paperGround], whatever the theme: the day's inks on a warm plate, so a row of stills reads
+         * at a glance as dark shapes on light, as a printed card of moves does.
+         */
+        val paper: ExerciseDemoColors = of(lightPalette).run {
+            // No colour of a beat on a still: the bell and the mat are ink too, quieter than the body.
+            copy(bell = far, set = far, drive = far, ease = far)
+        }
+
+        /** The plate [paper]'s figures stand on. */
+        val paperGround = Color(0xFFE5E2D9)
+
         /** The theme's setup surface colours. */
         @Composable
         @ReadOnlyComposable

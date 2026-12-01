@@ -124,7 +124,11 @@ fun TabGrid(
     val insets = safe.asPaddingValues()
     val top = insets.calculateTopPadding()
     val foot = insets.calculateBottomPadding()
-    Box(modifier.fillMaxSize().background(IntervalTheme.palette.background), contentAlignment = Alignment.TopCenter) {
+    val palette = IntervalTheme.palette
+    Box(
+        modifier.fillMaxSize().background(palette.background).ambientGlow(palette.glow),
+        contentAlignment = Alignment.TopCenter,
+    ) {
         SetupLanes(Modifier.matchParentSize())
         Column(
             Modifier

@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -70,7 +72,11 @@ fun DayToggle(
 ) {
     val palette = IntervalTheme.palette
     val haptics = LocalHapticFeedback.current
-    val fill by animateColorAsState(if (on) palette.accentFill else palette.surfaceVariant, tween(Motion.STATE_MILLIS))
+    val fill by animateColorAsState(if (on) palette.accentFill else palette.recess, tween(Motion.STATE_MILLIS))
+    val edge by animateColorAsState(
+        if (on) Color.Transparent else palette.recessEdge,
+        tween(Motion.STATE_MILLIS),
+    )
     val ink by animateColorAsState(
         if (on) palette.onFill(palette.accentFill) else palette.text,
         tween(Motion.STATE_MILLIS),
@@ -82,6 +88,7 @@ fun DayToggle(
             .pressScale(interaction)
             .clip(Corners.radius12)
             .background(fill)
+            .border(Sizes.hairline, edge, Corners.radius12)
             .toggleable(on, interaction, LocalIndication.current, role = role) {
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 onToggle()

@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -270,10 +271,19 @@ private fun ModalButton(
     val ink = if (enabled) baseInk else baseInk.copy(alpha = Opacity.DISABLED)
     val interaction = remember { MutableInteractionSource() }
     val outline = if (primary) Modifier else Modifier.border(Sizes.hairline, palette.line, shape)
+    // The accent's button is raised: lit from above, with the accent's own glow under it while it can be pressed.
+    val raised = primary && !destructive
+    val glow = if (raised && enabled) {
+        val light = palette.accentFill.copy(alpha = Opacity.START_SHADOW)
+        Modifier.shadow(Sizes.raisedGlow, shape, clip = false, ambientColor = light, spotColor = light)
+    } else {
+        Modifier
+    }
     Box(
         modifier
             .heightIn(min = Sizes.save)
-            .surfaceButton(interaction, shape, fill, onClick, enabled = enabled, haptic = haptic)
+            .then(glow)
+            .surfaceButton(interaction, shape, fill, onClick, enabled = enabled, haptic = haptic, gloss = raised)
             .then(outline)
             .padding(horizontal = padding, vertical = Spacing.space8),
         contentAlignment = Alignment.Center,
@@ -285,7 +295,8 @@ private fun ModalButton(
 /**
  * What every tappable surface shares: it shrinks while pressed ([pressScale]), is clipped to [shape] on
  * [fill], and takes the tap with the app's indication, as [role]. Size, border and contents are the
- * caller's. A control that commits something passes the [haptic] it answers the tap with: Confirm for
+ * caller's; with [gloss] the fill is lit from above, as a screen's raised action is ([glossyFill]). A control
+ * that commits something passes the [haptic] it answers the tap with: Confirm for
  * a save or a start, Reject for a destructive action, a tick for a pick or a step, the toggle pair for a
  * switch; one that only navigates or cancels passes none.
  */
@@ -299,11 +310,12 @@ fun Modifier.surfaceButton(
     role: Role = Role.Button,
     onClickLabel: String? = null,
     haptic: HapticFeedbackType? = null,
+    gloss: Boolean = false,
 ): Modifier {
     val haptics = LocalHapticFeedback.current
     return (if (enabled) pressScale(interaction) else this)
         .clip(shape)
-        .background(fill)
+        .then(if (gloss) Modifier.glossyFill(fill, shape) else Modifier.background(fill))
         .clickable(
             interactionSource = interaction,
             indication = LocalIndication.current,

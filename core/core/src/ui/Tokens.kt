@@ -64,6 +64,9 @@ object Sizes {
     /** The line between the content and the bottom navigation bar. */
     val hairline = 1.dp
 
+    /** The glow under a raised accent button. */
+    val raisedGlow = 8.dp
+
     /**
      * Width of the fixed column on a screen laid out sideways: the Timer's total and Start, a session's clock
      * and Log set, an EMOM's controls, a summary's way out.

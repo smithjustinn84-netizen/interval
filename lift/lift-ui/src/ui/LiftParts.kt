@@ -134,8 +134,8 @@ fun Choice(
     val palette = IntervalTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val spec = tween<Color>(Motion.STATE_MILLIS, easing = StandardEasing)
-    val fill by animateColorAsState(if (selected) palette.accentTint else palette.surfaceVariant, spec, label = "fill")
-    val edge by animateColorAsState(if (selected) palette.accent else palette.surfaceVariant, spec, label = "edge")
+    val fill by animateColorAsState(if (selected) palette.accentTint else palette.recess, spec, label = "fill")
+    val edge by animateColorAsState(if (selected) palette.accent else palette.recessEdge, spec, label = "edge")
     val haptic = when {
         role != Role.Checkbox -> HapticFeedbackType.SegmentTick
         selected -> HapticFeedbackType.ToggleOff

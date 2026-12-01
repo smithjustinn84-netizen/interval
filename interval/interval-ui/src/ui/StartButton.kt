@@ -1,7 +1,6 @@
 package dev.justinsmith.interval.ui
 
 import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -76,7 +75,7 @@ fun StartButton(
                 .pressScale(interaction)
                 .shadow(elevation = IntervalSizes.startElevation, shape = shape, ambientColor = glow, spotColor = glow)
                 .clip(shape)
-                .background(color)
+                .glossyFill(color, shape)
                 .clickable(interactionSource = interaction, indication = LocalIndication.current, role = Role.Button) {
                     haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                     launches++

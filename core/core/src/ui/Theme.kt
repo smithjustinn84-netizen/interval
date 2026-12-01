@@ -95,6 +95,19 @@ data class IntervalPalette(
      * [accent] where [accent] is deepened to read as text and marks on a pale ground. Labelled by [onFill].
      */
     val accentFill: Color = accent,
+    /**
+     * A card's fill. The dark theme's is glass: [surface] let through a little, so the page's lanes and its
+     * [glow] show under it. Light keeps [surface] itself. A sheet, a dialog or a menu stays on [surface], opaque.
+     */
+    val glass: Color = surface,
+    /** A card's hairline edge: in dark a thin catch of light round the glass, in light the [line]. */
+    val edge: Color = line,
+    /** The fill of a choice not picked, pressed into the page: in dark a breath of white, in light [surfaceVariant]. */
+    val recess: Color = surfaceVariant,
+    /** The edge of a choice not picked: in dark the glass's catch of light, in light none, its fill's own colour. */
+    val recessEdge: Color = recess,
+    /** The warm light in a tab's top corner and behind a hero card ([ambientGlow]). Nothing in light. */
+    val glow: Color = Color.Transparent,
 ) {
     /** [color] as a fill: the accent becomes [accentFill], any other colour (a phase's mark) stays itself. */
     fun fillOf(color: Color): Color = if (color == accent) accentFill else color
@@ -213,7 +226,7 @@ data class WorkoutColors(
 }
 
 /**
- * Track & Chalk after dark: the workout's fixed colours, which [darkWorkoutColors] uses as they are. The splash and
+ * Track & Chalk after dark: the workout's fixed colours, the phases as [darkWorkoutColors] has them. The splash and
  * the sheet scrim use them in either theme.
  */
 object PhaseColors {
@@ -272,6 +285,18 @@ private object Chalk {
     val amber = Color(0xFF9A5500)
 }
 
+/**
+ * The dark theme's own ground: forest obsidian, a shade under [PhaseColors]' pine, which the splash, the widget
+ * and the icons keep, and a brighter gold to light it.
+ */
+private object Obsidian {
+    val ground = Color(0xFF0B110E)
+    val raised = Color(0xFF141D19)
+    val recess = Color(0xFF1D2823)
+    val line = Color(0xFF28342E)
+    val gold = Color(0xFFF5B400)
+}
+
 internal val lightPalette = IntervalPalette(
     background = Chalk.ground,
     surface = Color(0xFFFFFFFF),
@@ -293,13 +318,13 @@ internal val lightPalette = IntervalPalette(
 
 /** The workout's pine ground carried onto Setup, with its bright phase colours and the gold for the accent. */
 internal val darkPalette = IntervalPalette(
-    background = PhaseColors.ground,
-    surface = PhaseColors.control,
-    surfaceVariant = PhaseColors.upcoming,
+    background = Obsidian.ground,
+    surface = Obsidian.raised,
+    surfaceVariant = Obsidian.recess,
     text = PhaseColors.onGround,
     textDim = PhaseColors.onGroundDim,
-    line = Color(0xFF2A453A),
-    accent = PhaseColors.done,
+    line = Obsidian.line,
+    accent = Obsidian.gold,
     onAccent = PhaseColors.ink,
     // Brighter than the work mark, so a Delete reads on every pine ground.
     danger = Color(0xFFFF6A4A),
@@ -308,6 +333,11 @@ internal val darkPalette = IntervalPalette(
     workMark = PhaseColors.work,
     restMark = PhaseColors.rest,
     onPrepTint = PhaseColors.prep,
+    glass = Obsidian.raised.copy(alpha = GLASS_ALPHA),
+    edge = Color.White.copy(alpha = GLASS_EDGE_ALPHA),
+    recess = Color.White.copy(alpha = RECESS_ALPHA),
+    recessEdge = Color.White.copy(alpha = GLASS_EDGE_ALPHA),
+    glow = Obsidian.gold.copy(alpha = GLOW_ALPHA),
 )
 
 internal val darkWorkoutColors = WorkoutColors(
@@ -315,15 +345,15 @@ internal val darkWorkoutColors = WorkoutColors(
     work = PhaseColors.work,
     rest = PhaseColors.rest,
     setRest = PhaseColors.setRest,
-    done = PhaseColors.done,
+    done = Obsidian.gold,
     paused = PhaseColors.paused,
-    ground = PhaseColors.ground,
-    control = PhaseColors.control,
-    upcoming = PhaseColors.upcoming,
+    ground = Obsidian.ground,
+    control = Obsidian.raised,
+    upcoming = Obsidian.recess,
     onGround = PhaseColors.onGround,
     onGroundDim = PhaseColors.onGroundDim,
-    laneLine = PhaseColors.laneLine,
-    laneFill = PhaseColors.laneFill,
+    laneLine = lerp(Obsidian.raised, Obsidian.recess, WORKOUT_LANE_LINE_STRENGTH),
+    laneFill = lerp(Obsidian.ground, Obsidian.raised, LANE_FILL_STRENGTH),
 )
 
 /**
@@ -476,6 +506,18 @@ object IntervalTheme {
         @Composable @ReadOnlyComposable
         get() = LocalIntervalType.current
 }
+
+/** How much of a dark card's fill is its own: the rest is the page under it. */
+private const val GLASS_ALPHA = 0.72f
+
+/** The catch of light along a dark card's edge. */
+private const val GLASS_EDGE_ALPHA = 0.08f
+
+/** A dark choice not picked: white, barely. */
+private const val RECESS_ALPHA = 0.05f
+
+/** The gold in a dark tab's top corner at its warmest. */
+private const val GLOW_ALPHA = 0.14f
 
 /** How far the lanes' fill leans from the page towards a card, in every palette. */
 private const val LANE_FILL_STRENGTH = 0.30f

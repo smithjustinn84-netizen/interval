@@ -5,7 +5,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -80,21 +79,17 @@ fun GroupLabel(text: String, modifier: Modifier = Modifier, icon: DrawableResour
 }
 
 /**
- * A white card holding a group of rows, separated by [RowDivider]s. On a sheet, which is the card's own surface,
+ * A card holding a group of rows, separated by [RowDivider]s. On a sheet, which is the card's own surface,
  * it takes the [fill] of the sheet's fields instead, so it still stands out.
  */
 @Composable
 fun ListCard(
     modifier: Modifier = Modifier,
-    fill: Color = IntervalTheme.palette.surface,
+    fill: Color = IntervalTheme.palette.glass,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier
-            .fillMaxWidth()
-            .clip(Corners.radius18)
-            .background(fill)
-            .border(Sizes.hairline, IntervalTheme.palette.line, Corners.radius18),
+        modifier.fillMaxWidth().glassCard(fill = fill),
         content = content,
     )
 }

@@ -178,7 +178,7 @@ fun NavigationAreaBar(
             navigationSuiteType = area.type,
             modifier = Modifier
                 .onSizeChanged { area.thickness = if (bar) it.height else it.width }
-                .then(if (bar) Modifier.hairlineAtTop(IntervalTheme.palette.line) else Modifier),
+                .then(if (bar) Modifier.hairlineAtTop(IntervalTheme.palette.edge) else Modifier),
             colors = navigationSuiteColors(),
             content = items,
         )

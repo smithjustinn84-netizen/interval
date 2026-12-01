@@ -75,7 +75,7 @@ import dev.justinsmith.interval.today.resources.preview_open_cd
 import dev.justinsmith.interval.today.resources.sport_counts
 import dev.justinsmith.interval.today.resources.sport_log_it
 import dev.justinsmith.interval.ui.AccentButton
-import dev.justinsmith.interval.ui.Corners
+import dev.justinsmith.interval.ui.ExerciseRep
 import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
@@ -88,8 +88,13 @@ import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.StartButton
 import dev.justinsmith.interval.ui.ToggleRow
+import dev.justinsmith.interval.ui.glassCard
+import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.joined
+import dev.justinsmith.interval.ui.rep
 import dev.justinsmith.interval.ui.workoutDescription
+import dev.justinsmith.lift.ui.demo.FigureStrip
+import dev.justinsmith.lift.ui.demo.rep
 import dev.justinsmith.lift.ui.estimateLine
 import dev.justinsmith.lift.ui.programDayLine
 import org.jetbrains.compose.resources.stringResource
@@ -266,9 +271,7 @@ private fun DayColumn(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(Corners.radius18)
-            .background(IntervalTheme.palette.surface)
-            .border(Sizes.hairline, IntervalTheme.palette.line, Corners.radius18),
+            .glassCard(hero = header != null),
     ) {
         header?.invoke()
         Column(
@@ -350,6 +353,11 @@ private fun LeadStep(
                 color = palette.fillOf(tone),
             )
         }
+        // What is coming, to scan before Start. Left out with large text, as the plate is, so Start stays in view.
+        val figures = item.figures
+        if (figures.size >= MIN_FIGURES && !isLargeText()) {
+            FigureStrip(figures, Modifier.padding(top = Spacing.space12))
+        }
         val planId = item.movablePlan
         val putOff = stringResource(Res.string.notice_program_put_off, upNextTitle(item))
         when {
@@ -368,6 +376,20 @@ private fun LeadStep(
         }
     }
 }
+
+/** A strip of fewer stills than this is a stray picture or two, so the step shows none. */
+private const val MIN_FIGURES = 2
+
+/**
+ * The stills of what the step holds, in order, each figure once: a flow's moves that are Lift's exercises, the
+ * lifts of a program's day. None for a workout of intervals, a sport, or a free session.
+ */
+private val UpNextItem.figures: List<ExerciseRep>
+    get() = when (this) {
+        is UpNextItem.Flow -> flow.moves.mapNotNull { it.rep }
+        is UpNextItem.Lift -> programDay?.takeUnless { resume }?.blocks.orEmpty().mapNotNull { it.exercise.rep }
+        is UpNextItem.Planned, is UpNextItem.SportDay -> emptyList()
+    }.distinct()
 
 /**
  * The followed program's day with no plan of a session on Lift behind it, and none under way: "Not today" puts it

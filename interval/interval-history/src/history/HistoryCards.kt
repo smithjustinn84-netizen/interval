@@ -325,10 +325,11 @@ fun StartPill(
             .surfaceButton(
                 interaction,
                 Corners.full,
-                if (primary) palette.accentFill else palette.surfaceVariant,
+                if (primary) palette.accentFill else palette.recess,
                 onClick,
+                gloss = primary,
             )
-            .then(if (primary) Modifier else Modifier.border(Sizes.hairline, palette.line, Corners.full))
+            .then(if (primary) Modifier else Modifier.border(Sizes.hairline, palette.edge, Corners.full))
             .padding(horizontal = Spacing.space16),
         verticalAlignment = Alignment.CenterVertically,
         // Centred, for a pill held wider than its words.

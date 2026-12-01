@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -343,7 +344,7 @@ private fun DayDot(
         else -> Modifier
     }
     Box(
-        modifier.size(Sizes.weekDayDot).clip(CircleShape).then(surface),
+        modifier.size(Sizes.weekDayDot).todayGlow(day, palette.accentFill).clip(CircleShape).then(surface),
         contentAlignment = Alignment.Center,
     ) {
         // Each day still ahead says its date: today's on the gold, a planned or rest day's dim. A missed day has its
@@ -379,6 +380,26 @@ private fun DayDot(
         }
     }
 }
+
+/** Today's block lit: [gold] round it, fading out past its edge, as the day's Start glows. No other day's is. */
+private fun Modifier.todayGlow(day: DayCell, gold: Color): Modifier = if (!day.today) {
+    this
+} else {
+    drawWithCache {
+        val reach = size.minDimension * TODAY_GLOW_REACH
+        val brush = Brush.radialGradient(
+            TODAY_GLOW_FROM to gold.copy(alpha = Opacity.START_SHADOW),
+            1f to Color.Transparent,
+            center = Offset(size.width / 2, size.height / 2),
+            radius = reach,
+        )
+        onDrawBehind { drawCircle(brush, reach) }
+    }
+}
+
+/** How far today's glow reaches from the block's centre, in block widths, and where inside it starts to fade. */
+private const val TODAY_GLOW_REACH = 0.85f
+private const val TODAY_GLOW_FROM = 0.5f
 
 /** A dashed circular ring for a planned day still to come. */
 private fun Modifier.dashedRing(color: Color): Modifier = drawBehind {

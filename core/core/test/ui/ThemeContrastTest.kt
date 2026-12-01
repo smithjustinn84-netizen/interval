@@ -137,6 +137,6 @@ class ThemeContrastTest {
     @Test
     fun `accent tint matches the design system`() {
         assertEquals(Color(0xFFFAEDD5).toArgb(), lightPalette.accentTint.toArgb())
-        assertEquals(Color(0xFF283022).toArgb(), darkPalette.accentTint.toArgb())
+        assertEquals(Color(0xFF272A1E).toArgb(), darkPalette.accentTint.toArgb())
     }
 }
