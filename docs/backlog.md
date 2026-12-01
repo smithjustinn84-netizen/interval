@@ -102,6 +102,13 @@ findings are that sprint's tickets 1 to 8. What neither holds:
 
 ## Left out on purpose
 
+- **One compiled shader a source on Android.** `shaderProgram` makes a `RuntimeShader` at each call where Skia
+  keeps one effect a source. Measured in the performance sprint (2026-11-30, the debug build on `amper-37`): 0.2
+  to 0.6 ms for the ring's source and under 0.2 ms for the clock's, once as a composable appears. A pool to save
+  that would need a release at every call site and every uniform set at every draw
+  ([sprint-performance.md](sprint-performance.md), ticket 2). *Brings it in:* a hitch seen as a rest, a record or
+  a workout arrives on a slow phone, with a trace that puts it in the shader's making.
+
 - **Import atomicity across both databases (E5** in the [2026-10-31 review](archive/architecture-review.md)).
   The interval side's and Lift's Room databases each import in one transaction, but two databases can't share
   one; importing the same file again completes an interrupted second half without duplicating the first.

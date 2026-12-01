@@ -80,7 +80,7 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   `Eagerly` (Today, Plan, Trends, Presets, Settings, the Log's pages); none is driven by a tick, so ticket 6
   leaves them.
 
-**2. One compiled shader a source on Android** · S
+**2. One compiled shader a source on Android** (done: measured, and left as it is) · S
 - `shaderProgram` (`core/core/src@android/ui/`) makes a `RuntimeShader` at every call, where Skia keeps one
   `RuntimeEffect` a source: the rest's clock compiles at each rest, a record's burst and figure at each record.
 - A `RuntimeShader` holds its uniforms, so one can't simply be shared between two composables drawing at once.
@@ -88,6 +88,18 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   an instance out and takes it back), and keep `ShaderSourcesTest` holding every source.
 - Done when: a second ring, clock or shockwave of the same source costs no compile (timed in a test on Android,
   or by trace on the phone), and two rings on screen at once still draw their own uniforms.
+
+- As built: nothing was changed, by the risk this ticket named. A timing log put round `RuntimeShader(source)`
+  for the run (and taken out again) on the debug build on `amper-37`, a workout opened four times: the ring's
+  source (4,039 characters) took 0.61, 0.38, 0.21 and 0.25 ms, the clock's (720) 0.19, 0.06, 0.05 and 0.05 ms. So
+  a screen arriving with a ring and a clock spends under a millisecond making both, once, not a frame: a
+  twentieth of one frame's 16.7 ms. Keeping one a source would mean a pool (a `RuntimeShader` carries its
+  uniforms, so two rings can't share one), a release when a composable leaves, which `remember { shaderProgram(…) }`
+  has no hook for at its ten call sites, and every draw trusted to set every uniform it reads. That is more
+  to get wrong than the fraction of a millisecond is worth. Not measured: a real phone (a slow one may take
+  several times as long, still well inside a frame), and whether the GPU's own compile of the program is kept
+  between instances of one source, which the log's falling times suggest but don't show. It is in
+  [backlog.md](backlog.md)'s "Left out on purpose" with what would bring it back.
 
 **3. The figure without a brush a limb a frame** · M
 - `BodyShading` and `BodyProps` make a gradient brush a limb, form and prop each frame of the compact and
@@ -178,14 +190,14 @@ janky; what the table shows is how many frames each stretch asks for. A minute a
 | Tabata paused | 3,603 | 0% | 19 ms | 21 ms | 23 ms | 4: frames to near nothing |
 | Summary, settled | 0 | – | – | – | – | none: holds at nothing |
 | Lift session, a rest running | 3,604 | 0% | 21 ms | 22 ms | 24 ms | 5 (recompositions, by test); 3 (the card's figure): times |
-| EMOM | 3,602 | 0% | 20 ms | 22 ms | 26 ms | 2 and 3: times |
+| EMOM | 3,602 | 0% | 20 ms | 22 ms | 26 ms | 3: times |
 | Exercise page, the figure playing | 4,433 | 0% | 17 ms | 18 ms | 19 ms | 3: times |
 | Today, scrolled up and down | 3,607 | 0% | 17 ms | 18 ms | 19 ms | none expected |
 | Today, left alone (30 s) | 515 | 0% | 17 ms | 18 ms | 20 ms | none: the lanes stop once idle |
 
 The exercise page is a sheet, a window of its own over the page behind, and both windows' frames are counted,
 which is how a minute holds more than 3,600. Every running stretch draws every frame, as a clock and a moving
-figure must; so on this device tickets 2, 3 and 5 can show only in frame times, which an emulator blurs, and in
+figure must; so on this device tickets 3 and 5 can show only in frame times, which an emulator blurs, and in
 their tests' counts. A phone on the release build is where their numbers are worth taking.
 
 ## Explicitly not this sprint
