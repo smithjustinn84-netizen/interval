@@ -6,8 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -557,7 +560,8 @@ private fun StartRow(
     val day = state.programDay
     var asking by rememberSaveable { mutableStateOf(false) }
     Row(
-        modifier.padding(
+        // As tall as the taller of a pair, so the two stay level when one wraps under large text.
+        modifier.height(IntrinsicSize.Min).padding(
             start = Spacing.space16,
             end = Spacing.space16,
             top = Spacing.space8,
@@ -570,12 +574,14 @@ private fun StartRow(
                 SecondaryButton(
                     stringResource(Res.string.today_start_day, day.number),
                     { if (state.openHasSets) asking = true else onStartSession(day.program.key) },
-                    Modifier.weight(1f),
+                    Modifier.weight(1f).fillMaxHeight(),
+                    paired = true,
                 )
                 AccentButton(
                     stringResource(Res.string.today_resume),
                     onClick = { onStartSession(null) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    paired = true,
                 )
             }
 
@@ -641,6 +647,20 @@ private fun TodayScreenPreview() {
                     Challenge.ArmorBuilding(best = 15, protocol = AbcProtocol.OnTheMinute),
                 ),
             ),
+            onStartSession = {},
+            onChooseProgram = {},
+        )
+    }
+}
+
+/** A session open with the program's day pending: Start day N beside Resume, a pair. */
+@PreviewFormFactors
+@Composable
+private fun TodayScreenResumePreview() {
+    val active = builtInPrograms.first()
+    IntervalTheme {
+        TodayScreen(
+            TodayUiState(following = active, programDay = active.dayAfter(0), inProgress = true),
             onStartSession = {},
             onChooseProgram = {},
         )

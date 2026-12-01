@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.delay
 
@@ -128,20 +129,25 @@ fun RowScope.DialogButton(
     )
 }
 
-/** A full-width accent button for a sheet's confirming action. It confirms under the thumb. */
+/**
+ * A full-width accent button for a sheet's confirming action. It confirms under the thumb. One of a [paired]
+ * two, side by side with a [SecondaryButton] that is too, wears the smaller type both share and keeps less room
+ * at its sides, so two words stay on a line in half a phone's width and the two stand the same height.
+ */
 @Composable
 fun AccentButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    paired: Boolean = false,
 ) {
     ModalButton(
         text = text,
         onClick = onClick,
         primary = true,
-        style = IntervalTheme.type.value,
-        padding = Spacing.space24,
+        style = if (paired) IntervalTheme.type.control else IntervalTheme.type.value,
+        padding = if (paired) Spacing.space12 else Spacing.space24,
         haptic = HapticFeedbackType.Confirm,
         modifier = modifier,
         enabled = enabled,
@@ -149,7 +155,10 @@ fun AccentButton(
     )
 }
 
-/** A full-width button on a quiet fill for a sheet's second action, under the accent one. */
+/**
+ * A full-width button on a quiet fill for a sheet's second action, under the accent one; [paired], beside it
+ * (see [AccentButton]).
+ */
 @Composable
 fun SecondaryButton(
     text: String,
@@ -157,13 +166,14 @@ fun SecondaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     destructive: Boolean = false,
+    paired: Boolean = false,
 ) {
     ModalButton(
         text = text,
         onClick = onClick,
         primary = false,
-        style = IntervalTheme.type.label,
-        padding = Spacing.space24,
+        style = if (paired) IntervalTheme.type.control else IntervalTheme.type.label,
+        padding = if (paired) Spacing.space12 else Spacing.space24,
         haptic = if (destructive) HapticFeedbackType.Reject else null,
         modifier = modifier,
         enabled = enabled,
@@ -288,7 +298,8 @@ private fun ModalButton(
             .padding(horizontal = padding, vertical = Spacing.space8),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = style, color = ink)
+        // Centred when it wraps, as under large text: a button's words never hang to one side.
+        Text(text, style = style, color = ink, textAlign = TextAlign.Center)
     }
 }
 
