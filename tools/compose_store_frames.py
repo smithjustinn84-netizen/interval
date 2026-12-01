@@ -55,7 +55,7 @@ COPY: dict[str, Copy] = {
     "companion_tablet_phone": Copy(
         eyebrow="Strength · Mobility",
         headline=("Phone and tablet,", "all on the device"),
-        line="134 exercises drawn in motion. No account, no analytics, no ads.",
+        line="146 exercises drawn in motion. No account, no analytics, no ads.",
     ),
 }
 
