@@ -115,6 +115,23 @@ fun nextPlanned(planned: List<PlannedSet>, logged: List<SetLog>): Int? =
     plannedDone(planned, logged).indexOfFirst { !it }.takeIf { it >= 0 }
 
 /**
+ * The place in a superset of each set of [logged] that did one of this day's sets in a superset, by id: its block's
+ * mark, "A1" or "B2", as [plannedMatches] pairs the planned with the done. A set off the plan has none.
+ */
+fun ProgramDay.supersetMarks(logged: List<SetLog>): Map<Long, String> {
+    val done = plannedMatches(plannedSets(), logged)
+    val starts = today.blocks.map { it.plannedSets().size }.runningFold(0) { at, size -> at + size }
+    val marks = today.blocks.indices.map { today.supersetPlace(it)?.mark }
+    return buildMap {
+        marks.forEachIndexed { block, mark ->
+            if (mark != null) {
+                for (index in starts[block] until starts[block + 1]) done[index]?.let { put(it.id, mark) }
+            }
+        }
+    }
+}
+
+/**
  * The sets of [logged] that topped a ladder of this day, by id: each the one that did the last set of a ladder's
  * top rung (its second side, for a lift done a side at a time), as [plannedMatches] pairs the planned with the
  * done. A ladder of the block is each run of its rungs, so three ladders of 1-2-3 top three times. A block cut

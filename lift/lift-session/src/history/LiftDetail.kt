@@ -56,6 +56,7 @@ import dev.justinsmith.lift.domain.newRecords
 import dev.justinsmith.lift.session.SHARED_PICTURE
 import dev.justinsmith.lift.session.SessionShareSheet
 import dev.justinsmith.lift.session.SessionStats
+import dev.justinsmith.lift.session.markedLiftName
 import dev.justinsmith.lift.session.resources.Res
 import dev.justinsmith.lift.session.resources.common_cancel
 import dev.justinsmith.lift.session.resources.common_joined
@@ -75,7 +76,6 @@ import dev.justinsmith.lift.session.resources.session_undo
 import dev.justinsmith.lift.session.resources.summary_note_placeholder
 import dev.justinsmith.lift.session.sessionShareText
 import dev.justinsmith.lift.ui.MusclesWorkedCard
-import dev.justinsmith.lift.ui.liftName
 import dev.justinsmith.lift.ui.programName
 import dev.justinsmith.lift.ui.setLine
 import org.jetbrains.compose.resources.stringResource
@@ -191,7 +191,7 @@ fun LiftDetailScreen(
             item(key = "lift-${lift.first.key}-${lift.second}") {
                 // Spaced below rather than above, so beside the numbers a lift's label lines up with their top.
                 LiftSets(
-                    liftName(lift.first, lift.second),
+                    markedLiftName(lift.first, lift.second, sets.firstNotNullOfOrNull { state.supersetMarks[it.id] }),
                     sets,
                     onEditSet = { editingSetId = it.id },
                     modifier = gutter.padding(bottom = Spacing.space16),

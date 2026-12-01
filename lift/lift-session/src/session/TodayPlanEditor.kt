@@ -188,6 +188,8 @@ internal fun upNext(
         straightOn = next.straightOn,
         toPartner = next.toPartner,
         switchRest = next.switchRest,
+        round = next.round,
+        rounds = next.rounds,
     )
 }
 

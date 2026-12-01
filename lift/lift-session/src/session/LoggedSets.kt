@@ -35,8 +35,10 @@ import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.pressScale
 import dev.justinsmith.interval.ui.rememberArrival
 import dev.justinsmith.interval.ui.risingEnter
+import dev.justinsmith.lift.domain.Exercise
 import dev.justinsmith.lift.domain.SetLog
 import dev.justinsmith.lift.session.resources.Res
+import dev.justinsmith.lift.session.resources.common_joined
 import dev.justinsmith.lift.session.resources.session_edit_set_cd
 import dev.justinsmith.lift.session.resources.session_remove_set_cd
 import dev.justinsmith.lift.session.resources.session_set_removed
@@ -49,7 +51,8 @@ import org.jetbrains.compose.resources.stringResource
 internal class SetActions(val onRemove: (SetLog, removedText: String) -> Unit, val onEdit: (SetLog) -> Unit)
 
 /**
- * The sets logged so far, by lift, those in [recordSetIds] tagged and those in [ladderTopIds] struck as they land.
+ * The sets logged so far, by lift, those in [recordSetIds] tagged and those in [ladderTopIds] struck as they land; a
+ * lift done in a superset headed by its place in it ([supersetMarks]), "A1 · Push-up".
  * Given the sets alone, not the session's state, so a change to the draft regroups nothing.
  */
 @Composable
@@ -58,6 +61,7 @@ internal fun LoggedSets(
     recordSetIds: Set<Long>,
     actions: SetActions,
     ladderTopIds: Set<Long> = emptySet(),
+    supersetMarks: Map<Long, String> = emptyMap(),
 ) {
     // The sets on show when the screen opened stand still; one logged since rises into its card, and one that
     // beat a record has its tag stamp in and the accent ring out from behind it, led by a shockwave. (A set
@@ -66,7 +70,7 @@ internal fun LoggedSets(
     val atOpen = remember { sets.map { it.id }.toSet() }
     val byLift = remember(sets) { sets.groupBy { it.exercise to it.double } }
     byLift.forEach { (lift, done) ->
-        GroupLabel(liftName(lift.first, lift.second))
+        GroupLabel(markedLiftName(lift.first, lift.second, done.firstNotNullOfOrNull { supersetMarks[it.id] }))
         ListCard(Modifier.animateContentSize()) {
             done.forEachIndexed { i, set ->
                 key(set.id) {
@@ -161,4 +165,11 @@ private fun SetRow(
             )
         }
     }
+}
+
+/** A lift's name, led by its place in a superset when it has one: "A1 · Push-up". */
+@Composable
+internal fun markedLiftName(exercise: Exercise, double: Boolean, mark: String?): String {
+    val name = liftName(exercise, double)
+    return mark?.let { stringResource(Res.string.common_joined, it, name) } ?: name
 }

@@ -262,7 +262,7 @@ private fun SessionPlanContent(
             celebrating = celebrating,
         )
     }
-    LoggedSets(state.session?.sets.orEmpty(), state.recordSetIds, sets, state.ladderTopIds)
+    LoggedSets(state.session?.sets.orEmpty(), state.recordSetIds, sets, state.ladderTopIds, state.supersetMarks)
 }
 
 /**
@@ -398,14 +398,17 @@ private fun SessionScreenHeartPreview() {
 @PreviewFormFactors
 @Composable
 private fun SessionScreenSupersetPreview() {
-    val squat = Block(BuiltInExercise.GobletSquat, rounds = 3, reps = 10, superset = SupersetRest.Shared)
-    val row = Block(BuiltInExercise.Row, rounds = 3, reps = 10, superset = SupersetRest.Shared)
+    // A triset taking a short rest between lifts: Up next says the round and the switch.
+    fun Block.inTriset() = copy(superset = SupersetRest.Shared, supersetSize = 3, switchRest = 15)
+    val squat = Block(BuiltInExercise.GobletSquat, rounds = 3, reps = 10).inTriset()
+    val row = Block(BuiltInExercise.Row, rounds = 3, reps = 10).inTriset()
+    val plank = Block(BuiltInExercise.Plank, rounds = 3, reps = 30).inTriset()
     val day =
         ProgramDay(
-            Program(ProgramKey.Custom("p"), listOf(listOf(squat, row)), 3, 4, "Squat and row"),
+            Program(ProgramKey.Custom("p"), listOf(listOf(squat, row, plank)), 3, 4, "Squat and row"),
             1,
             1,
-            listOf(squat, row),
+            listOf(squat, row, plank),
         )
     val next = day.nextSet(emptyList())!!
     val state = SessionUiState(
@@ -426,6 +429,9 @@ private fun SessionScreenSupersetPreview() {
             superset = next.superset,
             straightOn = next.straightOn,
             toPartner = next.toPartner,
+            switchRest = next.switchRest,
+            round = next.round,
+            rounds = next.rounds,
         ),
         programDay = day,
         plan = day.planRows(emptyList()),

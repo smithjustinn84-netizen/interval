@@ -115,7 +115,7 @@ private fun NextSetCard(
             LiftHeading(set.exercise, set.double, actions.onOpenExercise)
             next.superset?.let { place ->
                 Text(
-                    supersetLine(place, next.toPartner, next.switchRest),
+                    supersetLine(place, next.toPartner, next.switchRest, next.round, next.rounds),
                     style = IntervalTheme.type.meta,
                     color = palette.accent,
                 )

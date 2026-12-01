@@ -429,4 +429,14 @@ class SupersetsTest {
         // A pull-up's 5 reps at its pace after the switch: more than the switch and less than the rest.
         assertTrue(gap in 30_000L until 90_000L, gap.toString())
     }
+
+    @Test
+    fun `each set done in a superset is marked with its block's place and others with none`() {
+        // Push-ups on their own first, then a pair of push-ups and pull-ups: the same lift in two blocks.
+        val day = day(push, push.paired(), pullUp.paired())
+        val sets = logged(BuiltInExercise.PushUp, 4) + logged(BuiltInExercise.PullUp, 1).map { it.copy(id = 9) }
+        val marks = day.supersetMarks(sets)
+        assertEquals(listOf(null, null, null, "A1"), sets.take(4).map { marks[it.id] })
+        assertEquals("A2", marks[9])
+    }
 }

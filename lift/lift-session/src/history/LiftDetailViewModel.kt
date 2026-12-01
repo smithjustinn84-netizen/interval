@@ -20,10 +20,12 @@ import dev.justinsmith.lift.domain.PerceivedEffort
 import dev.justinsmith.lift.domain.PersonalRecord
 import dev.justinsmith.lift.domain.Program
 import dev.justinsmith.lift.domain.SetLog
+import dev.justinsmith.lift.domain.dayOf
 import dev.justinsmith.lift.domain.newRecords
 import dev.justinsmith.lift.domain.offeredBands
 import dev.justinsmith.lift.domain.shippedPrograms
 import dev.justinsmith.lift.domain.standardBells
+import dev.justinsmith.lift.domain.supersetMarks
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -50,6 +52,8 @@ data class LiftDetailUiState(
     val bands: List<Band> = offeredBands(emptyList()),
     /** Where the session's week stood with it in, for its share card's standing badge. */
     val week: WeekStanding? = null,
+    /** Each of its sets done in a superset of its program's day, by id, and its place, "A1"; none for a free one. */
+    val supersetMarks: Map<Long, String> = emptyMap(),
 )
 
 private data class GearSnapshot(
@@ -180,6 +184,7 @@ class LiftDetailViewModel(
         val before = sessions.dropWhile { it.uid != uid }.drop(1).flatMap { it.sets }
         return LiftDetailUiState(
             session = session,
+            supersetMarks = (shippedPrograms + custom).dayOf(session)?.supersetMarks(session.sets).orEmpty(),
             date = timestamps.date(at),
             time = timestamps.time(at),
             records = newRecords(before, session),

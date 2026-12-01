@@ -105,6 +105,9 @@ data class UpNext(
     val toPartner: Boolean = false,
     /** Going on to the superset's next block, the short rest between them; null going straight on. */
     val switchRest: Int? = null,
+    /** In a superset, the round it is of (from 1) of the [rounds] its longest block comes to; null for none. */
+    val round: Int? = null,
+    val rounds: Int? = null,
 )
 
 /**
@@ -250,6 +253,8 @@ data class SessionUiState(
     val latestRecord: SetLog? = null,
     /** The sets of this session that topped a ladder of the day's plan: see [ladderTops]. */
     val ladderTopIds: Set<Long> = emptySet(),
+    /** Each set of this session done in a superset of the day's plan, by id, and its place: see [supersetMarks]. */
+    val supersetMarks: Map<Long, String> = emptyMap(),
     /** What the sheet's picker offers, the ones done lately first, and how it is narrowed. */
     val library: LibraryList = LibraryList(offeredExercises(emptyList())),
     /** The exercise whose page is open, and the user's history with it. */

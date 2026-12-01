@@ -7,9 +7,10 @@ import kotlin.test.Test
 
 /**
  * `journeys/lift-superset.xml`: two blocks of a program day made a superset in the program editor, A1 and A2. The
- * session takes them in turn, a set of each round by round. Resting after both, A1 goes straight on to A2 with no
- * rest, A2's set-up said at once, a one-sided lift's left side straight on to its right, and the pair rests after
- * A2; resting after each, every block's round rests. Today's plan marks the pair.
+ * session takes them in turn, a set of each round by round, Up next saying the round. Resting after both, A1 goes
+ * straight on to A2 with no rest, A2's set-up said at once, a one-sided lift's left side straight on to its right,
+ * and the pair rests after A2; resting after each, every block's round rests. Today's plan and the sets logged mark
+ * the pair. A hold added as A3 makes it a triset, and a short rest between lifts rests that long between blocks.
  */
 class LiftSupersetAcceptanceTest {
     @Test
@@ -21,12 +22,13 @@ class LiftSupersetAcceptanceTest {
 
         startProgramDay(1)
         seeUpNext("1 of 9 sets")
-        see("A1 · straight on to Row")
+        see("A1 · round 1 of 3 · straight on to Row")
         logNextSet()
         seeUpNext("2 of 9 sets")
-        see("A2 · with Goblet squat · rest after the pair")
+        see("A2 · round 1 of 3 · with Goblet squat · rest after the pair")
         seeNo("1:30")
         hear("Brace a hand on a bench or your knee with a flat back")
+        see("A1 · Goblet squat")
 
         openTodaysPlan()
         see("A1 · with Row · rest after the pair")
@@ -49,7 +51,7 @@ class LiftSupersetAcceptanceTest {
         seeResting("1:30")
         skipRest()
         seeUpNext("4 of 9 sets")
-        see("A1 · straight on to Row")
+        see("A1 · round 2 of 3 · straight on to Row")
     }
 
     @Test
@@ -60,11 +62,47 @@ class LiftSupersetAcceptanceTest {
         pressSystemBack()
 
         startProgramDay(1)
-        see("A1 · with Row · rest after each")
+        see("A1 · round 1 of 3 · with Row · rest after each")
         logNextSet()
         seeResting("1:30")
-        see("A2 · with Goblet squat · rest after each")
+        see("A2 · round 1 of 3 · with Goblet squat · rest after each")
     }
+
+    @Test
+    fun `a plank joined as A3 makes a triset with a short rest between lifts`() =
+        liftScenario(followingSquatAndRow()) {
+            makeSquatAndRowASuperset("Rest after both")
+            addBlock("Plank")
+            tap("Goblet squat")
+            tap("Add Plank to it")
+            see("Triset with Row and Plank")
+            tap("Rest after the round")
+            tap("0:15")
+            tap("Done")
+            see("A3 · with Goblet squat and Row · rest after the round")
+            saveProgram()
+            pressSystemBack()
+
+            // The plank's five rounds of 0:30 after the squat's three and the row's three a side.
+            startProgramDay(1)
+            seeUpNext("1 of 14 sets")
+            see("A1 · round 1 of 5 · 0:15, then Row")
+            logNextSet()
+            seeResting("0:15")
+            skipRest()
+            // The row's left side straight on to its right, then the switch to the plank.
+            logNextSet()
+            seeUpNext("3 of 14 sets")
+            logNextSet()
+            seeResting("0:15")
+            skipRest()
+            see("A3 · round 1 of 5 · with Goblet squat and Row · rest after the round")
+            logNextSet()
+            seeResting("1:30")
+            skipRest()
+            seeUpNext("5 of 14 sets")
+            see("A1 · round 2 of 5 · 0:15, then Row")
+        }
 
     /**
      * Goblet squat and row followed, made yours, its goblet squats (the day's first block) a superset with its rows

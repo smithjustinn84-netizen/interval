@@ -125,4 +125,12 @@ class LiftDetailScreenTest {
         onNodeWithText("Save set").assertExists()
         onNodeWithText("Remove set").assertDoesNotExist()
     }
+
+    @Test
+    fun `a lift done in a superset is headed by its place in it`() = runUiTest {
+        val state = LiftDetailUiState(baseSession, "Saturday, Nov 14", "7:42 AM", supersetMarks = mapOf(1L to "A1"))
+        setThemedContent { LiftDetailScreen(state = state, onDelete = {}, onBack = {}) }
+        onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("A1 · Two-hand swing"))
+        onNodeWithText("A1 · Two-hand swing").assertExists()
+    }
 }

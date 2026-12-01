@@ -12,6 +12,7 @@ import dev.justinsmith.lift.session.resources.giant_set_title
 import dev.justinsmith.lift.session.resources.superset_rest_alternating
 import dev.justinsmith.lift.session.resources.superset_rest_round
 import dev.justinsmith.lift.session.resources.superset_rest_shared
+import dev.justinsmith.lift.session.resources.superset_round
 import dev.justinsmith.lift.session.resources.superset_straight_on
 import dev.justinsmith.lift.session.resources.superset_switch_then
 import dev.justinsmith.lift.session.resources.superset_title
@@ -28,14 +29,26 @@ private const val TRISET = 3
 /**
  * Where a set stands in its superset, in words: "A1 · straight on to Pull-up" when the next block's set follows it
  * ([toNext]) with no rest, "A1 · 0:15, then Pull-up" after a [switchRest], else "A2 · with Push-up · rest after the
- * pair", or "with Push-up and Row · rest after the round" in a triset.
+ * pair", or "with Push-up and Row · rest after the round" in a triset. Given its [round] of [rounds], it says so
+ * after its mark: "A1 · round 2 of 3 · straight on to Pull-up".
  */
 @Composable
-internal fun supersetLine(place: SupersetPlace, toNext: Boolean, switchRest: Int? = null): String {
+internal fun supersetLine(
+    place: SupersetPlace,
+    toNext: Boolean,
+    switchRest: Int? = null,
+    round: Int? = null,
+    rounds: Int? = null,
+): String {
     val next = place.next
+    val mark = if (round != null && rounds != null) {
+        joined(place.mark, stringResource(Res.string.superset_round, round, rounds))
+    } else {
+        place.mark
+    }
     return if (toNext && next != null) {
         joined(
-            place.mark,
+            mark,
             if (switchRest != null) {
                 stringResource(Res.string.superset_switch_then, formatClock(switchRest), exerciseName(next))
             } else {
@@ -44,7 +57,7 @@ internal fun supersetLine(place: SupersetPlace, toNext: Boolean, switchRest: Int
         )
     } else {
         joined(
-            joined(place.mark, stringResource(Res.string.superset_with, exerciseNames(place.others))),
+            joined(mark, stringResource(Res.string.superset_with, exerciseNames(place.others))),
             supersetRestWords(place.rest, place.size),
         )
     }

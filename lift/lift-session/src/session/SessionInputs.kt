@@ -18,6 +18,7 @@ import dev.justinsmith.lift.domain.recentExercises
 import dev.justinsmith.lift.domain.recordSetIds
 import dev.justinsmith.lift.domain.setsOldestFirst
 import dev.justinsmith.lift.domain.standardBells
+import dev.justinsmith.lift.domain.supersetMarks
 import dev.justinsmith.lift.library.LibraryList
 
 /** Every set of the sessions before this one, as stored now: what a set has to beat, and goes by. */
@@ -121,6 +122,7 @@ internal data class Inputs(
             recordSetIds = records,
             latestRecord = sets.lastOrNull()?.takeIf { it.id in records },
             ladderTopIds = plan?.ladderTops(sets).orEmpty(),
+            supersetMarks = plan?.supersetMarks(sets).orEmpty(),
             // The sheet never offers an archived exercise, whatever the library shows.
             library = LibraryList(
                 logged.exercises,

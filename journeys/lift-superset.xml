@@ -1,9 +1,10 @@
-<journey name="Lift: a superset, two blocks done in turn">
+<journey name="Lift: a superset, blocks done in turn">
   <description>
     Two blocks of a program day are made a superset in the program editor (A1 and A2): the session takes a set of
-    each in turn, round by round. Resting after both, A1 goes straight on to A2 with no rest timer, A2's set-up
-    said at once, a one-sided lift's left side goes straight on to its right, and the pair rests after A2; resting
-    after each, every block's round rests. Today's plan marks the pair.
+    each in turn, round by round, Up next saying the round. Resting after both, A1 goes straight on to A2 with no
+    rest timer, A2's set-up said at once, a one-sided lift's left side goes straight on to its right, and the pair
+    rests after A2; resting after each, every block's round rests. Today's plan and the sets logged mark the pair.
+    A plank added as A3 makes it a triset, and 0:15 between lifts rests that long between its blocks.
     Run with the Voice switch on in Settings.
   </description>
   <actions>
@@ -12,9 +13,14 @@
     <action>Tap the "Goblet squat" block, verify that the sheet shows "Superset with Row" with Off, "Rest after both" and "Rest after each", tap "Rest after both" and then "Done"</action>
     <action>Verify that the goblet squat's row reads "A1 · with Row · rest after the pair" and the row's "A2 · with Goblet squat · rest after the pair"</action>
     <action>Tap "Save program", go back, and tap "Start day 1"</action>
-    <action>Verify that Up next reads "1 of 9 sets", the goblet squat, with "A1 · straight on to Row"</action>
-    <action>Tap "Log set" and verify that no rest counts down, that Up next is the row's left side ("2 of 9 sets", "A2 · with Goblet squat · rest after the pair") and that the row's set-up ("Brace a hand on a bench or your knee with a flat back") is said at once</action>
+    <action>Verify that Up next reads "1 of 9 sets", the goblet squat, with "A1 · round 1 of 3 · straight on to Row"</action>
+    <action>Tap "Log set" and verify that no rest counts down, that Up next is the row's left side ("2 of 9 sets", "A2 · round 1 of 3 · with Goblet squat · rest after the pair"), that the row's set-up ("Brace a hand on a bench or your knee with a flat back") is said at once, and that the set logged is headed "A1 · Goblet squat"</action>
     <action>Log the row's left side and verify that no rest counts down and that Up next is its right side, then log that and verify that a rest counts down, then that Up next is the goblet squat again ("4 of 9 sets")</action>
-    <action>Tap "Today's plan" and verify that both blocks are marked A1 and A2</action>
+    <action>Tap "Today's plan" and verify that both blocks are marked A1 and A2, then end the session and discard it</action>
+    <action>Tap "All programs", open "Goblet squat and row (yours)" to change it, tap "Add block", then "Change", search for "Plank", pick it and tap "Done"</action>
+    <action>Tap the "Goblet squat" block, tap "Add Plank to it", verify that the sheet reads "Triset with Row and Plank" and "Rest after the round", tap "0:15" under "Between lifts", then "Done"; verify that the plank reads "A3 · with Goblet squat and Row · rest after the round", and save</action>
+    <action>Start day 1 and verify that Up next reads "1 of 14 sets" and "A1 · round 1 of 5 · 0:15, then Row"; log it and verify that a 0:15 rest counts down</action>
+    <action>Skip the rest, log the row's left side (no rest) and its right side (a 0:15 rest), skip it, and verify that Up next is the plank, "A3 · round 1 of 5 · with Goblet squat and Row · rest after the round"</action>
+    <action>Tap "Time it" and let the plank's clock run out: verify that the full rest counts down (1:30), then that Up next reads "5 of 14 sets" and "A1 · round 2 of 5 · 0:15, then Row"</action>
   </actions>
 </journey>

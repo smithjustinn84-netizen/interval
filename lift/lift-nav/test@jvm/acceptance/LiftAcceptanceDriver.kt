@@ -236,6 +236,17 @@ class LiftAcceptanceDriver(ui: DesktopComposeUiTest, val app: LiftAppFixture) : 
         see("Search exercises")
     }
 
+    /** In the program editor, a block added at the end of the day and changed to [exercise]. */
+    fun addBlock(exercise: String) {
+        tap("Add block")
+        tap("Change")
+        // The library's own field: the program's name is drawn before it.
+        ui.onNode(hasSetTextAction() and hasContentDescription("Search exercises")).performTextReplacement(exercise)
+        tap(exercise)
+        tap("Done")
+        see(exercise)
+    }
+
     /** Types [words] into Search exercises: the library's field, drawn before any sheet's. */
     fun searchFor(words: String) = ui.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement(words)
 

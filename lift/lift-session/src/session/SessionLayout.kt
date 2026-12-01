@@ -311,7 +311,9 @@ private fun restNext(state: SessionUiState): RestNext? {
     val next = state.upNext ?: return null
     val set = next.set
     val line = setLine(next.load, set.reps, set.side, set.reps.takeIf { set.held })
-    return RestNext(set.exercise.rep, joined(liftName(set.exercise, set.double), line))
+    val lift = joined(liftName(set.exercise, set.double), line)
+    // In a superset, its place first: "A2 · Row · 24 kg × 8".
+    return RestNext(set.exercise.rep, next.superset?.let { joined(it.mark, lift) } ?: lift)
 }
 
 @Composable
