@@ -386,4 +386,47 @@ class SupersetsTest {
         val gaps = sets.zipWithNext { a, b -> b.loggedAtEpochMillis - a.loggedAtEpochMillis }
         assertEquals(listOf(false, false, true), gaps.take(3).map { it >= 60_000L })
     }
+
+    @Test
+    fun `a switch rest rests between the blocks rather than going straight on`() {
+        val blocks = listOf(push, pullUp).pairedWithNext(0, SupersetRest.Shared).withSwitchRest(0, 15)
+        assertEquals(listOf(15, 15), blocks.map { it.switchRest })
+        val order = day(*blocks.toTypedArray()).today.inOrder()
+        assertTrue(order.first().toPartner)
+        assertFalse(order.first().straightOn)
+        assertEquals(15, order.first().switchRest)
+        assertNull(order[1].switchRest)
+        assertEquals(15, blocks.supersetOffer(1)?.switchRest)
+    }
+
+    @Test
+    fun `resting after each takes no switch and undoing takes it off`() {
+        val switched = listOf(push, pullUp).pairedWithNext(0, SupersetRest.Shared).withSwitchRest(0, 30)
+        assertEquals(listOf(null, null), switched.pairedWithNext(0, SupersetRest.Alternating).map { it.switchRest })
+        assertEquals(listOf(null, null), switched.pairedWithNext(0, null).map { it.switchRest })
+        // Back to resting after the round it goes straight on until a switch is picked again.
+        val back = switched.pairedWithNext(0, SupersetRest.Alternating).pairedWithNext(0, SupersetRest.Shared)
+        assertEquals(listOf(null, null), back.map { it.switchRest })
+        // A block joining takes the superset's switch.
+        assertEquals(listOf(30, 30, 30), (switched + squat).joinedWithNext(0).map { it.switchRest })
+    }
+
+    @Test
+    fun `a switch rest is in the estimate in place of the rest it saves`() {
+        val straight = day(push.paired(), pullUp.paired()).estimatedSeconds(restSeconds = 60)
+        val switched = day(push.paired().copy(switchRest = 15), pullUp.paired().copy(switchRest = 15))
+            .estimatedSeconds(restSeconds = 60)
+        assertEquals(straight + 3 * 15, switched)
+    }
+
+    @Test
+    fun `done as planned a switch rest falls between the blocks`() {
+        val day = day(push.paired().copy(switchRest = 30), pullUp.paired().copy(switchRest = 30))
+        val sets = day.doneAsPlanned(finishedAt = 100_000_000L, before = emptyList(), restSeconds = 90) {
+            Load.Bell(16.0)
+        }!!.sets
+        val gap = sets[1].loggedAtEpochMillis - sets[0].loggedAtEpochMillis
+        // A pull-up's 5 reps at its pace after the switch: more than the switch and less than the rest.
+        assertTrue(gap in 30_000L until 90_000L, gap.toString())
+    }
 }

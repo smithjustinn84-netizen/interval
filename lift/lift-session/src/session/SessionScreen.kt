@@ -100,6 +100,8 @@ data class SessionActions(
     val onPairBlock: (Int, SupersetRest?) -> Unit = { _, _ -> },
     /** Today's plan: the block after block [Int]'s superset joined to it. */
     val onJoinBlock: (Int) -> Unit = {},
+    /** Today's plan: block [Int]'s superset taking [Int] seconds between its blocks; null for none. */
+    val onSwitchRest: (Int, Int?) -> Unit = { _, _ -> },
     /** The rest a step shorter (−1) or longer (+1), and every one after; or skipped. */
     val onStepRest: (Int) -> Unit = {},
     /** Takes the easier day offered on a taxed one. */

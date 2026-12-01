@@ -350,6 +350,7 @@ private fun EditingBlock(
         superset = state.draft.days[day].supersetOffer(index),
         onPair = { first, rest -> actions.onChange { it.pairWithNext(day, first, rest) } },
         onJoin = { first -> actions.onChange { it.joinWithNext(day, first) } },
+        onSwitch = { first, seconds -> actions.onChange { it.switchRest(day, first, seconds) } },
         onRemove = {
             val snapshot = state.draft
             actions.onChange { it.removeBlock(day, index) }
@@ -430,6 +431,7 @@ private fun BlockSheet(
     superset: SupersetOffer?,
     onPair: (Int, SupersetRest?) -> Unit,
     onJoin: (Int) -> Unit,
+    onSwitch: (Int, Int?) -> Unit,
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -460,7 +462,12 @@ private fun BlockSheet(
             second = {
                 BlockCounts(block, onChange)
                 superset?.let { offer ->
-                    SupersetPicker(offer, { onPair(offer.first, it) }, { onJoin(offer.first) })
+                    SupersetPicker(
+                        offer,
+                        { onPair(offer.first, it) },
+                        { onJoin(offer.first) },
+                        { onSwitch(offer.first, it) },
+                    )
                 }
                 AccentButton(
                     stringResource(Res.string.block_done),

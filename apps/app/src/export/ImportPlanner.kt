@@ -439,6 +439,7 @@ private fun BlockExport.toDomain(exercises: List<CustomExercise>, bands: List<Ba
         origin = origin?.toDomain(exercises, bands)?.copy(origin = null),
         superset = SupersetRest.entries.firstOrNull { it.name == superset },
         supersetSize = supersetSize?.takeIf { it in MIN_SUPERSET..MAX_SUPERSET } ?: MIN_SUPERSET,
+        switchRest = switchRest?.takeIf { it in RestClock.MIN_SECONDS..RestClock.MAX_SECONDS },
     )
 }
 

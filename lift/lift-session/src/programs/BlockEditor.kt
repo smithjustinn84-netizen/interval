@@ -27,6 +27,7 @@ import dev.justinsmith.lift.domain.MIN_SUPERSET
 import dev.justinsmith.lift.domain.Measure
 import dev.justinsmith.lift.domain.ProgramDraft
 import dev.justinsmith.lift.domain.RepRange
+import dev.justinsmith.lift.domain.SWITCH_RESTS
 import dev.justinsmith.lift.domain.SetLog
 import dev.justinsmith.lift.domain.SupersetOffer
 import dev.justinsmith.lift.domain.SupersetRest
@@ -75,6 +76,8 @@ import dev.justinsmith.lift.session.resources.superset_join
 import dev.justinsmith.lift.session.resources.superset_off
 import dev.justinsmith.lift.session.resources.superset_shared
 import dev.justinsmith.lift.session.resources.superset_shared_round
+import dev.justinsmith.lift.session.resources.superset_switch_none
+import dev.justinsmith.lift.session.resources.superset_switch_title
 import dev.justinsmith.lift.session.supersetTitle
 import dev.justinsmith.lift.ui.LoadPicker
 import dev.justinsmith.lift.ui.exerciseName
@@ -355,11 +358,17 @@ private enum class SupersetChoice(
 
 /**
  * Whether a block is a superset with [offer]'s others, the block after it when in none, and how the superset rests:
- * Off (every block of it), Rest after both (or the round) or Rest after each. A block that could join it after its
- * last is offered as one more, up to a giant set of four.
+ * Off (every block of it), Rest after both (or the round) or Rest after each; resting after the round, how long between
+ * one block and the next (None, or a short rest to change bells). A block that could join it after its last is
+ * offered as one more, up to a giant set of four.
  */
 @Composable
-internal fun SupersetPicker(offer: SupersetOffer, onPick: (SupersetRest?) -> Unit, onJoin: () -> Unit = {}) {
+internal fun SupersetPicker(
+    offer: SupersetOffer,
+    onPick: (SupersetRest?) -> Unit,
+    onJoin: () -> Unit = {},
+    onSwitch: (Int?) -> Unit = {},
+) {
     GroupLabel(supersetTitle(offer.others))
     SegmentedPicker(
         SupersetChoice.entries,
@@ -373,6 +382,16 @@ internal fun SupersetPicker(offer: SupersetOffer, onPick: (SupersetRest?) -> Uni
         style = IntervalTheme.type.meta,
         color = IntervalTheme.palette.textDim,
     )
+    if (offer.rest == SupersetRest.Shared) {
+        GroupLabel(stringResource(Res.string.superset_switch_title))
+        SegmentedPicker(
+            listOf(0) + SWITCH_RESTS,
+            offer.switchRest ?: 0,
+            { if (it == 0) stringResource(Res.string.superset_switch_none) else formatClock(it) },
+            { onSwitch(it.takeIf { seconds -> seconds > 0 }) },
+            check = false,
+        )
+    }
     offer.join?.takeIf { offer.rest != null }?.let { join ->
         QuietTextButton(stringResource(Res.string.superset_join, exerciseName(join)), onJoin)
     }

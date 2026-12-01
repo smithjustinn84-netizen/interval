@@ -45,6 +45,8 @@ internal data class StoredBlock(
     val superset: String? = null,
     /** How many blocks that superset holds ([Block.supersetSize]); none for a pair, and for a block on its own. */
     val supersetSize: Int? = null,
+    /** The short rest between that superset's blocks, in seconds ([Block.switchRest]); none going straight on. */
+    val switchRest: Int? = null,
 )
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -92,6 +94,7 @@ internal fun Block.toStored(): StoredBlock = StoredBlock(
     origin?.toStored(),
     superset?.name,
     storedSupersetSize,
+    switchRest.takeIf { superset != null },
 )
 
 /** A block's [Block.supersetSize] as stored: only a superset's of more than a pair. */
@@ -155,6 +158,7 @@ internal fun StoredBlock.toBlock(made: List<CustomExercise>, bands: List<Band>):
         // A way of resting this build doesn't know leaves the block on its own.
         superset = SupersetRest.entries.firstOrNull { it.name == superset },
         supersetSize = supersetSizeOf(supersetSize),
+        switchRest = switchRest?.takeIf { it in RestClock.MIN_SECONDS..RestClock.MAX_SECONDS },
     )
 }
 

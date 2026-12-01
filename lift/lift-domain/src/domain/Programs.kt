@@ -45,6 +45,11 @@ data class Block(
      * two pairs side by side stay two pairs. Meaningless without [superset].
      */
     val supersetSize: Int = MIN_SUPERSET,
+    /**
+     * The short rest in seconds between one block of its superset and the next, to change bells, when the superset
+     * rests after the round; null going straight on. Marked on each alike, the first's read.
+     */
+    val switchRest: Int? = null,
 ) {
     /** Whether it has moved to a harder lift, or to two bells, at the same bell: its [origin] was another. */
     val onDetour: Boolean get() = origin != null && (origin.exercise != exercise || origin.double != double)

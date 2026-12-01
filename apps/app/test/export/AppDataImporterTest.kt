@@ -97,6 +97,7 @@ class AppDataImporterTest {
         origin = Block(BuiltInExercise.PushUp, 3, 8),
         superset = SupersetRest.Shared,
         supersetSize = 3,
+        switchRest = 15,
     )
 
     /** A phone with something of every kind on it. */
@@ -185,8 +186,10 @@ class AppDataImporterTest {
                         Block(BuiltInExercise.BandPullApart, rounds = 3, reps = 15)
                             .withLoad(Load.Banded(lift.gear.bands.value.single { it.id == loop })),
                         steppedPushUps,
-                        Block(BuiltInExercise.PullUp, 3, 5, superset = SupersetRest.Shared, supersetSize = 3),
-                        Block(BuiltInExercise.Row, 3, 8, superset = SupersetRest.Shared, supersetSize = 3),
+                        Block(BuiltInExercise.PullUp, 3, 5, superset = SupersetRest.Shared, supersetSize = 3)
+                            .copy(switchRest = 15),
+                        Block(BuiltInExercise.Row, 3, 8, superset = SupersetRest.Shared, supersetSize = 3)
+                            .copy(switchRest = 15),
                         Block(BuiltInExercise.ArmorBuildingComplex, 20, 1, BlockKind.Density, double = true),
                     ),
                 ),

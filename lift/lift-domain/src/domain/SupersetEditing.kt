@@ -5,9 +5,33 @@ package dev.justinsmith.lift.domain
 /** The superset block [index] of these is marked into, skipped blocks and all; null for none. */
 private fun List<Block>.groupOf(index: Int): Superset? = SessionPlan.of(this).marked().firstOrNull { index in it.span }
 
-/** These blocks with the ones at [span] marked a superset of them all, resting by [rest]. */
-private fun List<Block>.marked(span: IntRange, rest: SupersetRest): List<Block> = mapIndexed { i, block ->
-    if (i in span) block.copy(superset = rest, supersetSize = span.count()) else block
+/**
+ * These blocks with the ones at [span] marked a superset of them all, resting by [rest], and after the round taking
+ * [switch] seconds between them (the first's, by default); none resting after each.
+ */
+private fun List<Block>.marked(
+    span: IntRange,
+    rest: SupersetRest,
+    switch: Int? = this[span.first].switchRest,
+): List<Block> = mapIndexed { i, block ->
+    if (i in span) {
+        block.copy(
+            superset = rest,
+            supersetSize = span.count(),
+            switchRest = switch.takeIf { rest == SupersetRest.Shared },
+        )
+    } else {
+        block
+    }
+}
+
+/**
+ * These blocks with block [index]'s superset taking [seconds] between one block and the next, or none for null;
+ * unchanged when it is in none or rests after each.
+ */
+fun List<Block>.withSwitchRest(index: Int, seconds: Int?): List<Block> {
+    val group = groupOf(index)?.takeIf { it.rest == SupersetRest.Shared } ?: return this
+    return marked(group.span, group.rest, seconds?.takeIf { it > 0 }).keptPaired()
 }
 
 /**
@@ -43,7 +67,7 @@ fun List<Block>.unpair(index: Int): List<Block> {
     }
 }
 
-private fun Block.unmarked(): Block = copy(superset = null, supersetSize = MIN_SUPERSET)
+private fun Block.unmarked(): Block = copy(superset = null, supersetSize = MIN_SUPERSET, switchRest = null)
 
 /** These blocks with every mark that groups nothing taken off: what an editor keeps after any change. */
 fun List<Block>.keptPaired(): List<Block> {
@@ -57,6 +81,10 @@ fun List<Block>.keptPaired(): List<Block> {
 fun SessionPlan.pairedWithNext(index: Int, rest: SupersetRest?): SessionPlan =
     withBlocks(changedBlocks.pairedWithNext(index, rest))
 
+/** Today's plan with block [index]'s superset taking [seconds] between its blocks: see [List.withSwitchRest]. */
+fun SessionPlan.withSwitchRest(index: Int, seconds: Int?): SessionPlan =
+    withBlocks(changedBlocks.withSwitchRest(index, seconds))
+
 /** Today's plan with the block after block [index]'s superset joined to it: see [List.joinedWithNext]. */
 fun SessionPlan.joinedWithNext(index: Int): SessionPlan = withBlocks(changedBlocks.joinedWithNext(index))
 
@@ -65,14 +93,15 @@ private fun SessionPlan.withBlocks(changed: List<Block>): SessionPlan =
 
 /**
  * What block [first] can be in a superset with: the [others]' lifts, resting by [rest] (null while they aren't one),
- * and the lift that could [join] it after its last block (null for none). A block in a superset is offered its
- * superset, [first] its first block.
+ * with [switchRest] seconds between them, and the lift that could [join] it after its last block (null for none). A
+ * block in a superset is offered its superset, [first] its first block.
  */
 data class SupersetOffer(
     val first: Int,
     val others: List<Exercise>,
     val rest: SupersetRest?,
     val join: Exercise? = null,
+    val switchRest: Int? = null,
 ) {
     /** How many blocks the superset holds, or would. */
     val size: Int get() = others.size + 1
@@ -89,7 +118,13 @@ fun SessionPlan.supersetOffer(index: Int): SupersetOffer? {
         val others = group.blocks.filter { it != index }.map { blocks[it].block.exercise }
         val joined = joinedWithNext(index)
         val join = (group.span.last + 1).takeIf { joined.supersets().any { g -> it in g.blocks && index in g.blocks } }
-        return SupersetOffer(group.first, others, group.rest, join?.let { blocks[it].block.exercise })
+        return SupersetOffer(
+            group.first,
+            others,
+            group.rest,
+            join?.let { blocks[it].block.exercise },
+            group.switchRest,
+        )
     }
     val next = blocks.getOrNull(index + 1) ?: return null
     val pairs = pairedWithNext(index, SupersetRest.Shared).supersets().any { it.has(index) && it.has(index + 1) }

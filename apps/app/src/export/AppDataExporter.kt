@@ -193,6 +193,7 @@ private fun Block.export(): BlockExport =
         origin?.export(),
         superset?.name,
         supersetSize.takeIf { superset != null && it != MIN_SUPERSET },
+        switchRest.takeIf { superset != null },
     )
 
 private fun Followed.export() = FollowedExport(program.key.stored, startedAtEpochMillis, daysBefore)

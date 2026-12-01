@@ -63,12 +63,13 @@ fun ProgramDay.doneAsPlanned(
     val blocks = today.blocks.indices.mapNotNull { i ->
         val pair = paired.firstOrNull { it.has(i) }
         when {
-            pair == null -> Part(today.blocks[i].block, today.blocks[i].plannedSets(), emptySet())
+            pair == null -> Part(today.blocks[i].block, today.blocks[i].plannedSets())
 
             i == pair.first -> {
                 val sets = order.filter { pair.has(it.block) }
                 val straight = sets.withIndex().filter { it.value.straightOn }.map { it.index + 1 }.toSet()
-                Part(today.blocks[pair.last].block, sets.map { it.set }, straight)
+                val switches = sets.withIndex().mapNotNull { (at, set) -> set.switchRest?.let { at + 1 to it } }.toMap()
+                Part(today.blocks[pair.last].block, sets.map { it.set }, straight, switches)
             }
 
             else -> null
@@ -77,12 +78,13 @@ fun ProgramDay.doneAsPlanned(
     if (blocks.isEmpty()) return null
     val timed = mutableListOf<Pair<PlannedSet, Long>>()
     var at = 0L
-    blocks.forEachIndexed { index, (block, planned, straight) ->
+    blocks.forEachIndexed { index, part ->
+        val block = part.block
         if (index > 0) at += restAfter(blocks[index - 1].block, restSeconds) * MILLIS
         at = when (block.kind) {
-            BlockKind.Emom -> emomSets(planned, at, timed)
+            BlockKind.Emom -> emomSets(part.sets, at, timed)
             BlockKind.Density -> densitySets(block, densityRoundsBefore(block, before), at, timed)
-            BlockKind.Sets, BlockKind.Ladder -> sets(planned, at, restSeconds, timed, straight)
+            BlockKind.Sets, BlockKind.Ladder -> sets(part.sets, at, restSeconds, timed, part.straightOn, part.switches)
         }
     }
     val startedAt = finishedAt - at
@@ -105,13 +107,19 @@ private fun ProgramDay.densityRoundsBefore(block: Block, before: List<LiftSessio
 
 /**
  * A block's sets, or a superset's, and the rest the one after it takes: the last block's, a superset's last
- * ([block]). The sets at [straightOn] follow the one before them with no rest, as a shared superset's A2s do.
+ * ([block]). The sets at [straightOn] follow the one before them with no rest, as a shared superset's A2s do, and
+ * those at [switches] after the switch rest given.
  */
-private data class Part(val block: Block, val sets: List<PlannedSet>, val straightOn: Set<Int>)
+private data class Part(
+    val block: Block,
+    val sets: List<PlannedSet>,
+    val straightOn: Set<Int> = emptySet(),
+    val switches: Map<Int, Int> = emptyMap(),
+)
 
 /**
- * One after another, a rest after each but between a left side and its right, and before the sets at [straightOn].
- * Returns when the block ends.
+ * One after another, a rest after each but between a left side and its right, and before the sets at [straightOn],
+ * the switch rest before those at [switches]. Returns when the block ends.
  */
 private fun sets(
     planned: List<PlannedSet>,
@@ -119,11 +127,12 @@ private fun sets(
     restSeconds: Int,
     into: MutableList<Pair<PlannedSet, Long>>,
     straightOn: Set<Int> = emptySet(),
+    switches: Map<Int, Int> = emptyMap(),
 ): Long {
     var at = from
     planned.forEachIndexed { index, set ->
         val rests = index > 0 && set.side != Side.Right && index !in straightOn
-        if (rests) at += (planned[index - 1].rest ?: restSeconds) * MILLIS
+        if (rests) at += (switches[index] ?: planned[index - 1].rest ?: restSeconds) * MILLIS
         at += workSeconds(set) * MILLIS
         into += set to at
     }

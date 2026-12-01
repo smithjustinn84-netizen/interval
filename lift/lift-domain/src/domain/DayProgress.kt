@@ -5,7 +5,8 @@ package dev.justinsmith.lift.domain
  * (from 1) done in order ([inOrder]), in its [block]-th block (from 0), and, when it opens an EMOM, the
  * [emomMinutes] the EMOM runs for; when it opens a density block, the [densityMinutes] of its cap. In a superset,
  * its [superset] place, [straightOn] when the set after it follows with no rest (its own right side, or the next
- * block's set), [toPartner] when that is the next block's, and the [round] of the superset's [rounds] it is of.
+ * block's set), [toPartner] when that is the next block's, after the [switchRest] when the superset takes one, and
+ * the [round] of the superset's [rounds] it is of.
  */
 data class NextSet(
     val set: PlannedSet,
@@ -20,6 +21,7 @@ data class NextSet(
     val toPartner: Boolean = false,
     val round: Int? = null,
     val rounds: Int? = null,
+    val switchRest: Int? = null,
 )
 
 /**
@@ -76,6 +78,7 @@ fun ProgramDay.nextSet(logged: List<SetLog>): NextSet? {
         toPartner = next.toPartner,
         round = next.round,
         rounds = next.rounds,
+        switchRest = next.switchRest,
     )
 }
 

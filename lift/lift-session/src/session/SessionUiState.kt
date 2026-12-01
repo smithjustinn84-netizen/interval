@@ -103,6 +103,8 @@ data class UpNext(
     val straightOn: Boolean = false,
     /** Whether the set after it, with no rest, is the superset's other set, the pair sharing one after. */
     val toPartner: Boolean = false,
+    /** Going on to the superset's next block, the short rest between them; null going straight on. */
+    val switchRest: Int? = null,
 )
 
 /**

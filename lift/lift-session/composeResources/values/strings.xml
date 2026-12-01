@@ -266,6 +266,9 @@
     <string name="superset_straight_on">straight on to %1$s</string>
     <string name="superset_rest_shared">rest after the pair</string>
     <string name="superset_rest_round">rest after the round</string>
+    <string name="superset_switch_title">Between lifts</string>
+    <string name="superset_switch_none">None</string>
+    <string name="superset_switch_then">%1$s, then %2$s</string>
     <string name="superset_rest_alternating">rest after each</string>
     <string name="notice_straight_on">Straight on to %1$s</string>
     <string name="load_last_time_hint">Last time starts from what you used for it last.</string>

@@ -51,6 +51,13 @@ data class ProgramDraft(
     fun pairWithNext(day: Int, index: Int, rest: SupersetRest?): ProgramDraft =
         mapDay(day) { it.pairedWithNext(index, rest) }
 
+    /** With block [index]'s superset on day [day] taking [seconds] between its blocks; null for none. */
+    fun switchRest(
+        day: Int,
+        index: Int,
+        seconds: Int?,
+    ): ProgramDraft = mapDay(day) { it.withSwitchRest(index, seconds) }
+
     /** With the block after block [index]'s superset on day [day] joined to it, up to [MAX_SUPERSET]. */
     fun joinWithNext(day: Int, index: Int): ProgramDraft = mapDay(day) { it.joinedWithNext(index) }
 

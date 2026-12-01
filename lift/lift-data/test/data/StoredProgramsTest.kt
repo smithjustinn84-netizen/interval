@@ -62,8 +62,9 @@ class StoredProgramsTest {
                     load = Load.Bell(16.0),
                     rest = 45,
                     origin = Block(BuiltInExercise.TwoHandSwing, rounds = 5, reps = 10, load = Load.Bell(16.0)),
-                    superset = SupersetRest.Alternating,
+                    superset = SupersetRest.Shared,
                     supersetSize = 3,
+                    switchRest = 30,
                 ),
             ),
         )

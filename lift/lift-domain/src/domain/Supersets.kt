@@ -14,11 +14,21 @@ const val MAX_SUPERSET = 4
 /** How a superset rests: once after each round of its blocks, going straight from one to the next, or after each. */
 enum class SupersetRest { Shared, Alternating }
 
+/** The short rests a superset resting after the round can take between its blocks, in seconds ([Block.switchRest]). */
+val SWITCH_RESTS = listOf(15, 30, 45)
+
 /**
  * A superset: the blocks at [span] marked as one ([Block.supersetSize] of them), done as [blocks], those of them not
  * skipped, resting by [rest]; the [letter]-th of the day's (from 0, A's 0), so its blocks are A1, A2…, then B1, B2….
+ * Resting after the round, [switchRest] seconds between one block and the next; null for none.
  */
-data class Superset(val blocks: List<Int>, val rest: SupersetRest, val letter: Int, val span: IntRange) {
+data class Superset(
+    val blocks: List<Int>,
+    val rest: SupersetRest,
+    val letter: Int,
+    val span: IntRange,
+    val switchRest: Int? = null,
+) {
     val first: Int get() = blocks.first()
     val last: Int get() = blocks.last()
 
@@ -62,8 +72,10 @@ internal fun SessionPlan.marked(): List<Superset> {
     while (i < blocks.size - 1) {
         val span = groupAt(i)
         if (span != null) {
-            val rest = blocks[i].block.superset ?: error("marked")
-            groups += Superset(span.toList(), rest, groups.size, span)
+            val first = blocks[i].block
+            val rest = first.superset ?: error("marked")
+            val switch = first.switchRest?.takeIf { rest == SupersetRest.Shared && it > 0 }
+            groups += Superset(span.toList(), rest, groups.size, span, switch)
             i = span.last + 1
         } else {
             i++
@@ -122,6 +134,8 @@ private fun PlanBlock.lifts(): Set<String> = setOfNotNull(block.exercise.key, be
  * goes straight on to the next with no rest: in a superset, a one-sided lift's left side before its right, and a
  * set before the next block's when the superset rests after the round ([toPartner]), resting once after. In a
  * superset, the [round] it is of (from 1) of the [rounds] its longest block comes to; null for a block on its own.
+ * Going on to the next block, the [switchRest] between them, when the superset takes one: then it rests that long
+ * rather than going straight on.
  */
 data class OrderedSet(
     val index: Int,
@@ -131,6 +145,7 @@ data class OrderedSet(
     val toPartner: Boolean = false,
     val round: Int? = null,
     val rounds: Int? = null,
+    val switchRest: Int? = null,
 )
 
 /**
@@ -171,7 +186,9 @@ fun SessionPlan.inOrder(): List<OrderedSet> {
                 val done = roundOf(block, sides).map { it.copy(round = round + 1, rounds = count) }
                 // Resting after the round, its last set of each block but the last goes straight on to the next.
                 order += if (group.rest == SupersetRest.Shared && k < members.lastIndex) {
-                    done.dropLast(1) + done.takeLast(1).map { it.copy(straightOn = true, toPartner = true) }
+                    done.dropLast(1) + done.takeLast(1).map {
+                        it.copy(straightOn = group.switchRest == null, toPartner = true, switchRest = group.switchRest)
+                    }
                 } else {
                     done
                 }

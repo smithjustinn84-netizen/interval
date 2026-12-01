@@ -348,11 +348,17 @@ class SessionViewModel(
 
     /**
      * What follows a set of [exercise] logged now: when it is the plan's next set, going straight on as a superset
-     * does, or the rest its block keeps; else the rest set on Lift.
+     * does, the short rest a superset takes between its blocks, or the rest its block keeps; else the rest set on
+     * Lift.
      */
     private fun afterSet(exercise: Exercise): AfterSet {
         val planned = upNextNow?.takeIf { it.set.exercise.key == exercise.key } ?: return AfterSet.Rest()
-        return if (planned.straightOn) AfterSet.StraightOn else AfterSet.Rest(planned.set.rest)
+        val switch = planned.switchRest?.takeIf { planned.toPartner }
+        return when {
+            switch != null -> AfterSet.Rest(switch)
+            planned.straightOn -> AfterSet.StraightOn
+            else -> AfterSet.Rest(planned.set.rest)
+        }
     }
 
     /** Logs the plan's next set as planned, with its suggested load: a hold for its seconds. */

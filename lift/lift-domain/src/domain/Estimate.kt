@@ -7,11 +7,12 @@ import kotlin.math.roundToInt
 
 /**
  * About how long this plan takes, in seconds, resting [restSeconds] between sets, or a block's own rest. An EMOM
- * lasts its minutes and its count-in, with no rest inside, and a density block its cap and its count-in. A hold
- * lasts its seconds and its count-in. Any other set takes its reps at its lift's pace ([secondsPerRep]). A rest
- * follows each set that isn't on the clock, a one-sided lift's two sides sharing one (the rest timer offers one
- * after each side, which few take), and none follows the last set of the day, nor a superset's A1 that shares the
- * pair's rest ([OrderedSet.toPartner]). A skipped block counts for the sets it kept.
+ * lasts its minutes and its count-in, with no rest inside, and a density block its cap and its count-in. A hold lasts
+ * its seconds and its count-in. Any other set takes its reps at its lift's pace ([secondsPerRep]). A rest follows
+ * each set that isn't on the clock, a one-sided lift's two sides sharing one (the rest timer offers one after each
+ * side, which few take), and none follows the last set of the day; a superset's block going on to the next
+ * ([OrderedSet.toPartner]) rests only its switch, if it takes one ([OrderedSet.switchRest]). A skipped block counts
+ * for the sets it kept.
  */
 fun SessionPlan.estimatedSeconds(restSeconds: Int): Int {
     val parts = blocks.map { it.block to it.plannedSets() }.filter { (_, sets) -> sets.isNotEmpty() }
@@ -25,7 +26,7 @@ fun SessionPlan.estimatedSeconds(restSeconds: Int): Int {
     // Each block rests its own, when it keeps one ([Block.rest]), else the user's.
     val resting = parts.filter { (block, _) -> !block.onTheClock }
     val rested = resting.sumOf { (block, sets) -> rests(sets) * (block.rest ?: restSeconds) } -
-        inOrder().filter { it.toPartner }.sumOf { it.set.rest ?: restSeconds }
+        inOrder().filter { it.toPartner }.sumOf { (it.set.rest ?: restSeconds) - (it.switchRest ?: 0) }
     val last = parts.lastOrNull()?.first?.takeIf { !it.onTheClock }
     return work + (rested - (last?.let { it.rest ?: restSeconds } ?: 0)).coerceAtLeast(0)
 }

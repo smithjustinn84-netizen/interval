@@ -25,6 +25,7 @@ import dev.justinsmith.lift.domain.shippedPrograms
 import dev.justinsmith.lift.domain.standardBells
 import dev.justinsmith.lift.domain.stepped
 import dev.justinsmith.lift.domain.withLoad
+import dev.justinsmith.lift.domain.withSwitchRest
 
 /**
  * Today's plan, on a program day: a block's load, rounds or reps changed, skipped or planned again, another lift
@@ -64,6 +65,13 @@ class TodayPlanEditor(
     fun pairBlock(index: Int, rest: SupersetRest?) {
         setStore.changeSessionPlan { session ->
             today(session)?.let { (plan, _) -> plan.pairedWithNext(index, rest) }
+        }
+    }
+
+    /** Block [index]'s superset in today's plan taking [seconds] between its blocks; null for none. */
+    fun switchRest(index: Int, seconds: Int?) {
+        setStore.changeSessionPlan { session ->
+            today(session)?.let { (plan, _) -> plan.withSwitchRest(index, seconds) }
         }
     }
 
@@ -179,6 +187,7 @@ internal fun upNext(
         superset = next.superset,
         straightOn = next.straightOn,
         toPartner = next.toPartner,
+        switchRest = next.switchRest,
     )
 }
 

@@ -20,10 +20,10 @@ import kotlinx.serialization.Serializable
  * the classes recorded on a heart-rate sensor, `classes`; schema 15 the max heart rate in the settings and a
  * workout's or a session's heart rate as a sensor read it live, `heartRateSamples`; schema 16 the built-in an
  * exercise of the user's own is shown by, `figure`, a set logged as a warm-up, `warmUp`, how the superset a block
- * is one of rests, `superset`, and how many blocks it holds, `supersetSize`, and the dumbbell sizes owned,
- * `dumbbellsKg`, the rest absent from older files). [SCHEMA] moves at most once between releases: a field added
- * after the cycle's bump joins that number's entry. Lift's sessions carry their sets but not how a day's plan was
- * changed: the sets are the record.
+ * is one of rests, `superset`, how many blocks it holds, `supersetSize`, and the rest between them, `switchRest`,
+ * and the dumbbell sizes owned, `dumbbellsKg`, the rest absent from older files). [SCHEMA] moves at most once
+ * between releases: a field added after the cycle's bump joins that number's entry. Lift's sessions carry their
+ * sets but not how a day's plan was changed: the sets are the record.
  */
 @Serializable
 data class ExportBundle(
@@ -280,6 +280,8 @@ data class BlockExport(
     val superset: String? = null,
     /** How many blocks that superset holds, 3 or 4; null for a pair, for none, and in older files. */
     val supersetSize: Int? = null,
+    /** The short rest in seconds between that superset's blocks; null going straight on, and in older files. */
+    val switchRest: Int? = null,
 )
 
 @Serializable

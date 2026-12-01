@@ -1,6 +1,7 @@
 package dev.justinsmith.lift.session
 
 import androidx.compose.runtime.Composable
+import dev.justinsmith.interval.timer.formatClock
 import dev.justinsmith.lift.domain.Exercise
 import dev.justinsmith.lift.domain.MIN_SUPERSET
 import dev.justinsmith.lift.domain.SupersetPlace
@@ -12,6 +13,7 @@ import dev.justinsmith.lift.session.resources.superset_rest_alternating
 import dev.justinsmith.lift.session.resources.superset_rest_round
 import dev.justinsmith.lift.session.resources.superset_rest_shared
 import dev.justinsmith.lift.session.resources.superset_straight_on
+import dev.justinsmith.lift.session.resources.superset_switch_then
 import dev.justinsmith.lift.session.resources.superset_title
 import dev.justinsmith.lift.session.resources.superset_with
 import dev.justinsmith.lift.session.resources.triset_title
@@ -25,14 +27,21 @@ private const val TRISET = 3
 
 /**
  * Where a set stands in its superset, in words: "A1 · straight on to Pull-up" when the next block's set follows it
- * with no rest ([toNext]), else "A2 · with Push-up · rest after the pair", or "with Push-up and Row · rest after
- * the round" in a triset.
+ * ([toNext]) with no rest, "A1 · 0:15, then Pull-up" after a [switchRest], else "A2 · with Push-up · rest after the
+ * pair", or "with Push-up and Row · rest after the round" in a triset.
  */
 @Composable
-internal fun supersetLine(place: SupersetPlace, toNext: Boolean): String {
+internal fun supersetLine(place: SupersetPlace, toNext: Boolean, switchRest: Int? = null): String {
     val next = place.next
     return if (toNext && next != null) {
-        joined(place.mark, stringResource(Res.string.superset_straight_on, exerciseName(next)))
+        joined(
+            place.mark,
+            if (switchRest != null) {
+                stringResource(Res.string.superset_switch_then, formatClock(switchRest), exerciseName(next))
+            } else {
+                stringResource(Res.string.superset_straight_on, exerciseName(next))
+            },
+        )
     } else {
         joined(
             joined(place.mark, stringResource(Res.string.superset_with, exerciseNames(place.others))),

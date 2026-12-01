@@ -101,6 +101,7 @@ internal fun PlanSheets(
             onUnskip = { actions.onUnskipBlock(changing) },
             onPair = actions.onPairBlock,
             onJoin = actions.onJoinBlock,
+            onSwitch = actions.onSwitchRest,
         ),
         superset = SessionPlan(state.plan.map { it.entry }).supersetOffer(changing),
         onDismiss = { onChanging(-1) },
@@ -205,6 +206,8 @@ internal data class PlanBlockActions(
     val onPair: (Int, SupersetRest?) -> Unit = { _, _ -> },
     /** Joins the block after block [Int]'s superset to it. */
     val onJoin: (Int) -> Unit = {},
+    /** Block [Int]'s superset taking [Int] seconds between its blocks; null for none. */
+    val onSwitch: (Int, Int?) -> Unit = { _, _ -> },
 )
 
 /**
@@ -276,7 +279,12 @@ internal fun PlanBlockSheet(
                 )
                 OtherAbcProtocol(row, actions.onChange)
                 superset?.let { offer ->
-                    SupersetPicker(offer, { actions.onPair(offer.first, it) }, { actions.onJoin(offer.first) })
+                    SupersetPicker(
+                        offer,
+                        { actions.onPair(offer.first, it) },
+                        { actions.onJoin(offer.first) },
+                        { actions.onSwitch(offer.first, it) },
+                    )
                 }
                 AccentButton(
                     stringResource(Res.string.block_done),
