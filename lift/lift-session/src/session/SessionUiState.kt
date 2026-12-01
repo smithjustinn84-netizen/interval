@@ -99,8 +99,10 @@ data class UpNext(
     val densityMinutes: Int? = null,
     /** Where its block stands in a superset, A1 or A2; null for a block on its own. */
     val superset: SupersetPlace? = null,
-    /** Whether the superset's other set follows it with no rest, the pair sharing one after. */
+    /** Whether the set after it follows with no rest: its own right side, or the superset's other set. */
     val straightOn: Boolean = false,
+    /** Whether the set after it, with no rest, is the superset's other set, the pair sharing one after. */
+    val toPartner: Boolean = false,
 )
 
 /**

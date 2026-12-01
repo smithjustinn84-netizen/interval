@@ -176,6 +176,28 @@ class ProgramsPageTest {
     }
 
     @Test
+    fun `a program's sheet marks the blocks done back to back`() = liftAppTest {
+        onNodeWithText("Follow a program").performClick()
+        scrollToText("Functional fitness basics")
+        onNodeWithText("Functional fitness basics").performClick()
+        waitForText("Follow this program")
+        // Day 1's push-ups and rows are a pair, resting after both.
+        onNodeWithText("A1 · with Row · rest after the pair").assertExists()
+        onNodeWithText("A2 · with Push-up · rest after the pair").assertExists()
+    }
+
+    @Test
+    fun `with no bar the functional all-rounder folds away with the barbell programs`() = liftAppTest {
+        onNodeWithText("Follow a program").performClick()
+        scrollToText("Functional fitness basics")
+        onNodeWithText("Functional fitness all-rounder").assertDoesNotExist()
+        scrollToText("Show barbell programs")
+        onNodeWithText("Show barbell programs").performClick()
+        scrollToText("Functional fitness all-rounder")
+        onNodeWithText("For CrossFit-style strength, gymnastics and conditioning").assertExists()
+    }
+
+    @Test
     fun `the program followed opens its days done from its sheet`() = liftAppTest(dayTwoOfGobletSquatRow()) {
         waitForText("Following")
         scrollToText("All programs")

@@ -121,6 +121,31 @@ class SupersetsTest {
     }
 
     @Test
+    fun `in a pair a one-sided lift's left side goes straight on to its right`() {
+        val row = Block(BuiltInExercise.Row, rounds = 2, reps = 8)
+        // A2 one-sided: push-up straight on to the row's left, its left straight on to its right, then the rest.
+        val shared = day(push.paired(), row.paired()).today.inOrder().take(3)
+        assertEquals(listOf(true, true, false), shared.map { it.straightOn })
+        assertEquals(listOf(true, false, false), shared.map { it.toPartner })
+        // Resting after each, the row's two sides still go together.
+        val alternating = day(row.paired(SupersetRest.Alternating), push.paired(SupersetRest.Alternating))
+            .today.inOrder().take(3)
+        assertEquals(listOf(true, false, false), alternating.map { it.straightOn })
+        assertTrue(alternating.none { it.toPartner })
+        // On its own, a one-sided lift keeps a rest between its sides: nothing goes straight on.
+        assertTrue(day(row).today.inOrder().none { it.straightOn })
+    }
+
+    @Test
+    fun `a one-sided lift in a pair leaves the estimate as its own sides would`() {
+        val row = Block(BuiltInExercise.Row, rounds = 2, reps = 8)
+        val alone = day(push, row).estimatedSeconds(restSeconds = 60)
+        val shared = day(push.paired(), row.paired()).estimatedSeconds(restSeconds = 60)
+        // Only the rest after each push-up is saved: the row's sides share one either way.
+        assertEquals(alone - 2 * 60, shared)
+    }
+
+    @Test
     fun `resting after each nothing goes straight on`() {
         val day = day(push.paired(SupersetRest.Alternating), pullUp.paired(SupersetRest.Alternating))
         assertTrue(day.today.inOrder().none { it.straightOn })

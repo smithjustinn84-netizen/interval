@@ -77,9 +77,16 @@ private fun PlanBlock.lifts(): Set<String> = setOfNotNull(block.exercise.key, be
 /**
  * One of the day's planned sets in the order it is done: the [index]-th of them laid block after block (as
  * [ProgramDay.plannedSets] has them, which is how sets logged are matched), in block [block]. [straightOn] when it
- * goes straight on to the next with no rest: a superset's A1 before its A2, the pair resting once after.
+ * goes straight on to the next with no rest: in a superset, a one-sided lift's left side before its right, and a
+ * shared pair's A1 before its A2 ([toPartner]), the pair resting once after.
  */
-data class OrderedSet(val index: Int, val set: PlannedSet, val block: Int, val straightOn: Boolean)
+data class OrderedSet(
+    val index: Int,
+    val set: PlannedSet,
+    val block: Int,
+    val straightOn: Boolean,
+    val toPartner: Boolean = false,
+)
 
 /**
  * Today's sets in the order they are done: each block's in turn, but a superset's round by round, a round of its
@@ -91,6 +98,11 @@ fun SessionPlan.inOrder(): List<OrderedSet> {
     val pairs = supersets().associateBy { it.first }
     val order = mutableListOf<OrderedSet>()
     fun place(block: Int, at: Int) = OrderedSet(starts[block] + at, sets[block][at], block, straightOn = false)
+
+    // A round of a block in a superset, its left side going straight on to its right: the pair rests as a whole.
+    fun roundOf(block: Int, sides: List<Int>) = sides.mapIndexed { at, set ->
+        place(block, set).copy(straightOn = at < sides.lastIndex)
+    }
     var i = 0
     while (i < blocks.size) {
         val pair = pairs[i]
@@ -102,11 +114,11 @@ fun SessionPlan.inOrder(): List<OrderedSet> {
         val first = roundsIn(sets[i])
         val second = roundsIn(sets[i + 1])
         for (round in 0 until maxOf(first.size, second.size)) {
-            val a = first.getOrNull(round).orEmpty().map { place(i, it) }
-            val b = second.getOrNull(round).orEmpty().map { place(i + 1, it) }
+            val a = roundOf(i, first.getOrNull(round).orEmpty())
+            val b = roundOf(i + 1, second.getOrNull(round).orEmpty())
             // Sharing the rest, the round's last set of A1 goes straight on to A2's.
             order += if (pair.rest == SupersetRest.Shared && b.isNotEmpty()) {
-                a.dropLast(1) + a.takeLast(1).map { it.copy(straightOn = true) }
+                a.dropLast(1) + a.takeLast(1).map { it.copy(straightOn = true, toPartner = true) }
             } else {
                 a
             }

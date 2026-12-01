@@ -63,6 +63,7 @@ import dev.justinsmith.lift.domain.estimatedMinutes
 import dev.justinsmith.lift.domain.family
 import dev.justinsmith.lift.domain.programCatalogue
 import dev.justinsmith.lift.domain.shippedPrograms
+import dev.justinsmith.lift.domain.supersetPlace
 import dev.justinsmith.lift.domain.weekBalance
 import dev.justinsmith.lift.session.resources.Res
 import dev.justinsmith.lift.session.resources.notice_program_followed
@@ -97,6 +98,7 @@ import dev.justinsmith.lift.session.resources.programs_new
 import dev.justinsmith.lift.session.resources.programs_new_hint
 import dev.justinsmith.lift.session.resources.programs_title
 import dev.justinsmith.lift.session.resources.programs_yours
+import dev.justinsmith.lift.session.supersetLine
 import dev.justinsmith.lift.ui.BalanceBars
 import dev.justinsmith.lift.ui.blockLine
 import dev.justinsmith.lift.ui.estimateLine
@@ -365,6 +367,8 @@ private fun ProgramDays(program: Program, restSeconds: Int) {
                     modifier = Modifier.padding(end = Spacing.space4),
                 )
             }
+            // Each block's place in a superset, A1 or A2, so a pair reads as one before it is followed.
+            val places = remember(blocks) { blocks.indices.map(blocks::supersetPlace) }
             // On the sheet's own surface a card needs the variant fill to show as one.
             Column(Modifier.fillMaxWidth().clip(Corners.radius18).background(palette.surfaceVariant)) {
                 blocks.forEachIndexed { j, block ->
@@ -380,6 +384,13 @@ private fun ProgramDays(program: Program, restSeconds: Int) {
                             style = IntervalTheme.type.label,
                             color = palette.text,
                         )
+                        places[j]?.let {
+                            Text(
+                                supersetLine(it, straightOn = false),
+                                style = IntervalTheme.type.meta,
+                                color = palette.accent,
+                            )
+                        }
                         Text(blockLine(block), style = IntervalTheme.type.meta, color = palette.textDim)
                     }
                 }

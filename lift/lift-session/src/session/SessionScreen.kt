@@ -421,6 +421,7 @@ private fun SessionScreenSupersetPreview() {
             null,
             superset = next.superset,
             straightOn = next.straightOn,
+            toPartner = next.toPartner,
         ),
         programDay = day,
         plan = day.planRows(emptyList()),

@@ -169,6 +169,7 @@ internal fun upNext(
         densityMinutes = next.densityMinutes,
         superset = next.superset,
         straightOn = next.straightOn,
+        toPartner = next.toPartner,
     )
 }
 

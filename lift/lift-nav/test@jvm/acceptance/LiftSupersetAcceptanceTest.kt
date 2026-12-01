@@ -8,8 +8,8 @@ import kotlin.test.Test
 /**
  * `journeys/lift-superset.xml`: two blocks of a program day made a superset in the program editor, A1 and A2. The
  * session takes them in turn, a set of each round by round. Resting after both, A1 goes straight on to A2 with no
- * rest, A2's set-up said at once, and the pair rests after A2; resting after each, every set rests. Today's plan
- * marks the pair.
+ * rest, A2's set-up said at once, a one-sided lift's left side straight on to its right, and the pair rests after
+ * A2; resting after each, every block's round rests. Today's plan marks the pair.
  */
 class LiftSupersetAcceptanceTest {
     @Test
@@ -41,9 +41,10 @@ class LiftSupersetAcceptanceTest {
 
         startProgramDay(1)
         logNextSet()
-        // The row's two sides, then the pair's rest.
+        // The row's two sides straight on, then the pair's rest.
         logNextSet()
-        skipRest()
+        seeNo("1:30")
+        seeUpNext("3 of 9 sets")
         logNextSet()
         seeResting("1:30")
         skipRest()
