@@ -24,11 +24,14 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   rest. The rest after a set says what it leads to under its clock: the same figure doing the next lift, beside
   "Next" and the set ("Goblet squat · 24 kg × 5"), so the movement is in sight while its card is scrolled away. No
   row on a phone held sideways, and no figure for an exercise of your own that names none.
-- Supersets in Lift: two sets blocks side by side, A1 and A2, done in turn, a set of each round by round. Pair
-  them from a block's sheet in the program editor or in today's plan ("Superset with Row"), resting after both,
-  where A1 goes straight on to A2 with no rest and A2's set-up is said at once, or after each. Up next, today's
-  plan and the editor mark A1 and A2 with how the pair rests, and a day's estimate leaves out the rests it skips.
-  Kept in the export file.
+- Supersets in Lift: two to four sets blocks side by side, A1 to A4, done in turn, a set of each round by round.
+  Pair them from a block's sheet in the program editor or in today's plan ("Superset with Row"), and add the next
+  block to make a triset or a giant set ("Add Press to it"). Rest after the round, where each block goes straight
+  on to the next and its set-up is said at once, or take a short rest between lifts to change bells (0:15, 0:30 or
+  0:45); or rest after each. A plank, a carry or any hold can be one of them. Up next says the round ("A1 · round
+  2 of 3 · straight on to Row"); today's plan, the editor, the rest's Next row and the sets logged, in the session
+  and in the Log, mark each block's place; and a day's estimate counts only the rests it takes. Kept in the export
+  file.
 - Trends, from the foot of the Log's All time card: the last 12 weeks of time trained and weight lifted, and the
   heart load a sensor read, each week against a usual one; how far the heart falls a minute into the rests of
   workouts run straight through, a point a workout, and whether that is getting faster; the records set, newest

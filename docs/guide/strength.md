@@ -53,6 +53,17 @@ each day. Without a bar it is folded away with the barbell's programs.
 - A **Very hard** or **All out** on a session holds the next step up back until you approve it.
 - A free session can take a day of any program: **Do a program day**, under its Next set card.
 
+### Supersets
+
+Two to four blocks of sets side by side can be done in turn, a set of each, round by round: a **superset** of two
+(A1 and A2), a **triset** of three, or a **giant set** of four. Tap a block in the program editor, or in today's
+plan, and pick how it rests under **Superset with …**: **Rest after both** (**the round**, past two), where each
+block goes straight on to the next and its set-up is said at once, or **Rest after each**. Resting after the round,
+**Between lifts** can take a short rest to change bells: 0:15, 0:30 or 0:45. **Add … to it** brings the next block
+in, up to four; **Off** on any block undoes the lot. Any sets block can be one, a plank or a carry too, but not an
+EMOM, a ladder or a time cap. In a session, Up next says each set's place and round ("A1 · round 2 of 3 · straight
+on to Row"), and the sets logged are headed by it.
+
 ## A session
 
 Log each set's load (a visual kettlebell rack for one bell or two, a barbell plate loader, a dumbbell or one in
