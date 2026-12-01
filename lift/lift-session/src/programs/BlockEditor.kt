@@ -376,6 +376,8 @@ internal fun SupersetPicker(
         { supersetChoiceName(it, offer.size) },
         { onPick(it.rest) },
         check = false,
+        // "Rest after the round" fills a phone's third of the row: it takes a second line rather than losing words.
+        maxLines = 2,
     )
     Text(
         stringResource(Res.string.superset_hint),
