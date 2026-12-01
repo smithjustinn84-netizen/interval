@@ -48,10 +48,8 @@ data class SupersetPlace(
     val next: Exercise? get() = members.getOrNull(position + 1)
 }
 
-/**
- * Whether a block can be one of a superset: sets of a counted lift, never a hold, an EMOM, a ladder or a cap.
- */
-val Block.pairable: Boolean get() = kind == BlockKind.Sets && exercise.measure == Measure.Reps
+/** Whether a block can be one of a superset: sets, of a counted lift or a hold, never an EMOM, a ladder or a cap. */
+val Block.pairable: Boolean get() = kind == BlockKind.Sets
 
 /**
  * The day's supersets as marked, in order, skipped blocks and all: [Block.supersetSize] blocks side by side group when

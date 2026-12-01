@@ -21,8 +21,8 @@ data class ProgramDraft(
     fun addBlock(day: Int, block: Block = NEW_BLOCK): ProgramDraft = mapDay(day) { it + block }
 
     /**
-     * With block [index] of day [day] changed by [transform]: its superset undone once it can no longer be one (a
-     * hold, another kind, or another block's lift in it).
+     * With block [index] of day [day] changed by [transform]: its superset undone once it can no longer be one
+     * (another kind than sets, or another block's lift in it).
      */
     fun changeBlock(day: Int, index: Int, transform: (Block) -> Block): ProgramDraft =
         mapDay(day) { blocks -> blocks.mapIndexed { i, b -> if (i == index) transform(b) else b } }

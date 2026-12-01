@@ -127,6 +127,28 @@ class SessionTimersTest {
     }
 
     @Test
+    fun `a hold in a superset goes straight on with no rest and the next set's set-up said at once`() = runTest {
+        val timers = timers()
+        repository.sessions.startSession()
+        timers.startRest(RestClock.DEFAULT_SECONDS)
+        timers.startHold(SetDraft(exercise = BuiltInExercise.Plank, seconds = 20), then = AfterSet.StraightOn)
+        run(HoldClock.COUNT_IN_MILLIS + 20_000)
+        assertEquals(listOf(20), repository.sessions.active.value?.sets?.map { it.seconds })
+        assertNull(timers.state.value.rest)
+        timers.upNext(ComingSet(BuiltInExercise.PushUp))
+        assertEquals(Coaching.Cue(BuiltInExercise.PushUp, 0), voice.lines.last())
+    }
+
+    @Test
+    fun `a hold rests as long as its block keeps`() = runTest {
+        val timers = timers()
+        repository.sessions.startSession()
+        timers.startHold(SetDraft(exercise = BuiltInExercise.Plank, seconds = 20), then = AfterSet.Rest(45))
+        run(HoldClock.COUNT_IN_MILLIS + 20_000)
+        assertEquals(45, timers.state.value.rest?.seconds)
+    }
+
+    @Test
     fun `stopping them all ends any run without logging and lets the keep-alive go`() = runTest {
         val timers = timers()
         repository.sessions.startSession()

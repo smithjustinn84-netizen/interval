@@ -332,8 +332,8 @@ class SessionViewModel(
     /** Logs [set], by default the sheet's: a hold for [seconds], fewer when a timed one is stopped early. */
     fun logSet(set: SetDraft = draft.draft.value, seconds: Int = set.seconds) {
         // The plan's next set, when this is it: its rest, or a superset's straight on. Any other rests Lift's.
-        val planned = upNextNow?.takeIf { it.set.exercise.key == set.exercise.key }
-        if (planned?.straightOn == true) timers.goStraightOn()
+        val then = afterSet(set.exercise)
+        if (then == AfterSet.StraightOn) timers.goStraightOn()
         setStore.logSet(
             set.exercise,
             set.load,
@@ -343,16 +343,24 @@ class SessionViewModel(
             warmUp = set.warmUp,
         )
         draft.logged(set)
-        if (planned?.straightOn != true) {
-            timers.startRest(planned?.set?.rest ?: setStore.restSeconds.value, after = set.exercise)
-        }
+        if (then is AfterSet.Rest) timers.startRest(then.seconds ?: setStore.restSeconds.value, after = set.exercise)
+    }
+
+    /**
+     * What follows a set of [exercise] logged now: when it is the plan's next set, going straight on as a superset
+     * does, or the rest its block keeps; else the rest set on Lift.
+     */
+    private fun afterSet(exercise: Exercise): AfterSet {
+        val planned = upNextNow?.takeIf { it.set.exercise.key == exercise.key } ?: return AfterSet.Rest()
+        return if (planned.straightOn) AfterSet.StraightOn else AfterSet.Rest(planned.set.rest)
     }
 
     /** Logs the plan's next set as planned, with its suggested load: a hold for its seconds. */
     fun logNext() {
         val next = upNextNow ?: return
         val set = next.set
-        if (next.straightOn) timers.goStraightOn()
+        val then = afterSet(set.exercise)
+        if (then == AfterSet.StraightOn) timers.goStraightOn()
         setStore.logSet(
             set.exercise,
             next.load,
@@ -360,7 +368,7 @@ class SessionViewModel(
             set.side,
             seconds = set.reps.takeIf { set.held },
         )
-        if (!next.straightOn) timers.startRest(set.rest ?: setStore.restSeconds.value, after = set.exercise)
+        if (then is AfterSet.Rest) timers.startRest(then.seconds ?: setStore.restSeconds.value, after = set.exercise)
     }
 
     /** Saves the set being changed as the sheet's draft now has it. */
@@ -435,7 +443,7 @@ class SessionViewModel(
     fun startPlannedHold() {
         val next = upNextNow?.takeIf { it.set.held } ?: return
         draft.openOn(next, again = true)
-        timers.startHold(draft.draft.value)
+        timers.startHold(draft.draft.value, afterSet(next.set.exercise))
     }
 
     /** Starts an EMOM of the sheet's lift, load and reps for its minutes. */
@@ -447,7 +455,8 @@ class SessionViewModel(
 
     /** Starts timing the sheet's hold: the other side of the one just done, if that is on offer. */
     fun startHold() {
-        timers.startHold(draft.draft.value)
+        val set = draft.draft.value
+        timers.startHold(set, afterSet(set.exercise))
     }
 
     /** Leaves the session for later: its timers stop, its sets stay. */

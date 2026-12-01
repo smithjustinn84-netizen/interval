@@ -72,11 +72,28 @@ class SupersetsTest {
     }
 
     @Test
-    fun `only sets of a counted lift pair`() {
+    fun `only sets blocks pair and a hold is one`() {
         val emom = swings.copy(kind = BlockKind.Emom).paired()
+        val ladder = swings.copy(kind = BlockKind.Ladder, rungs = listOf(1, 2, 3)).paired()
+        val density = swings.copy(kind = BlockKind.Density, rounds = 10).paired()
         val hold = Block(BuiltInExercise.Plank, rounds = 3, reps = 30).paired()
         assertTrue(listOf(push.paired(), emom).supersets().isEmpty())
-        assertTrue(listOf(push.paired(), hold).supersets().isEmpty())
+        assertTrue(listOf(push.paired(), ladder).supersets().isEmpty())
+        assertTrue(listOf(push.paired(), density).supersets().isEmpty())
+        val withHold = day(push.paired(), hold)
+        assertEquals(1, withHold.today.supersets().size)
+        assertEquals(
+            listOf(BuiltInExercise.PushUp, BuiltInExercise.Plank),
+            withHold.order().take(2),
+        )
+        assertTrue(withHold.today.inOrder().first().toPartner)
+    }
+
+    @Test
+    fun `a block changed to a hold stays in its superset`() {
+        val draft = ProgramDraft("p", listOf(listOf(push, pullUp))).pairWithNext(0, 0, SupersetRest.Shared)
+        val changed = draft.changeBlock(0, 1) { it.withExercise(BuiltInExercise.Plank) }
+        assertEquals(1, changed.days[0].supersets().size)
     }
 
     @Test

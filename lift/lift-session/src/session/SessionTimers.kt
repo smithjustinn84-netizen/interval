@@ -137,6 +137,9 @@ class SessionTimers(
 
     private val holds = HoldTimer(time, beeper) { set, seconds -> logHeld(set, seconds) }
 
+    /** What follows the hold being timed once its clock logs it: as the plan has it, or Lift's rest. */
+    private var afterHold: AfterSet = AfterSet.Rest()
+
     private val current = MutableStateFlow(TimerState())
     val state: StateFlow<TimerState> = current.asStateFlow()
 
@@ -250,9 +253,13 @@ class SessionTimers(
         changed()
     }
 
-    /** Starts timing [set], ending the rest: the other side of the hold just done, if that is on offer. */
-    fun startHold(set: SetDraft) {
+    /**
+     * Starts timing [set], ending the rest: the other side of the hold just done, if that is on offer. Once its clock
+     * logs it, [then] follows: a rest, or straight on to the next set as a superset goes.
+     */
+    fun startHold(set: SetDraft, then: AfterSet = AfterSet.Rest()) {
         rest.skip()
+        afterHold = then
         holds.start(set)
         changed()
     }
@@ -335,8 +342,17 @@ class SessionTimers(
     fun close() = scope.cancel()
 
     private fun logHeld(set: SetDraft, seconds: Int) {
+        val then = afterHold
+        afterHold = AfterSet.Rest()
+        if (then == AfterSet.StraightOn) {
+            rest.skip()
+            straightOn = true
+        }
         setStore.logSet(set.exercise, set.load, 0, set.side, seconds = seconds, warmUp = set.warmUp)
-        rest.start(setStore.restSeconds.value)
+        if (then is AfterSet.Rest) {
+            straightOn = false
+            rest.start(then.seconds ?: setStore.restSeconds.value)
+        }
         held.tryEmit(set)
     }
 
