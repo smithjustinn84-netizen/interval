@@ -17,9 +17,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.FloatState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -38,6 +40,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -226,9 +230,12 @@ internal fun WeekDots(week: List<DayCell>, onDay: (Long) -> Unit, modifier: Modi
                 val interaction = remember { MutableInteractionSource() }
                 val name = if (day.today) stringResource(Res.string.history_today) else weekdayText(day.weekday)
                 val description = dayDescription(name, day)
+                // Where today's block sits in its column, so the column can light it from outside its own clip.
+                val dotY = remember { mutableFloatStateOf(Float.NaN) }
                 Column(
                     Modifier
                         .weight(1f)
+                        .todayGlow(day, IntervalTheme.palette.accentFill, dotY)
                         .surfaceButton(interaction, Corners.radius12, Color.Transparent, { onDay(day.epochDay) })
                         .clearAndSetSemantics { contentDescription = description },
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -238,6 +245,9 @@ internal fun WeekDots(week: List<DayCell>, onDay: (Long) -> Unit, modifier: Modi
                     DayDot(
                         day,
                         drawOn = day.state == DayState.Done && day.epochDay !in doneDrawn,
+                        modifier = Modifier.onPlaced {
+                            dotY.floatValue = it.positionInParent().y + it.size.height / 2f
+                        },
                         delayMillis = Motion.STAGGER_MILLIS * index,
                         ahead = todayEpochDay != null && day.epochDay >= todayEpochDay,
                     )
@@ -344,7 +354,7 @@ private fun DayDot(
         else -> Modifier
     }
     Box(
-        modifier.size(Sizes.weekDayDot).todayGlow(day, palette.accentFill).clip(CircleShape).then(surface),
+        modifier.size(Sizes.weekDayDot).clip(CircleShape).then(surface),
         contentAlignment = Alignment.Center,
     ) {
         // Each day still ahead says its date: today's on the gold, a planned or rest day's dim. A missed day has its
@@ -381,19 +391,24 @@ private fun DayDot(
     }
 }
 
-/** Today's block lit: [gold] round it, fading out past its edge, as the day's Start glows. No other day's is. */
-private fun Modifier.todayGlow(day: DayCell, gold: Color): Modifier = if (!day.today) {
+/**
+ * Today's block lit: [gold] round it, fading out past its edge, as the day's Start glows. No other day's is. Drawn
+ * by the day's column, before it clips to its own corners, round the block's centre at [dotY] down it: the glow
+ * reaches past the column's sides, so drawn by the block itself it was cut off square.
+ */
+private fun Modifier.todayGlow(day: DayCell, gold: Color, dotY: FloatState): Modifier = if (!day.today) {
     this
 } else {
     drawWithCache {
-        val reach = size.minDimension * TODAY_GLOW_REACH
+        val y = dotY.floatValue
+        val reach = Sizes.weekDayDot.toPx() * TODAY_GLOW_REACH
         val brush = Brush.radialGradient(
             TODAY_GLOW_FROM to gold.copy(alpha = Opacity.START_SHADOW),
             1f to Color.Transparent,
-            center = Offset(size.width / 2, size.height / 2),
+            center = Offset(size.width / 2, if (y.isNaN()) 0f else y),
             radius = reach,
         )
-        onDrawBehind { drawCircle(brush, reach) }
+        onDrawBehind { if (!y.isNaN()) drawCircle(brush, reach, Offset(size.width / 2, y)) }
     }
 }
 
