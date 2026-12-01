@@ -98,6 +98,8 @@ data class SessionActions(
     val onUnskipBlock: (Int) -> Unit = {},
     /** Today's plan: block [Int] paired with the one after it, resting by [SupersetRest]; null undoes the pair. */
     val onPairBlock: (Int, SupersetRest?) -> Unit = { _, _ -> },
+    /** Today's plan: the block after block [Int]'s superset joined to it. */
+    val onJoinBlock: (Int) -> Unit = {},
     /** The rest a step shorter (−1) or longer (+1), and every one after; or skipped. */
     val onStepRest: (Int) -> Unit = {},
     /** Takes the easier day offered on a taxed one. */

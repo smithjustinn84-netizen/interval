@@ -36,6 +36,8 @@ import dev.justinsmith.lift.domain.Focus
 import dev.justinsmith.lift.domain.Followed
 import dev.justinsmith.lift.domain.LiftSession
 import dev.justinsmith.lift.domain.Load
+import dev.justinsmith.lift.domain.MAX_SUPERSET
+import dev.justinsmith.lift.domain.MIN_SUPERSET
 import dev.justinsmith.lift.domain.Measure
 import dev.justinsmith.lift.domain.Program
 import dev.justinsmith.lift.domain.ProgramKey
@@ -436,6 +438,7 @@ private fun BlockExport.toDomain(exercises: List<CustomExercise>, bands: List<Ba
         rest = rest?.takeIf { it in RestClock.MIN_SECONDS..RestClock.MAX_SECONDS },
         origin = origin?.toDomain(exercises, bands)?.copy(origin = null),
         superset = SupersetRest.entries.firstOrNull { it.name == superset },
+        supersetSize = supersetSize?.takeIf { it in MIN_SUPERSET..MAX_SUPERSET } ?: MIN_SUPERSET,
     )
 }
 

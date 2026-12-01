@@ -86,8 +86,8 @@ class AppDataImporterTest {
     private val now = noonOf(TODAY)
 
     /**
-     * A block with a rest of its own, stepped from where it started ([Block.origin]), and the first of a superset
-     * with pull-ups.
+     * A block with a rest of its own, stepped from where it started ([Block.origin]), and the first of a triset
+     * with pull-ups and rows.
      */
     private val steppedPushUps = Block(
         BuiltInExercise.PushUp,
@@ -96,6 +96,7 @@ class AppDataImporterTest {
         rest = 60,
         origin = Block(BuiltInExercise.PushUp, 3, 8),
         superset = SupersetRest.Shared,
+        supersetSize = 3,
     )
 
     /** A phone with something of every kind on it. */
@@ -184,7 +185,8 @@ class AppDataImporterTest {
                         Block(BuiltInExercise.BandPullApart, rounds = 3, reps = 15)
                             .withLoad(Load.Banded(lift.gear.bands.value.single { it.id == loop })),
                         steppedPushUps,
-                        Block(BuiltInExercise.PullUp, rounds = 3, reps = 5, superset = SupersetRest.Shared),
+                        Block(BuiltInExercise.PullUp, 3, 5, superset = SupersetRest.Shared, supersetSize = 3),
+                        Block(BuiltInExercise.Row, 3, 8, superset = SupersetRest.Shared, supersetSize = 3),
                         Block(BuiltInExercise.ArmorBuildingComplex, 20, 1, BlockKind.Density, double = true),
                     ),
                 ),

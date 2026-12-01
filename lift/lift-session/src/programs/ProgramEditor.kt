@@ -48,6 +48,7 @@ import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.sheetIsSideways
 import dev.justinsmith.lift.domain.Band
 import dev.justinsmith.lift.domain.Block
+import dev.justinsmith.lift.domain.BuiltInExercise
 import dev.justinsmith.lift.domain.ExerciseFilters
 import dev.justinsmith.lift.domain.ProgramDraft
 import dev.justinsmith.lift.domain.ProgramId
@@ -348,6 +349,7 @@ private fun EditingBlock(
         onChange = { transform -> actions.onChange { it.changeBlock(day, index, transform) } },
         superset = state.draft.days[day].supersetOffer(index),
         onPair = { first, rest -> actions.onChange { it.pairWithNext(day, first, rest) } },
+        onJoin = { first -> actions.onChange { it.joinWithNext(day, first) } },
         onRemove = {
             val snapshot = state.draft
             actions.onChange { it.removeBlock(day, index) }
@@ -427,6 +429,7 @@ private fun BlockSheet(
     onChange: ((Block) -> Block) -> Unit,
     superset: SupersetOffer?,
     onPair: (Int, SupersetRest?) -> Unit,
+    onJoin: (Int) -> Unit,
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -456,7 +459,9 @@ private fun BlockSheet(
             first = { BlockLoad(block, choices, onChange, onPickExercise = { picking = true }) },
             second = {
                 BlockCounts(block, onChange)
-                superset?.let { offer -> SupersetPicker(offer) { onPair(offer.first, it) } }
+                superset?.let { offer ->
+                    SupersetPicker(offer, { onPair(offer.first, it) }, { onJoin(offer.first) })
+                }
                 AccentButton(
                     stringResource(Res.string.block_done),
                     onClick = hide,
@@ -492,6 +497,8 @@ private fun ProgramEditorScreenSupersetPreview() {
     val draft = ProgramDraft.of(program(ProgramId.GobletSquatRow))
         .copy(name = "Squat and row (yours)")
         .pairWithNext(0, 0, SupersetRest.Shared)
+        .addBlock(0, Block(BuiltInExercise.Press, rounds = 3, reps = 5))
+        .joinWithNext(0, 0)
     IntervalTheme {
         ProgramEditorScreen(ProgramEditorUiState(draft = draft, initialDraft = draft), ProgramEditorActions())
     }

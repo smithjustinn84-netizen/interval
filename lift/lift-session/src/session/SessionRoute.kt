@@ -182,6 +182,7 @@ private fun sessionActions(parts: ActionTargets, title: String, healthTitle: Str
             onSkipBlock = viewModel.plan::skipBlock,
             onUnskipBlock = viewModel.plan::unskipBlock,
             onPairBlock = viewModel.plan::pairBlock,
+            onJoinBlock = viewModel.plan::joinBlock,
             onStepRest = viewModel::stepRest,
             onSkipRest = timers::skipRest,
             onLogPartRound = viewModel::logPartRound,

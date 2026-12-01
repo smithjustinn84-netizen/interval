@@ -21,8 +21,8 @@ data class ProgramDraft(
     fun addBlock(day: Int, block: Block = NEW_BLOCK): ProgramDraft = mapDay(day) { it + block }
 
     /**
-     * With block [index] of day [day] changed by [transform]: out of its superset once it can no longer be one (a
-     * hold, another kind, or its partner's lift).
+     * With block [index] of day [day] changed by [transform]: its superset undone once it can no longer be one (a
+     * hold, another kind, or another block's lift in it).
      */
     fun changeBlock(day: Int, index: Int, transform: (Block) -> Block): ProgramDraft =
         mapDay(day) { blocks -> blocks.mapIndexed { i, b -> if (i == index) transform(b) else b } }
@@ -44,9 +44,15 @@ data class ProgramDraft(
         }
     }
 
-    /** With block [index] of day [day] and the one after it a superset resting by [rest]; null undoes its pair. */
+    /**
+     * With block [index] of day [day] in a superset resting by [rest], with the block after it when in none; null
+     * undoes its superset.
+     */
     fun pairWithNext(day: Int, index: Int, rest: SupersetRest?): ProgramDraft =
         mapDay(day) { it.pairedWithNext(index, rest) }
+
+    /** With the block after block [index]'s superset on day [day] joined to it, up to [MAX_SUPERSET]. */
+    fun joinWithNext(day: Int, index: Int): ProgramDraft = mapDay(day) { it.joinedWithNext(index) }
 
     /** Every change keeps only the marks that pair ([keptPaired]), so a mark left alone never pairs again later. */
     private fun mapDay(day: Int, transform: (List<Block>) -> List<Block>) =

@@ -386,7 +386,7 @@ private fun ProgramDays(program: Program, restSeconds: Int) {
                         )
                         places[j]?.let {
                             Text(
-                                supersetLine(it, straightOn = false),
+                                supersetLine(it, toNext = false),
                                 style = IntervalTheme.type.meta,
                                 color = palette.accent,
                             )

@@ -57,7 +57,7 @@ fun ProgramDay.doneAsPlanned(
     restSeconds: Int,
     loadOf: (PlannedSet) -> Load,
 ): SessionAsPlanned? {
-    // A superset is one part, its sets in the order they are done, the second block's rest after it.
+    // A superset is one part, its sets in the order they are done, its last block's rest after it.
     val order = today.inOrder()
     val paired = today.supersets()
     val blocks = today.blocks.indices.mapNotNull { i ->
@@ -68,7 +68,7 @@ fun ProgramDay.doneAsPlanned(
             i == pair.first -> {
                 val sets = order.filter { pair.has(it.block) }
                 val straight = sets.withIndex().filter { it.value.straightOn }.map { it.index + 1 }.toSet()
-                Part(today.blocks[pair.second].block, sets.map { it.set }, straight)
+                Part(today.blocks[pair.last].block, sets.map { it.set }, straight)
             }
 
             else -> null
@@ -104,8 +104,8 @@ private fun ProgramDay.densityRoundsBefore(block: Block, before: List<LiftSessio
     densityRounds(block, program, before).lastOrNull() ?: 1
 
 /**
- * A block's sets, or a superset's, and the rest the one after it takes: the last block's, a superset's second
- * ([block]). The sets at [straightOn] follow the one before them with no rest, a shared superset's A2s.
+ * A block's sets, or a superset's, and the rest the one after it takes: the last block's, a superset's last
+ * ([block]). The sets at [straightOn] follow the one before them with no rest, as a shared superset's A2s do.
  */
 private data class Part(val block: Block, val sets: List<PlannedSet>, val straightOn: Set<Int>)
 

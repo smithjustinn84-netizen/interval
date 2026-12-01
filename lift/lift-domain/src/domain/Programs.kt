@@ -36,10 +36,15 @@ data class Block(
      */
     val origin: Block? = null,
     /**
-     * How the superset it is one of rests, marked on both its blocks; null for none. Only two blocks side by side
-     * marked alike pair ([supersets]): a mark left alone pairs nothing.
+     * How the superset it is one of rests, marked on each of its blocks; null for none. Only blocks side by side
+     * marked alike group ([supersets]): a mark left alone groups nothing.
      */
     val superset: SupersetRest? = null,
+    /**
+     * How many blocks the superset it is one of holds, [MIN_SUPERSET] to [MAX_SUPERSET], marked on each alike, so
+     * two pairs side by side stay two pairs. Meaningless without [superset].
+     */
+    val supersetSize: Int = MIN_SUPERSET,
 ) {
     /** Whether it has moved to a harder lift, or to two bells, at the same bell: its [origin] was another. */
     val onDetour: Boolean get() = origin != null && (origin.exercise != exercise || origin.double != double)

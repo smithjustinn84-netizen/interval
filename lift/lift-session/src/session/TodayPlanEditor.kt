@@ -14,6 +14,7 @@ import dev.justinsmith.lift.domain.SessionPlan
 import dev.justinsmith.lift.domain.SetLog
 import dev.justinsmith.lift.domain.SupersetRest
 import dev.justinsmith.lift.domain.dayOf
+import dev.justinsmith.lift.domain.joinedWithNext
 import dev.justinsmith.lift.domain.nextSet
 import dev.justinsmith.lift.domain.offeredBands
 import dev.justinsmith.lift.domain.pairedWithNext
@@ -56,11 +57,19 @@ class TodayPlanEditor(
         }
     }
 
-    /** Pairs block [index] of today's plan with the one after it, resting by [rest]; null undoes its pair. */
+    /**
+     * Block [index] of today's plan in a superset resting by [rest], with the one after it when in none; null
+     * undoes its superset.
+     */
     fun pairBlock(index: Int, rest: SupersetRest?) {
         setStore.changeSessionPlan { session ->
             today(session)?.let { (plan, _) -> plan.pairedWithNext(index, rest) }
         }
+    }
+
+    /** Joins the block after block [index]'s superset in today's plan to it. */
+    fun joinBlock(index: Int) {
+        setStore.changeSessionPlan { session -> today(session)?.let { (plan, _) -> plan.joinedWithNext(index) } }
     }
 
     /** Plans block [index] of today's plan in full again. */

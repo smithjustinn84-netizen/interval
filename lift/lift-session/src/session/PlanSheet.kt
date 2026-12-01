@@ -100,6 +100,7 @@ internal fun PlanSheets(
             onSkip = { actions.onSkipBlock(changing) },
             onUnskip = { actions.onUnskipBlock(changing) },
             onPair = actions.onPairBlock,
+            onJoin = actions.onJoinBlock,
         ),
         superset = SessionPlan(state.plan.map { it.entry }).supersetOffer(changing),
         onDismiss = { onChanging(-1) },
@@ -142,7 +143,7 @@ internal fun PlanSheet(state: SessionUiState, onOpen: (Int) -> Unit, onDismiss: 
                             )
                             row.superset?.let { place ->
                                 Text(
-                                    supersetLine(place, straightOn = false),
+                                    supersetLine(place, toNext = false),
                                     style = IntervalTheme.type.meta,
                                     color = palette.accent,
                                 )
@@ -200,8 +201,10 @@ internal data class PlanBlockActions(
     val onSwap: (Exercise) -> Unit,
     val onSkip: () -> Unit,
     val onUnskip: () -> Unit,
-    /** Pairs block [Int] with the one after it, resting by [SupersetRest]; null undoes the pair. */
+    /** Block [Int] in a superset resting by [SupersetRest], with the one after it when in none; null undoes it. */
     val onPair: (Int, SupersetRest?) -> Unit = { _, _ -> },
+    /** Joins the block after block [Int]'s superset to it. */
+    val onJoin: (Int) -> Unit = {},
 )
 
 /**
@@ -272,7 +275,9 @@ internal fun PlanBlockSheet(
                     rangeEditable = false,
                 )
                 OtherAbcProtocol(row, actions.onChange)
-                superset?.let { offer -> SupersetPicker(offer) { actions.onPair(offer.first, it) } }
+                superset?.let { offer ->
+                    SupersetPicker(offer, { actions.onPair(offer.first, it) }, { actions.onJoin(offer.first) })
+                }
                 AccentButton(
                     stringResource(Res.string.block_done),
                     onClick = hide,

@@ -1,53 +1,101 @@
 package dev.justinsmith.lift.domain
 
-// Supersets: two blocks side by side done in turn, a set of the first (A1), then a set of the second (A2), round by
-// round. Each stays a block of its own, so everything that reads a block (its progression, an easier day, a swap,
-// what was done of it) reads it as before; only the order its sets are done in, and the rest between them, change.
+// Supersets: two to four blocks side by side done in turn, a set of the first (A1), then a set of the second (A2),
+// and so on, round by round. Each stays a block of its own, so everything that reads a block (its progression, an
+// easier day, a swap, what was done of it) reads it as before; only the order its sets are done in, and the rest
+// between them, change. Two are a superset, three a triset, four a giant set.
 
-/** How a superset rests: once after each round of the pair, going straight from A1 to A2, or after each set. */
+/** The fewest blocks a superset holds: a pair. */
+const val MIN_SUPERSET = 2
+
+/** The most blocks a superset holds: A1 to A4. */
+const val MAX_SUPERSET = 4
+
+/** How a superset rests: once after each round of its blocks, going straight from one to the next, or after each. */
 enum class SupersetRest { Shared, Alternating }
 
 /**
- * A superset: block [first] and the one after it, resting by [rest]; the [letter]-th of the day's (from 0, A's 0),
- * so its blocks are A1 and A2, then B1 and B2.
+ * A superset: the blocks at [span] marked as one ([Block.supersetSize] of them), done as [blocks], those of them not
+ * skipped, resting by [rest]; the [letter]-th of the day's (from 0, A's 0), so its blocks are A1, A2…, then B1, B2….
  */
-data class Superset(val first: Int, val rest: SupersetRest, val letter: Int) {
-    val second: Int get() = first + 1
+data class Superset(val blocks: List<Int>, val rest: SupersetRest, val letter: Int, val span: IntRange) {
+    val first: Int get() = blocks.first()
+    val last: Int get() = blocks.last()
 
-    fun has(block: Int): Boolean = block == first || block == second
+    fun has(block: Int): Boolean = block in blocks
 }
 
 /**
- * Where a block stands in its superset: the [letter]-th pair's ([Superset.letter]), its [second] block (A2) or its
- * first (A1), done in turn with [partner], resting by [rest].
+ * Where a block stands in its superset: the [letter]-th ([Superset.letter]), at [position] (from 0) of its
+ * [members]' lifts, done in turn with the others, resting by [rest].
  */
-data class SupersetPlace(val letter: Int, val second: Boolean, val partner: Exercise, val rest: SupersetRest) {
-    /** Its mark, "A1" or "A2". */
-    val mark: String get() = "${'A' + letter}${if (second) 2 else 1}"
+data class SupersetPlace(
+    val letter: Int,
+    val position: Int,
+    val members: List<Exercise>,
+    val rest: SupersetRest,
+) {
+    /** Its mark, "A1", "A2"…. */
+    val mark: String get() = "${'A' + letter}${position + 1}"
+
+    /** How many blocks its superset holds. */
+    val size: Int get() = members.size
+
+    /** The other blocks' lifts, in order. */
+    val others: List<Exercise> get() = members.filterIndexed { i, _ -> i != position }
+
+    /** The lift done after it in a round; null for the round's last. */
+    val next: Exercise? get() = members.getOrNull(position + 1)
 }
 
-/** Whether a block can be one of a superset: sets of a counted lift, never a hold, an EMOM, a ladder or a cap. */
+/**
+ * Whether a block can be one of a superset: sets of a counted lift, never a hold, an EMOM, a ladder or a cap.
+ */
 val Block.pairable: Boolean get() = kind == BlockKind.Sets && exercise.measure == Measure.Reps
 
 /**
- * The day's supersets, in order. Blocks pair, first to last, when both are marked ([Block.superset]) to rest the
- * same way, both [pairable], of different lifts (swapped ones too) and neither skipped. A mark with no such
- * partner beside it pairs nothing: the block runs on its own.
+ * The day's supersets as marked, in order, skipped blocks and all: [Block.supersetSize] blocks side by side group when
+ * each is marked to rest the same way and to group as many, each [pairable], no two of the same lift (swapped ones
+ * too). A mark with no such group beside it groups nothing: the block runs on its own.
  */
-fun SessionPlan.supersets(): List<Superset> {
-    val pairs = mutableListOf<Superset>()
+internal fun SessionPlan.marked(): List<Superset> {
+    val groups = mutableListOf<Superset>()
     var i = 0
     while (i < blocks.size - 1) {
-        val rest = blocks[i].block.superset
-        if (rest != null && pairs(blocks[i], blocks[i + 1])) {
-            pairs += Superset(i, rest, pairs.size)
-            i += 2
+        val span = groupAt(i)
+        if (span != null) {
+            val rest = blocks[i].block.superset ?: error("marked")
+            groups += Superset(span.toList(), rest, groups.size, span)
+            i = span.last + 1
         } else {
             i++
         }
     }
-    return pairs
+    return groups
 }
+
+/** The blocks from [i] that group as marked there; null for none. */
+private fun SessionPlan.groupAt(i: Int): IntRange? {
+    val rest = blocks[i].block.superset ?: return null
+    val size = blocks[i].block.supersetSize
+    if (size !in MIN_SUPERSET..MAX_SUPERSET) return null
+    val span = i until i + size
+    if (span.last > blocks.lastIndex) return null
+    val members = span.map { blocks[it] }
+    if (members.any { it.block.superset != rest || it.block.supersetSize != size || !it.block.pairable }) return null
+    // The n-th set of a lift is done by its n-th logged: a lift in two of them would be done out of turn.
+    val lifts = members.flatMap { it.lifts() }
+    return span.takeIf { lifts.size == lifts.toSet().size }
+}
+
+/**
+ * The day's supersets, in order: those marked ([marked]), each of the blocks of it not skipped. One that comes to
+ * fewer than two runs as blocks on their own, and the rest are lettered in turn.
+ */
+fun SessionPlan.supersets(): List<Superset> = marked()
+    .map { group -> group.copy(blocks = group.blocks.filter { !blocks[it].skipped }) }
+    .filter { it.blocks.size >= MIN_SUPERSET }
+    .mapIndexed { letter, group -> group.copy(letter = letter) }
 
 /** The supersets of these blocks, as programmed: see [SessionPlan.supersets]. */
 fun List<Block>.supersets(): List<Superset> = SessionPlan.of(this).supersets()
@@ -59,17 +107,13 @@ fun SessionPlan.supersetPlace(index: Int): SupersetPlace? = supersets().placeOf(
 fun List<Block>.supersetPlace(index: Int): SupersetPlace? = SessionPlan.of(this).supersetPlace(index)
 
 private fun List<Superset>.placeOf(index: Int, plan: SessionPlan): SupersetPlace? {
-    val pair = firstOrNull { it.has(index) } ?: return null
-    val second = index == pair.second
-    val partner = plan.blocks[if (second) pair.first else pair.second].block.exercise
-    return SupersetPlace(pair.letter, second, partner, pair.rest)
-}
-
-private fun pairs(a: PlanBlock, b: PlanBlock): Boolean {
-    if (a.block.superset != b.block.superset || a.skipped || b.skipped) return false
-    if (!a.block.pairable || !b.block.pairable) return false
-    // The n-th set of a lift is done by its n-th logged: a lift in both halves would be done out of turn.
-    return a.lifts().intersect(b.lifts()).isEmpty()
+    val group = firstOrNull { it.has(index) } ?: return null
+    return SupersetPlace(
+        group.letter,
+        group.blocks.indexOf(index),
+        group.blocks.map { plan.blocks[it].block.exercise },
+        group.rest,
+    )
 }
 
 private fun PlanBlock.lifts(): Set<String> = setOfNotNull(block.exercise.key, before?.exercise?.key)
@@ -78,7 +122,8 @@ private fun PlanBlock.lifts(): Set<String> = setOfNotNull(block.exercise.key, be
  * One of the day's planned sets in the order it is done: the [index]-th of them laid block after block (as
  * [ProgramDay.plannedSets] has them, which is how sets logged are matched), in block [block]. [straightOn] when it
  * goes straight on to the next with no rest: in a superset, a one-sided lift's left side before its right, and a
- * shared pair's A1 before its A2 ([toPartner]), the pair resting once after.
+ * set before the next block's when the superset rests after the round ([toPartner]), resting once after. In a
+ * superset, the [round] it is of (from 1) of the [rounds] its longest block comes to; null for a block on its own.
  */
 data class OrderedSet(
     val index: Int,
@@ -86,45 +131,55 @@ data class OrderedSet(
     val block: Int,
     val straightOn: Boolean,
     val toPartner: Boolean = false,
+    val round: Int? = null,
+    val rounds: Int? = null,
 )
 
 /**
  * Today's sets in the order they are done: each block's in turn, but a superset's round by round, a round of its
- * first block (both sides of a one-sided lift) then a round of its second, the longer one's rounds left over after.
+ * first block (both sides of a one-sided lift), then of its second, and so on, a shorter block's rounds dropping out
+ * once done. A skipped block of a superset keeps the sets it did, before the superset's.
  */
 fun SessionPlan.inOrder(): List<OrderedSet> {
     val sets = blocks.map { it.plannedSets() }
     val starts = sets.runningFold(0) { at, block -> at + block.size }
-    val pairs = supersets().associateBy { it.first }
+    val groups = supersets().associateBy { it.span.first }
     val order = mutableListOf<OrderedSet>()
     fun place(block: Int, at: Int) = OrderedSet(starts[block] + at, sets[block][at], block, straightOn = false)
 
-    // A round of a block in a superset, its left side going straight on to its right: the pair rests as a whole.
+    // A round of a block in a superset, its left side going straight on to its right: the group rests as a whole.
     fun roundOf(block: Int, sides: List<Int>) = sides.mapIndexed { at, set ->
         place(block, set).copy(straightOn = at < sides.lastIndex)
     }
     var i = 0
     while (i < blocks.size) {
-        val pair = pairs[i]
-        if (pair == null) {
+        val group = groups[i]
+        if (group == null) {
             sets[i].indices.forEach { order += place(i, it) }
             i++
             continue
         }
-        val first = roundsIn(sets[i])
-        val second = roundsIn(sets[i + 1])
-        for (round in 0 until maxOf(first.size, second.size)) {
-            val a = roundOf(i, first.getOrNull(round).orEmpty())
-            val b = roundOf(i + 1, second.getOrNull(round).orEmpty())
-            // Sharing the rest, the round's last set of A1 goes straight on to A2's.
-            order += if (pair.rest == SupersetRest.Shared && b.isNotEmpty()) {
-                a.dropLast(1) + a.takeLast(1).map { it.copy(straightOn = true, toPartner = true) }
-            } else {
-                a
-            }
-            order += b
+        // A block of it skipped keeps the sets it did, which come first.
+        group.span.filter { !group.has(it) }.forEach { skipped ->
+            sets[skipped].indices.forEach { order += place(skipped, it) }
         }
-        i += 2
+        val rounds = group.blocks.map { roundsIn(sets[it]) }
+        val count = rounds.maxOf { it.size }
+        for (round in 0 until count) {
+            val members = group.blocks.indices.mapNotNull { m ->
+                rounds[m].getOrNull(round)?.takeIf { it.isNotEmpty() }?.let { group.blocks[m] to it }
+            }
+            members.forEachIndexed { k, (block, sides) ->
+                val done = roundOf(block, sides).map { it.copy(round = round + 1, rounds = count) }
+                // Resting after the round, its last set of each block but the last goes straight on to the next.
+                order += if (group.rest == SupersetRest.Shared && k < members.lastIndex) {
+                    done.dropLast(1) + done.takeLast(1).map { it.copy(straightOn = true, toPartner = true) }
+                } else {
+                    done
+                }
+            }
+        }
+        i = group.span.last + 1
     }
     return order
 }
@@ -137,71 +192,3 @@ private fun roundsIn(sets: List<PlannedSet>): List<List<Int>> {
     }
     return rounds
 }
-
-/**
- * This day's block [index] paired with the one after it, resting by [rest], or with [rest] null out of its
- * superset: either block's own pair is undone first, so a block is only ever in one.
- */
-fun List<Block>.pairedWithNext(index: Int, rest: SupersetRest?): List<Block> {
-    if (index !in indices) return this
-    val unpaired = unpair(index).let { if (index + 1 in indices) it.unpair(index + 1) else it }
-    if (rest == null || index + 1 !in indices) return unpaired.keptPaired()
-    val marked = unpaired.mapIndexed { i, block ->
-        if (i == index ||
-            i == index + 1
-        ) {
-            block.copy(superset = rest)
-        } else {
-            block
-        }
-    }
-    return marked.keptPaired()
-}
-
-/** These blocks with block [index]'s superset undone, its partner's mark too. */
-fun List<Block>.unpair(index: Int): List<Block> {
-    val pair = supersets().firstOrNull { it.has(index) }
-    return mapIndexed { i, block ->
-        if (i == index || pair?.has(i) == true) block.copy(superset = null) else block
-    }
-}
-
-/** These blocks with every mark that pairs nothing taken off: what an editor keeps after any change. */
-fun List<Block>.keptPaired(): List<Block> {
-    val pairs = supersets()
-    return mapIndexed { i, block ->
-        if (block.superset != null && pairs.none { it.has(i) }) block.copy(superset = null) else block
-    }
-}
-
-/** Today's plan with block [index] and the one after it a superset resting by [rest]: see [pairedWithNext]. */
-fun SessionPlan.pairedWithNext(index: Int, rest: SupersetRest?): SessionPlan {
-    val paired = changedBlocks.pairedWithNext(index, rest)
-    return copy(blocks = blocks.mapIndexed { i, entry -> entry.copy(block = paired[i]) })
-}
-
-/**
- * What block [first] can be paired with: [partner], the block after it, resting by [rest] (null while they aren't
- * paired). A block already paired is offered its pair, its A2 by the A1 before it.
- */
-data class SupersetOffer(val first: Int, val partner: Exercise, val rest: SupersetRest?)
-
-/**
- * What block [index] of today's plan can be a superset with: its pair when it is in one, else the block after it
- * when the two could pair ([pairable], different lifts, neither skipped); null for neither.
- */
-fun SessionPlan.supersetOffer(index: Int): SupersetOffer? {
-    val pair = supersets().firstOrNull { it.has(index) }
-    if (pair != null) {
-        val partner = blocks[if (index == pair.first) pair.second else pair.first].block.exercise
-        return SupersetOffer(pair.first, partner, pair.rest)
-    }
-    val next = blocks.getOrNull(index + 1)
-    val marked = listOfNotNull(blocks.getOrNull(index), next)
-        .map { it.copy(block = it.block.copy(superset = SupersetRest.Shared)) }
-    val pairs = next != null && SessionPlan(marked).supersets().isNotEmpty()
-    return if (pairs) SupersetOffer(index, next.block.exercise, null) else null
-}
-
-/** What block [index] of these can be a superset with: see [SessionPlan.supersetOffer]. */
-fun List<Block>.supersetOffer(index: Int): SupersetOffer? = SessionPlan.of(this).supersetOffer(index)

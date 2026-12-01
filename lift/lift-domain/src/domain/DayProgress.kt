@@ -4,8 +4,8 @@ package dev.justinsmith.lift.domain
  * The next set of a program day: the [index]-th (from 0) of its [total] laid block after block, the [number]-th
  * (from 1) done in order ([inOrder]), in its [block]-th block (from 0), and, when it opens an EMOM, the
  * [emomMinutes] the EMOM runs for; when it opens a density block, the [densityMinutes] of its cap. In a superset,
- * its [superset] place, [straightOn] when the set after it follows with no rest (its own right side, or the pair's
- * other set), and [toPartner] when that is the pair's other set.
+ * its [superset] place, [straightOn] when the set after it follows with no rest (its own right side, or the next
+ * block's set), [toPartner] when that is the next block's, and the [round] of the superset's [rounds] it is of.
  */
 data class NextSet(
     val set: PlannedSet,
@@ -18,6 +18,8 @@ data class NextSet(
     val superset: SupersetPlace? = null,
     val straightOn: Boolean = false,
     val toPartner: Boolean = false,
+    val round: Int? = null,
+    val rounds: Int? = null,
 )
 
 /**
@@ -31,7 +33,7 @@ data class PlanRow(
     val total: Int,
     val changed: Boolean,
     val rounds: Int? = null,
-    /** Where it stands in a superset, A1 or A2; null for a block on its own. */
+    /** Where it stands in a superset, A1, A2…; null for a block on its own. */
     val superset: SupersetPlace? = null,
 ) {
     val block: Block get() = entry.block
@@ -72,6 +74,8 @@ fun ProgramDay.nextSet(logged: List<SetLog>): NextSet? {
         superset = today.supersetPlace(block),
         straightOn = next.straightOn,
         toPartner = next.toPartner,
+        round = next.round,
+        rounds = next.rounds,
     )
 }
 

@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import dev.justinsmith.interval.timer.formatClock
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.RepeatButton
 import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.SegmentedPicker
@@ -22,6 +23,7 @@ import dev.justinsmith.lift.domain.DensityClock
 import dev.justinsmith.lift.domain.Equipment
 import dev.justinsmith.lift.domain.ExerciseFilters
 import dev.justinsmith.lift.domain.Load
+import dev.justinsmith.lift.domain.MIN_SUPERSET
 import dev.justinsmith.lift.domain.Measure
 import dev.justinsmith.lift.domain.ProgramDraft
 import dev.justinsmith.lift.domain.RepRange
@@ -69,9 +71,11 @@ import dev.justinsmith.lift.session.resources.load_last_time_hint
 import dev.justinsmith.lift.session.resources.log_held
 import dev.justinsmith.lift.session.resources.superset_alternating
 import dev.justinsmith.lift.session.resources.superset_hint
+import dev.justinsmith.lift.session.resources.superset_join
 import dev.justinsmith.lift.session.resources.superset_off
 import dev.justinsmith.lift.session.resources.superset_shared
-import dev.justinsmith.lift.session.resources.superset_title
+import dev.justinsmith.lift.session.resources.superset_shared_round
+import dev.justinsmith.lift.session.supersetTitle
 import dev.justinsmith.lift.ui.LoadPicker
 import dev.justinsmith.lift.ui.exerciseName
 import org.jetbrains.compose.resources.stringResource
@@ -340,7 +344,7 @@ private fun maxRounds(kind: BlockKind): Int = when (kind) {
 /** A density block's cap is [DensityClock.MIN_MINUTES] at the least; any other block a round. */
 private fun leastRounds(kind: BlockKind): Int = if (kind == BlockKind.Density) DensityClock.MIN_MINUTES else 1
 
-/** A superset's choices on the block sheet: none, or resting once after both blocks, or after each. */
+/** A superset's choices on the block sheet: none, or resting once after the round of its blocks, or after each. */
 private enum class SupersetChoice(
     val rest: SupersetRest?,
 ) {
@@ -350,16 +354,17 @@ private enum class SupersetChoice(
 }
 
 /**
- * Whether a block is a superset with [offer]'s partner, the block after it (or before, for an A2), and how the pair
- * rests: Off, Rest after both or Rest after each.
+ * Whether a block is a superset with [offer]'s others, the block after it when in none, and how the superset rests:
+ * Off (every block of it), Rest after both (or the round) or Rest after each. A block that could join it after its
+ * last is offered as one more, up to a giant set of four.
  */
 @Composable
-internal fun SupersetPicker(offer: SupersetOffer, onPick: (SupersetRest?) -> Unit) {
-    GroupLabel(stringResource(Res.string.superset_title, exerciseName(offer.partner)))
+internal fun SupersetPicker(offer: SupersetOffer, onPick: (SupersetRest?) -> Unit, onJoin: () -> Unit = {}) {
+    GroupLabel(supersetTitle(offer.others))
     SegmentedPicker(
         SupersetChoice.entries,
         SupersetChoice.entries.first { it.rest == offer.rest },
-        { supersetChoiceName(it) },
+        { supersetChoiceName(it, offer.size) },
         { onPick(it.rest) },
         check = false,
     )
@@ -368,13 +373,19 @@ internal fun SupersetPicker(offer: SupersetOffer, onPick: (SupersetRest?) -> Uni
         style = IntervalTheme.type.meta,
         color = IntervalTheme.palette.textDim,
     )
+    offer.join?.takeIf { offer.rest != null }?.let { join ->
+        QuietTextButton(stringResource(Res.string.superset_join, exerciseName(join)), onJoin)
+    }
 }
 
 @Composable
-private fun supersetChoiceName(choice: SupersetChoice): String = stringResource(
+private fun supersetChoiceName(choice: SupersetChoice, size: Int): String = stringResource(
     when (choice) {
         SupersetChoice.Off -> Res.string.superset_off
-        SupersetChoice.Shared -> Res.string.superset_shared
+
+        SupersetChoice.Shared ->
+            if (size > MIN_SUPERSET) Res.string.superset_shared_round else Res.string.superset_shared
+
         SupersetChoice.Alternating -> Res.string.superset_alternating
     },
 )

@@ -21,6 +21,7 @@ import dev.justinsmith.lift.domain.Block
 import dev.justinsmith.lift.domain.CustomExercise
 import dev.justinsmith.lift.domain.Followed
 import dev.justinsmith.lift.domain.LiftSession
+import dev.justinsmith.lift.domain.MIN_SUPERSET
 import dev.justinsmith.lift.domain.Program
 import dev.justinsmith.lift.domain.SetLog
 import dev.justinsmith.lift.domain.band
@@ -191,6 +192,7 @@ private fun Block.export(): BlockExport =
         rest,
         origin?.export(),
         superset?.name,
+        supersetSize.takeIf { superset != null && it != MIN_SUPERSET },
     )
 
 private fun Followed.export() = FollowedExport(program.key.stored, startedAtEpochMillis, daysBefore)

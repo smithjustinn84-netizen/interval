@@ -110,7 +110,7 @@ private fun BlockRow(
             Column(Modifier.weight(1f)) {
                 Text(liftName(block.exercise, block.double), style = IntervalTheme.type.label, color = palette.text)
                 superset?.let {
-                    Text(supersetLine(it, straightOn = false), style = IntervalTheme.type.meta, color = palette.accent)
+                    Text(supersetLine(it, toNext = false), style = IntervalTheme.type.meta, color = palette.accent)
                 }
                 Text(blockLine(block, bands), style = IntervalTheme.type.meta, color = palette.textDim)
             }

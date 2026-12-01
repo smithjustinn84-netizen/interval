@@ -12,7 +12,10 @@ class SupersetsTest {
     private val squat = Block(BuiltInExercise.GobletSquat, rounds = 2, reps = 10)
     private val swings = Block(BuiltInExercise.TwoHandSwing, rounds = 2, reps = 10)
 
-    private fun Block.paired(rest: SupersetRest = SupersetRest.Shared) = copy(superset = rest)
+    private val row = Block(BuiltInExercise.Row, rounds = 3, reps = 8)
+
+    private fun Block.paired(rest: SupersetRest = SupersetRest.Shared, of: Int = 2) =
+        copy(superset = rest, supersetSize = of)
 
     private fun logged(exercise: Exercise, times: Int, side: Side? = null) =
         (1..times).map { SetLog.of(it.toLong(), exercise, 24.0, 5, side, it.toLong()) }
@@ -30,7 +33,7 @@ class SupersetsTest {
     @Test
     fun `two blocks marked alike side by side pair and are done in turn`() {
         val day = day(swings, push.paired(), pullUp.paired())
-        assertEquals(listOf(Superset(1, SupersetRest.Shared, 0)), day.today.supersets())
+        assertEquals(listOf(Superset(listOf(1, 2), SupersetRest.Shared, 0, 1..2)), day.today.supersets())
         assertEquals(
             listOf(
                 BuiltInExercise.TwoHandSwing,
@@ -50,7 +53,7 @@ class SupersetsTest {
     fun `a pair's places say A1 and A2 and each other's lift`() {
         val blocks = listOf(push.paired(), pullUp.paired(), squat.paired(), swings.paired())
         assertEquals("A1", blocks.supersetPlace(0)?.mark)
-        assertEquals(BuiltInExercise.PullUp, blocks.supersetPlace(0)?.partner)
+        assertEquals(listOf(BuiltInExercise.PullUp), blocks.supersetPlace(0)?.others)
         assertEquals("A2", blocks.supersetPlace(1)?.mark)
         assertEquals("B1", blocks.supersetPlace(2)?.mark)
         assertEquals("B2", blocks.supersetPlace(3)?.mark)
@@ -192,13 +195,19 @@ class SupersetsTest {
     }
 
     @Test
-    fun `pairing a block already paired takes it from its old pair`() {
-        val blocks = listOf(
-            push,
-            pullUp,
-            squat,
-        ).pairedWithNext(0, SupersetRest.Shared).pairedWithNext(1, SupersetRest.Shared)
-        assertEquals(listOf(null, SupersetRest.Shared, SupersetRest.Shared), blocks.map { it.superset })
+    fun `pairing a block takes the one after it from its own superset`() {
+        val blocks = listOf(push, pullUp, squat)
+            .pairedWithNext(1, SupersetRest.Shared)
+            .pairedWithNext(0, SupersetRest.Shared)
+        assertEquals(listOf(SupersetRest.Shared, SupersetRest.Shared, null), blocks.map { it.superset })
+    }
+
+    @Test
+    fun `a block in a superset changes how the whole superset rests`() {
+        val blocks = listOf(push, pullUp, squat).pairedWithNext(0, SupersetRest.Shared).joinedWithNext(0)
+            .pairedWithNext(0, SupersetRest.Alternating)
+        assertEquals(List(3) { SupersetRest.Alternating }, blocks.map { it.superset })
+        assertEquals(List(3) { 3 }, blocks.map { it.supersetSize })
     }
 
     @Test
@@ -250,5 +259,114 @@ class SupersetsTest {
         assertTrue(gap < 60_000L)
         val restGap = sets[2].loggedAtEpochMillis - sets[1].loggedAtEpochMillis
         assertTrue(restGap >= 60_000L)
+    }
+
+    @Test
+    fun `three blocks marked as three run as a triset round by round`() {
+        val day = day(push.paired(of = 3), row.paired(of = 3), squat.paired(of = 3))
+        val group = day.today.supersets().single()
+        assertEquals(listOf(0, 1, 2), group.blocks)
+        val order = day.today.inOrder()
+        // The row is one-sided: both its sides in each round, the squat's two rounds dropping out after.
+        assertEquals(
+            listOf(
+                BuiltInExercise.PushUp, BuiltInExercise.Row, BuiltInExercise.Row, BuiltInExercise.GobletSquat,
+                BuiltInExercise.PushUp, BuiltInExercise.Row, BuiltInExercise.Row, BuiltInExercise.GobletSquat,
+                BuiltInExercise.PushUp, BuiltInExercise.Row, BuiltInExercise.Row,
+            ),
+            order.map { it.set.exercise },
+        )
+        assertEquals(listOf(1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3), order.map { it.round })
+        assertTrue(order.all { it.rounds == 3 })
+        // Each block's round goes straight on to the next block's; the round's last rests.
+        assertEquals(listOf(true, false, true, false), order.take(4).map { it.toPartner })
+        assertEquals(listOf(true, true, true, false), order.take(4).map { it.straightOn })
+        // The last round has no squat: the row is last and rests.
+        assertFalse(order.last().straightOn)
+    }
+
+    @Test
+    fun `a triset's places say A1 to A3 and the others' lifts`() {
+        val blocks = listOf(push.paired(of = 3), row.paired(of = 3), squat.paired(of = 3))
+        val middle = blocks.supersetPlace(1)
+        assertEquals("A2", middle?.mark)
+        assertEquals(3, middle?.size)
+        assertEquals(listOf(BuiltInExercise.PushUp, BuiltInExercise.GobletSquat), middle?.others)
+        assertEquals(BuiltInExercise.GobletSquat, middle?.next)
+        assertNull(blocks.supersetPlace(2)?.next)
+    }
+
+    @Test
+    fun `two pairs side by side stay two pairs`() {
+        val blocks = listOf(push.paired(), pullUp.paired(), squat.paired(), swings.paired())
+        assertEquals(listOf(listOf(0, 1), listOf(2, 3)), blocks.supersets().map { it.blocks })
+    }
+
+    @Test
+    fun `blocks marked as more than are beside them group nothing`() {
+        val blocks = listOf(push.paired(of = 3), pullUp.paired(of = 3), squat)
+        assertTrue(blocks.supersets().isEmpty())
+        assertEquals(listOf(null, null, null), blocks.keptPaired().map { it.superset })
+    }
+
+    @Test
+    fun `a skipped block of a triset leaves the others a pair`() {
+        val plan = SessionPlan.of(listOf(push.paired(of = 3), row.paired(of = 3), squat.paired(of = 3))).skip(1, 0)
+        assertEquals(listOf(0, 2), plan.supersets().single().blocks)
+        assertEquals("A2", plan.supersetPlace(2)?.mark)
+        // Brought back it is a triset again.
+        assertEquals(3, plan.unskip(1).supersets().single().blocks.size)
+    }
+
+    @Test
+    fun `joining grows a superset up to four`() {
+        val five = listOf(push, pullUp, squat, row, swings)
+        val pair = five.pairedWithNext(0, SupersetRest.Shared)
+        val offer = pair.supersetOffer(1)
+        assertEquals(0, offer?.first)
+        assertEquals(BuiltInExercise.GobletSquat, offer?.join)
+        val giant = pair.joinedWithNext(0).joinedWithNext(0)
+        assertEquals(listOf(0, 1, 2, 3), giant.supersets().single().blocks)
+        assertEquals(listOf(4, 4, 4, 4, 2), giant.map { it.supersetSize })
+        // A fifth can't join.
+        assertNull(giant.supersetOffer(0)?.join)
+        assertEquals(giant, giant.joinedWithNext(0))
+    }
+
+    @Test
+    fun `off on any block of a triset undoes it all`() {
+        val triset = listOf(push, row, squat).pairedWithNext(0, SupersetRest.Shared).joinedWithNext(0)
+        assertEquals(listOf(null, null, null), triset.pairedWithNext(2, null).map { it.superset })
+    }
+
+    @Test
+    fun `moving a block of a triset undoes it`() {
+        val draft = ProgramDraft("p", listOf(listOf(push, row, squat, swings)))
+            .pairWithNext(0, 0, SupersetRest.Shared)
+            .joinWithNext(0, 0)
+        assertEquals(3, draft.days[0].supersets().single().blocks.size)
+        val moved = draft.moveBlock(0, 0, 3)
+        assertTrue(moved.days[0].all { it.superset == null && it.supersetSize == 2 })
+    }
+
+    @Test
+    fun `the next set of a triset says its round`() {
+        val day = day(push.paired(of = 3), row.paired(of = 3), squat.paired(of = 3))
+        val firstRound = logged(BuiltInExercise.PushUp, 1) + logged(BuiltInExercise.Row, 1, Side.Left) +
+            logged(BuiltInExercise.Row, 1, Side.Right) + logged(BuiltInExercise.GobletSquat, 1)
+        val next = day.nextSet(firstRound)
+        assertEquals(BuiltInExercise.PushUp, next?.set?.exercise)
+        assertEquals(2, next?.round)
+        assertEquals(3, next?.rounds)
+    }
+
+    @Test
+    fun `done as planned a triset rests once a round`() {
+        val day = day(push.paired(of = 3), pullUp.paired(of = 3), squat.paired(of = 3))
+        val sets = day.doneAsPlanned(finishedAt = 100_000_000L, before = emptyList(), restSeconds = 60) {
+            Load.Bell(16.0)
+        }!!.sets
+        val gaps = sets.zipWithNext { a, b -> b.loggedAtEpochMillis - a.loggedAtEpochMillis }
+        assertEquals(listOf(false, false, true), gaps.take(3).map { it >= 60_000L })
     }
 }

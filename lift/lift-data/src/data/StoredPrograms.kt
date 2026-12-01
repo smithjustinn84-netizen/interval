@@ -7,6 +7,8 @@ import dev.justinsmith.lift.domain.BlockKind
 import dev.justinsmith.lift.domain.CustomExercise
 import dev.justinsmith.lift.domain.Exercise
 import dev.justinsmith.lift.domain.Load
+import dev.justinsmith.lift.domain.MAX_SUPERSET
+import dev.justinsmith.lift.domain.MIN_SUPERSET
 import dev.justinsmith.lift.domain.PlanBlock
 import dev.justinsmith.lift.domain.Program
 import dev.justinsmith.lift.domain.ProgramKey
@@ -41,6 +43,8 @@ internal data class StoredBlock(
     val origin: StoredBlock? = null,
     /** How the superset it is one of rests, by name ([Block.superset]); none for a block on its own. */
     val superset: String? = null,
+    /** How many blocks that superset holds ([Block.supersetSize]); none for a pair, and for a block on its own. */
+    val supersetSize: Int? = null,
 )
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -87,7 +91,14 @@ internal fun Block.toStored(): StoredBlock = StoredBlock(
     rest,
     origin?.toStored(),
     superset?.name,
+    storedSupersetSize,
 )
+
+/** A block's [Block.supersetSize] as stored: only a superset's of more than a pair. */
+internal val Block.storedSupersetSize: Int? get() = supersetSize.takeIf { superset != null && it != MIN_SUPERSET }
+
+/** A stored superset's size, a pair for none or one this build can't hold. */
+internal fun supersetSizeOf(stored: Int?): Int = stored?.takeIf { it in MIN_SUPERSET..MAX_SUPERSET } ?: MIN_SUPERSET
 
 /**
  * The program this row holds, its blocks naming built-ins or [made], and their bands [bands]. A block of a lift
@@ -143,6 +154,7 @@ internal fun StoredBlock.toBlock(made: List<CustomExercise>, bands: List<Band>):
         origin = origin?.toBlock(made, bands)?.copy(origin = null),
         // A way of resting this build doesn't know leaves the block on its own.
         superset = SupersetRest.entries.firstOrNull { it.name == superset },
+        supersetSize = supersetSizeOf(supersetSize),
     )
 }
 
