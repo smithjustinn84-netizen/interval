@@ -11,6 +11,7 @@ import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.model.ThemeMode
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.Preset
+import dev.justinsmith.interval.timer.SparringSetup
 import dev.justinsmith.lift.domain.Band
 import dev.justinsmith.lift.domain.BandLevel
 import dev.justinsmith.lift.domain.Block
@@ -47,7 +48,7 @@ class ExportTest {
         val workout = intervals.history.recordWorkout(IntervalConfig(rounds = 4), elapsedSeconds = 200)
         intervals.history.reflectOnWorkout(workout, PerceivedEffort.Hard, "Felt strong")
         intervals.settings.updateAppSettings {
-            it.copy(theme = ThemeMode.Light, weeklyGoal = 3, sessionMinutes = 20)
+            it.copy(theme = ThemeMode.Light, weeklyGoal = 3, sessionMinutes = 20, sparring = SparringSetup(360, 90, 8))
         }
         bells.sessions.startSession()
         bells.sets.logSet(BuiltInExercise.TwoHandSwing, bellKg = 16.0, reps = 10, side = null)
@@ -65,6 +66,7 @@ class ExportTest {
         assertEquals("Light", bundle.settings.theme)
         assertEquals(3, bundle.settings.weeklyGoal)
         assertEquals(20, bundle.settings.sessionMinutes)
+        assertEquals(SparringExport(360, 90, 8), bundle.settings.sparring)
         assertEquals(listOf("Hills"), bundle.presets.map { it.name })
         assertEquals(45, bundle.presets.single().config.workSeconds)
         assertEquals(300, bundle.presets.single().config.warmUpSeconds)

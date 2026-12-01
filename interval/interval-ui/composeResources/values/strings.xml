@@ -112,6 +112,8 @@
     <string name="activity_barbell_hint">Olympic lifts, squats, deadlifts</string>
     <string name="activity_climbing">Climbing</string>
     <string name="activity_climbing_hint">Hangboard, bouldering, climbing</string>
+    <string name="activity_grappling">Sparring</string>
+    <string name="activity_grappling_hint">Rounds on the mat: a bell, each round by its number, and the day's BJJ logged</string>
     <string name="activity_mobility">Mobility</string>
     <string name="activity_mobility_hint">Stretching, mat work, yoga</string>
     <string name="common_start_workout">Start workout</string>

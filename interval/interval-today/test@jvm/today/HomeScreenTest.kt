@@ -29,6 +29,7 @@ import dev.justinsmith.interval.history.UpNextItem
 import dev.justinsmith.interval.history.WeekGoal
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.timer.IntervalConfig
+import dev.justinsmith.interval.timer.SparringSetup
 import dev.justinsmith.interval.timer.builtInPresets
 import dev.justinsmith.interval.timer.flowBefore
 import dev.justinsmith.interval.timer.formatClock
@@ -36,6 +37,7 @@ import dev.justinsmith.interval.ui.Motion
 import dev.justinsmith.interval.ui.Window
 import dev.justinsmith.interval.ui.runUiTest
 import dev.justinsmith.interval.ui.setThemedContent
+import dev.justinsmith.interval.ui.waitForText
 import dev.justinsmith.lift.domain.ProgramId
 import dev.justinsmith.lift.domain.ProgramKey
 import dev.justinsmith.lift.domain.ReadinessReason
@@ -199,6 +201,37 @@ class HomeScreenTest {
         onNodeWithText("Today is for the mat.").assertIsDisplayed()
         onNodeWithText("Log it").performClick()
         assertEquals(listOf("Bjj: BJJ class logged"), logged)
+    }
+
+    @Test
+    fun `a BJJ day offers the sparring timer and its sheet starts the rounds as set`() = runUiTest {
+        val started = mutableListOf<SparringSetup>()
+        val state = empty.copy(
+            upNext = listOf(UpNextItem.SportDay(1, THURSDAY, HistoryDay.Today, Sport.Bjj)),
+            hasPlans = true,
+        )
+        setThemedContent { HomeScreen(state, HomeActions(onStartSparring = { started += it })) }
+
+        onNodeWithText("Sparring timer").assertIsDisplayed()
+        onNodeWithText("Set rounds").performClick()
+        waitForText("Start sparring")
+        onNodeWithContentDescription("More: Rounds").performClick()
+        onNodeWithContentDescription("Less: Rest").performClick()
+        onNodeWithText("Start sparring").performClick()
+        assertEquals(listOf(SparringSetup(roundSeconds = 300, restSeconds = 30, rounds = 6)), started)
+    }
+
+    @Test
+    fun `the sparring timer stays once the class is logged and no other sport's day has it`() = runUiTest {
+        var state by mutableStateOf(empty.copy(done = listOf(DoneStep.SportLogged(Sport.Bjj)), hasPlans = true))
+        setThemedContent { HomeScreen(state, HomeActions()) }
+        onNodeWithText("Sparring timer").assertIsDisplayed()
+
+        state = empty.copy(
+            upNext = listOf(UpNextItem.SportDay(1, THURSDAY, HistoryDay.Today, Sport.Climbing)),
+            hasPlans = true,
+        )
+        onNodeWithText("Sparring timer").assertDoesNotExist()
     }
 
     @Test

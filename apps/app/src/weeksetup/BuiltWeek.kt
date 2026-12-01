@@ -90,6 +90,7 @@ private const val LONG_SESSION_MINUTES = 30
 private val setupConditioningPresets: List<Preset> = listOf(
     snatchIntervals,
     hangboardIntervals,
+    // No longer planned (its rounds run as sparring), but one an older build planned is still taken off.
     matRoundsIntervals,
     tabataIntervals,
     hiitIntervals,
@@ -98,12 +99,12 @@ private val setupConditioningPresets: List<Preset> = listOf(
 )
 
 /**
- * The conditioning preset Set up schedules for a conditioning-only user, matched to [sport] and [minutes]. Never the
+ * The conditioning preset Set up schedules for a conditioning-only user, matched to [minutes]. Never the
  * hangboard for a climber: fingers new to the wall tear a pulley on it, and Set up can't tell how long they have
- * climbed. It stays on Conditioning for whoever picks it.
+ * climbed. It stays on Conditioning for whoever picks it. Never the mat's rounds either: they run as sparring, a
+ * finished one the day's class, which a conditioning day is not.
  */
-fun conditioningPreset(sport: Sport?, minutes: Int): Preset = when {
-    sport == Sport.Bjj && minutes >= LONG_SESSION_MINUTES -> matRoundsIntervals
+fun conditioningPreset(minutes: Int): Preset = when {
     minutes <= SHORT_SESSION_MINUTES -> tabataIntervals
     minutes <= MEDIUM_SESSION_MINUTES -> hiitIntervals
     minutes <= STANDARD_SESSION_MINUTES -> longEffortsIntervals
@@ -158,7 +159,6 @@ fun buildWeek(
     val (conditioning, conditioningDays) = planConditioning(
         conditioningOnly = conditioningOnly,
         grappler = grappler && snatching,
-        sport = sport,
         sportDays = sportDays,
         minutes = answers.minutes,
         free = free,
@@ -183,7 +183,6 @@ fun buildWeek(
 private fun planConditioning(
     conditioningOnly: Boolean,
     grappler: Boolean,
-    sport: Sport?,
     sportDays: Set<Int>,
     minutes: Int,
     free: Set<Int>,
@@ -193,7 +192,7 @@ private fun planConditioning(
     if (conditioningOnly) {
         val desired = if (sportDays.isEmpty()) CONDITIONING_ALONE_DAYS else CONDITIONING_BESIDE_SPORT_DAYS
         val days = spreadWeekdays(free, minOf(desired, MOST_TRAINING_DAYS - taken.size))
-        return if (days.isEmpty()) null to emptySet() else conditioningPreset(sport, minutes) to days
+        return if (days.isEmpty()) null to emptySet() else conditioningPreset(minutes) to days
     }
     val day = (free - liftDays).takeIf {
         grappler && liftDays.size == 2 && sportDays.size <= MOST_SPORT_DAYS_FOR_INTERVALS &&

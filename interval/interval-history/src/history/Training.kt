@@ -12,6 +12,7 @@ import dev.justinsmith.interval.model.sameAs
 import dev.justinsmith.interval.timer.Activity
 import dev.justinsmith.interval.timer.DAYS_PER_WEEK
 import dev.justinsmith.interval.timer.IntervalConfig
+import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.timer.monthDaysOf
 import dev.justinsmith.interval.timer.sameShape
 import dev.justinsmith.interval.timer.weekStartOf
@@ -91,6 +92,12 @@ data class TrainingDay(
 
     /** Of [workouts], the mobility: flows, and anything else timed as it. */
     val mobility: Int get() = workouts.count { it.config.activity == Activity.Mobility }
+
+    /** Of [workouts], the sparring: rounds on the mat, the sport's day rather than conditioning beside it. */
+    val sparring: Int get() = workouts.count { it.config.isSparring }
+
+    /** Of [workouts], the conditioning: all that is neither [mobility] nor [sparring]. */
+    val conditioning: Int get() = workouts.size - mobility - sparring
 
     val seconds: Int get() = workouts.sumOf { it.elapsedSeconds } + liftWorkouts.sumOf { it.elapsedSeconds }
 

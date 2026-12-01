@@ -38,6 +38,8 @@ import dev.justinsmith.interval.ui.resources.activity_climbing
 import dev.justinsmith.interval.ui.resources.activity_climbing_hint
 import dev.justinsmith.interval.ui.resources.activity_general
 import dev.justinsmith.interval.ui.resources.activity_general_hint
+import dev.justinsmith.interval.ui.resources.activity_grappling
+import dev.justinsmith.interval.ui.resources.activity_grappling_hint
 import dev.justinsmith.interval.ui.resources.activity_jump_rope
 import dev.justinsmith.interval.ui.resources.activity_jump_rope_hint
 import dev.justinsmith.interval.ui.resources.activity_kettlebell
@@ -143,6 +145,7 @@ val Activity.labelRes: StringResource
         Activity.Kettlebell -> Res.string.activity_kettlebell
         Activity.Barbell -> Res.string.activity_barbell
         Activity.Climbing -> Res.string.activity_climbing
+        Activity.Grappling -> Res.string.activity_grappling
         Activity.Mobility -> Res.string.activity_mobility
     }
 
@@ -167,5 +170,6 @@ private val Activity.hintRes: StringResource
         Activity.Kettlebell -> Res.string.activity_kettlebell_hint
         Activity.Barbell -> Res.string.activity_barbell_hint
         Activity.Climbing -> Res.string.activity_climbing_hint
+        Activity.Grappling -> Res.string.activity_grappling_hint
         Activity.Mobility -> Res.string.activity_mobility_hint
     }

@@ -418,4 +418,5 @@ private val ACTIVITY_WORDS = listOf(
     """kettlebells?|kbs?|swings?""" to Activity.Kettlebell,
     """barbells?|deadlifts?|cleans?|snatch(?:es)?|thrusters?|olympic""" to Activity.Barbell,
     """climb(?:s|ing)?|hangboard(?:ing)?|hangs?|boulder(?:s|ing)?""" to Activity.Climbing,
+    """spar(?:s|ring)?|roll(?:s|ing)?|grappl(?:e|ing)|bjj|jiu\s*-?\s*jitsu""" to Activity.Grappling,
 ).map { (words, activity) -> Regex("""\b(?:$words)\b""") to activity }

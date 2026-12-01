@@ -53,6 +53,7 @@ import platform.HealthKit.HKWorkoutActivity
 import platform.HealthKit.HKWorkoutActivityType
 import platform.HealthKit.HKWorkoutActivityTypeFlexibility
 import platform.HealthKit.HKWorkoutActivityTypeHighIntensityIntervalTraining
+import platform.HealthKit.HKWorkoutActivityTypeMartialArts
 import platform.HealthKit.HKWorkoutActivityTypeTraditionalStrengthTraining
 import platform.HealthKit.HKWorkoutBuilder
 import platform.HealthKit.HKWorkoutConfiguration
@@ -333,4 +334,5 @@ private val HealthWorkoutKind.activityType: HKWorkoutActivityType
         HealthWorkoutKind.Intervals -> HKWorkoutActivityTypeHighIntensityIntervalTraining
         HealthWorkoutKind.Strength -> HKWorkoutActivityTypeTraditionalStrengthTraining
         HealthWorkoutKind.Mobility -> HKWorkoutActivityTypeFlexibility
+        HealthWorkoutKind.MartialArts -> HKWorkoutActivityTypeMartialArts
     }

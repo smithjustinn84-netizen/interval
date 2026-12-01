@@ -1,11 +1,13 @@
 package dev.justinsmith.interval.data
 
 import dev.justinsmith.interval.fakes.FakeStorage
+import dev.justinsmith.interval.fakes.FixedTimestampFormatter
 import dev.justinsmith.interval.model.PlanWorkout
 import dev.justinsmith.interval.model.SnatchCount
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.platform.WallClock
 import dev.justinsmith.interval.timer.IntervalConfig
+import dev.justinsmith.interval.timer.SparringSetup
 import dev.justinsmith.interval.timer.snatchIntervals
 import dev.justinsmith.lift.data.IntervalWorkout
 import dev.justinsmith.lift.data.SportDay
@@ -37,6 +39,7 @@ class RepositoryIntervalActivityTest {
                 repository.presets,
                 repository.plans,
                 scope,
+                FixedTimestampFormatter,
             )
         val first = activity.workouts.value.single()
         assertEquals(1_000L to 300, first.finishedAtEpochMillis to first.elapsedSeconds)
@@ -56,6 +59,7 @@ class RepositoryIntervalActivityTest {
                 repository.presets,
                 repository.plans,
                 scope,
+                FixedTimestampFormatter,
             )
         assertEquals(listOf(SportDay(20_744L, grappling = true)), activity.sportDays.value)
 
@@ -74,6 +78,7 @@ class RepositoryIntervalActivityTest {
                 repository.presets,
                 repository.plans,
                 scope,
+                FixedTimestampFormatter,
             )
         assertFalse(activity.matOrWall.value)
 
@@ -95,11 +100,34 @@ class RepositoryIntervalActivityTest {
                 repository.presets,
                 repository.plans,
                 scope,
+                FixedTimestampFormatter,
             )
         assertNull(activity.weeklyGoal.value)
 
         repository.settings.updateAppSettings { it.copy(weeklyGoal = 3) }
         assertEquals(3, activity.weeklyGoal.value)
+    }
+
+    @Test
+    fun `a BJJ day's rounds are the sparring timer's that day`() {
+        val day = 20_744L
+        val repository = storage.repository(WallClock { day * 86_400_000L + 1_000L })
+        repository.history.logSport(Sport.Bjj, epochDay = day)
+        repository.history.logSport(Sport.Climbing, epochDay = day)
+        repository.history.recordWorkout(SparringSetup().config, elapsedSeconds = 1_750, workSeconds = 1_500)
+        repository.history.recordWorkout(IntervalConfig(), elapsedSeconds = 300, workSeconds = 200)
+        val activity =
+            RepositoryIntervalActivity(
+                repository.history,
+                repository.settings,
+                repository.presets,
+                repository.plans,
+                scope,
+                FixedTimestampFormatter,
+            )
+        val days = activity.sportDays.value.associateBy { it.grappling }
+        assertEquals(1_500, days.getValue(true).matSeconds)
+        assertNull(days.getValue(false).matSeconds)
     }
 
     @Test
@@ -113,6 +141,7 @@ class RepositoryIntervalActivityTest {
                 repository.presets,
                 repository.plans,
                 scope,
+                FixedTimestampFormatter,
             )
         assertNull(activity.workouts.value.single().snatches)
 
@@ -135,6 +164,7 @@ class RepositoryIntervalActivityTest {
                 repository.presets,
                 repository.plans,
                 scope,
+                FixedTimestampFormatter,
             )
         assertNull(activity.workouts.value.single().effort)
 

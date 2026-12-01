@@ -62,7 +62,7 @@ private val appModule = module {
     single<SheetExporter> { AppSheetExporter(get(), get(), get(), get()) }
     single { Backups(get(), get(), get(), get(), get()) }
     single<DataImporter> { AppDataImporter(get(), get()) }
-    single<IntervalActivity> { RepositoryIntervalActivity(get(), get(), get(), get(), get(StorageScope)) }
+    single<IntervalActivity> { RepositoryIntervalActivity(get(), get(), get(), get(), get(StorageScope), get()) }
     single { WeekStandingSource(get(), get(), get(), get(), get(StorageScope)) }
     viewModel { WeekSetupViewModel(get(), get(), get(), get(), get(), get(), get()) }
 }

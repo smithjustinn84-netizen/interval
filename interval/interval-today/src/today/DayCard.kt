@@ -45,12 +45,15 @@ import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.plan.sportTitle
 import dev.justinsmith.interval.timer.Activity
 import dev.justinsmith.interval.timer.IntervalConfig
+import dev.justinsmith.interval.timer.SparringSetup
 import dev.justinsmith.interval.timer.formatClock
+import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.timer.restDayFlow
 import dev.justinsmith.interval.today.resources.Res
 import dev.justinsmith.interval.today.resources.common_joined
 import dev.justinsmith.interval.today.resources.history_kind_conditioning
 import dev.justinsmith.interval.today.resources.history_kind_mobility
+import dev.justinsmith.interval.today.resources.history_kind_sparring
 import dev.justinsmith.interval.today.resources.history_kind_strength
 import dev.justinsmith.interval.today.resources.history_lift_any
 import dev.justinsmith.interval.today.resources.history_lift_session
@@ -108,7 +111,8 @@ import org.jetbrains.compose.resources.stringResource
  * at it, over its Start (the tab's one raised button, in the day's colour, [TodayPlan.kind]'s tone, with how long
  * it runs), its Log it for a sport, and on a taxed day ([easier]) the easier plan to start the program's day
  * with. The steps after it are rows with a quiet button each, the buttons one width; the program's day stood back
- * behind a class says it is for spare time. Under them, past a last hairline, the one thing after today.
+ * behind a class says it is for spare time. Under them, past a hairline, the sparring timer on a BJJ day
+ * ([sparring], opening its sheet through [onSparring]), then past a last hairline the one thing after today.
  */
 @Composable
 internal fun DayCard(
@@ -117,6 +121,8 @@ internal fun DayCard(
     actions: HomeActions,
     onLook: () -> Unit,
     modifier: Modifier = Modifier,
+    sparring: SparringSetup? = null,
+    onSparring: () -> Unit = {},
 ) {
     val numbered = plan.done.size + plan.steps.size > 1
     val tone = toneColor(plan.kind.tone)
@@ -138,6 +144,7 @@ internal fun DayCard(
                 LaterStep(item, number, last, plan.spare(item), actions, lane(line, below))
             }
         }
+        sparring?.let { SparringRow(it, onSparring) }
         ThenLine(listOfNotNull(plan.next) + plan.later)
     }
 }
@@ -152,9 +159,17 @@ private fun ThenLine(later: List<UpNextItem>) {
     }
 }
 
-/** Everything today asked for, done: the ticks under "Done for today". */
+/**
+ * Everything today asked for, done: the ticks under "Done for today", and on a BJJ day the sparring timer still
+ * ([sparring]), for the open mat after class.
+ */
 @Composable
-internal fun DoneCard(done: List<DoneStep>, modifier: Modifier = Modifier) {
+internal fun DoneCard(
+    done: List<DoneStep>,
+    modifier: Modifier = Modifier,
+    sparring: SparringSetup? = null,
+    onSparring: () -> Unit = {},
+) {
     DayColumn(modifier, header = { DayHeroBand(DayArt.Done, toneColor(DayKind.Done.tone)) }) {
         Text(
             stringResource(Res.string.home_done_today),
@@ -163,6 +178,7 @@ internal fun DoneCard(done: List<DoneStep>, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(top = Spacing.space12, bottom = Spacing.space4).semantics { heading() },
         )
         done.forEachIndexed { index, step -> DoneRow(step, rail = true, last = index == done.lastIndex) }
+        sparring?.let { SparringRow(it, onSparring) }
     }
 }
 
@@ -491,10 +507,10 @@ private fun DoneRow(step: DoneStep, rail: Boolean, last: Boolean, lane: Lane? = 
     }
     val detail = when (step) {
         is DoneStep.Workout -> stringResource(
-            if (step.config.activity == Activity.Mobility) {
-                Res.string.history_kind_mobility
-            } else {
-                Res.string.history_kind_conditioning
+            when {
+                step.config.activity == Activity.Mobility -> Res.string.history_kind_mobility
+                step.config.isSparring -> Res.string.history_kind_sparring
+                else -> Res.string.history_kind_conditioning
             },
         )
 
@@ -531,7 +547,7 @@ private fun DoneRow(step: DoneStep, rail: Boolean, last: Boolean, lane: Lane? = 
  * open a look where [onClick] is given, and the row's own [button] at its end.
  */
 @Composable
-private fun QuietRow(
+internal fun QuietRow(
     caption: String?,
     name: String,
     detail: String,

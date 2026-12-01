@@ -21,6 +21,7 @@ import dev.justinsmith.interval.timer.Flow
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.MILLIS_PER_SECOND
 import dev.justinsmith.interval.timer.Preset
+import dev.justinsmith.interval.timer.SparringSetup
 import dev.justinsmith.interval.timer.WeightUnit
 import dev.justinsmith.interval.timer.toKg
 import dev.justinsmith.lift.data.LiftImport
@@ -391,6 +392,8 @@ private fun SettingsExport.toDomain(): AppSettings {
         weeklyGoal = weeklyGoal?.coerceAtMost(AppSettings.WEEKLY_GOAL_RANGE.last),
         reminderMinuteOfDay = reminderMinuteOfDay,
         sessionMinutes = sessionMinutes,
+        // Held to what the sheet offers, as one read from the device is.
+        sparring = sparring?.let { SparringSetup(it.roundSeconds, it.restSeconds, it.rounds).valid() },
     )
 }
 

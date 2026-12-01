@@ -22,6 +22,7 @@ class CuePlaybackTest {
         Cue.PhaseStarted(Phase.SetRest, lastRound = false, block = 2),
         Cue.PhaseStarted(Phase.Work, lastRound = false, block = 2),
         Cue.Left(5),
+        Cue.Warning,
         Cue.Finished,
     )
 
@@ -39,6 +40,38 @@ class CuePlaybackTest {
         playCue(Cue.Countdown(1), CueSettings(), player, capOver = 7)
         playCue(Cue.PhaseStarted(Phase.Rest, lastRound = false), CueSettings(), player, capOver = 7)
         assertEquals(listOf(Speech.Countdown(1), Speech.CapOver(7, Speech.Rest)), player.spoken)
+    }
+
+    private fun sparred(cue: Cue) = RecordingCuePlayer().also { playCue(cue, CueSettings(), it, sparring = true) }
+
+    @Test
+    fun `a round of sparring starts on the bell by its number`() {
+        val third = sparred(Cue.PhaseStarted(Phase.Work, lastRound = false, round = 3))
+        assertEquals(listOf(Beep.Bell), third.beeps)
+        assertEquals(listOf<Speech>(Speech.Round(3)), third.spoken)
+        assertEquals(listOf(Haptic.Work), third.haptics)
+        val last = sparred(Cue.PhaseStarted(Phase.Work, lastRound = true, round = 5))
+        assertEquals(listOf<Speech>(Speech.Round(5, last = true)), last.spoken)
+    }
+
+    @Test
+    fun `a round of sparring ends on the bell into the rest and at the end`() {
+        val rest = sparred(Cue.PhaseStarted(Phase.Rest, lastRound = false))
+        assertEquals(listOf(Beep.Bell), rest.beeps)
+        assertEquals(listOf<Speech>(Speech.Rest), rest.spoken)
+        val done = sparred(Cue.Finished)
+        assertEquals(listOf(Beep.Bell), done.beeps)
+        assertEquals(listOf<Speech>(Speech.Finished), done.spoken)
+        assertEquals(listOf(Beep.Start), sparred(Cue.PhaseStarted(Phase.Prep, lastRound = false)).beeps)
+        assertEquals(listOf(Beep.Countdown), sparred(Cue.Countdown(2)).beeps)
+    }
+
+    @Test
+    fun `the last ten seconds knock and buzz without a word`() {
+        val player = sparred(Cue.Warning)
+        assertEquals(listOf(Beep.Warning), player.beeps)
+        assertEquals(listOf(Haptic.Countdown), player.haptics)
+        assertTrue(player.spoken.isEmpty())
     }
 
     @Test

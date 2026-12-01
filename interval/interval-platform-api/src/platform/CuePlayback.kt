@@ -10,6 +10,7 @@ import dev.justinsmith.interval.timer.Phase
  * move the cue lands in, or the one coming: its phases are said in the flow's words, and a hold has no halfway.
  * [switchHands] when a work starting now is worked with the other hand from the last ([Speech.Work.switchHands]).
  * [capOver] when the cue ends a time cap: the rounds done in it, said before the cue's own line ([Speech.CapOver]).
+ * [sparring] in a workout of sparring: a round starts and ends on the bell, and starts by its number.
  */
 fun playCue(
     cue: Cue,
@@ -18,9 +19,11 @@ fun playCue(
     step: FlowStep? = null,
     switchHands: Boolean = false,
     capOver: Int? = null,
+    sparring: Boolean = false,
 ) {
     val switched = SwitchedPlayer(settings, player, capOver)
     when {
+        sparring -> switched.playSparringCue(cue)
         step == null -> switched.playWorkoutCue(cue, switchHands)
         cue is Cue.PhaseStarted -> switched.playFlowCue(cue.phase, step)
         cue != Cue.Halfway -> switched.playWorkoutCue(cue)
@@ -42,6 +45,11 @@ private fun SwitchedPlayer.playWorkoutCue(cue: Cue, switchHands: Boolean = false
 
         is Cue.Left -> say(Speech.Left(cue.minutes))
 
+        Cue.Warning -> {
+            beep(Beep.Warning)
+            buzz(Haptic.Countdown)
+        }
+
         is Cue.PhaseStarted -> playPhaseCue(cue, switchHands)
 
         Cue.Finished -> {
@@ -51,6 +59,44 @@ private fun SwitchedPlayer.playWorkoutCue(cue: Cue, switchHands: Boolean = false
         }
     }
 }
+
+/**
+ * A cue of a workout of sparring: the bell where a round starts, by its number, and where one ends, into the rest
+ * or the workout's end; everything else as any workout's.
+ */
+private fun SwitchedPlayer.playSparringCue(cue: Cue) {
+    val round = (cue as? Cue.PhaseStarted)?.round
+    when {
+        round != null -> {
+            beep(Beep.Bell)
+            buzz(Haptic.Work)
+            say(Speech.Round(round, cue.lastRound))
+        }
+
+        cue is Cue.PhaseStarted && cue.phase in RoundEnds -> {
+            beep(Beep.Bell)
+            buzz(Haptic.Rest)
+            say(
+                when (cue.phase) {
+                    Phase.CoolDown -> Speech.CoolDown
+                    Phase.SetRest -> cue.block?.let(Speech::BlockRest) ?: Speech.SetRest
+                    else -> Speech.Rest
+                },
+            )
+        }
+
+        cue == Cue.Finished -> {
+            beep(Beep.Bell)
+            buzz(Haptic.Finished)
+            say(Speech.Finished)
+        }
+
+        else -> playWorkoutCue(cue)
+    }
+}
+
+/** The phases a round of sparring ends into. */
+private val RoundEnds = setOf(Phase.Rest, Phase.SetRest, Phase.CoolDown)
 
 private fun SwitchedPlayer.playPhaseCue(cue: Cue.PhaseStarted, switchHands: Boolean) {
     when (cue.phase) {

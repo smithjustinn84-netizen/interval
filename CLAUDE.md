@@ -121,7 +121,7 @@ core/
                      or the ring, and each platform's way to change it), `LiveActivities` (`LiveActivity.kt`: what a timer off screen shows on
                      iOS's Lock Screen and Dynamic Island, worded and timed, and the `LiveActivityRelay` iosApp points
                      at Swift's), `Speaker` (the device's voice, both sides', and `SpokenLines`, which
-                     words a side's lines one at a time), `ToneSynth` and `TonePlayer` (the app's six tones,
+                     words a side's lines one at a time), `ToneSynth` and `TonePlayer` (the app's tones,
                      both sides', and each platform's player of them), `HealthStore` (`Health.kt`: the workout both sides hand it as they finish;
                      Android's is
                      `HealthConnectStore`, in src@android, writes workouts and reads the weight and the heart rate; iOS's is
@@ -149,7 +149,8 @@ interval/            the interval timer
                      counted, and `workEnds`), `PlannedWorkout`, `LiftWorkout`,
                      `WorkoutProgress`, `Sport` (a class or a day on the wall, trained away from the app: planned as
                      `PlanWorkout.SportDay`, logged as a `LoggedSport`), `Flow` (a mobility session followed along,
-                     `Flow.kt`, and the nine shipped, `BuiltInFlows.kt`); over `core-time` alone, neither `core` nor
+                     `Flow.kt`, and the nine shipped, `BuiltInFlows.kt`), the sparring timer (`SparringSetup`, `isSparring`,
+                     `timer/Sparring.kt`); over `core-time` alone, neither `core` nor
                      anything of Lift's (History makes a `LiftWorkout` from a Lift session, `asLiftWorkouts` in
                      interval-history)
   interval-data      `IntervalRepository`, the root of a repository per store (`SettingsRepository`, the
@@ -661,6 +662,24 @@ which the toolchain can't name, so `compose-material3` and the nav suite are cat
   same shape. A cap is never asked about snatches (`asksSnatches`), nor shaped like a flow. The screen's part is
   `WorkoutCap.kt` (`CapNow`, `CapResult` in `WorkoutUiState`); the Timer switches to one on Work's sheet, the editor
   per block.
+- **Sparring**: a workout is sparring by its activity alone, `Activity.Grappling` (`IntervalConfig.isSparring`,
+  `timer/Sparring.kt`), so nothing of it is stored beside the config and `sameShape` still names it. Mat rounds is
+  one, and a BJJ day's card on Today offers the timer (`TodayPlan.sparring`: BJJ still to log, or logged):
+  `SparringRow` opens `SparringSheet` (interval-today), which sets a `SparringSetup` (a round 2 to 10 minutes, the
+  rest 30 s to 2 min, 1 to 12 rounds), kept as `AppSettings.sparring` (DataStore, exported in schema 16's entry)
+  and put on the Timer by `HomeViewModel.startSparring`, started as any preset from Today is. On the engine a round
+  of it (`WorkoutState.inSparring`) starts by its number (`Cue.PhaseStarted.round`), has no halfway, calls its last
+  minute when longer than two (`Cue.Left(1)`) and warns of its last ten seconds (`Cue.Warning`); `playCue`, told
+  `sparring`, plays `Beep.Bell` where a round starts ("Round 3", "Last round": `Speech.Round`) and where it ends,
+  and `Beep.Warning` for the ten seconds. The phase reads "Roll" on screen and in the notifications
+  (`WorkoutStatus.sparring`). A finished one with two minutes of work in it is the day's class:
+  `WorkoutRecorder.finished` logs `Sport.Bjj` on the day it started unless that day has it (`WorkoutRun.classLogged`,
+  which the summary says with Undo, `WorkoutSession.unlogClass`), and the health store gets it as
+  `HealthWorkoutKind.MartialArts`, its rounds `HealthMove.Other` (a martial arts session takes no interval
+  segment). In the week's split it is the sport's day, not conditioning (`TrainingDay.sparring`, `conditioning`,
+  `IntervalConfig.kind`), and a BJJ day's `matSeconds`, which Lift's grip load goes by, is the larger of a recorded
+  class's rounds and the day's sparring work (`IntervalActivityAdapter`). `withPreset` never carries the activity
+  over to a preset that names none, and Set up plans no Mat rounds as a conditioning day.
 - **Mobility flows**: a `Flow` (`interval-domain`, `timer/Flow.kt`) is a list of `Move`s, each named, timed, with
   a one-line cue, done on each side in turn when `sided`. It runs on the interval engine as the sequence
   `Flow.config` is (a move a block, a side a round, `Flow.SIDE_CHANGE_SECONDS` between sides and

@@ -51,6 +51,12 @@ enum class Activity(
      */
     Climbing(easy = 4.0, steady = 5.8, hard = 7.5, max = 8.0),
 
+    /**
+     * Sparring on the mat, a round at a time ([isSparring]): martial arts at a slower pace, 15425, a value between,
+     * a moderate pace, 15430, and above it for a hard roll (an estimate: the Compendium has none).
+     */
+    Grappling(easy = 5.3, steady = 7.8, hard = 10.3, max = 12.0),
+
     /** Stretching, mat Pilates and yoga, as a [Flow] is: 02101, 02105, 02180 (sun salutations), 02160. */
     Mobility(easy = 2.3, steady = 2.8, hard = 3.5, max = 4.0),
     ;

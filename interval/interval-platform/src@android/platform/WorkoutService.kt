@@ -26,6 +26,7 @@ import dev.justinsmith.interval.platform.resources.phase_cool_down
 import dev.justinsmith.interval.platform.resources.phase_done
 import dev.justinsmith.interval.platform.resources.phase_get_ready
 import dev.justinsmith.interval.platform.resources.phase_rest
+import dev.justinsmith.interval.platform.resources.phase_roll
 import dev.justinsmith.interval.platform.resources.phase_set_rest
 import dev.justinsmith.interval.platform.resources.phase_warm_up
 import dev.justinsmith.interval.platform.resources.phase_work
@@ -150,6 +151,9 @@ class WorkoutService :
         notifications?.createNotificationChannel(channel)
     }
 
+    /** A work interval's word: a round of sparring is rolled. */
+    private fun workWord(status: WorkoutStatus) = if (status.sparring) Res.string.phase_roll else Res.string.phase_work
+
     /**
      * The clock as the title, the phase and round under it, and the phase colour, as it is over the screen's
      * ring and band: the phase reads from across the room there, and from the lock screen here. Before Android
@@ -157,6 +161,7 @@ class WorkoutService :
      * colourised, so the colour is the bar's ([progressStyle]) and the clock is the status bar's chip. Below 16
      * the builder drops the style, the chip and the request, and the notification is as it was.
      */
+
     private suspend fun notification(status: WorkoutStatus): Notification {
         val phase = getString(
             if (status.paused) {
@@ -165,7 +170,7 @@ class WorkoutService :
                 when (status.phase) {
                     Phase.Prep -> Res.string.phase_get_ready
                     Phase.WarmUp -> Res.string.phase_warm_up
-                    Phase.Work -> Res.string.phase_work
+                    Phase.Work -> workWord(status)
                     Phase.Rest -> Res.string.phase_rest
                     Phase.SetRest -> if (status.blockRest) Res.string.phase_block_rest else Res.string.phase_set_rest
                     Phase.CoolDown -> Res.string.phase_cool_down

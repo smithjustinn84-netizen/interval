@@ -67,6 +67,20 @@ class WeekByKindTest {
     }
 
     @Test
+    fun `sparring is the sport's day and no conditioning beside it`() {
+        val sparring = IntervalConfig(workSeconds = 300, restSeconds = 60, rounds = 5, activity = Activity.Grappling)
+        val tallies = listOf(day(workouts = listOf(sparring, tabata), sports = 1)).byKind()
+        assertEquals(
+            listOf(
+                KindTally(WorkoutKind.Conditioning, done = 1, planned = 0),
+                KindTally(WorkoutKind.Sport, done = 1, planned = 0),
+            ),
+            tallies,
+        )
+        assertEquals(WorkoutKind.Sport, PlanWorkout.Interval("Mat rounds", sparring).kind)
+    }
+
+    @Test
     fun `a flow planned is mobility`() {
         assertEquals(WorkoutKind.Mobility, PlanWorkout.Interval("Hips", flow).kind)
         assertEquals(WorkoutKind.Strength, PlanWorkout.Lift.AnySession.kind)

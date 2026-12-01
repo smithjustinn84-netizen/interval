@@ -32,6 +32,7 @@ import dev.justinsmith.interval.history.resources.history_search
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.timer.Activity
 import dev.justinsmith.interval.timer.defaultPresetName
+import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.trends.recordMoments
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.NameField
@@ -89,9 +90,9 @@ internal fun filterSections(
 private fun matchesFilter(item: HistoryItem, filter: LogFilter?): Boolean = when (filter) {
     null -> true
     LogFilter.Strength -> item.liftUid != null
-    LogFilter.Conditioning -> item.liftUid == null && item.config.activity != Activity.Mobility
+    LogFilter.Conditioning -> item.liftUid == null && item.config.kind == WorkoutKind.Conditioning
     LogFilter.Mobility -> item.liftUid == null && item.config.activity == Activity.Mobility
-    LogFilter.Sport -> false
+    LogFilter.Sport -> item.liftUid == null && item.config.isSparring
     LogFilter.Prs -> item.hasPr
 }
 

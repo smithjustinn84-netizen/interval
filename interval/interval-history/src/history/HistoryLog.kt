@@ -37,6 +37,7 @@ import dev.justinsmith.interval.history.resources.history_cap_rounds
 import dev.justinsmith.interval.history.resources.history_ended_early
 import dev.justinsmith.interval.history.resources.history_kind_conditioning
 import dev.justinsmith.interval.history.resources.history_kind_mobility
+import dev.justinsmith.interval.history.resources.history_kind_sparring
 import dev.justinsmith.interval.history.resources.history_kind_strength
 import dev.justinsmith.interval.history.resources.history_pr
 import dev.justinsmith.interval.history.resources.history_remove_cd
@@ -46,6 +47,7 @@ import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.plan.sportTitle
 import dev.justinsmith.interval.timer.Activity
 import dev.justinsmith.interval.timer.isFlowShaped
+import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.ui.BesideOrUnder
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IconAction
@@ -230,6 +232,7 @@ private fun kindLead(item: HistoryItem): String? = when {
     item.presetName != null -> kindDescription(item.config)
     item.config.isFlowShaped -> null
     item.config.activity == Activity.Mobility -> stringResource(Res.string.history_kind_mobility)
+    item.config.isSparring -> stringResource(Res.string.history_kind_sparring)
     else -> stringResource(Res.string.history_kind_conditioning)
 }
 

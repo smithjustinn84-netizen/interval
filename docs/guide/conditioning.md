@@ -43,6 +43,11 @@ Jay's *15:15 MVO2* kettlebell snatch protocol, and a *20-minute cap*, each previ
 grouped by where it fits. Save your own, single blocks or sequences, from the Timer, or put any preset
 **on the Timer** to change it for today.
 
+*Mat rounds* runs as sparring, and so does any preset whose activity is **Sparring**: each round starts and ends on
+a bell and is called by its number, a voice says *One minute left* in place of halfway, two knocks mark the last
+ten seconds, and a finished one logs the day's BJJ class (with Undo on its summary). On a BJJ day Today sets the
+rounds from a sheet of its own: see [Today](today.md).
+
 A kettlebell preset can say *Switch hands. Work* at every work after the first (15:15 MVO2 does). Its summary
 asks about how many snatches a set and the bell, which Lift counts with its own sets.
 

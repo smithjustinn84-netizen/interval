@@ -8,10 +8,13 @@ import dev.justinsmith.interval.model.PlanWorkout
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.model.SportClass
 import dev.justinsmith.interval.platform.DEFAULT_MAX_BPM
+import dev.justinsmith.interval.platform.TimestampFormatter
 import dev.justinsmith.interval.platform.heartLoad
 import dev.justinsmith.interval.timer.Activity
+import dev.justinsmith.interval.timer.Course
 import dev.justinsmith.interval.timer.Preset
 import dev.justinsmith.interval.timer.WeightUnit
+import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.timer.matching
 import dev.justinsmith.lift.data.IntervalActivity
 import dev.justinsmith.lift.data.IntervalWorkout
@@ -36,6 +39,7 @@ class RepositoryIntervalActivity(
     private val presetStore: PresetStore,
     planStore: PlanStore,
     scope: CoroutineScope,
+    private val timestamps: TimestampFormatter,
 ) : IntervalActivity {
     override val workouts: StateFlow<List<IntervalWorkout>> =
         combine(historyStore.history, presetStore.presets, settingsStore.appSettings) { history, presets, app ->
@@ -49,15 +53,33 @@ class RepositoryIntervalActivity(
         )
 
     override val sportDays: StateFlow<List<SportDay>> =
-        combine(historyStore.sportDays, historyStore.classes, settingsStore.appSettings) { days, classes, app ->
-            days.map { it.asSportDay(classes, app.body) }
+        combine(
+            historyStore.sportDays,
+            historyStore.classes,
+            historyStore.history,
+            settingsStore.appSettings,
+        ) { days, classes, history, app ->
+            val sparred = sparredSeconds(history)
+            days.map { it.asSportDay(classes, app.body, sparred[it.epochDay]) }
         }.stateIn(
             scope,
             SharingStarted.Eagerly,
-            historyStore.sportDays.value.map {
-                it.asSportDay(historyStore.classes.value, settingsStore.appSettings.value.body)
+            sparredSeconds(historyStore.history.value).let { sparred ->
+                historyStore.sportDays.value.map {
+                    it.asSportDay(
+                        historyStore.classes.value,
+                        settingsStore.appSettings.value.body,
+                        sparred[it.epochDay],
+                    )
+                }
             },
         )
+
+    /** The seconds of rounds the sparring timer ran on each day of [history], by the day each workout started. */
+    private fun sparredSeconds(history: List<HistoryEntry>): Map<Long, Int> = history
+        .filter { it.config.isSparring }
+        .groupBy { timestamps.dayNumber(it.startedAtEpochMillis ?: it.finishedAtEpochMillis) }
+        .mapValues { (_, day) -> day.sumOf { it.workActiveSeconds ?: Course.workSeconds(it.config) } }
 
     override val matOrWall: StateFlow<Boolean> =
         combine(historyStore.sportDays, planStore.planned) { days, planned ->
@@ -104,9 +126,10 @@ class RepositoryIntervalActivity(
 
 /**
  * The day as Lift reads it, with what a sensor recorded of its classes of the sport: the seconds their rounds came
- * to and what they cost the heart, by the zones [body] sets.
+ * to and what they cost the heart, by the zones [body] sets. A BJJ day's rounds are those, or the [sparred] seconds
+ * the sparring timer ran that day, whichever is more: the timer may have run through a class the sensor recorded.
  */
-private fun LoggedSport.asSportDay(classes: List<SportClass>, body: BodySettings): SportDay {
+private fun LoggedSport.asSportDay(classes: List<SportClass>, body: BodySettings, sparred: Int?): SportDay {
     val recorded = classes.filter { it.epochDay == epochDay && it.sport == sport }
     val load = recorded.sumOf { each ->
         heartLoad(each.samples.map { it.bpm }, body.maxHeartRate ?: DEFAULT_MAX_BPM, restingBpm = body.restingHeartRate)
@@ -114,7 +137,10 @@ private fun LoggedSport.asSportDay(classes: List<SportClass>, body: BodySettings
     return SportDay(
         epochDay,
         grappling = sport == Sport.Bjj,
-        matSeconds = recorded.takeIf { it.isNotEmpty() }?.sumOf { each -> each.rounds.sumOf { it.seconds } },
+        matSeconds = listOfNotNull(
+            recorded.takeIf { it.isNotEmpty() }?.sumOf { each -> each.rounds.sumOf { it.seconds } },
+            sparred.takeIf { sport == Sport.Bjj },
+        ).maxOrNull(),
         heartLoad = load.takeIf { it > 0 },
     )
 }

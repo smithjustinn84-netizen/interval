@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.justinsmith.interval.platform.prefersReducedMotion
 import dev.justinsmith.interval.timer.Phase
+import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.ui.Burst
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.CountdownClock
@@ -81,6 +82,7 @@ import dev.justinsmith.interval.workout.resources.phase_cool_down
 import dev.justinsmith.interval.workout.resources.phase_done
 import dev.justinsmith.interval.workout.resources.phase_get_ready
 import dev.justinsmith.interval.workout.resources.phase_rest
+import dev.justinsmith.interval.workout.resources.phase_roll
 import dev.justinsmith.interval.workout.resources.phase_set_rest
 import dev.justinsmith.interval.workout.resources.phase_warm_up
 import dev.justinsmith.interval.workout.resources.phase_work
@@ -334,7 +336,7 @@ private fun PhaseLabel(state: WorkoutUiState, accent: () -> Color) {
         else -> when (state.phase) {
             Phase.Prep -> Res.string.phase_get_ready
             Phase.WarmUp -> Res.string.phase_warm_up
-            Phase.Work -> Res.string.phase_work
+            Phase.Work -> if (state.config.isSparring) Res.string.phase_roll else Res.string.phase_work
             Phase.Rest -> Res.string.phase_rest
             Phase.SetRest -> if (state.inBlockRest) Res.string.phase_block_rest else Res.string.phase_set_rest
             Phase.CoolDown -> Res.string.phase_cool_down

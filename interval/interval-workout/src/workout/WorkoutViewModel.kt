@@ -216,6 +216,9 @@ class WorkoutViewModel(
     /** About how many snatches a set the finished workout held, from the summary; null takes the count away. */
     fun countSnatches(count: SnatchCount?) = session.countSnatches(count)
 
+    /** Takes back the BJJ class a finished workout of sparring logged, from the summary's Undo. */
+    fun unlogClass() = session.unlogClass()
+
     /**
      * Reads the finished workout's heart rate for the summary, as it comes into view: each time, until one is
      * found, as a watch may sync after the workout ends. Nothing before it is finished.

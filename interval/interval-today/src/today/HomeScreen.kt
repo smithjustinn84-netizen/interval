@@ -53,6 +53,7 @@ import dev.justinsmith.interval.sensor.ClassSensorViewModel
 import dev.justinsmith.interval.sensor.words
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.Preset
+import dev.justinsmith.interval.timer.SparringSetup
 import dev.justinsmith.interval.timer.builtInPresets
 import dev.justinsmith.interval.timer.flowBefore
 import dev.justinsmith.interval.timer.formatClock
@@ -183,6 +184,10 @@ fun HomeRoute(
                 if (flow == null) viewModel.putOnTimer(preset)
                 startWorkout(flow)
             },
+            onStartSparring = { setup ->
+                viewModel.startSparring(setup)
+                startWorkout(null)
+            },
             onStartLift = { program ->
                 // Lift starts nothing while a session is in progress, so with one under way this resumes it.
                 viewModel.startLift(program)
@@ -287,6 +292,8 @@ class HomeActions(
     val onBackUp: () -> Unit = {},
     /** Puts the ask to back up off for a month. */
     val onBackUpLater: () -> Unit = {},
+    /** Starts the sparring timer as its sheet set it, kept for next time. */
+    val onStartSparring: (SparringSetup) -> Unit = {},
     /** Sets the heart-rate sensor recording a class. */
     val onRecordClass: () -> Unit = {},
     /** Syncs the class on the sensor, as one of this sport. */
@@ -317,6 +324,8 @@ fun HomeScreen(
     var looking by rememberSaveable { mutableStateOf<String?>(null) }
     // Whether the picks by time are unfolded, on a day whose plan keeps them to a row.
     var picking by rememberSaveable { mutableStateOf(false) }
+    // Whether the sparring timer's sheet is open, from a BJJ day's card.
+    var sparring by rememberSaveable { mutableStateOf(false) }
     // Kept while what it is made of is: the plan is worked out again with every state, its lists new each time
     // (TodayPlan's sealed steps are compared by instance), so the day's card would compose again for any change.
     val plan = remember(state.upNext, state.done) { state.plan }
@@ -353,7 +362,7 @@ fun HomeScreen(
             }
         }
         note?.let { item(key = "coach") { CoachLine(it, card) } }
-        dayItems(state, plan, actions, card, onLook = { looking = LEAD })
+        dayItems(state, plan, actions, card, onLook = { looking = LEAD }, onSparring = { sparring = true })
         plan.sensorCard(sensor.card)?.let { shown ->
             item(key = "sensor") {
                 ClassSensorCard(
@@ -394,6 +403,13 @@ fun HomeScreen(
             onDone = { looking = null },
         )
     }
+    HomeSheets(state, actions, sparring, onCloseSparring = { sparring = false })
+}
+
+/** The sheets over Today: the sparring timer's while it is open ([sparring]), and the one moving a plan. */
+@Composable
+private fun HomeSheets(state: HomeUiState, actions: HomeActions, sparring: Boolean, onCloseSparring: () -> Unit) {
+    if (sparring) SparringSheet(state.sparring, onStart = actions.onStartSparring, onDismiss = onCloseSparring)
     state.moveSheet?.let { sheet ->
         MovePlanSheet(sheet, today = sheet.fromDay, onMove = actions.onMovePlanned, onDismiss = actions.onCloseMove)
     }
@@ -409,11 +425,17 @@ private fun LazyStaggeredGridScope.dayItems(
     actions: HomeActions,
     card: Modifier,
     onLook: () -> Unit,
+    onSparring: () -> Unit,
 ) {
     val next = plan.next
+    val sparring = state.sparring.takeIf { plan.sparring }
     when {
-        plan.steps.isNotEmpty() -> item(key = "day") { DayCard(plan, state.easier, actions, onLook, card) }
-        plan.done.isNotEmpty() -> item(key = "day") { DoneCard(plan.done, card) }
+        plan.steps.isNotEmpty() -> item(key = "day") {
+            DayCard(plan, state.easier, actions, onLook, card, sparring, onSparring)
+        }
+
+        plan.done.isNotEmpty() -> item(key = "day") { DoneCard(plan.done, card, sparring, onSparring) }
+
         plan.resting && next != null -> item(key = "day") { RestCard(next, actions, card) }
     }
     if (plan.steps.isNotEmpty()) return

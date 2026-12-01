@@ -73,6 +73,18 @@ class ToneSynthTest {
     }
 
     @Test
+    fun `the bell strikes one note twice and the warning knocks twice below every other tone`() {
+        val bell = ToneSynth.bell.notes
+        val warning = ToneSynth.warning.notes
+        assertEquals(2, bell.size)
+        assertEquals(bell[0].hertz, bell[1].hertz)
+        assertTrue(bell[0].millis < bell[1].millis, "the second strike rings on: $bell")
+        assertEquals(2, warning.size)
+        val lowest = (tones - ToneSynth.warning).minOf { tone -> tone.notes.minOf { it.hertz } }
+        assertTrue(warning.all { it.hertz < lowest }, "the warning sits under $lowest: $warning")
+    }
+
+    @Test
     fun `the countdown is the shortest tone and a single tick`() {
         val countdown = ToneSynth.countdown
         assertEquals(1, countdown.notes.size)

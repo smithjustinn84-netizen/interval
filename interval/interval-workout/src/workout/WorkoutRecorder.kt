@@ -4,12 +4,14 @@ import dev.justinsmith.interval.data.FlowStore
 import dev.justinsmith.interval.data.HistoryStore
 import dev.justinsmith.interval.data.PresetStore
 import dev.justinsmith.interval.data.SettingsStore
+import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.platform.HealthStore
 import dev.justinsmith.interval.platform.HealthWorkout
 import dev.justinsmith.interval.platform.HeartRate
 import dev.justinsmith.interval.platform.TimestampFormatter
 import dev.justinsmith.interval.platform.WallClock
 import dev.justinsmith.interval.timer.WeekStanding
+import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.timer.nameOf
 import dev.justinsmith.interval.timer.weekStanding
 import dev.justinsmith.lift.data.LiftActivity
@@ -47,7 +49,26 @@ class WorkoutRecorder(
             heartRateSamples = run.heartRateSamples,
         )
         health.record(healthWorkout(run, endedAt = run.openSince))
-        return run.copy(week = week, entryUid = uid)
+        val classDay = classDayOf(run)
+        if (classDay != null) historyStore.logSport(Sport.Bjj, classDay)
+        return run.copy(week = week, entryUid = uid, classLogged = classDay)
+    }
+
+    /**
+     * The day [run] is the BJJ class of: the day it started, for a workout of sparring with a round's worth of work in
+     * it, unless that day's class is logged already. Null for anything else.
+     */
+    private fun classDayOf(run: WorkoutRun): Long? {
+        if (!run.config.isSparring || run.workSeconds < MIN_CLASS_WORK_SECONDS) return null
+        val day = timestamps.dayNumber(run.startedAt)
+        val logged = historyStore.sportDays.value.any { it.sport == Sport.Bjj && it.epochDay == day }
+        return day.takeUnless { logged }
+    }
+
+    /** Takes back the class [run] logged as it finished: the summary's Undo. The workout stays in History. */
+    fun unlogClass(run: WorkoutRun) {
+        val day = run.classLogged ?: return
+        historyStore.unlogSport(Sport.Bjj, day)
     }
 
     /** Keeps what the summary of [run] says, in History at once. Nothing before the workout is recorded. */
@@ -102,3 +123,6 @@ class WorkoutRecorder(
         return weekStanding(days, today, settingsStore.appSettings.value.weeklyGoal)
     }
 }
+
+/** The work a finished workout of sparring needs to be the day's class: a round as a recorded class counts one. */
+const val MIN_CLASS_WORK_SECONDS = 120

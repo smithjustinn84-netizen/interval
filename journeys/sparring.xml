@@ -1,0 +1,27 @@
+<journey name="Sparring">
+  <description>
+    On a BJJ day Today's card offers the sparring timer: a sheet sets how long a round is, the rest between and how
+    many, and Start runs them as sparring, on a bell, each round called by its number. A finished one is the day's
+    class. Run on a fresh install (adb shell pm clear dev.justinsmith.interval), with the sound up.
+  </description>
+  <actions>
+    <action>On the welcome, which a fresh install opens on, tap "Skip to Set up", then "Skip for now" on "Set up"</action>
+    <action>Verify that the app opens on the "Today" tab with "Nothing planned" and no "Sparring timer"</action>
+    <action>Tap "Plan your week", tap the "+" on today's weekday row in "Routine", pick "Sport" and "BJJ", and save</action>
+    <action>Tap "Back"</action>
+    <action>Verify that the day's card has, under "BJJ class" and its "Log it", a row reading "For the rounds" over "Sparring timer" with five rounds of 5:00 and a minute's rest, and a "Set rounds" button</action>
+    <action>Tap "Set rounds"</action>
+    <action>Verify that a sheet titled "Sparring timer" shows "Round" at "5:00", "Rest" at "1:00" and "Rounds" at "5", each between "−" and "+", a line saying a bell starts and ends each round and that finishing logs today's BJJ class, and a "Start sparring" button that says "29:00"</action>
+    <action>Tap "−" beside "Round" three times and "−" beside "Rounds" three times, and verify that they read "2:00" and "2" and the button "5:00"</action>
+    <action>Tap "+" beside "Round" once, and verify that it reads "3:00" and the button "7:00"</action>
+    <action>Tap "Start sparring"</action>
+    <action>Verify that the workout shows "Get ready", and that at its end a bell rings twice, a voice says "Round 1" and the phase reads "Roll" over "Round 1 of 2"</action>
+    <action>Verify that with a minute left of the round a voice says "One minute left", with no "Halfway" before it, and that with ten seconds left two low knocks sound</action>
+    <action>Verify that the round ends on the bell into "Rest", and that the second starts on the bell with "Last round"</action>
+    <action>Let the second round run out, and verify that it ends on the bell, and that the summary shows "2 of 2" rounds, "Saved to your log" and "BJJ class logged for today" with "Undo"</action>
+    <action>Tap "Close"</action>
+    <action>Verify that Today's card says "Done for today" with the workout ticked as "Sparring" and "BJJ class" ticked, that "Sparring timer" is still under them reading two rounds of 3:00, and that today's dot on the week is filled and checked</action>
+    <action>Tap the "Log" tab, and verify that today lists the workout led by "Sparring" and "BJJ class", and that the week card has a "Sport days" row and no "Conditioning" row</action>
+    <action>Tap the "Train" tab, then "Conditioning", and verify that "Mat rounds" is under "For the mat and the wall" with five rounds of 5:00</action>
+  </actions>
+</journey>

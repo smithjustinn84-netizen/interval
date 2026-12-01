@@ -30,6 +30,7 @@ import dev.justinsmith.interval.timer.UpcomingChange
 import dev.justinsmith.interval.timer.WorkoutEngine
 import dev.justinsmith.interval.timer.WorkoutState
 import dev.justinsmith.interval.timer.alternateHands
+import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.timer.keyed
 import dev.justinsmith.interval.timer.matching
 import dev.justinsmith.interval.timer.stepAt
@@ -247,6 +248,13 @@ class WorkoutSession(
         checkpoint()
     }
 
+    /** Takes back the BJJ class a finished workout of sparring logged, from the summary's Undo. */
+    fun unlogClass() {
+        val current = run ?: return
+        recorder.unlogClass(current)
+        run = current.copy(classLogged = null)
+    }
+
     /**
      * The summary's effort and note in words, for the health store's note: the screen words them, as it words
      * everything. Written to the store as the summary goes ([leave], [restart]), not at every keystroke.
@@ -376,7 +384,7 @@ class WorkoutSession(
         val switchHands = !first && presetStore.presets.value.alternateHands(state.config)
         cues.forEach { cue ->
             val ends = capOver.takeIf { cue is Cue.PhaseStarted || cue == Cue.Finished }
-            playCue(cue, settingsStore.cueSettings.value, player, step, switchHands, ends)
+            playCue(cue, settingsStore.cueSettings.value, player, step, switchHands, ends, state.config.isSparring)
         }
     }
 

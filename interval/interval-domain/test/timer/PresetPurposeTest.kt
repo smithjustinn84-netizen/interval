@@ -17,5 +17,11 @@ class PresetPurposeTest {
     fun `a preset of the user's own goes by what it is done with`() {
         assertEquals(PresetPurpose.Bell, Preset("Mine", IntervalConfig(activity = Activity.Kettlebell)).purpose)
         assertEquals(PresetPurpose.Anywhere, Preset("Mine", IntervalConfig(activity = Activity.Rower)).purpose)
+        assertEquals(PresetPurpose.MatAndWall, Preset("Mine", IntervalConfig(activity = Activity.Grappling)).purpose)
+        // Five fives of anything else are rounds of anything, not the mat's.
+        assertEquals(
+            PresetPurpose.Anywhere,
+            Preset("Mine", matRoundsIntervals.config.copy(activity = Activity.General)).purpose,
+        )
     }
 }

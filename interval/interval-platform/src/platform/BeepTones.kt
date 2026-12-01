@@ -11,4 +11,6 @@ val Beep.tone: Tone
         Beep.Finished -> ToneSynth.finished
         Beep.ZoneUp -> ToneSynth.zoneUp
         Beep.ZoneDown -> ToneSynth.zoneDown
+        Beep.Bell -> ToneSynth.bell
+        Beep.Warning -> ToneSynth.warning
     }

@@ -18,6 +18,8 @@ import dev.justinsmith.interval.model.PlanWorkout
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.model.asPlan
 import dev.justinsmith.interval.platform.ShareableFile
+import dev.justinsmith.interval.timer.SparringSetup
+import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.timer.weekdayOf
 import dev.justinsmith.lift.domain.ProgramId
 import dev.justinsmith.lift.domain.ProgramKey
@@ -241,6 +243,19 @@ class HomeViewModelTest : MainDispatcherTest() {
         val today = state.week.single { it.today }
         assertEquals(Sport.Bjj, today.sport)
         assertTrue(today.sportLogged)
+    }
+
+    @Test
+    fun `starting the sparring timer keeps its rounds and puts them on the Timer as sparring`() {
+        assertEquals(SparringSetup(), viewModel.state.value.sparring)
+
+        viewModel.startSparring(SparringSetup(360, 90, 8))
+
+        assertEquals(SparringSetup(360, 90, 8), repository.settings.appSettings.value.sparring)
+        val onTimer = repository.settings.config.value
+        assertEquals(listOf(360, 90, 8), listOf(onTimer.workSeconds, onTimer.restSeconds, onTimer.rounds))
+        assertTrue(onTimer.isSparring)
+        assertEquals(SparringSetup(360, 90, 8), viewModel().state.value.sparring)
     }
 
     @Test

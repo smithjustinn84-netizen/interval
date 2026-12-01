@@ -146,6 +146,7 @@ fun WorkoutRoute(id: Long, onExit: () -> Unit, modifier: Modifier = Modifier, fl
             viewModel::setNote,
             viewModel::describeForHealth,
             viewModel::countSnatches,
+            viewModel::unlogClass,
         ),
     )
 }

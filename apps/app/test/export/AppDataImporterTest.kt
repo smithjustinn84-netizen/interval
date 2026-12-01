@@ -28,6 +28,7 @@ import dev.justinsmith.interval.timer.FlowUse
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.Move
 import dev.justinsmith.interval.timer.Preset
+import dev.justinsmith.interval.timer.SparringSetup
 import dev.justinsmith.lift.data.LiftRepository
 import dev.justinsmith.lift.domain.BandColour
 import dev.justinsmith.lift.domain.Block
@@ -146,7 +147,7 @@ class AppDataImporterTest {
         )
         intervals.plans.planOnce(PlanWorkout.Lift.AnySession, TODAY + 1)
         intervals.settings.updateAppSettings {
-            it.copy(theme = ThemeMode.Light, weeklyGoal = 3, sessionMinutes = 15)
+            it.copy(theme = ThemeMode.Light, weeklyGoal = 3, sessionMinutes = 15, sparring = SparringSetup(360, 90, 8))
         }
         lift.gear.setOwned(20.0, owned = true)
         lift.gear.setPair(20.0, pair = true)
@@ -342,6 +343,7 @@ class AppDataImporterTest {
         assertEquals(ThemeMode.Light, target.intervals.settings.appSettings.value.theme)
         assertEquals(3, target.intervals.settings.appSettings.value.weeklyGoal)
         assertEquals(15, target.intervals.settings.appSettings.value.sessionMinutes)
+        assertEquals(SparringSetup(360, 90, 8), target.intervals.settings.appSettings.value.sparring)
         assertEquals(4, target.intervals.settings.config.value.rounds)
     }
 

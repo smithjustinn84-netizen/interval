@@ -177,6 +177,8 @@ data class WorkoutUiState(
     val cap: CapNow? = null,
     /** Every time cap of the workout, with the rounds done in each; empty for a workout with none. */
     val caps: List<CapResult> = emptyList(),
+    /** Finished as sparring, it logged the day's BJJ class, which the summary says with its Undo. */
+    val classLogged: Boolean = false,
 ) {
     /** The rounds done in every time cap. */
     val capRounds: Int get() = caps.sumOf { it.score.rounds }

@@ -17,6 +17,7 @@ import dev.justinsmith.interval.platform.resources.phase_cool_down
 import dev.justinsmith.interval.platform.resources.phase_done
 import dev.justinsmith.interval.platform.resources.phase_get_ready
 import dev.justinsmith.interval.platform.resources.phase_rest
+import dev.justinsmith.interval.platform.resources.phase_roll
 import dev.justinsmith.interval.platform.resources.phase_set_rest
 import dev.justinsmith.interval.platform.resources.phase_warm_up
 import dev.justinsmith.interval.platform.resources.phase_work
@@ -203,7 +204,7 @@ private class IosBackgroundWorkout(
                 title = if (flow != null && step != null) {
                     flowTitle(shown.phase, step)
                 } else {
-                    getString(if (shown.blockRest) Res.string.phase_block_rest else shown.phase.title())
+                    getString(if (shown.blockRest) Res.string.phase_block_rest else shown.phase.title(shown.sparring))
                 },
                 detail = if (flow != null) {
                     step?.let { flowCount(it) }
@@ -272,7 +273,7 @@ private class IosBackgroundWorkout(
         val block = shown.blocks.getOrNull(change.block)
         val blockRest = block != null && change.phase == Phase.SetRest && change.set >= block.sets &&
             change.block < shown.blocks.lastIndex
-        return if (blockRest) Res.string.phase_block_rest else change.phase.title()
+        return if (blockRest) Res.string.phase_block_rest else change.phase.title(shown.sparring)
     }
 
     /**
@@ -321,10 +322,10 @@ private class IosBackgroundWorkout(
         center.removeDeliveredNotificationsWithIdentifiers(identifiers)
     }
 
-    private fun Phase.title() = when (this) {
+    private fun Phase.title(sparring: Boolean) = when (this) {
         Phase.Prep -> Res.string.phase_get_ready
         Phase.WarmUp -> Res.string.phase_warm_up
-        Phase.Work -> Res.string.phase_work
+        Phase.Work -> if (sparring) Res.string.phase_roll else Res.string.phase_work
         Phase.Rest -> Res.string.phase_rest
         Phase.SetRest -> Res.string.phase_set_rest
         Phase.CoolDown -> Res.string.phase_cool_down

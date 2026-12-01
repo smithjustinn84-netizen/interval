@@ -18,6 +18,7 @@ import dev.justinsmith.interval.timer.ConfigField
 import dev.justinsmith.interval.timer.Effort
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.Phase
+import dev.justinsmith.interval.timer.SparringSetup
 import dev.justinsmith.interval.timer.WeekStanding
 import dev.justinsmith.interval.timer.WeightUnit
 import dev.justinsmith.interval.timer.WorkoutEngine
@@ -196,6 +197,15 @@ class SettingsRepositoryTest {
         assertEquals(450, repository().settings.appSettings.value.reminderMinuteOfDay)
         repository().settings.updateAppSettings { it.copy(reminderMinuteOfDay = null) }
         assertEquals(null, repository().settings.appSettings.value.reminderMinuteOfDay)
+    }
+
+    @Test
+    fun `the sparring timer's rounds survive a restart and none set reads as none`() {
+        assertEquals(null, repository().settings.appSettings.value.sparring)
+        repository().settings.updateAppSettings { it.copy(sparring = SparringSetup(360, 90, 8)) }
+        assertEquals(SparringSetup(360, 90, 8), repository().settings.appSettings.value.sparring)
+        repository().settings.updateAppSettings { it.copy(sparring = SparringSetup(3_600, 90, 8)) }
+        assertEquals(SparringSetup(600, 90, 8), repository().settings.appSettings.value.sparring)
     }
 
     @Test

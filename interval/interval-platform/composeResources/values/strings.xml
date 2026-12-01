@@ -2,6 +2,7 @@
 <resources>
     <string name="phase_get_ready">Get ready</string>
     <string name="phase_work">Work</string>
+    <string name="phase_roll">Roll</string>
     <string name="phase_rest">Rest</string>
     <string name="phase_set_rest">Set rest</string>
     <string name="phase_block_rest">Rest between blocks</string>
@@ -51,6 +52,9 @@
     <string name="cue_work">Work</string>
     <string name="cue_last_round_work">Last round. Work</string>
     <string name="cue_rest">Rest</string>
+    <!-- A round of sparring starts, by its number. -->
+    <string name="cue_round">Round %1$d</string>
+    <string name="cue_last_round">Last round</string>
     <string name="cue_set_work">Set %1$d. Work</string>
     <string name="cue_set_rest">Rest between sets</string>
     <string name="cue_block_work">Block %1$d. Work</string>

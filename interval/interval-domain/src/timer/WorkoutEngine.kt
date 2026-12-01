@@ -30,6 +30,9 @@ data class WorkoutState(
     /** In a time cap's work: the rounds are counted as they are done ([Block.capped]). */
     val inCap: Boolean get() = phase == Phase.Work && shape.capped
 
+    /** In a round of sparring ([isSparring]): numbered, with a minute called and its last seconds warned of. */
+    val inSparring: Boolean get() = phase == Phase.Work && config.isSparring && !shape.capped
+
     /** In the rest between one block and the next. */
     val inBlockRest: Boolean get() = config.isBlockRest(Interval(phase, set, round, 0, block))
 
@@ -60,13 +63,22 @@ sealed interface Cue {
     /** [minutes] left of a time cap, one of [WorkoutEngine.CAP_CALL_MINUTES], when the cap is longer than that. */
     data class Left(val minutes: Int) : Cue
 
+    /** Ten seconds left of a round of sparring longer than [WorkoutEngine.WARNING_MIN_SECONDS]. */
+    data object Warning : Cue
+
     /**
      * [set] is the set a work interval begins, 1-based, in a workout of sets; null for every other start. [block],
      * 1-based, in a workout of blocks: the one a block's first work begins, or the one a rest between blocks leads
-     * into; null for every other start.
+     * into; null for every other start. [round] is the round of sparring a work interval begins, 1-based, null for
+     * any other work.
      */
-    data class PhaseStarted(val phase: Phase, val lastRound: Boolean, val set: Int? = null, val block: Int? = null) :
-        Cue
+    data class PhaseStarted(
+        val phase: Phase,
+        val lastRound: Boolean,
+        val set: Int? = null,
+        val block: Int? = null,
+        val round: Int? = null,
+    ) : Cue
 
     data object Finished : Cue
 }
@@ -110,6 +122,13 @@ object WorkoutEngine {
 
     /** The minutes left of a time cap that are called aloud, each only in a cap longer than it. */
     val CAP_CALL_MINUTES = listOf(5, 1)
+
+    /** A round of sparring longer than this has its last minute called, in place of its halfway. */
+    const val MINUTE_CALL_MIN_SECONDS = 120
+
+    /** A round of sparring longer than this is warned of [WARNING_SECONDS] from its end. */
+    const val WARNING_MIN_SECONDS = 30
+    const val WARNING_SECONDS = 10
 
     /** How far into an interval Back restarts it rather than going to the previous one. */
     const val BACK_RESTART_THRESHOLD_MILLIS = 2_000L
@@ -165,7 +184,8 @@ object WorkoutEngine {
             // The countdown plays again after added time, as it should: those are the seconds left.
             if (after in 1..COUNTDOWN_SECONDS) cues += Cue.Countdown(after)
             val length = (state.phaseMillis / MILLIS_PER_SECOND).toInt()
-            val hasHalfway = state.phase != Phase.Prep && length > HALFWAY_MIN_SECONDS
+            // A round of sparring is called by what is left of it, not by its middle.
+            val hasHalfway = state.phase != Phase.Prep && length > HALFWAY_MIN_SECONDS && !state.inSparring
             if (hasHalfway && !halfwayCued && after == length / 2) {
                 cues += Cue.Halfway
                 halfwayCued = true
@@ -176,8 +196,16 @@ object WorkoutEngine {
                     length > mark && after <= mark && before > mark
                 }?.let { cues += Cue.Left(it) }
             }
+            if (state.inSparring) cues += sparringCues(length, before, after)
         }
         return Step(state.copy(remainingMillis = left, halfwayCued = halfwayCued), cues)
+    }
+
+    /** What a round of sparring [length] seconds long says as its clock goes from [before] to [after] seconds left. */
+    private fun sparringCues(length: Int, before: Int, after: Int): List<Cue> = buildList {
+        fun crossed(mark: Int) = after <= mark && before > mark
+        if (length > MINUTE_CALL_MIN_SECONDS && crossed(SECONDS_PER_MINUTE)) add(Cue.Left(1))
+        if (length > WARNING_MIN_SECONDS && crossed(WARNING_SECONDS)) add(Cue.Warning)
     }
 
     /** Ends the current interval now and starts the next, as if its time had run out. */
@@ -242,7 +270,8 @@ object WorkoutEngine {
             config.isBlockRest(interval) -> interval.block + 2
             else -> null
         }
-        return Step(state, listOf(Cue.PhaseStarted(interval.phase, lastRound, set, block)))
+        val round = interval.round.takeIf { state.inSparring }
+        return Step(state, listOf(Cue.PhaseStarted(interval.phase, lastRound, set, block, round)))
     }
 
     private fun enter(config: IntervalConfig, interval: Interval): WorkoutState {

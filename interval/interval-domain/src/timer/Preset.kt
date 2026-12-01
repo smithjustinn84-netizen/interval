@@ -96,10 +96,12 @@ fun uniquePresetName(name: String, taken: Collection<String>): String {
 /**
  * [preset]'s work, rest and rounds as they go onto the Timer over [current]: the get-ready countdown stays
  * the user's own setting, and so does the activity unless the preset names one ([Activity.General] is no
- * particular activity).
+ * particular activity) or it was sparring, which only a preset that says so is.
  */
 fun IntervalConfig.withPreset(preset: Preset): IntervalConfig {
-    val activity = preset.config.activity.takeUnless { it == Activity.General } ?: activity
+    // Sparring is never carried over to a preset that names nothing: it would ring its bell and log a class.
+    val kept = activity.takeUnless { it == Activity.Grappling } ?: Activity.General
+    val activity = preset.config.activity.takeUnless { it == Activity.General } ?: kept
     return preset.config.copy(prepSeconds = prepSeconds, activity = activity)
 }
 
@@ -113,9 +115,8 @@ val snatchIntervals: Preset = Preset(
     alternateHands = true,
 )
 
-/** Five five-minute rounds with a minute between: rolling, drilling, or rounds of anything. */
-val matRoundsIntervals: Preset =
-    Preset("Mat rounds", IntervalConfig(prepSeconds = 10, workSeconds = 300, restSeconds = 60, rounds = 5))
+/** Five five-minute rounds with a minute between, run as sparring ([isSparring]): [SparringSetup]'s own start. */
+val matRoundsIntervals: Preset = Preset("Mat rounds", SparringSetup().config)
 
 /** Classic 20s on / 10s off × 8 Tabata intervals. */
 val tabataIntervals: Preset =
@@ -153,11 +154,11 @@ enum class PresetPurpose {
     MatAndWall,
 }
 
-/** What [this] is for: by what it is done with, and the mat's rounds by their shape, which names no activity. */
+/** What [this] is for, by what it is done with. */
 val Preset.purpose: PresetPurpose
     get() = when {
         config.activity == Activity.Kettlebell -> PresetPurpose.Bell
-        config.activity == Activity.Climbing || config.sameShape(matRoundsIntervals.config) -> PresetPurpose.MatAndWall
+        config.activity == Activity.Climbing || config.isSparring -> PresetPurpose.MatAndWall
         else -> PresetPurpose.Anywhere
     }
 

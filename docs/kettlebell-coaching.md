@@ -187,6 +187,9 @@ The built-ins are curated for someone who trains a sport as well, BJJ first, and
   (`Readiness.kt`).
 - **Presets and flows are added, never retimed**: a finished workout is named by its shape. Mat rounds (5 × 5:00)
   and Swings on the minute (10 × 0:20) sit beside the five; Daily five is the flow for every day.
+- **Rounds on the mat are the class** (`Sparring.kt`): a workout whose activity is sparring logs the day's BJJ as
+  it finishes, and its round time weighs on the grip as a recorded class's rounds do (`grapplingGripLoad`), the
+  larger of the two on a day with both.
 
 ## 5. Benchmarks and engagement
 

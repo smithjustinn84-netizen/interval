@@ -16,6 +16,7 @@ import dev.justinsmith.interval.platform.RESTING_BPM_RANGE
 import dev.justinsmith.interval.timer.Activity
 import dev.justinsmith.interval.timer.Effort
 import dev.justinsmith.interval.timer.IntervalConfig
+import dev.justinsmith.interval.timer.SparringSetup
 import dev.justinsmith.interval.timer.WeightUnit
 
 // How the settings map onto DataStore preference keys. A missing key reads as the data class's default.
@@ -45,6 +46,9 @@ private val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
 private val WEEKLY_GOAL = intPreferencesKey("weekly_goal")
 private val REMINDER_MINUTE = intPreferencesKey("reminder_minute")
 private val SESSION_MINUTES = intPreferencesKey("session_minutes")
+private val SPARRING_ROUND = intPreferencesKey("sparring_round_seconds")
+private val SPARRING_REST = intPreferencesKey("sparring_rest_seconds")
+private val SPARRING_ROUNDS = intPreferencesKey("sparring_rounds")
 private val SETUP_OFFERED = booleanPreferencesKey("setup_offered")
 private val FIRST_WEEK = booleanPreferencesKey("first_week")
 private val PROGRAM_PUT_OFF = longPreferencesKey("program_put_off_day")
@@ -126,6 +130,7 @@ internal fun Preferences.toAppSettings(): AppSettings {
         reminderMinuteOfDay = this[REMINDER_MINUTE]?.coerceIn(AppSettings.REMINDER_RANGE),
         // A length this build doesn't offer reads as none picked.
         sessionMinutes = this[SESSION_MINUTES]?.takeIf { it in AppSettings.SESSION_MINUTES },
+        sparring = toSparring(),
         setupOffered = this[SETUP_OFFERED] ?: defaults.setupOffered,
         firstWeek = this[FIRST_WEEK] ?: defaults.firstWeek,
         programPutOffDay = this[PROGRAM_PUT_OFF],
@@ -143,6 +148,7 @@ internal fun MutablePreferences.write(app: AppSettings) {
     if (reminder == null) remove(REMINDER_MINUTE) else this[REMINDER_MINUTE] = reminder
     val session = app.sessionMinutes
     if (session == null) remove(SESSION_MINUTES) else this[SESSION_MINUTES] = session
+    write(app.sparring)
     this[SETUP_OFFERED] = app.setupOffered
     this[FIRST_WEEK] = app.firstWeek
     val putOff = app.programPutOffDay
@@ -152,6 +158,26 @@ internal fun MutablePreferences.write(app: AppSettings) {
     val asked = app.backupAskedEpochMillis
     if (asked == null) remove(BACKUP_ASKED) else this[BACKUP_ASKED] = asked
     write(app.body)
+}
+
+/** The sparring timer as last set, each part held to what its sheet offers; null until it is set. */
+private fun Preferences.toSparring(): SparringSetup? {
+    val round = this[SPARRING_ROUND] ?: return null
+    val defaults = SparringSetup()
+    return SparringSetup(round, this[SPARRING_REST] ?: defaults.restSeconds, this[SPARRING_ROUNDS] ?: defaults.rounds)
+        .valid()
+}
+
+private fun MutablePreferences.write(sparring: SparringSetup?) {
+    if (sparring == null) {
+        remove(SPARRING_ROUND)
+        remove(SPARRING_REST)
+        remove(SPARRING_ROUNDS)
+    } else {
+        this[SPARRING_ROUND] = sparring.roundSeconds
+        this[SPARRING_REST] = sparring.restSeconds
+        this[SPARRING_ROUNDS] = sparring.rounds
+    }
 }
 
 private fun Preferences.toBodySettings(): BodySettings {

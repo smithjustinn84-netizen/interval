@@ -6,6 +6,7 @@ import dev.justinsmith.interval.timer.Effort
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.MINUTES_PER_DAY
 import dev.justinsmith.interval.timer.MINUTES_PER_HOUR
+import dev.justinsmith.interval.timer.SparringSetup
 import dev.justinsmith.interval.timer.WeightUnit
 import dev.justinsmith.interval.timer.estimateCalories
 
@@ -68,6 +69,8 @@ data class AppSettings(
      * of a program Set up chooses fits. Null until Set up is answered.
      */
     val sessionMinutes: Int? = null,
+    /** The sparring timer as last set on a BJJ day's sheet; null until it is, when it is [SparringSetup]'s own. */
+    val sparring: SparringSetup? = null,
     /**
      * Whether Set up has had its turn: the app has opened on it, or had no need to. It opens by itself only on
      * an install with nothing in it, and only once.

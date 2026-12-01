@@ -125,6 +125,11 @@
     <string name="workout_heart_show_scale">Show the zones</string>
     <string name="workout_stat_rounds_value">%1$d/%2$d</string>
     <string name="workout_saved">Saved to your log</string>
+    <!-- A finished workout of sparring logged the day's class. -->
+    <string name="workout_class_logged">BJJ class logged for today</string>
+    <string name="workout_class_undo">Undo</string>
+    <!-- The phase word in a round of sparring, in place of Work. -->
+    <string name="phase_roll">Roll</string>
     <string name="summary_how_was_it">How was it?</string>
     <!-- The same words as lift-session's, for a summary whose snatches, with the day's, come to a hundred. -->
     <string name="summary_hand_care">Look after your hands: file the calluses down, and loosen your grip as the bell floats</string>

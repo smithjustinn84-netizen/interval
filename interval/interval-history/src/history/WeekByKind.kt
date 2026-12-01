@@ -2,6 +2,8 @@ package dev.justinsmith.interval.history
 
 import dev.justinsmith.interval.model.PlanWorkout
 import dev.justinsmith.interval.timer.Activity
+import dev.justinsmith.interval.timer.IntervalConfig
+import dev.justinsmith.interval.timer.isSparring
 
 /** What a workout or a plan is, as the week's bars count it. */
 enum class WorkoutKind {
@@ -31,7 +33,7 @@ data class KindTally(val kind: WorkoutKind, val done: Int, val planned: Int) {
 fun List<TrainingDay>.byKind(): List<KindTally> {
     val done = mapOf(
         WorkoutKind.Strength to sumOf { it.liftWorkouts.size },
-        WorkoutKind.Conditioning to sumOf { it.workouts.size - it.mobility },
+        WorkoutKind.Conditioning to sumOf { it.conditioning },
         WorkoutKind.Mobility to sumOf { it.mobility },
         WorkoutKind.Sport to sumOf { it.sports.size },
     )
@@ -45,9 +47,14 @@ fun List<TrainingDay>.byKind(): List<KindTally> {
 val PlanWorkout.kind: WorkoutKind
     get() = when (this) {
         is PlanWorkout.Lift -> WorkoutKind.Strength
-
         is PlanWorkout.SportDay -> WorkoutKind.Sport
+        is PlanWorkout.Interval -> config.kind
+    }
 
-        is PlanWorkout.Interval ->
-            if (config.activity == Activity.Mobility) WorkoutKind.Mobility else WorkoutKind.Conditioning
+/** The kind of a workout of [this]: mobility by its activity, sparring the sport's own day, else conditioning. */
+val IntervalConfig.kind: WorkoutKind
+    get() = when {
+        activity == Activity.Mobility -> WorkoutKind.Mobility
+        isSparring -> WorkoutKind.Sport
+        else -> WorkoutKind.Conditioning
     }

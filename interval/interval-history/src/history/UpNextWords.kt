@@ -8,6 +8,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import dev.justinsmith.interval.history.resources.Res
 import dev.justinsmith.interval.history.resources.history_kind_conditioning
 import dev.justinsmith.interval.history.resources.history_kind_mobility
+import dev.justinsmith.interval.history.resources.history_kind_sparring
 import dev.justinsmith.interval.history.resources.history_kind_sport_day
 import dev.justinsmith.interval.history.resources.history_kind_strength
 import dev.justinsmith.interval.history.resources.history_lift_any
@@ -19,6 +20,7 @@ import dev.justinsmith.interval.timer.Activity
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.formatClock
 import dev.justinsmith.interval.timer.isFlowShaped
+import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.timer.weekdayOf
 import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
@@ -74,13 +76,9 @@ fun upNextName(item: UpNextItem): String = when (item) {
 
 /** The kind of what is up next, for its mark: a plan's by its activity, a session on Lift strength, a flow mobility. */
 fun upNextKind(item: UpNextItem): WorkoutKind = when (item) {
-    is UpNextItem.Planned ->
-        if (item.config.activity == Activity.Mobility) WorkoutKind.Mobility else WorkoutKind.Conditioning
-
+    is UpNextItem.Planned -> item.config.kind
     is UpNextItem.Lift -> WorkoutKind.Strength
-
     is UpNextItem.Flow -> WorkoutKind.Mobility
-
     is UpNextItem.SportDay -> WorkoutKind.Sport
 }
 
@@ -135,6 +133,9 @@ internal fun kindDescription(config: IntervalConfig): String = when {
 
     config.activity == Activity.Mobility ->
         joined(listOf(stringResource(Res.string.history_kind_mobility), configDescription(config)))
+
+    config.isSparring ->
+        joined(listOf(stringResource(Res.string.history_kind_sparring), workoutDescription(config)))
 
     else -> joined(listOf(stringResource(Res.string.history_kind_conditioning), workoutDescription(config)))
 }

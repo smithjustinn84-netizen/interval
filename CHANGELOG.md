@@ -7,6 +7,14 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
 ## [0.6.0] — Unreleased
 
 ### Added
+- A sparring timer on BJJ days. Today's card has a Sparring timer row on a day with BJJ planned or logged: a sheet
+  sets how long a round is, the rest between and how many (it opens on what you last ran), and Start runs them.
+  Each round starts and ends on a bell and is called by its number ("Round 3", then "Last round"), a voice says
+  "One minute left" in place of halfway, and two knocks mark the last ten seconds. Finishing one logs the day's
+  BJJ class, with Undo on the summary, counts toward the week as the sport's day rather than as conditioning, goes
+  to Apple Health or Health Connect as martial arts, and its round time is what Lift weighs the day's grip by.
+  *Mat rounds* on Conditioning runs the same way now, and Sparring is an activity a preset of your own can take;
+  Set up no longer plans Mat rounds as a conditioning day.
 - Live heart rate on iPhone too. Any Bluetooth heart-rate strap or armband pairs in Settings and shows your heart
   rate in workouts and Lift sessions as it does on Android, while the app is on screen; locked, it lets go and
   connects again when you come back. It records no class.

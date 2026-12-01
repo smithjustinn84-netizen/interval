@@ -36,7 +36,6 @@ import dev.justinsmith.interval.plan.LiftChoices
 import dev.justinsmith.interval.plan.PlanChoice
 import dev.justinsmith.interval.plan.PlanRepeat
 import dev.justinsmith.interval.plan.dayChoices
-import dev.justinsmith.interval.timer.Activity
 import dev.justinsmith.interval.timer.Flow
 import dev.justinsmith.interval.timer.Preset
 import dev.justinsmith.interval.timer.formatClock
@@ -165,9 +164,7 @@ private fun PreviewButtons(preview: StartPreview, actions: PreviewActions, hide:
 val StartPreview.kind: WorkoutKind
     get() = when (this) {
         is StartPreview.Lift -> WorkoutKind.Strength
-
-        is StartPreview.Workout ->
-            if (preset.config.activity == Activity.Mobility) WorkoutKind.Mobility else WorkoutKind.Conditioning
+        is StartPreview.Workout -> preset.config.kind
     }
 
 /** What the add sheet offers when a preview is planned for later: this workout alone. */

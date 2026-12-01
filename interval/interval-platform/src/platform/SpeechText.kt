@@ -9,12 +9,14 @@ import dev.justinsmith.interval.platform.resources.cue_cool_down
 import dev.justinsmith.interval.platform.resources.cue_finished
 import dev.justinsmith.interval.platform.resources.cue_get_ready
 import dev.justinsmith.interval.platform.resources.cue_halfway
+import dev.justinsmith.interval.platform.resources.cue_last_round
 import dev.justinsmith.interval.platform.resources.cue_last_round_work
 import dev.justinsmith.interval.platform.resources.cue_left_side
 import dev.justinsmith.interval.platform.resources.cue_minutes_left
 import dev.justinsmith.interval.platform.resources.cue_next_move
 import dev.justinsmith.interval.platform.resources.cue_rest
 import dev.justinsmith.interval.platform.resources.cue_right_side
+import dev.justinsmith.interval.platform.resources.cue_round
 import dev.justinsmith.interval.platform.resources.cue_set_rest
 import dev.justinsmith.interval.platform.resources.cue_set_work
 import dev.justinsmith.interval.platform.resources.cue_switch_hands_last_round
@@ -45,6 +47,13 @@ internal suspend fun Speech.text(): String = when (this) {
             set != null -> getString(Res.string.cue_set_work, set)
             else -> getString(Res.string.cue_work)
         }
+    }
+
+    // One round alone is not the last of anything.
+    is Speech.Round -> if (last && number > 1) {
+        getString(Res.string.cue_last_round)
+    } else {
+        getString(Res.string.cue_round, number)
     }
 
     Speech.Rest -> getString(Res.string.cue_rest)

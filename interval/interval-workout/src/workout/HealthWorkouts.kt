@@ -37,7 +37,11 @@ internal fun healthWorkout(
     }
     return HealthWorkout(
         id = "interval-$startedAtEpochMillis",
-        kind = if (activity == Activity.Mobility) HealthWorkoutKind.Mobility else HealthWorkoutKind.Intervals,
+        kind = when (activity) {
+            Activity.Mobility -> HealthWorkoutKind.Mobility
+            Activity.Grappling -> HealthWorkoutKind.MartialArts
+            else -> HealthWorkoutKind.Intervals
+        },
         title = presetName,
         startedAtEpochMillis = startedAtEpochMillis,
         endedAtEpochMillis = endedAtEpochMillis,
@@ -61,11 +65,21 @@ private fun Phase?.healthMove(activity: Activity): HealthMove? = when (this) {
 internal val Activity.healthMove: HealthMove
     get() = when (this) {
         Activity.Bike -> HealthMove.Biking
+
         Activity.Rower -> HealthMove.Rowing
+
         Activity.Running -> HealthMove.Running
+
         Activity.JumpRope -> HealthMove.JumpRope
+
         Activity.Kettlebell -> HealthMove.KettlebellSwing
+
         Activity.Barbell -> HealthMove.Weightlifting
+
         Activity.Mobility -> HealthMove.Stretching
+
         Activity.General, Activity.SkiErg, Activity.Bodyweight, Activity.Climbing -> HealthMove.Work
+
+        // A martial arts session takes none of the stores' interval segments: a round is work of its own kind.
+        Activity.Grappling -> HealthMove.Other
     }

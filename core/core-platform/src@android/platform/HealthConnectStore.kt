@@ -218,6 +218,7 @@ private val HealthWorkoutKind.exerciseType: Int
         HealthWorkoutKind.Intervals -> ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING
         HealthWorkoutKind.Strength -> ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING
         HealthWorkoutKind.Mobility -> ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING
+        HealthWorkoutKind.MartialArts -> ExerciseSessionRecord.EXERCISE_TYPE_MARTIAL_ARTS
     }
 
 private fun HealthSegment.toSegment() = ExerciseSegment(

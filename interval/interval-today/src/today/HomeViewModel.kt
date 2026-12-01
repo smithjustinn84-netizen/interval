@@ -44,6 +44,8 @@ import dev.justinsmith.interval.platform.days
 import dev.justinsmith.interval.storage.catchingFailures
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.Preset
+import dev.justinsmith.interval.timer.SparringSetup
+import dev.justinsmith.interval.timer.matRoundsIntervals
 import dev.justinsmith.lift.data.LiftActivity
 import dev.justinsmith.lift.data.LiftReadiness
 import dev.justinsmith.lift.domain.ProgramKey
@@ -94,6 +96,8 @@ data class HomeUiState(
     val taxed: ReadinessReason? = null,
     /** Whether the program's next day has an easier plan to start it with, on a taxed day. */
     val easier: Boolean = false,
+    /** The sparring timer as it was last set, which a BJJ day's card offers and its sheet opens on. */
+    val sparring: SparringSetup = SparringSetup(),
     /** The sheet moving one of today's plans to a day after, while it is open. */
     val moveSheet: MoveSheet? = null,
     /** Not built yet: the screen waits rather than taking it for a day with nothing planned. */
@@ -230,6 +234,16 @@ class HomeViewModel(
         presetStore.applyPreset(Preset(name, config))
     }
 
+    /**
+     * Keeps [setup] as the sparring timer's own, for the next BJJ day, and puts its rounds on the Timer for the
+     * workout about to start: they run as sparring, by their activity.
+     */
+    fun startSparring(setup: SparringSetup) {
+        val valid = setup.valid()
+        settingsStore.updateAppSettings { it.copy(sparring = valid) }
+        presetStore.applyPreset(Preset(matRoundsIntervals.name, valid.config))
+    }
+
     /** Puts [preset] on the Timer, for the workout about to start: a pick's, which keeps its id. */
     fun putOnTimer(preset: Preset) {
         presetStore.applyPreset(preset)
@@ -351,9 +365,10 @@ class HomeViewModel(
                 streak = goal?.let(log::streak),
                 sports = week.sumOf { it.sports.size },
                 mobility = week.sumOf { it.mobility },
-                intervals = week.sumOf { it.workouts.size - it.mobility },
+                intervals = week.sumOf { it.conditioning },
             ),
             upNext = upNext,
+            sparring = app.sparring ?: SparringSetup(),
             hasPlans = planned.isNotEmpty() || lifting.programDay != null,
             done = done,
             firstWeek = if (app.firstWeek) {

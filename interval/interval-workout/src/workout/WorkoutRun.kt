@@ -27,6 +27,7 @@ import dev.justinsmith.interval.timer.WeekStanding
 import dev.justinsmith.interval.timer.WorkoutOutline
 import dev.justinsmith.interval.timer.WorkoutState
 import dev.justinsmith.interval.timer.ceilSeconds
+import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.timer.matching
 import dev.justinsmith.interval.timer.nameOf
 import dev.justinsmith.interval.timer.stepAt
@@ -65,6 +66,11 @@ data class WorkoutRun(
     val snatches: SnatchCount? = null,
     /** The rounds done in its time caps, each as it was done. */
     val capRounds: List<CapRound> = emptyList(),
+    /**
+     * The day (an epoch day) a finished workout of sparring logged as the day's BJJ class, which its summary says and
+     * can take back; null for any other workout, a day that had its class already, and once it is taken back.
+     */
+    val classLogged: Long? = null,
     /** The summary's words for the health store's note, as the screen put them. */
     val healthNotes: String? = null,
     /** Its heart rate as a watch recorded it in the health store, or live from the sensor. */
@@ -219,6 +225,7 @@ data class WorkoutRun(
             flow?.stepAt(engine),
             roundsInCap.takeIf { engine.inCap },
             config.blocks.indices.filterTo(mutableSetOf()) { config.blocks[it].capped },
+            config.isSparring,
         )
     }
 
@@ -253,6 +260,7 @@ data class WorkoutRun(
             maxHeartRate = maxHeartRate,
             liveSamples = liveSamples,
             liveMarks = liveMarks,
+            classLogged = classLogged != null,
             recovery = heartRateSamples?.let { recovery(it, rests) },
             heartLoad = heartRateSamples
                 ?.let { heartLoad(it, maxHeartRate, restingBpm = body.restingHeartRate) }

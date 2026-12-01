@@ -43,8 +43,8 @@ data class HeartRate(val averageBpm: Int, val peakBpm: Int) {
     }
 }
 
-/** An interval workout, a Lift session, or stretching and mat work followed along. */
-enum class HealthWorkoutKind { Intervals, Strength, Mobility }
+/** An interval workout, a Lift session, stretching and mat work followed along, or rounds of sparring. */
+enum class HealthWorkoutKind { Intervals, Strength, Mobility, MartialArts }
 
 /** One stretch of a [HealthWorkout]: what it was spent on, and for a set of a lift, how many reps. */
 data class HealthSegment(

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,7 +63,6 @@ import dev.justinsmith.interval.ui.FinishHaptic
 import dev.justinsmith.interval.ui.HeartRateChart
 import dev.justinsmith.interval.ui.HeartReading
 import dev.justinsmith.interval.ui.HowWasIt
-import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.JoinedText
@@ -102,7 +100,6 @@ import dev.justinsmith.interval.workout.resources.workout_heart_load
 import dev.justinsmith.interval.workout.resources.workout_heart_recovery
 import dev.justinsmith.interval.workout.resources.workout_repeat
 import dev.justinsmith.interval.workout.resources.workout_save_preset
-import dev.justinsmith.interval.workout.resources.workout_saved
 import dev.justinsmith.interval.workout.resources.workout_share
 import dev.justinsmith.interval.workout.resources.workout_stat_calories
 import dev.justinsmith.interval.workout.resources.workout_stat_moves
@@ -374,27 +371,16 @@ private fun SummaryDetails(
         }
         HeartRateLine(state.heartRate, state.heartRateSamples, state.maxHeartRate, state.recovery, state.heartLoad)
         AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * SAVED_STEP)) {
-            Row(
-                Modifier.padding(top = Spacing.space20),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
-            ) {
-                Icon(
-                    IntervalIcons.Check,
-                    contentDescription = null,
-                    tint = IntervalTheme.workout.onGroundDim,
-                    modifier = Modifier.size(Sizes.icon),
-                )
-                Text(
-                    stringResource(Res.string.workout_saved),
-                    style = IntervalTheme.type.meta,
-                    color = IntervalTheme.workout.onGroundDim,
-                )
-            }
+            SavedLine()
         }
         state.week?.let { week ->
             AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * WEEK_STEP)) {
                 WeekLine(week, Modifier.padding(top = Spacing.space8))
+            }
+        }
+        if (state.classLogged) {
+            AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * WEEK_STEP)) {
+                ClassLoggedLine(reflection.onUnlogClass)
             }
         }
         state.snatches?.let { ask ->
@@ -485,6 +471,8 @@ class SummaryReflection(
     val onDescribeForHealth: (String?) -> Unit = {},
     /** About how many snatches a set, from "About how many snatches a set?"; null takes the count away. */
     val onCountSnatches: (SnatchCount?) -> Unit = {},
+    /** Takes back the BJJ class a workout of sparring logged as it finished. */
+    val onUnlogClass: () -> Unit = {},
 )
 
 /** The effort and the note as one line, "Hard · Felt strong", either alone, or null with neither. */

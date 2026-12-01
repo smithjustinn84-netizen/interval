@@ -32,6 +32,14 @@ internal fun TodayPlan.sensorCard(card: SensorCard?): SensorCard? = when (card) 
     null -> null
 }
 
+/**
+ * Whether the day's card offers the sparring timer: a BJJ day, its class still to log or logged already, since
+ * rounds are rolled before the class is logged and at an open mat after it.
+ */
+internal val TodayPlan.sparring: Boolean
+    get() = steps.any { (it as? UpNextItem.SportDay)?.sport == Sport.Bjj } ||
+        done.any { (it as? DoneStep.SportLogged)?.sport == Sport.Bjj }
+
 /** Something done today, a tick on Today's card: oldest first, the sports logged after the workouts. */
 sealed interface DoneStep {
     /** An interval workout or a flow: its [name] where it has one, else worded by its [config]; how long it ran. */

@@ -10,8 +10,11 @@ import dev.justinsmith.interval.timer.UpcomingChange
 import dev.justinsmith.interval.timer.WorkoutOutline
 import kotlinx.coroutines.flow.StateFlow
 
-/** The sounds the app plays. Each platform maps them to tones it has. */
-enum class Beep { Countdown, Halfway, Start, Work, Rest, Finished, ZoneUp, ZoneDown }
+/**
+ * The sounds the app plays. Each platform maps them to tones it has. [Bell] is a round of sparring's start and end,
+ * [Warning] its last ten seconds.
+ */
+enum class Beep { Countdown, Halfway, Start, Work, Rest, Finished, ZoneUp, ZoneDown, Bell, Warning }
 
 /**
  * Vibration patterns, distinct enough to tell apart without looking: a tick on each of an interval's last
@@ -38,6 +41,9 @@ sealed interface Speech {
         val switchHands: Boolean = false,
     ) : Speech
 
+    /** A round of sparring starts, [number] (1-based): "Round 3", and the [last] of several "Last round". */
+    data class Round(val number: Int, val last: Boolean = false) : Speech
+
     data object Rest : Speech
 
     /** A rest after a set: "Rest between sets". */
@@ -52,7 +58,7 @@ sealed interface Speech {
 
     data object Halfway : Speech
 
-    /** [minutes] left of a time cap: "Five minutes", "One minute". */
+    /** [minutes] left of a time cap or of a round of sparring. */
     data class Left(val minutes: Int) : Speech
 
     /**
@@ -114,6 +120,8 @@ data class WorkoutStatus(
     val capRounds: Int? = null,
     /** The blocks (0-based) that are time caps, whose rounds are not counted ahead. */
     val caps: Set<Int> = emptySet(),
+    /** A workout of sparring: its work is a round rolled, and says so. */
+    val sparring: Boolean = false,
 )
 
 /**

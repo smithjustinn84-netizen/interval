@@ -122,6 +122,8 @@ class WorkoutDescriptionTest {
         assertEquals(Activity.Bodyweight, read("mountain climbers")!!.config.activity)
         assertEquals(Activity.Kettlebell, read("kb swings 30 on 30 off")!!.config.activity)
         assertEquals(Activity.Climbing, read("hangboard 7 on 3 off x6")!!.config.activity)
+        assertEquals(Activity.Grappling, read("5 rounds of 5 min sparring, 1 min rest")!!.config.activity)
+        assertEquals(Activity.Grappling, read("rolling 6 x 5 min")!!.config.activity)
         assertTrue(read("bike")!!.activityFound)
     }
 

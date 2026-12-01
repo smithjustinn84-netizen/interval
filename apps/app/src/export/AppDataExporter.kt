@@ -92,6 +92,7 @@ private fun AppSettings.export(cues: CueSettings) = SettingsExport(
     sessionMinutes = sessionMinutes,
     maxHeartRate = body.maxHeartRate,
     restingHeartRate = body.restingHeartRate,
+    sparring = sparring?.let { SparringExport(it.roundSeconds, it.restSeconds, it.rounds) },
 )
 
 private fun IntervalConfig.export() = ConfigExport(

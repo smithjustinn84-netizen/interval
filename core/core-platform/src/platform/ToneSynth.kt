@@ -14,12 +14,13 @@ data class Tone(val notes: List<Note>) {
 }
 
 /**
- * The app's six sounds, drawn rather than borrowed from the platform, so both sides sound the same on a phone, an
+ * The app's sounds, drawn rather than borrowed from the platform, so both sides sound the same on a phone, an
  * iPhone and a desktop: plain sines, each note risen over [ATTACK_MILLIS] and let down over [RELEASE_MILLIS], none
  * longer than [MAX_MILLIS]. [countdown] is a short high tick; [halfway] one mid note; [start] one low note; [work]
- * two notes rising; [rest] two falling, the lower one held; [finished] three rising to the octave. Each side says
- * which of them its cues are (the interval workout's `Beep`s, Lift's `EmomCue`s); a [TonePlayer] takes [samples] as
- * 16-bit PCM ([pcm16]) or as a WAV file in memory ([wav]), mono at [SAMPLE_RATE].
+ * two notes rising; [rest] two falling, the lower one held; [finished] three rising to the octave; [bell] one note
+ * struck twice, the second left to ring, a round of sparring's start and end; [warning] two low knocks. Each side
+ * says which of them its cues are (the interval workout's `Beep`s, Lift's `EmomCue`s); a [TonePlayer] takes
+ * [samples] as 16-bit PCM ([pcm16]) or as a WAV file in memory ([wav]), mono at [SAMPLE_RATE].
  */
 object ToneSynth {
     const val SAMPLE_RATE = 44_100
@@ -33,9 +34,11 @@ object ToneSynth {
     /** The loudest a sample gets: headroom under full scale for the platform's mixer. */
     const val PEAK = 0.8f
 
+    private const val A4 = 440.0
     private const val C5 = 523.25
     private const val E5 = 659.25
     private const val G5 = 783.99
+    private const val A5 = 880.0
     private const val C6 = 1046.5
 
     /** Each of an interval's last seconds. */
@@ -62,8 +65,14 @@ object ToneSynth {
     /** Heart rate dropped back into recovery (Zones 1–2). */
     val zoneDown = Tone(Note(G5, millis = 80), Note(E5, millis = 120))
 
+    /** A round of sparring starts or ends: a ring's bell, struck twice. */
+    val bell = Tone(Note(A5, millis = 150), Note(A5, millis = 240))
+
+    /** Ten seconds left of a round of sparring: the clapper, two knocks under every other tone. */
+    val warning = Tone(Note(A4, millis = 80), Note(A4, millis = 80))
+
     /** Every tone, for what checks them all. */
-    val all: List<Tone> = listOf(countdown, halfway, start, work, rest, finished, zoneUp, zoneDown)
+    val all: List<Tone> = listOf(countdown, halfway, start, work, rest, finished, zoneUp, zoneDown, bell, warning)
 
     /** [tone]'s samples, -1 to 1, silent at both ends. */
     fun samples(tone: Tone): FloatArray {

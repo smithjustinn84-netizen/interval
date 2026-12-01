@@ -29,6 +29,13 @@ On a class day the card might read:
 2. BJJ: **Log it**
 3. *If there is time*: day 3 of your program
 
+On a BJJ day the card also has a **Sparring timer** row, before the class is logged and after. **Set rounds** opens
+a sheet: how long a round is (2 to 10 minutes), the rest between (30 seconds to 2 minutes) and how many (up to 12),
+opening on what you last ran. **Start sparring** runs them: a bell starts and ends each round, a voice says
+*Round 3* (and *Last round*), *One minute left* with a minute to go, and two knocks mark the last ten seconds.
+Finishing logs the day's BJJ class, so the day reads done; the summary's **Undo** takes the class back and keeps
+the workout.
+
 The flow before a sport is picked for it: *Wrists and fingers* before climbing, *Before rolling* before BJJ,
 *Hips and shoulders* before running and the rest.
 

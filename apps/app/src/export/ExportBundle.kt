@@ -21,9 +21,9 @@ import kotlinx.serialization.Serializable
  * workout's or a session's heart rate as a sensor read it live, `heartRateSamples`; schema 16 the built-in an
  * exercise of the user's own is shown by, `figure`, a set logged as a warm-up, `warmUp`, how the superset a block
  * is one of rests, `superset`, how many blocks it holds, `supersetSize`, and the rest between them, `switchRest`,
- * and the dumbbell sizes owned, `dumbbellsKg`, the rest absent from older files). [SCHEMA] moves at most once
- * between releases: a field added after the cycle's bump joins that number's entry. Lift's sessions carry their
- * sets but not how a day's plan was changed: the sets are the record.
+ * the dumbbell sizes owned, `dumbbellsKg`, and the sparring timer as last set, `sparring`, the rest absent from
+ * older files). [SCHEMA] moves at most once between releases: a field added after the cycle's bump joins that
+ * number's entry. Lift's sessions carry their sets but not how a day's plan was changed: the sets are the record.
  */
 @Serializable
 data class ExportBundle(
@@ -77,7 +77,13 @@ data class SettingsExport(
     val maxHeartRate: Int? = null,
     /** The resting heart rate the zones' reserve is counted from; null for none set, and in a file before it. */
     val restingHeartRate: Int? = null,
+    /** The sparring timer as it was last set; null until it is, and in a file before it. */
+    val sparring: SparringExport? = null,
 )
+
+/** The sparring timer's rounds: how long each is, the rest between, and how many. */
+@Serializable
+data class SparringExport(val roundSeconds: Int, val restSeconds: Int, val rounds: Int)
 
 @Serializable
 data class CuesExport(
