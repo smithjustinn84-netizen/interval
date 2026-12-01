@@ -42,6 +42,8 @@ class StarterProgramTest {
             ProgramId.DumbbellFullBody,
             ProgramId.DumbbellUpperLower,
             ProgramId.BarbellAndDumbbells,
+            // The bar, a pull-up bar and a box.
+            ProgramId.FunctionalAllRounder,
         )
         assertEquals(ProgramId.entries.toSet() - not, oneBell)
     }

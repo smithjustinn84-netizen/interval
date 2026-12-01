@@ -73,6 +73,8 @@ class ProgramCoverageTest {
             ProgramId.DumbbellFullBody to emptySet(),
             ProgramId.DumbbellUpperLower to emptySet(),
             ProgramId.BarbellAndDumbbells to emptySet(),
+            ProgramId.FunctionalBasics to emptySet(),
+            ProgramId.FunctionalAllRounder to emptySet(),
         )
         assertEquals(known, builtInPrograms.associate { id(it) to it.weekBalance().untrained.toSet() })
     }
@@ -124,6 +126,8 @@ class ProgramCoverageTest {
             ProgramId.DumbbellFullBody to listOf(15 to 216, 14 to 110, 20 to 140),
             ProgramId.DumbbellUpperLower to listOf(18 to 150, 17 to 232, 16 to 150, 22 to 164),
             ProgramId.BarbellAndDumbbells to listOf(14 to 98, 13 to 93, 15 to 207),
+            ProgramId.FunctionalBasics to listOf(14 to 95, 15 to 115, 22 to 184),
+            ProgramId.FunctionalAllRounder to listOf(14 to 90, 21 to 124, 22 to 143, 22 to 110),
         )
         assertEquals(
             planned,

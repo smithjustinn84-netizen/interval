@@ -703,7 +703,9 @@ which the toolchain can't name, so `compose-material3` and the nav suite are cat
   `StarterProgramTest` pins the set, so a new built-in says which side it is on; never one of `retiredPrograms`,
   the built-ins `programCatalogue` no longer offers but whoever follows one keeps, since a program is stored by its id;
   `ProgramsTest` pins what it offers, a short list a family, each with its line of who it is for, `programFor` in
-  lift-ui, and the barbell's shown on the Programs page only with a bar owned, `programCatalogue(bar =)`, or on a tap,
+  lift-ui, and those with a lift under the bar (`Program.barbell`: the Barbell family's, and the Functional family's
+  all-rounder, `FunctionalPrograms.kt`, CrossFit's way: a lift, a superset, a finish against the clock) shown on
+  the Programs page only with a bar owned, `programCatalogue(bar =)`, or on a tap,
   as those that ask for dumbbells are only with a size owned, `dumbbells =`: the Dumbbell family's two, and
   `BarbellAndDumbbells`, the Barbell family's one that wants both), or with a pair of bells owned
   (`GearStore.pairs`, asked under the bells) those two are enough for (`Program.pairOfBells`), those whose longest

@@ -90,6 +90,12 @@ import dev.justinsmith.lift.ui.resources.program_five_by_five_summary
 import dev.justinsmith.lift.ui.resources.program_foundations_for
 import dev.justinsmith.lift.ui.resources.program_foundations_name
 import dev.justinsmith.lift.ui.resources.program_foundations_summary
+import dev.justinsmith.lift.ui.resources.program_functional_all_rounder_for
+import dev.justinsmith.lift.ui.resources.program_functional_all_rounder_name
+import dev.justinsmith.lift.ui.resources.program_functional_all_rounder_summary
+import dev.justinsmith.lift.ui.resources.program_functional_basics_for
+import dev.justinsmith.lift.ui.resources.program_functional_basics_name
+import dev.justinsmith.lift.ui.resources.program_functional_basics_summary
 import dev.justinsmith.lift.ui.resources.program_get_up_practice_name
 import dev.justinsmith.lift.ui.resources.program_get_up_practice_summary
 import dev.justinsmith.lift.ui.resources.program_goblet_row_for
@@ -213,6 +219,8 @@ fun programName(id: ProgramId): String = stringResource(
         ProgramId.DumbbellFullBody -> Res.string.program_dumbbell_full_body_name
         ProgramId.DumbbellUpperLower -> Res.string.program_dumbbell_upper_lower_name
         ProgramId.BarbellAndDumbbells -> Res.string.program_bar_and_dumbbells_name
+        ProgramId.FunctionalBasics -> Res.string.program_functional_basics_name
+        ProgramId.FunctionalAllRounder -> Res.string.program_functional_all_rounder_name
     },
 )
 
@@ -246,6 +254,8 @@ fun programFor(program: Program): String? {
         ProgramId.DumbbellFullBody -> Res.string.program_dumbbell_full_body_for
         ProgramId.DumbbellUpperLower -> Res.string.program_dumbbell_upper_lower_for
         ProgramId.BarbellAndDumbbells -> Res.string.program_bar_and_dumbbells_for
+        ProgramId.FunctionalBasics -> Res.string.program_functional_basics_for
+        ProgramId.FunctionalAllRounder -> Res.string.program_functional_all_rounder_for
         else -> null
     }
     return words?.let { stringResource(it) }
@@ -334,6 +344,8 @@ private fun programAbout(id: ProgramId): String = stringResource(
         ProgramId.DumbbellFullBody -> Res.string.program_dumbbell_full_body_summary
         ProgramId.DumbbellUpperLower -> Res.string.program_dumbbell_upper_lower_summary
         ProgramId.BarbellAndDumbbells -> Res.string.program_bar_and_dumbbells_summary
+        ProgramId.FunctionalBasics -> Res.string.program_functional_basics_summary
+        ProgramId.FunctionalAllRounder -> Res.string.program_functional_all_rounder_summary
     },
 )
 

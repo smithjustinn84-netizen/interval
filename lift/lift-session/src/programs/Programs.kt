@@ -90,6 +90,7 @@ import dev.justinsmith.lift.session.resources.programs_dumbbell
 import dev.justinsmith.lift.session.resources.programs_dumbbell_hint
 import dev.justinsmith.lift.session.resources.programs_dumbbell_show
 import dev.justinsmith.lift.session.resources.programs_edit_cd
+import dev.justinsmith.lift.session.resources.programs_functional
 import dev.justinsmith.lift.session.resources.programs_grappling
 import dev.justinsmith.lift.session.resources.programs_mixed
 import dev.justinsmith.lift.session.resources.programs_new
@@ -286,6 +287,7 @@ private fun familyName(family: ProgramFamily): String = stringResource(
         ProgramFamily.Mixed -> Res.string.programs_mixed
         ProgramFamily.Barbell -> Res.string.programs_barbell
         ProgramFamily.Dumbbell -> Res.string.programs_dumbbell
+        ProgramFamily.Functional -> Res.string.programs_functional
     },
 )
 

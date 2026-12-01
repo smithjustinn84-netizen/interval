@@ -140,6 +140,7 @@
     <string name="programs_barbell_show">Show barbell programs</string>
     <string name="programs_barbell_hint">The Olympic lifts and a 5×5, for when there's a bar. Add one under Gear to keep them shown</string>
     <string name="programs_dumbbell">Dumbbells</string>
+    <string name="programs_functional">Functional fitness</string>
     <string name="programs_dumbbell_show">Show dumbbell programs</string>
     <string name="programs_dumbbell_hint">A full body and an upper and lower split, for when there are dumbbells. Add yours under Gear to keep them shown</string>
     <string name="programs_yours">Your programs</string>

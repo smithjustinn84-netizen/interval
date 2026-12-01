@@ -2,6 +2,7 @@ package dev.justinsmith.lift.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -236,6 +237,7 @@ class ProgramsTest {
                     ProgramId.BarbellAndDumbbells,
                 ),
                 ProgramFamily.Dumbbell to listOf(ProgramId.DumbbellFullBody, ProgramId.DumbbellUpperLower),
+                ProgramFamily.Functional to listOf(ProgramId.FunctionalBasics, ProgramId.FunctionalAllRounder),
             ),
             offered,
         )
@@ -324,11 +326,11 @@ class ProgramsTest {
     }
 
     @Test
-    fun `only the mixed and bar and dumbbell programs go past bells and bodyweight and grapplers have a family`() {
+    fun `only the mixed and bar and dumbbell and functional programs go past bells and bodyweight`() {
         // Nothing to buy beyond a bell: bodyweight is allowed, bands, the mat and a bar are not.
         builtInPrograms.filter {
             (it.key as ProgramKey.BuiltIn).id.family !in
-                setOf(ProgramFamily.Mixed, ProgramFamily.Barbell, ProgramFamily.Dumbbell)
+                setOf(ProgramFamily.Mixed, ProgramFamily.Barbell, ProgramFamily.Dumbbell, ProgramFamily.Functional)
         }
             .flatMap { it.days.flatten() }
             .forEach {
@@ -398,6 +400,35 @@ class ProgramsTest {
             }
         }
         assertEquals(24, both.totalDays)
+    }
+
+    @Test
+    fun `a functional day is a strength lift then a couplet then a finish against the clock`() {
+        val ids = listOf(ProgramId.FunctionalBasics, ProgramId.FunctionalAllRounder)
+        assertEquals(ids, ProgramId.entries.filter { it.family == ProgramFamily.Functional })
+        ids.map(::program).flatMap { it.days }.forEach { day ->
+            assertEquals(BlockKind.Sets, day.first().kind)
+            assertNull(day.first().superset)
+            assertEquals(1, day.supersets().size, day.toString())
+            assertTrue(day.last().kind == BlockKind.Density || day.last().kind == BlockKind.Emom, day.toString())
+            day.forEach { assertNull(it.load) }
+        }
+        assertEquals(24, program(ProgramId.FunctionalBasics).totalDays)
+        assertEquals(32, program(ProgramId.FunctionalAllRounder).totalDays)
+    }
+
+    @Test
+    fun `the functional basics need one bell and the floor and the all-rounder a bar too`() {
+        val basics = program(ProgramId.FunctionalBasics)
+        assertTrue(basics.oneBell)
+        assertFalse(basics.barbell)
+        val allRounder = program(ProgramId.FunctionalAllRounder)
+        assertTrue(allRounder.barbell)
+        // Under its own family, yet folded away with the barbell's for someone with no bar.
+        val noBar = programCatalogue(bar = false)
+        assertTrue(basics in noBar)
+        assertTrue(allRounder !in noBar)
+        assertTrue(allRounder in programCatalogue(ProgramKey.BuiltIn(ProgramId.FunctionalAllRounder), bar = false))
     }
 
     @Test

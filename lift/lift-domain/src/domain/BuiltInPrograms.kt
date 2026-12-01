@@ -20,6 +20,12 @@ enum class ProgramFamily {
 
     /** Dumbbells alone. */
     Dumbbell,
+
+    /**
+     * Functional fitness, after CrossFit: a strength lift, a couplet and a short finish against the clock each day,
+     * with bells, bodyweight and, for the all-rounder, the bar.
+     */
+    Functional,
 }
 
 /** The built-in programs, by a stable id that is stored. Screens name them from the app's strings. */
@@ -63,6 +69,8 @@ enum class ProgramId(val family: ProgramFamily = ProgramFamily.Classic) {
     DumbbellFullBody(ProgramFamily.Dumbbell),
     DumbbellUpperLower(ProgramFamily.Dumbbell),
     BarbellAndDumbbells(ProgramFamily.Barbell),
+    FunctionalBasics(ProgramFamily.Functional),
+    FunctionalAllRounder(ProgramFamily.Functional),
 }
 
 internal fun builtIn(id: ProgramId, days: List<List<Block>>, daysPerWeek: Int, weeks: Int) =
@@ -634,7 +642,7 @@ val builtInPrograms: List<Program> = listOf(
         daysPerWeek = 2,
         weeks = 6,
     ),
-) + barbellPrograms + dumbbellPrograms
+) + barbellPrograms + dumbbellPrograms + functionalPrograms
 
 /**
  * The built-ins no longer offered: each said better by another, too hard on a shoulder, a grip or the knees to be
@@ -669,8 +677,12 @@ val retiredPrograms: Set<ProgramId> = setOf(
 /** Whether this is a built-in no longer offered ([retiredPrograms]). */
 val Program.retired: Boolean get() = (key as? ProgramKey.BuiltIn)?.id in retiredPrograms
 
-/** Whether this is a built-in done under a barbell, which someone with no bar is shown only on asking. */
-val Program.barbell: Boolean get() = (key as? ProgramKey.BuiltIn)?.id?.family == ProgramFamily.Barbell
+/**
+ * Whether this is a built-in that asks for a barbell, which someone with no bar is shown only on asking: the
+ * barbell family's, and any other with a lift under the bar (the functional all-rounder).
+ */
+val Program.barbell: Boolean
+    get() = key is ProgramKey.BuiltIn && days.any { day -> day.any { it.exercise.equipment == Equipment.Barbell } }
 
 /** Whether this is a built-in that asks for dumbbells, which someone with none is shown only on asking. */
 val Program.dumbbell: Boolean

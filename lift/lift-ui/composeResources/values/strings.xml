@@ -324,6 +324,10 @@
     <string name="program_dumbbell_upper_lower_summary">Bench presses, rows and overhead presses one day; goblet squats, Romanian deadlifts and step-ups or split squats the next</string>
     <string name="program_bar_and_dumbbells_name">Barbell and dumbbells</string>
     <string name="program_bar_and_dumbbells_summary">A squat or a deadlift and a press under the bar each day, then rows, split squats, presses and carries with dumbbells</string>
+    <string name="program_functional_basics_name">Functional fitness basics</string>
+    <string name="program_functional_basics_summary">Goblet squats, swings or deadlifts with one bell, then push-ups and rows, presses and sit-ups, or lunges and push-ups back to back, and burpees, thrusters or swings against the clock</string>
+    <string name="program_functional_all_rounder_name">Functional fitness all-rounder</string>
+    <string name="program_functional_all_rounder_summary">Back and front squats, power cleans, push presses and deadlifts under the bar, then pull-ups and push-ups, lunges and rows, box step-ups and sit-ups, or chin-ups and presses back to back, and burpees, swings, thrusters or snatches against the clock</string>
     <string name="program_goblet_row_for">For a short session with one bell</string>
     <string name="program_easy_strength_for">For strength that leaves something for your sport</string>
     <string name="program_abf_for">For muscle and work capacity with a pair of bells</string>
@@ -346,6 +350,8 @@
     <string name="program_dumbbell_full_body_for">For training everything with dumbbells and nothing else</string>
     <string name="program_dumbbell_upper_lower_for">For four days a week with dumbbells and a bench</string>
     <string name="program_bar_and_dumbbells_for">For strength under a bar, with dumbbells for the rest</string>
+    <string name="program_functional_basics_for">For CrossFit-style training with one bell</string>
+    <string name="program_functional_all_rounder_for">For CrossFit-style strength, gymnastics and conditioning</string>
     <plurals name="program_days_count">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>

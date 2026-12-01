@@ -27,8 +27,8 @@ or on your own.
 
 ## Programs
 
-30 built-in programs in seven families: Beginner, Classic, Dan John (*Armor Building Formula*, *Easy Strength*,
-*One-stop shop*), Grappling, Mixed, Barbell and Dumbbell. Each day says about how long it takes (*about 20 min*),
+24 built-in programs in eight families: Beginner, Classic, Dan John (*Armor Building Formula*, *Easy Strength*,
+*10,000 swings*), Grappling, Mixed, Barbell, Dumbbell and Functional fitness. Each day says about how long it takes (*about 20 min*),
 from its sets, each lift's pace and your rest between sets.
 
 The barbell's programs show once you have said which bar you have, and the dumbbells' once you own a size; until
@@ -36,6 +36,14 @@ then each family is a row that shows them. With dumbbells there are two: **Dumbb
 with nothing needed but the dumbbells, and **Dumbbell upper and lower**, four days a week with a bench. With both a
 bar and dumbbells, **Barbell and dumbbells** leads each of its three days under the bar and does the rest (rows,
 split squats, curls, raises and a carry) with dumbbells.
+
+Functional fitness is training in CrossFit's way: each day a strength lift, then a couplet (two lifts done back to
+back as a superset, resting after both), then a short finish against the clock, as many rounds as fit a few minutes
+or an EMOM. **Functional fitness basics** is three days a week with one bell and the floor: goblet squats, swings and
+deadlifts, push-ups, rows, presses, sit-ups and lunges, and burpees, thrusters or swings to finish. **Functional
+fitness all-rounder** is four days a week that also want the bar, a pull-up bar and a box to step onto: back and
+front squats, power cleans, push presses and deadlifts, pull-ups, chin-ups and box step-ups, and a different finish
+each day. Without a bar it is folded away with the barbell's programs.
 
 - **Make it yours** copies a built-in into your own (*(yours)*) to change rep ranges, holds, bands, a pair of
   bells or the schedule, keeping your day and progression.
