@@ -13,17 +13,17 @@ from Today's empty card or **Settings › Plan**.
 
 1. **What else do you train?** BJJ, climbing, running, a sport of your own, or nothing else.
 2. **On which days?** Those days are kept for your sport.
-3. **What do you train with?** Kettlebells, a barbell, bands, a pull-up bar, bodyweight, or conditioning only.
-   Kettlebells go on to ask which bells you own, in kg or lb, and which of them you have two of; a barbell, which
-   bar you use.
+3. **What do you train with?** Kettlebells, a barbell, dumbbells, bands, a pull-up bar, bodyweight, or conditioning
+   only. Kettlebells go on to ask which bells you own, in kg or lb, and which of them you have two of; a barbell,
+   which bar you use; dumbbells, which sizes you own.
 4. **How long is a session?** The longest day of the program it picks will fit.
 
 ![Set up](../screenshots/02_setup.png){ width="260" align=right }
 
 It shows the week those answers come to before it builds anything. Then it:
 
-- picks a program your equipment and time are enough for (one bell or a pair, a barbell, bands, a pull-up bar or
-  bodyweight alone), then a beginner's; with bells it suits your sport first: a grappler's beside BJJ, shoulders
+- picks a program your equipment and time are enough for (one bell or a pair, a barbell, dumbbells, bands, a pull-up
+  bar or bodyweight alone), then a beginner's; with bells it suits your sport first: a grappler's beside BJJ, shoulders
   (or bands and bells) beside climbing, two days a week at most beside running;
 - with conditioning only, follows no program and plans conditioning presets on the free days;
 - puts your sport on its days and the program's days on the free ones, spread evenly with a rest day left;
