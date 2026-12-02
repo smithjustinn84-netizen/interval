@@ -170,7 +170,8 @@ fun SessionScreen(
                     IconAction(IntervalIcons.Close, stringResource(Res.string.session_discard), { discarding = true })
                 },
                 actions = {
-                    HeartBeatBadge(clocks().liveHeartRate, maxBpm = clocks().maxHeartRate, onWorkoutGround = false)
+                    val (live, max) = rememberLiveHeart(clocks)
+                    HeartBeatBadge(live, maxBpm = max, onWorkoutGround = false)
                     IconAction(IntervalIcons.Add, stringResource(Res.string.session_add_cd), openSheet)
                 },
             )

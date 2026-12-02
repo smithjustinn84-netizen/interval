@@ -136,6 +136,17 @@ data class SessionClocks(
     /** How the heart stands for the next set, while a rest counts down with a heart rate read; null otherwise. */
     val restHeart: RestHeart?
         get() = if (rest == null) null else restHeart(liveHeartRate, maxHeartRate, restingHeartRate)
+
+    /**
+     * Without the timers, which move at every tick: what the session's tiles and heart show, changing a second at
+     * a time, so a screen that reads them through a computed state recomposes no more often.
+     */
+    val untimed: SessionClocks
+        get() = copy(rest = null, emomState = null, holdState = null, densityState = null)
+
+    /** The live heart rate and the max its zone is from, as a badge shows them. */
+    val heart: Pair<LiveHeartRateState, Int>
+        get() = liveHeartRate to maxHeartRate
 }
 
 /** The heart rate during a rest, its [zone], and what it says of the next set. */

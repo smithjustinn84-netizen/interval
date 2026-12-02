@@ -164,7 +164,7 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
 
 ### Week 2 — The ticks, the screen off, the main thread
 
-**5. Lift's session page follows the second, not the tick** · S
+**5. Lift's session page follows the second, not the tick** (done) · S
 - `SessionFoot` (`heart = clocks().restHeart`), `SessionTiles` and the title bar's actions read `clocks()` in
   composition, and the hold's state keeps a `progress` its countdown never reads (rest, EMOM and density strip
   theirs), so the page and the Log sheet follow the timers' 250 ms ticks for text that changes once a second.
@@ -172,6 +172,20 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   strip the hold's `progress`.
 - Done when: a test with a rest running counts the page's and the Log sheet's recompositions at one a second,
   not four.
+
+- As built: the tiles read the clocks without their timers (`SessionClocks.untimed`), and the foot's rest heart,
+  the title bar's badge and the timer pages' (`rememberLiveHeart`) what they show, each through a computed state
+  under structural equality, as the rest's band already did; the Log sheet's hold too. `HoldState` has no
+  `progress` now, which nothing read, so a hold is the same from one tick of its second to the next. A probe (taken
+  out again) counted how often each part ran over 40 ticks, ten seconds of a rest, with the Log sheet up: the tiles,
+  the foot and the title bar's actions 40 times each before, 10, 10 and 0 after; the sheet's body 0 both ways with
+  no hold running (with one, it followed every tick by the hold's `progress`, read, not counted). Not a frame
+  count: the page draws every frame while a rest's bar moves, before and after, so the gain is the composition
+  skipped, which an emulator's frame times blur. `SessionTicksTest` holds it with Compose's `CompositionObserver`
+  over the screen's composition and the sheet's under it: over ticks within a second the ticking clocks
+  invalidate no scope, everything that hears them hearing a computed state; it fails on the code before. A count
+  of scopes recomposed couldn't be the test: the observer enters a scope whose computed state turned out the same,
+  reads it again and leaves without running its body, which it reports like a run.
 
 **6. The screen's state rests with the screen off** · XS
 - `WorkoutViewModel.state` and `progress` and `SessionViewModel.clocks` are `SharingStarted.Eagerly`, so the

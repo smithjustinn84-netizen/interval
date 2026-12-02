@@ -8,13 +8,13 @@ class HoldTest {
 
     @Test
     fun `it counts in then holds then is done`() {
-        assertEquals(HoldState(HoldPhase.GetReady, 3, 0f), clock.at(0))
+        assertEquals(HoldState(HoldPhase.GetReady, 3), clock.at(0))
         assertEquals(HoldPhase.GetReady to 1, clock.at(2_500).let { it.phase to it.secondsLeft })
         assertEquals(HoldPhase.Hold to 30, clock.at(3_000).let { it.phase to it.secondsLeft })
         assertEquals(HoldPhase.Hold to 30, clock.at(3_400).let { it.phase to it.secondsLeft })
         assertEquals(HoldPhase.Hold to 1, clock.at(32_999).let { it.phase to it.secondsLeft })
-        assertEquals(HoldState(HoldPhase.Done, 0, 1f), clock.at(33_000))
-        assertEquals(0.5f, clock.at(18_000).progress)
+        assertEquals(HoldState(HoldPhase.Done, 0), clock.at(33_000))
+        assertEquals(clock.at(3_100), clock.at(3_900))
     }
 
     @Test

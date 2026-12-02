@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -139,8 +140,8 @@ internal fun LogSetSheet(
         list = list,
     ) { hide ->
         val hold = state.hold
-        // Computed: the sheet's root then hears the clocks only while a hold runs, not on every tick of a rest.
-        val holdState = remember(clocks) { computedStateOf { clocks().holdState } }.value
+        // Computed: the sheet's root then hears the clocks only as a hold's second turns, not on every tick.
+        val holdState = remember(clocks) { computedStateOf(structuralEqualityPolicy()) { clocks().holdState } }.value
         CloseWhenTimed(timing = hold != null, offering = state.otherSide != null, hide)
         if (hold != null && holdState != null) {
             HoldCountdown(hold, holdState, actions.onStopHold)

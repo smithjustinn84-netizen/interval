@@ -263,8 +263,8 @@ private fun SessionSummary(finished: Finished, summary: FinishSession, onDone: (
 /** The live heart rate on a timer's page, the session's own being under it: the badge, on the workout's ground. */
 @Composable
 private fun TimerHeart(clocks: () -> SessionClocks) {
-    val now = clocks()
-    HeartBeatBadge(now.liveHeartRate, maxBpm = now.maxHeartRate)
+    val (live, max) = rememberLiveHeart(clocks)
+    HeartBeatBadge(live, maxBpm = max)
 }
 
 /**
@@ -273,8 +273,6 @@ private fun TimerHeart(clocks: () -> SessionClocks) {
  */
 @Composable
 private fun rememberTimerZone(clocks: () -> SessionClocks): RingZone {
-    val heart by remember(clocks) {
-        computedStateOf(structuralEqualityPolicy()) { clocks().run { liveHeartRate to maxHeartRate } }
-    }
-    return rememberRingZone(heart.first, heart.second)
+    val (live, max) = rememberLiveHeart(clocks)
+    return rememberRingZone(live, max)
 }

@@ -3,8 +3,11 @@ package dev.justinsmith.lift.domain
 /** Where a timed hold stands: counting in, holding, or over. */
 enum class HoldPhase { GetReady, Hold, Done }
 
-/** A timed hold's state at one moment: [secondsLeft] in the count-in or the hold, rounded up. */
-data class HoldState(val phase: HoldPhase, val secondsLeft: Int, val progress: Float)
+/**
+ * A timed hold's state at one moment: [secondsLeft] in the count-in or the hold, rounded up. Whole seconds alone,
+ * so it is the same from one tick of a second to the next and what shows it changes once a second.
+ */
+data class HoldState(val phase: HoldPhase, val secondsLeft: Int)
 
 /**
  * A hold of [seconds] after a [countInMillis] count-in, as a pure function of time: [at] gives the state
@@ -18,16 +21,14 @@ class HoldClock(val seconds: Int, private val countInMillis: Long = COUNT_IN_MIL
         elapsedMillis < countInMillis -> HoldState(
             HoldPhase.GetReady,
             secondsUp(countInMillis - elapsedMillis),
-            elapsedMillis.toFloat() / countInMillis,
         )
 
         elapsedMillis < endMillis -> HoldState(
             HoldPhase.Hold,
             secondsUp(endMillis - elapsedMillis),
-            (elapsedMillis - countInMillis).toFloat() / holdMillis,
         )
 
-        else -> HoldState(HoldPhase.Done, 0, 1f)
+        else -> HoldState(HoldPhase.Done, 0)
     }
 
     /** The whole seconds held [elapsedMillis] after it started: none in the count-in, at most [seconds]. */

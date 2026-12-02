@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.semantics
+import dev.justinsmith.interval.platform.LiveHeartRateState
 import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.HeartCard
@@ -152,7 +153,8 @@ internal enum class TilesForm { Strip, Stacked, Row }
 internal fun SessionTiles(state: SessionUiState, clocks: () -> SessionClocks, form: TilesForm) {
     val unit = LocalWeightUnit.current
     val moved = state.session?.tonnage(unit) ?: 0.0
-    val now = clocks()
+    // Without the timers, which tick four times a second: the tiles change only as their seconds and the heart do.
+    val now by remember(clocks) { computedStateOf(structuralEqualityPolicy()) { clocks().untimed } }
     val stats = listOfNotNull(
         SessionStat(stringResource(Res.string.session_time), now.elapsed),
         SessionStat(
@@ -261,6 +263,16 @@ private fun StatRows(stats: List<SessionStat>) {
 }
 
 /**
+ * The live heart rate and the max its zone is from, as the [clocks] give them: computed, so of their ticks only a
+ * change in what the sensor reads reaches whoever shows it.
+ */
+@Composable
+internal fun rememberLiveHeart(clocks: () -> SessionClocks): Pair<LiveHeartRateState, Int> {
+    val heart by remember(clocks) { computedStateOf(structuralEqualityPolicy()) { clocks().heart } }
+    return heart
+}
+
+/**
  * The session's foot: the rest counting down while one does ([RestBand]), read from [clocks] here so each tick
  * redraws only the band's bar, over the buttons ([SessionButtons]).
  */
@@ -275,6 +287,7 @@ internal fun SessionFoot(
     // What the band says changes once a second, and only while a rest runs; its bar moves every tick, read where
     // it is drawn.
     val rest by remember(clocks) { computedStateOf(structuralEqualityPolicy()) { clocks().rest?.copy(progress = 0f) } }
+    val restHeart by remember(clocks) { computedStateOf(structuralEqualityPolicy()) { clocks().restHeart } }
     Column {
         RestBand(
             rest,
@@ -282,7 +295,7 @@ internal fun SessionFoot(
             actions.onSkipRest,
             progress = remember(clocks) { heldShare { clocks().rest?.progress } },
             modifier = Modifier.padding(start = Spacing.space16, end = Spacing.space16, top = Spacing.space8),
-            heart = clocks().restHeart,
+            heart = restHeart,
             next = restNext(state),
         )
         state.partRoundOf?.let { round ->
