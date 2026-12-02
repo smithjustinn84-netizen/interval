@@ -104,7 +104,9 @@ fun ProgressRing(
         }
     }
     val workout = IntervalTheme.workout
-    val colors = RingColors(track = workout.control, lane = workout.upcoming, onGround = workout.onGround)
+    val colors = remember(workout) {
+        RingColors(track = workout.control, lane = workout.upcoming, onGround = workout.onGround)
+    }
     val program = remember { shaderProgram(RING_SKSL) }
     val ticks = remember(dial?.seconds) { dial?.let { dialTicks(it.seconds) } }
     val beats = !prefersReducedMotion()

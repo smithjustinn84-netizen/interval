@@ -277,11 +277,12 @@ fun Modifier.laneRing(anchor: LaneAnchor): Modifier = onPlaced { anchor.ring = i
  * The workout's artwork: a soft phase-tinted ambient halo behind the ring, graduated concentric track lanes
  * fading toward the edges with a dashed cadence lane and cardinal compass ticks, plus a phase-coloured lead
  * comet and a quiet chase comet further out. Centred wherever [anchor]'s ring is, and draws nothing while no
- * ring is placed (as on the summary). With reduced motion on, the comets rest.
+ * ring is placed (as on the summary). With reduced motion on, the comets rest, and while [paused] they stop where
+ * they are, asking for no frames, and run on from there after.
  */
 @Composable
-fun WorkoutLanes(anchor: LaneAnchor, accent: () -> Color, modifier: Modifier = Modifier) {
-    val clock = rememberLaneClock()
+fun WorkoutLanes(anchor: LaneAnchor, accent: () -> Color, modifier: Modifier = Modifier, paused: Boolean = false) {
+    val clock = rememberLaneClock(paused)
     val colors = IntervalTheme.workout
     val haloAlpha = if (colors.ground.luminance() < DARK_LUMINANCE) {
         WORKOUT_HALO_DARK_ALPHA

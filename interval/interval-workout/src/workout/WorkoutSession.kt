@@ -87,8 +87,11 @@ class WorkoutSession(
         get() = _state.value
         set(value) {
             _state.value = value
-            if (kept && value != null) _status.value = value.status(flowStore.flows.value)
+            if (kept && value != null) showStatus(value)
         }
+
+    /** What [status] was last worked out from: the run as shown, a second at a time, as the screen's state is. */
+    private var statusKey: ShownKey? = null
 
     private val tick: (Long) -> Unit = { elapsed -> run?.let { applyStep(WorkoutEngine.tick(it.engine, elapsed)) } }
 
@@ -392,8 +395,22 @@ class WorkoutSession(
     private fun hold(keep: Boolean) {
         if (keep == kept) return
         kept = keep
-        _status.value = if (keep) run?.status(flowStore.flows.value) else null
+        statusKey = null
+        val shown = run
+        if (keep && shown != null) showStatus(shown) else _status.value = null
         if (keep) background.start() else background.stop()
+    }
+
+    /**
+     * Shows [shown] off screen, worked out again only when the screen's own state would be ([shownKey]): ticks within
+     * one of the clock's seconds show the same, so the course is walked and the outline made a time or two a second,
+     * not at each of ten ticks.
+     */
+    private fun showStatus(shown: WorkoutRun) {
+        val key = shown.shownKey
+        if (key == statusKey) return
+        statusKey = key
+        _status.value = shown.status(flowStore.flows.value)
     }
 
     /** Saves where the workout stands now, for a process killed before the next change to come back to. */

@@ -129,7 +129,7 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   (`BodyProps`) were not timed apart; they are fewer. Not measured on a real phone. In
   [backlog.md](backlog.md)'s "Left out on purpose".
 
-**4. The workout at rest** · S
+**4. The workout at rest** (done: the lanes still, the status a second, the ring's cache kept) · S
 - `WorkoutLanes` keeps its clock running paused, a frame every vsync for as long as the pause lasts (the
   baseline: 3,603 frames in a minute paused, as many as running); `SetupLanes` stops. Pass it `paused`. The
   summary was in the audit's finding too, and draws nothing once settled.
@@ -141,6 +141,26 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
 - Done when: paused no frame is drawn once the pause has settled ("Tabata paused" near nothing, "Summary"
   still at nothing), a test counts `status()` once a second and the ring's cache built once across a
   run of ticks.
+
+- As built, the lanes: `WorkoutLanes` takes `paused` and holds its clock as `SetupLanes` does, passed
+  `!state.running`, so the summary takes no frame callback either. On `amper-37`'s debug build, "Tabata paused"
+  went from 3,603 frames a minute to 3,527: the breathing "Tap anywhere to resume" (`TapHint`'s infinite
+  transition) asks for every frame too. A throwaway build with the breath off drew 0 frames in the paused minute,
+  so the lanes are still and what is left is the breath alone, a layer's alpha a frame, kept by the user's
+  decision (2026-12-01): it is how a pause is noticed. No JVM test holds the lanes: the UI test harness cancels an infinite
+  animation before any `InfiniteAnimationPolicy` a test hands it sees a frame, so the clock can't be counted there.
+- As built, the status: `WorkoutSession` works out the notification's `status()` only when the run's `shownKey`
+  turns, as the screen's state does. `WorkoutSessionTest` counts it by the flows it reads over 3.1 s of a
+  minute's work with no cue: 31 at 31 ticks before, 6 after (the clock's seconds and the half-seconds the time run
+  and worked round at).
+- As built, the ring: its cache was built anew each second, not by `RingColors` alone. A probe (taken out again)
+  over ten shown seconds of the workout screen counted 10 compositions of `ProgressRing` and 10 cache builds;
+  `RingColors` remembered alone still 10 and 10, since `RingReadout` handed it a new `{ laps }` lambda each state.
+  The readout now hands one provider for its life (`rememberRingLaps`, read where the ring draws), and the
+  colours are remembered by the workout's palette: 0 and 0. `RingLapsTest` holds the one provider and that it
+  reads the latest laps. `WorkoutActions` is one value for the screen's life (`rememberWorkoutActions`, in a file
+  of its own), calling the latest composition's, so End still reads whether the workout runs as it is pressed.
+  Lift's EMOM and density ring (`TimedBlockScaffold`) were not looked at: ticket 5's page.
 
 ### Week 2 — The ticks, the screen off, the main thread
 

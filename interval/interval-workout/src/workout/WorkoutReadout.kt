@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -190,6 +191,18 @@ internal fun RoundDots(state: WorkoutUiState, accent: () -> Color, modifier: Mod
 internal fun ringLaps(state: WorkoutUiState): RingLaps? =
     roundMarks(state)?.let { RingLaps(it.count, it.completed, it.active) }
 
+/**
+ * The ring's laps as one provider for as long as the readout is up, read where the ring is drawn: worked out once a
+ * state, not in the ring's draw (the rounds behind walk the whole course), and handed on as the same lambda each
+ * second, so the ring skips and keeps its draw cache rather than rebuilding it with every state.
+ */
+@Composable
+internal fun rememberRingLaps(state: WorkoutUiState): () -> RingLaps? {
+    val laps = remember(state) { ringLaps(state) }
+    val latest = rememberUpdatedState(laps)
+    return remember { { latest.value } }
+}
+
 /** The bars [RoundDots] draws: how many, how many are behind, and the one being worked. */
 private class RoundMarks(val count: Int, val completed: Int, val active: Int?)
 
@@ -216,8 +229,7 @@ internal fun RingReadout(
     modifier: Modifier = Modifier,
 ) {
     val dial = ringDial(state)
-    // Worked out once a state, not in the ring's draw: the rounds behind walk the whole course.
-    val laps = remember(state) { ringLaps(state) }
+    val laps = rememberRingLaps(state)
     Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
         PhaseBurst(state, Modifier.matchParentSize())
         ProgressRing(
@@ -225,7 +237,7 @@ internal fun RingReadout(
             accent,
             Modifier.fillMaxSize(),
             pulse = rememberCountdownPulse(state.clock, state.countingDown),
-            laps = { laps },
+            laps = laps,
             dial = dial,
             zone = rememberRingZone(state.liveHeartRate, state.maxHeartRate),
         )
@@ -264,7 +276,7 @@ internal fun LandscapeReadout(
     onToggleHeart: () -> Unit = {},
 ) {
     val dial = ringDial(state)
-    val laps = remember(state) { ringLaps(state) }
+    val laps = rememberRingLaps(state)
     Row(
         modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -277,7 +289,7 @@ internal fun LandscapeReadout(
                 accent,
                 Modifier.fillMaxSize(),
                 pulse = rememberCountdownPulse(state.clock, state.countingDown),
-                laps = { laps },
+                laps = laps,
                 dial = dial,
                 zone = rememberRingZone(state.liveHeartRate, state.maxHeartRate),
             )

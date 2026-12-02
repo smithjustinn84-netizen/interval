@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -85,24 +84,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-
-/** What the running workout's controls do, passed down as one value rather than five same-typed lambdas. */
-@Immutable
-internal class WorkoutActions(
-    val onTogglePause: () -> Unit,
-    val onSkip: () -> Unit,
-    val onBack: () -> Unit,
-    val onAddTime: () -> Unit,
-    /** Asks before ending: pauses, then shows the confirmation. */
-    val onEnd: () -> Unit,
-    /** Opens the page of the flow's move held or coming, over the running workout. */
-    val onOpenMove: () -> Unit = {},
-    /** A round of the time cap is done, and the last one taken back. */
-    val onFinishRound: () -> Unit = {},
-    val onUndoRound: () -> Unit = {},
-    /** Turns the heart rate under the ring between the zones' scale and its trace so far. */
-    val onToggleHeart: () -> Unit = {},
-)
 
 /**
  * Resolves the screen's ViewModel, scoped to its back-stack entry, and binds it to [WorkoutScreen]. [id] is
@@ -211,17 +192,19 @@ fun WorkoutScreen(
     val anchor = rememberLaneAnchor()
     // Key events only reach Compose through a focused node; take focus back after the dialog closes or summary arrives.
     LaunchedEffect(confirmingEnd, state.isDone) { if (!confirmingEnd) focus.requestFocus() }
-    // Built afresh each time: requestEnd reads this composition's state.
-    val actions = WorkoutActions(
-        onTogglePause,
-        onSkip,
-        onBack,
-        onAddTime,
-        onEnd = requestEnd,
-        onOpenMove = { readingMove = true },
-        onFinishRound = onFinishRound,
-        onUndoRound = onUndoRound,
-        onToggleHeart = onToggleHeart,
+    // Built afresh each time, since requestEnd reads this composition's state.
+    val actions = rememberWorkoutActions(
+        WorkoutActions(
+            onTogglePause,
+            onSkip,
+            onBack,
+            onAddTime,
+            onEnd = requestEnd,
+            onOpenMove = { readingMove = true },
+            onFinishRound = onFinishRound,
+            onUndoRound = onUndoRound,
+            onToggleHeart = onToggleHeart,
+        ),
     )
     // Sideways by the window: the workout fills it, so nothing need measure to know.
     val landscape = windowIsLandscape()
@@ -234,7 +217,8 @@ fun WorkoutScreen(
             .focusable()
             .workoutKeys(enabled = !confirmingEnd, state, rootFocused, actions, onExit),
     ) {
-        WorkoutLanes(anchor, accent, Modifier.matchParentSize())
+        // Still while paused or over: nothing moves under a pause, and the summary has no ring to draw round.
+        WorkoutLanes(anchor, accent, Modifier.matchParentSize(), paused = !state.running)
         PhaseBand(accent, landscape)
         if (state.isDone) {
             SummaryLayout(state, landscape, onRestart, onSavePreset, onExit, onShare, reflection, onSharePicture)

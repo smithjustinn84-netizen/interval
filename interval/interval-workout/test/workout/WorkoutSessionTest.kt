@@ -1,7 +1,8 @@
-@file:OptIn(ExperimentalCoroutinesApi::class)
+@file:OptIn(ExperimentalCoroutinesApi::class, ExperimentalForInheritanceCoroutinesApi::class)
 
 package dev.justinsmith.interval.workout
 
+import dev.justinsmith.interval.data.FlowStore
 import dev.justinsmith.interval.data.IntervalRepository
 import dev.justinsmith.interval.fakes.FakeStorage
 import dev.justinsmith.interval.fakes.FixedTimestampFormatter
@@ -21,6 +22,7 @@ import dev.justinsmith.interval.platform.HealthWorkoutKind
 import dev.justinsmith.interval.platform.Speech
 import dev.justinsmith.interval.platform.WorkoutStatus
 import dev.justinsmith.interval.timer.Effort
+import dev.justinsmith.interval.timer.Flow
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.OutlinedInterval
 import dev.justinsmith.interval.timer.Phase
@@ -30,7 +32,9 @@ import dev.justinsmith.interval.timer.estimateCalories
 import dev.justinsmith.lift.fakes.FakeLiftStorage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -773,6 +777,32 @@ class WorkoutSessionTest : MainDispatcherTest(StandardTestDispatcher()) {
         assertEquals(1, health.workouts.size)
     }
 
+    @Test
+    fun `the notification's status is worked out as the clock's second turns and not at every tick`() =
+        runTest(dispatcher) {
+            // A minute's work: no cue in the stretch run, so only the status reads the flows.
+            repository.settings.updateConfig { IntervalConfig(prepSeconds = 0, workSeconds = 60, restSeconds = 0) }
+            val flows = CountingFlowStore(repository.flows)
+            val ticker = WorkoutTicker(testScheduler.timeSource, tickerScope()).also { tickers += it }
+            val recorder = with(repository) {
+                WorkoutRecorder(history, presets, flows, settings, lifts.sessions, FixedTimestampFormatter, {
+                    now
+                }, health)
+            }
+            val session = with(repository) {
+                WorkoutSession(settings, settings, player, { now }, background, recorder, ticker, flows, presets)
+            }
+            val statuses = statusesOf(session)
+            session.open(WORKOUT_ID)
+            flows.reads = 0
+
+            run(3_000)
+
+            val ticks = (3_000 + WorkoutTicker.TICK_MILLIS) / WorkoutTicker.TICK_MILLIS
+            assertTrue(flows.reads <= 7, "${flows.reads} statuses over $ticks ticks")
+            assertEquals(listOf("1:00", "0:59", "0:58", "0:57"), statuses.map { it.clock })
+        }
+
     /** The workout these tests run, 5 s of work, 5 of rest and 5 of work, [elapsed] seconds in. */
     private fun outline(elapsed: Int) = WorkoutOutline(
         listOf(
@@ -785,3 +815,12 @@ class WorkoutSessionTest : MainDispatcherTest(StandardTestDispatcher()) {
 }
 
 internal const val WORKOUT_ID = 1_700_000_000_000L
+
+/** [store], counting how often its flows are read: between cues, only as the notification's status is worked out. */
+private class CountingFlowStore(private val store: FlowStore) : FlowStore by store {
+    var reads = 0
+    override val flows: StateFlow<List<Flow>> = object : StateFlow<List<Flow>> by store.flows {
+        override val value: List<Flow>
+            get() = store.flows.value.also { reads++ }
+    }
+}
