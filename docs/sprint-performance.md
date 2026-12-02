@@ -210,7 +210,7 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   doesn't, and so Pause there: System UI reads `hideSilentNotificationsOnLockscreen=true` and the workout's channel
   is low importance. The build before ticket 6 shows none there either.
 
-**7. Import and a sensor's sync off the main thread** · S
+**7. Import and a sensor's sync off the main thread** (done; a sync's reduction untested) · S
 - `SettingsViewModel.confirmImport` reaches both repositories' `importAll`, which build and JSON-encode every
   entry, class (up to 17,280 samples each), session and set on the caller's thread before the writer takes
   them; only the file's read is off it.
@@ -220,6 +220,17 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
 - Move the mapping and the encoding to a background dispatcher that is injected, so tests own it.
 - Done when: a test that fails any work on its main dispatcher beyond the launch passes for both, and an
   import of a large made-up backup (a year of days, fifty classes) is timed before and after on the phone.
+
+- As built: both `importAll`s and `keepClass` make and encode their rows inside the writer's block, so on the storage
+  scope, in the order of the writes; the recorders reduce a class (`classSamples`, the magnitudes) on a dispatcher
+  `PolarClassSensor` takes (`Dispatchers.Default`). Tests hand each a list that counts its reads (`CountingList`,
+  core-testing) from an unconfined caller, with the writer on the test's scheduler: nothing is read until that runs.
+  Each fails on the code before. Not tested: the recorders' reduction (the SDK's `PolarBleApi` is not an interface to
+  stand in for), nor run on a sensor; and nothing holds the few reads left on the caller, a sync's look for one heart
+  rate read. Timed on `amper-37`, not the phone, debug build: a probe in a copy of the app under its own id (taken out
+  again) imported a 7.2 MB file by `DataImporter` from the main thread (365 workouts, 365 sessions of 20 sets, 50
+  classes, one of 17,280 samples) on a fresh install. The main thread's longest stall, three runs each: 107, 109 and
+  109 ms before; 20, 19 and 20 ms after. The import itself took 846 to 857 ms before and 832 to 855 ms after.
 
 **8. The widget's receiver always finishes** · XS
 - `WeekWidgetReceiver` calls `result.finish()` after `WidgetDayAlarm.arm`, not in a `finally`, so a throw

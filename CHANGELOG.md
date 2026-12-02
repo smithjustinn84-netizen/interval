@@ -533,6 +533,7 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   program; the equipment is a row rather than a button, and Change program is All programs.
 
 ### Fixed
+- Importing a large backup no longer holds the screen still for a moment.
 - The weight a Lift session moved, in pounds, no longer counts its warm-ups, as it never did in kilograms.
 - A workout skipped through or ended after a few seconds with a body weight set now reaches Health Connect and
   Apple Health: a calorie estimate that rounds to zero no longer drops the session with it.

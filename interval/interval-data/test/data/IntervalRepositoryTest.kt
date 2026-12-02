@@ -4,8 +4,13 @@ package dev.justinsmith.interval.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import dev.justinsmith.interval.fakes.CountingList
 import dev.justinsmith.interval.fakes.FakeStorage
 import dev.justinsmith.interval.fakes.deferredStorageScope
+import dev.justinsmith.interval.fakes.sparringRecording
+import dev.justinsmith.interval.model.HistoryEntry
+import dev.justinsmith.interval.model.Sport
+import dev.justinsmith.interval.model.SportClass
 import dev.justinsmith.interval.storage.StorageError
 import dev.justinsmith.interval.timer.IntervalConfig
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +24,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -169,6 +175,42 @@ class IntervalRepositoryTest {
         assertEquals(listOf(2), repository.history.history.value.map { it.elapsedSeconds })
         assertEquals(listOf("disk full"), errors.map { it.cause.message })
         watching.cancel()
+    }
+
+    @Test
+    fun `an import is mapped and encoded on the storage scope and not the caller's thread`() = runTest {
+        val repository = storage.repository(scope = deferredStorageScope())
+        val history = CountingList(listOf(HistoryEntry.loggedByHand(IntervalConfig(), finishedAtEpochMillis = 1_000)))
+        val samples = CountingList(sparringRecording(rounds = 1).samples)
+        val classes =
+            listOf(SportClass(id = 0, Sport.Bjj, epochDay = 1, startedAtEpochMillis = 1, samples, rounds = emptyList()))
+        advanceUntilIdle()
+        val before = history.reads + samples.reads
+
+        launch(UnconfinedTestDispatcher(testScheduler)) {
+            repository.importAll(history, emptyList(), emptyList(), classes = classes)
+        }
+        assertEquals(before, history.reads + samples.reads)
+
+        advanceUntilIdle()
+        assertTrue(history.reads > 0 && samples.reads > 0)
+        assertEquals(1, repository.history.classes.value.size)
+    }
+
+    @Test
+    fun `a class kept is encoded on the storage scope and not the caller's thread`() = runTest {
+        val repository = storage.repository(scope = deferredStorageScope())
+        val recording = sparringRecording(rounds = 1)
+        val samples = CountingList(recording.samples)
+        advanceUntilIdle()
+
+        launch(UnconfinedTestDispatcher(testScheduler)) {
+            repository.history.keepClass(Sport.Bjj, epochDay = 1, recording.copy(samples = samples))
+        }
+        assertEquals(0, samples.reads)
+
+        advanceUntilIdle()
+        assertTrue(samples.reads > 0)
     }
 }
 

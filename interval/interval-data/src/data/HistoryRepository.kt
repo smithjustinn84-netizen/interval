@@ -178,8 +178,10 @@ class HistoryRepository(
     }
 
     override suspend fun keepClass(sport: Sport, epochDay: Long, recording: ClassRecording) {
-        val row = classEntity(sport, epochDay, recording.startedAtEpochMillis, recording.samples)
-        writer.await { classDao.insert(row) }
+        // Encoded on the storage scope: a class's samples are too many for the caller's thread.
+        writer.await {
+            classDao.insert(classEntity(sport, epochDay, recording.startedAtEpochMillis, recording.samples))
+        }
     }
 
     override fun removeClass(startedAtEpochMillis: Long) {

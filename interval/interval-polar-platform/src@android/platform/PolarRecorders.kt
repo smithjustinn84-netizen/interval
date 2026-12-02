@@ -13,7 +13,9 @@ import com.polar.sdk.api.model.PolarSensorSetting.SettingType
 import dev.justinsmith.interval.model.ClassRecording
 import dev.justinsmith.interval.storage.catchingFailures
 import dev.justinsmith.interval.timer.classSamples
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -44,9 +46,13 @@ internal class Fetched(val recording: ClassRecording, val clear: suspend () -> U
 
 /**
  * The Verity Sense: the SDK's offline recording, of the heart rate and, when it will, the accelerometer, so its
- * class says how much the arm moved.
+ * class says how much the arm moved. Its readings are reduced to the class's samples on [computation].
  */
-internal class VerityRecorder(private val api: PolarBleApi, private val log: Logger) : PolarRecorder {
+internal class VerityRecorder(
+    private val api: PolarBleApi,
+    private val log: Logger,
+    private val computation: CoroutineDispatcher,
+) : PolarRecorder {
     override val feature = PolarBleSdkFeature.FEATURE_POLAR_OFFLINE_RECORDING
 
     override suspend fun start(id: String, nowMillis: Long) {
@@ -73,7 +79,8 @@ internal class VerityRecorder(private val api: PolarBleApi, private val log: Log
             }
         }
         // Every recording of the two kinds goes, so none is left to fill the sensor.
-        return Fetched(recording(recorded, movement, stoppedAt)) {
+        val recording = withContext(computation) { recording(recorded, movement, stoppedAt) }
+        return Fetched(recording) {
             entries.filter { it.type in RECORDED }.forEach { entry ->
                 quietly(log, "removing a recording") { api.removeOfflineRecord(id, entry) }
             }
@@ -128,9 +135,13 @@ internal class VerityRecorder(private val api: PolarBleApi, private val log: Log
 
 /**
  * The H10: the SDK's exercise recording, the strap's one exercise, the heart rate a second alone, so its class's
- * rounds go by the heart rate.
+ * rounds go by the heart rate. Its readings are reduced to the class's samples on [computation].
  */
-internal class H10Recorder(private val api: PolarBleApi, private val log: Logger) : PolarRecorder {
+internal class H10Recorder(
+    private val api: PolarBleApi,
+    private val log: Logger,
+    private val computation: CoroutineDispatcher,
+) : PolarRecorder {
     override val feature = PolarBleSdkFeature.FEATURE_POLAR_H10_EXERCISE_RECORDING
 
     /**
@@ -155,7 +166,9 @@ internal class H10Recorder(private val api: PolarBleApi, private val log: Logger
         val entry = entries.maxByOrNull { it.date } ?: return null
         val data = api.fetchExercise(id, entry)
         val startedAt = sinceMillis ?: entry.date.toInstant(ZoneOffset.UTC).toEpochMilli()
-        val recording = ClassRecording(startedAt, classSamples(data.hrSamples, bpmSeconds = data.recordingInterval))
+        val recording = withContext(computation) {
+            ClassRecording(startedAt, classSamples(data.hrSamples, bpmSeconds = data.recordingInterval))
+        }
         return Fetched(recording) {
             entries.forEach { quietly(log, "removing an exercise") { api.removeExercise(id, it) } }
         }

@@ -20,6 +20,7 @@ import com.polar.sdk.api.model.PolarDeviceInfo
 import com.polar.sdk.api.model.PolarHealthThermometerData
 import dev.justinsmith.interval.model.ClassRecording
 import dev.justinsmith.interval.storage.catchingFailures
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -60,7 +61,11 @@ import java.util.concurrent.atomic.AtomicBoolean
  * pairing by its scan, have met no sensor yet.
  */
 @Suppress("detekt.TooManyFunctions") // The port's calls, and the Bluetooth each needs beneath it.
-internal class PolarClassSensor(private val context: Context, private val clock: WallClock) :
+internal class PolarClassSensor(
+    private val context: Context,
+    private val clock: WallClock,
+    computation: CoroutineDispatcher = Dispatchers.Default,
+) :
     ClassSensor,
     LiveHeartRate {
     private val log = Logger.withTag("PolarClassSensor")
@@ -112,8 +117,8 @@ internal class PolarClassSensor(private val context: Context, private val clock:
     }
     private val api: PolarBleApi by sdk
 
-    private val verity by lazy { VerityRecorder(api, log) }
-    private val h10 by lazy { H10Recorder(api, log) }
+    private val verity by lazy { VerityRecorder(api, log, computation) }
+    private val h10 by lazy { H10Recorder(api, log, computation) }
 
     private val _status = MutableStateFlow(stored())
     override val status: StateFlow<SensorStatus> = _status.asStateFlow()

@@ -92,7 +92,8 @@ class IntervalRepository(
      * a plan naming a preset by [PlanWorkout.Interval.name] of one added here, or already here, links to it; a
      * sport logged on its day already stays as it is. [flows] are added as new ones of the user's, under the names
      * they bring: the import has left out any whose name is here already. A class
-     * that started at the moment one here did stays as it is.
+     * that started at the moment one here did stays as it is. The rows are made and encoded on the storage scope
+     * too, never on the caller's thread.
      */
     suspend fun importAll(
         history: List<HistoryEntry>,
@@ -103,13 +104,15 @@ class IntervalRepository(
         classes: List<SportClass> = emptyList(),
     ) {
         val now = clock.nowMillis()
-        val rows = history.map { it.copy(id = null).toEntity(uid = ids.newId(), now) }
-        val presetRows = presets.map { it.copy(id = null).toEntity() }
-        val planRows = planned.map { it.copy(id = 0).toEntity() }
-        val names = planned.map { (it.workout as? PlanWorkout.Interval)?.takeIf { w -> w.presetId == null }?.name }
-        val sportRows = sportDays.map { it.copy(id = 0).toEntity() }
-        val flowRows = flows.map { it.copy(id = null).toEntity() }
-        val classRows = classes.map { classEntity(it.sport, it.epochDay, it.startedAtEpochMillis, it.samples) }
-        writer.await { importDao.importAll(rows, presetRows, planRows, names, sportRows, flowRows, classRows) }
+        writer.await {
+            val rows = history.map { it.copy(id = null).toEntity(uid = ids.newId(), now) }
+            val presetRows = presets.map { it.copy(id = null).toEntity() }
+            val planRows = planned.map { it.copy(id = 0).toEntity() }
+            val names = planned.map { (it.workout as? PlanWorkout.Interval)?.takeIf { w -> w.presetId == null }?.name }
+            val sportRows = sportDays.map { it.copy(id = 0).toEntity() }
+            val flowRows = flows.map { it.copy(id = null).toEntity() }
+            val classRows = classes.map { classEntity(it.sport, it.epochDay, it.startedAtEpochMillis, it.samples) }
+            importDao.importAll(rows, presetRows, planRows, names, sportRows, flowRows, classRows)
+        }
     }
 }

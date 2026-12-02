@@ -81,28 +81,31 @@ class LiftRepository(
     /**
      * Adds what an import brings, all of it or none (one transaction), behind every write before it, and returns
      * once it has landed; a failure is thrown, nothing having been written. Sessions keep their uids, exercises
-     * and programs theirs; sets are stored afresh under their session.
+     * and programs theirs; sets are stored afresh under their session. The rows are made on the storage scope too,
+     * never on the caller's thread.
      */
     suspend fun importAll(import: LiftImport) {
         val now = clock.nowMillis()
-        val rows = LiftImportRows(
-            sessions = import.sessions.map { it.importRow(now) },
-            sets = import.sessions.flatMap { session -> session.sets.map { it.toEntity(session.uid) } },
-            exercises = import.exercises.map { it.toEntity(now) },
-            programs = import.programs.mapNotNull { it.importRow(now) },
-            bands = import.bands.map { it.toEntity(now) },
-            bells = import.bellsKg.map { BellEntity(it, pair = it in import.pairsKg) },
-            dumbbells = import.dumbbellsKg.map(::DumbbellEntity),
-            bar = import.barKg?.let { BarEntity(kg = it) },
-            following = import.following?.let {
-                FollowingEntity(
-                    programId = it.program.key.stored,
-                    startedAtEpochMillis = it.startedAtEpochMillis,
-                    daysBefore = it.daysBefore,
-                )
-            },
-            rest = import.restSeconds?.let { RestEntity(seconds = it) },
-        )
-        writer.await { importDao.importAll(rows) }
+        writer.await {
+            val rows = LiftImportRows(
+                sessions = import.sessions.map { it.importRow(now) },
+                sets = import.sessions.flatMap { session -> session.sets.map { it.toEntity(session.uid) } },
+                exercises = import.exercises.map { it.toEntity(now) },
+                programs = import.programs.mapNotNull { it.importRow(now) },
+                bands = import.bands.map { it.toEntity(now) },
+                bells = import.bellsKg.map { BellEntity(it, pair = it in import.pairsKg) },
+                dumbbells = import.dumbbellsKg.map(::DumbbellEntity),
+                bar = import.barKg?.let { BarEntity(kg = it) },
+                following = import.following?.let {
+                    FollowingEntity(
+                        programId = it.program.key.stored,
+                        startedAtEpochMillis = it.startedAtEpochMillis,
+                        daysBefore = it.daysBefore,
+                    )
+                },
+                rest = import.restSeconds?.let { RestEntity(seconds = it) },
+            )
+            importDao.importAll(rows)
+        }
     }
 }

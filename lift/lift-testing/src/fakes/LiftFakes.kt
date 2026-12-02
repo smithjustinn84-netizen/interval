@@ -344,8 +344,15 @@ class FakeLiftStorage {
     val bands = FakeBandDao(sessions)
     val imports = FakeLiftImportDao(sessions, bells, following, programs, exercises, bands)
 
-    /** A repository over this storage, its writes landed by the time a call returns; what it makes is under [ids]. */
-    fun repository(ids: IdGenerator = IdGenerator.Random, now: WallClock = WallClock { 0L }): LiftRepository =
+    /**
+     * A repository over this storage, its writes landed by the time a call returns unless [scope] holds them back;
+     * what it makes is under [ids].
+     */
+    fun repository(
+        ids: IdGenerator = IdGenerator.Random,
+        scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+        now: WallClock = WallClock { 0L },
+    ): LiftRepository =
         LiftRepository(
             sessions,
             bells,
@@ -354,7 +361,7 @@ class FakeLiftStorage {
             exercises,
             bands,
             imports,
-            CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+            scope,
             now,
             ids,
         )
