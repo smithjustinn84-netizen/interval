@@ -42,10 +42,14 @@ class WeekWidgetReceiver : GlanceAppWidgetReceiver() {
         if (intent.action != WidgetDayAlarm.ACTION) return
         val result = goAsync()
         scope.launch {
-            runCatching { glanceAppWidget.updateAll(context) }
-                .onFailure { log.w(it) { "Couldn't draw the widget for the new day" } }
-            WidgetDayAlarm.arm(context)
-            result.finish()
+            try {
+                runCatching { glanceAppWidget.updateAll(context) }
+                    .onFailure { log.w(it) { "Couldn't draw the widget for the new day" } }
+                WidgetDayAlarm.arm(context)
+            } finally {
+                // Whatever threw, or the system holds the broadcast to its deadline.
+                result.finish()
+            }
         }
     }
 }

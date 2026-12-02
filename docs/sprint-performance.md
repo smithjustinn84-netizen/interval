@@ -232,12 +232,20 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   classes, one of 17,280 samples) on a fresh install. The main thread's longest stall, three runs each: 107, 109 and
   109 ms before; 20, 19 and 20 ms after. The import itself took 846 to 857 ms before and 832 to 855 ms after.
 
-**8. The widget's receiver always finishes** · XS
+**8. The widget's receiver always finishes** (done) · XS
 - `WeekWidgetReceiver` calls `result.finish()` after `WidgetDayAlarm.arm`, not in a `finally`, so a throw
   before it holds the broadcast to its deadline.
 - Done when: `finish()` is in a `finally` (the alarm still armed when the draw fails), with a test if the
   receiver can be driven from one, else read and run on the emulator through the day's turn
   (`journeys/widget.xml`).
+
+- As built: `finish()` is in a `finally` round the draw and the alarm's `arm`; the draw's failure was already caught
+  and logged before the alarm is set, so the alarm is armed either way. Read rather than tested (`goAsync` has no
+  host in `androidApp`, which has no tests). Run on `amper-37` through the day's turn, the clock jumped past midnight
+  with the app's process up and its widget placed: the alarm fired, its broadcast finished 29 ms after its dispatch
+  and the next was armed for the midnight after, nothing logged. Not run: the draw failing, the `finally` by a throw,
+  a cold process, nor `journeys/widget.xml`, which has no day's turn and begins with a fresh install. No before was
+  taken: nothing differs where nothing throws.
 
 --- *Cut line* ---
 
