@@ -276,9 +276,25 @@ class HistoryViewModelTest : MainDispatcherTest() {
     @Test
     fun `a session in progress makes the program day a resume`() {
         bells.programs.follow(ProgramKey.BuiltIn(ProgramId.PressLadders))
+        bells.sessions.startSession(ProgramKey.BuiltIn(ProgramId.PressLadders))
+
+        val next = assertIs<UpNextItem.Lift>(viewModel.state.value.upNext.single())
+        assertTrue(next.resume)
+        assertEquals(1, next.programDay?.number)
+    }
+
+    @Test
+    fun `a free session in progress leaves the program's planned days where they were`() {
+        bells.programs.follow(ProgramKey.BuiltIn(ProgramId.PressLadders))
+        repository.plans.planOnce(PlanWorkout.Lift.ProgramDay, TODAY)
+        repository.plans.planOnce(PlanWorkout.Lift.ProgramDay, TODAY + 1)
         bells.sessions.startSession()
 
-        assertTrue(assertIs<UpNextItem.Lift>(viewModel.state.value.upNext.single()).resume)
+        val (open, planned) = viewModel.state.value.upNext.map { assertIs<UpNextItem.Lift>(it) }
+        assertTrue(open.resume)
+        assertNull(open.programDay)
+        assertFalse(planned.resume)
+        assertEquals(1, planned.programDay?.number)
     }
 
     @Test

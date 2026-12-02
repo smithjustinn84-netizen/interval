@@ -2,9 +2,12 @@
 
 package dev.justinsmith.lift.today
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -18,6 +21,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import dev.justinsmith.interval.ui.runUiTest
 import dev.justinsmith.interval.ui.setThemedContent
 import dev.justinsmith.lift.domain.Block
@@ -164,6 +169,28 @@ class TodayScreenTest {
         assertEquals(ProgramKey.BuiltIn(ProgramId.GobletSquatRow), started.last())
         onNodeWithText("Resume session").performClick()
         assertEquals(null, started.last())
+    }
+
+    @Test
+    fun `Resume session and the day beside it each keep to one line`() = runUiTest {
+        val state = TodayUiState(
+            inProgress = true,
+            following = program(ProgramId.GobletSquatRow),
+            programDay = program(ProgramId.GobletSquatRow).dayAfter(0),
+        )
+        setThemedContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.3f)) {
+                TodayScreen(state, onStartSession = {}, onChooseProgram = {})
+            }
+        }
+
+        listOf("Resume session", "Start day 1").forEach { words ->
+            val results = mutableListOf<TextLayoutResult>()
+            onNodeWithText(words, useUnmergedTree = true).fetchSemanticsNode()
+                .config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+            assertEquals(1, results.single().lineCount, words)
+        }
     }
 
     @Test

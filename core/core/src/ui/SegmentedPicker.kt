@@ -33,11 +33,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 
 /**
@@ -129,6 +131,19 @@ fun <T> SegmentedPicker(
             }
         }
     }
+}
+
+/**
+ * Whether every one of [labels] fits on its line, whole, in a [SegmentedPicker] of them [width] wide with no check:
+ * where one doesn't, a picker of words that can't wrap is stacked instead.
+ */
+@Composable
+fun segmentsFit(labels: List<String>, width: Dp): Boolean {
+    val style = LocalTextStyle.current.merge(IntervalTheme.type.label)
+    val widest = labels.maxOf { longestWordWidth(it, style) }
+    val padding = if (labels.size >= COMPACT_SEGMENTS) Spacing.space4 else Spacing.space8
+    val room = (width - Spacing.space4 * 2 - Spacing.space4 * (labels.size - 1)) / labels.size - padding * 2
+    return with(LocalDensity.current) { widest <= room.roundToPx() }
 }
 
 /** The chosen option's pill at [topLeft], filled and edged. */

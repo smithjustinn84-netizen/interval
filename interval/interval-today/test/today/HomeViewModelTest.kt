@@ -203,15 +203,26 @@ class HomeViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun `a session in progress is the one to resume`() {
+    fun `a session of the program in progress is its day to resume`() {
         bells.programs.follow(ProgramKey.BuiltIn(ProgramId.PressLadders))
-        viewModel.startLift(null)
+        viewModel.startLift(ProgramKey.BuiltIn(ProgramId.PressLadders))
 
         assertNotNull(bells.sessions.active.value)
         val next = assertIs<UpNextItem.Lift>(viewModel.state.value.upNext.single())
         assertTrue(next.resume)
+        assertEquals(1, next.programDay?.number)
         // Part done, it no longer says how long the whole day takes.
         assertNull(next.minutes)
+    }
+
+    @Test
+    fun `a free session in progress is resumed as itself and not under the program's day`() {
+        bells.programs.follow(ProgramKey.BuiltIn(ProgramId.PressLadders))
+        viewModel.startLift(null)
+
+        val next = assertIs<UpNextItem.Lift>(viewModel.state.value.upNext.single())
+        assertTrue(next.resume)
+        assertNull(next.programDay)
     }
 
     @Test

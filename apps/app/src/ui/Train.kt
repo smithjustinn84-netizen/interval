@@ -1,5 +1,8 @@
 package dev.justinsmith.interval.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableIntState
@@ -31,27 +34,42 @@ internal const val TRAIN_GROUP = "train"
 /** Train's pillars in the picker's order: Strength, Lift's tab, then Conditioning, the presets, then Mobility. */
 internal val TrainPillars: List<Tab> = listOf(LiftTab, ConditioningTab, MobilityTab)
 
-/** The picker of Train's pillars, across the top of each one's page under its title. [current] is the page's own. */
+/**
+ * The picker of Train's pillars, across the top of each one's page under its title, or one under another where the
+ * text is too large for their names to fit across. [current] is the page's own.
+ */
 @Composable
 internal fun PillarPicker(current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
-    SegmentedPicker(
-        options = TrainPillars,
-        selected = current,
-        label = {
-            stringResource(
-                when (it) {
-                    LiftTab -> Res.string.train_strength
-                    ConditioningTab -> Res.string.train_conditioning
-                    else -> Res.string.train_mobility
-                },
-            )
-        },
-        // Three across a phone: a check beside the one chosen would cut "Conditioning" short.
-        check = false,
-        onSelect = { if (it != current) onSelect(it) },
-        modifier = modifier.padding(horizontal = Spacing.space16).padding(bottom = Spacing.space8),
-    )
+    val names = TrainPillars.associateWith { pillarName(it) }
+    BoxWithConstraints(modifier.padding(horizontal = Spacing.space16).padding(bottom = Spacing.space8)) {
+        val rows = if (segmentsFit(names.values.toList(), maxWidth)) {
+            listOf(TrainPillars)
+        } else {
+            TrainPillars.map { listOf(it) }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
+            rows.forEach { row ->
+                SegmentedPicker(
+                    options = row,
+                    selected = current,
+                    label = { names.getValue(it) },
+                    // Three across a phone: a check beside the one chosen would cut "Conditioning" short.
+                    check = false,
+                    onSelect = { if (it != current) onSelect(it) },
+                )
+            }
+        }
+    }
 }
+
+@Composable
+private fun pillarName(pillar: Tab): String = stringResource(
+    when (pillar) {
+        LiftTab -> Res.string.train_strength
+        ConditioningTab -> Res.string.train_conditioning
+        else -> Res.string.train_mobility
+    },
+)
 
 /**
  * The pillar Train opens on from the bar: the one last shown, Strength before either was. It follows the tab over
@@ -74,3 +92,9 @@ private val PillarSaver = Saver<MutableIntState, Any>(
     save = { it.intValue },
     restore = { saved -> mutableIntStateOf(if (saved is Boolean) saved.compareTo(false) else saved as? Int ?: 0) },
 )
+
+@PreviewFormFactors
+@Composable
+private fun PillarPickerPreview() {
+    IntervalTheme { PillarPicker(TrainPillars.first(), onSelect = {}) }
+}

@@ -251,7 +251,7 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
 
 ### Below the cut line (days 9 and 10)
 
-**9. What the graphics sprint's device check saw in passing** · S
+**9. What the graphics sprint's device check saw in passing** (done, not run on a device) · S
 - At a font scale of 2 Train's pillar picker cuts its names short ("Stren…", "Condi…"): let it wrap, shrink or
   stack under large text.
 - Strength's card wraps "Resume session" onto two lines beside "Start day 1".
@@ -262,6 +262,16 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
 - On a day done with nothing more due, "Done for today" and "Nothing more due" wear the same plate one over the
   other: the second goes without.
 - Done when: each is fixed with its screen test or acceptance step, in light, dark and large text.
+
+- As built: the pillars stack one under another where a name wouldn't fit across (`segmentsFit`, by the words measured
+  rather than by the font scale: "Conditioning" was cut at 1.35 too). Strength's pair is Resume session over Start
+  day N, each the card's width. A session's time (the session's tiles, its summary and share, Lately, the Log's and
+  Today's rows) reads in hours past one (`formatElapsed`). Today and the Log resume an open session that is none of
+  the program's as itself, "Lift session", with no day of the program on it, and planned program days keep their
+  numbers. "Nothing more due" wears a plate only where no done card stands over it. Decided: a session days old is
+  still offered, since its sets are reached no other way; nothing ends it or hides it. Each fix has a test that fails
+  without it; of a session's time only Today's row and `formatElapsed` itself do, not the tiles, the summary, the
+  share, Lately or the Log. Looked at as previews in light, dark and at a font scale of 2, not on the emulator or a phone.
 
 ## Baseline
 

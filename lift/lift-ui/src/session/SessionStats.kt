@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.justinsmith.interval.platform.DEFAULT_MAX_BPM
 import dev.justinsmith.interval.platform.heartRateZone
-import dev.justinsmith.interval.timer.formatClock
+import dev.justinsmith.interval.timer.formatElapsed
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.HeartRateChart
 import dev.justinsmith.interval.ui.HeartReading
@@ -58,7 +58,7 @@ fun SessionStats(
             {
                 StatTile(
                     stringResource(Res.string.session_time),
-                    formatClock(countUp(session.elapsedSeconds(0), countUp)),
+                    formatElapsed(countUp(session.elapsedSeconds(0), countUp)),
                     it,
                 )
             },

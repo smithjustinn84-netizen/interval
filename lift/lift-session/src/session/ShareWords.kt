@@ -1,7 +1,7 @@
 package dev.justinsmith.lift.session
 
 import androidx.compose.runtime.Composable
-import dev.justinsmith.interval.timer.formatClock
+import dev.justinsmith.interval.timer.formatElapsed
 import dev.justinsmith.interval.ui.LocalWeightUnit
 import dev.justinsmith.lift.domain.LiftSession
 import dev.justinsmith.lift.domain.PersonalRecord
@@ -26,7 +26,7 @@ internal fun sessionShareText(session: LiftSession, records: List<PersonalRecord
     val title = moment?.let { stringResource(Res.string.common_joined, session.title, it) } ?: session.title
     val figures = stringResource(
         Res.string.share_session_figures,
-        formatClock(session.elapsedSeconds(0)),
+        formatElapsed(session.elapsedSeconds(0)),
         tonnageValue(session.tonnage(unit), unit),
         session.reps,
     )

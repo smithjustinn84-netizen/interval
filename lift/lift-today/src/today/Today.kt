@@ -6,11 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -29,7 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.justinsmith.interval.timer.formatClock
+import dev.justinsmith.interval.timer.formatElapsed
 import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.ConfirmDialog
 import dev.justinsmith.interval.ui.Corners
@@ -327,7 +324,7 @@ private fun LastCard(state: TodayUiState, onOpenSession: (uid: String) -> Unit, 
                     val detail = listOf(
                         pluralStringResource(Res.plurals.sets_count, last.sets.size, last.sets.size),
                         tonnageValue(last.tonnage(unit), unit),
-                        formatClock(last.elapsedSeconds(0)),
+                        formatElapsed(last.elapsedSeconds(0)),
                         state.lastWhen,
                     ).reduce { joined, part -> stringResource(Res.string.common_joined, joined, part) }
                     Text(detail, style = IntervalTheme.type.meta, color = palette.textDim)
@@ -559,29 +556,27 @@ private fun StartRow(
 ) {
     val day = state.programDay
     var asking by rememberSaveable { mutableStateOf(false) }
-    Row(
-        // As tall as the taller of a pair, so the two stay level when one wraps under large text.
-        modifier.height(IntrinsicSize.Min).padding(
+    Column(
+        modifier.padding(
             start = Spacing.space16,
             end = Spacing.space16,
             top = Spacing.space8,
             bottom = Spacing.space16,
         ),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+        verticalArrangement = Arrangement.spacedBy(Spacing.space8),
     ) {
         when {
+            // One over the other: side by side on a phone "Resume session" wraps.
             state.inProgress && day != null -> {
-                SecondaryButton(
-                    stringResource(Res.string.today_start_day, day.number),
-                    { if (state.openHasSets) asking = true else onStartSession(day.program.key) },
-                    Modifier.weight(1f).fillMaxHeight(),
-                    paired = true,
-                )
                 AccentButton(
                     stringResource(Res.string.today_resume),
                     onClick = { onStartSession(null) },
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    paired = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                SecondaryButton(
+                    stringResource(Res.string.today_start_day, day.number),
+                    { if (state.openHasSets) asking = true else onStartSession(day.program.key) },
+                    Modifier.fillMaxWidth(),
                 )
             }
 
@@ -653,7 +648,7 @@ private fun TodayScreenPreview() {
     }
 }
 
-/** A session open with the program's day pending: Start day N beside Resume, a pair. */
+/** A session open with the program's day pending: Resume over Start day N. */
 @PreviewFormFactors
 @Composable
 private fun TodayScreenResumePreview() {

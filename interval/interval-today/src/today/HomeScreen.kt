@@ -442,7 +442,10 @@ private fun LazyStaggeredGridScope.dayItems(
     item(key = "next") {
         when {
             next != null -> NextCard(next, plan.later, plan.waiting, actions, onLook, card)
-            state.hasPlans -> NothingDue(actions, card)
+
+            // The done card over it wears the plate.
+            state.hasPlans -> NothingDue(actions, card, plate = plan.done.isEmpty())
+
             else -> NothingPlanned(actions, card)
         }
     }
@@ -570,12 +573,15 @@ private fun NothingPlanned(actions: HomeActions, modifier: Modifier = Modifier) 
     }
 }
 
-/** A plan with nothing left of it for now: it says so, quietly, and leads to the plan to add to it. */
+/**
+ * A plan with nothing left of it for now: it says so, quietly, and leads to the plan to add to it. Under its own
+ * [plate] unless a card over it wears one.
+ */
 @Composable
-private fun NothingDue(actions: HomeActions, modifier: Modifier = Modifier) {
+private fun NothingDue(actions: HomeActions, modifier: Modifier = Modifier, plate: Boolean = true) {
     val palette = IntervalTheme.palette
     ListCard(modifier) {
-        DayHeroBand(DayArt.Done, palette.accent)
+        if (plate) DayHeroBand(DayArt.Done, palette.accent)
         Column(
             Modifier.fillMaxWidth().padding(horizontal = Spacing.space20, vertical = Spacing.space16),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -844,6 +850,22 @@ private fun HomeScreenDonePreview() {
                 done = listOf(DoneStep.Session("Easy Strength", elapsedSeconds = 1_620)),
             ).copy(
                 weekGoal = WeekGoal(count = 4, lifts = 2, goal = 4, streak = Streak(current = 6, best = 7)),
+            ),
+            HomeActions(),
+        )
+    }
+}
+
+/** Everything done and nothing more due: one plate, the done card's, over the two cards. */
+@PreviewFormFactors
+@Composable
+private fun HomeScreenNothingDuePreview() {
+    IntervalTheme {
+        HomeScreen(
+            previewState(
+                today = DayState.Done,
+                upNext = emptyList(),
+                done = listOf(DoneStep.Session("Easy Strength", elapsedSeconds = 4_000)),
             ),
             HomeActions(),
         )

@@ -28,6 +28,7 @@ import dev.justinsmith.interval.timer.Activity
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.Preset
 import dev.justinsmith.interval.timer.formatClock
+import dev.justinsmith.interval.timer.formatElapsed
 import dev.justinsmith.interval.timer.monthStartAfter
 import dev.justinsmith.interval.timer.monthStartOf
 import dev.justinsmith.lift.data.LiftActivity
@@ -427,7 +428,7 @@ private fun TimestampFormatter.item(
                 config = IntervalConfig(activity = Activity.Kettlebell),
                 endedEarly = false,
                 time = time(lift.finishedAtEpochMillis),
-                total = formatClock(lift.elapsedSeconds),
+                total = formatElapsed(lift.elapsedSeconds),
                 calories = lift.calories(body),
                 planned = plans.any { it.liftUid == lift.uid },
                 liftUid = lift.uid,

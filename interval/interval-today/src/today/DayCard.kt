@@ -47,6 +47,7 @@ import dev.justinsmith.interval.timer.Activity
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.SparringSetup
 import dev.justinsmith.interval.timer.formatClock
+import dev.justinsmith.interval.timer.formatElapsed
 import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.timer.restDayFlow
 import dev.justinsmith.interval.today.resources.Res
@@ -522,7 +523,7 @@ private fun DoneRow(step: DoneStep, rail: Boolean, last: Boolean, lane: Lane? = 
     }
     val total = when (step) {
         is DoneStep.Workout -> formatClock(step.elapsedSeconds)
-        is DoneStep.Session -> formatClock(step.elapsedSeconds)
+        is DoneStep.Session -> formatElapsed(step.elapsedSeconds)
         is DoneStep.SportLogged -> null
     }
     Step(

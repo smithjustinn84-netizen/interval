@@ -15,6 +15,7 @@ import dev.justinsmith.interval.platform.DEFAULT_MAX_BPM
 import dev.justinsmith.interval.platform.HeartRate
 import dev.justinsmith.interval.timer.WeekStanding
 import dev.justinsmith.interval.timer.formatClock
+import dev.justinsmith.interval.timer.formatElapsed
 import dev.justinsmith.interval.ui.FittedShareCard
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.LocalWeightUnit
@@ -97,7 +98,7 @@ internal fun SessionShareCard(
         if (tutSeconds > 0) {
             add(ShareStat(formatClock(tutSeconds), stringResource(Res.string.share_card_tut)))
         }
-        add(ShareStat(formatClock(session.elapsedSeconds(0)), stringResource(Res.string.session_time)))
+        add(ShareStat(formatElapsed(session.elapsedSeconds(0)), stringResource(Res.string.session_time)))
     }
     val showHeart = heartRate != null && config.showHeartRate
     ShareCard(

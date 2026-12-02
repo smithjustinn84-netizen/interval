@@ -6,6 +6,7 @@ import dev.justinsmith.interval.platform.LiveHeartRateState
 import dev.justinsmith.interval.platform.heartRateZone
 import dev.justinsmith.interval.timer.WeekStanding
 import dev.justinsmith.interval.timer.formatClock
+import dev.justinsmith.interval.timer.formatElapsed
 import dev.justinsmith.lift.domain.Band
 import dev.justinsmith.lift.domain.Block
 import dev.justinsmith.lift.domain.DensityDone
@@ -193,9 +194,9 @@ internal fun clocksAt(
     timing: TimerState,
     heart: HeartNow = HeartNow(),
 ) = SessionClocks(
-    elapsed = formatClock(session?.elapsedSeconds(now) ?: 0),
+    elapsed = formatElapsed(session?.elapsedSeconds(now) ?: 0),
     sinceLast = session?.sets?.lastOrNull()?.let {
-        formatClock(((now - it.loggedAtEpochMillis) / MILLIS_PER_SECOND).toInt())
+        formatElapsed(((now - it.loggedAtEpochMillis) / MILLIS_PER_SECOND).toInt())
     },
     rest = timing.restState,
     emomState = timing.emomState,

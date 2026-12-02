@@ -13,6 +13,16 @@ fun formatClock(seconds: Int): String {
     return "${s / SECONDS_PER_MINUTE}:${(s % SECONDS_PER_MINUTE).toString().padStart(2, '0')}"
 }
 
+/** [formatClock] for a time that can pass an hour, which reads in hours from one: "59:59", "1:05:09". */
+fun formatElapsed(seconds: Int): String {
+    if (seconds < SECONDS_PER_HOUR) return formatClock(seconds)
+    val (hours, rest) = seconds / SECONDS_PER_HOUR to seconds % SECONDS_PER_HOUR
+    return "$hours:${formatClock(rest).padStart(CLOCK_WITH_MINUTES, '0')}"
+}
+
+/** How wide "05:09" is. */
+private const val CLOCK_WITH_MINUTES = 5
+
 /** Whole seconds left in [millis], rounded up, so a display never shows 0:00 while time remains. */
 fun ceilSeconds(millis: Long): Int =
     if (millis <= 0) 0 else ((millis + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt()

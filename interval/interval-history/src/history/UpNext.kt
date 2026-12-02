@@ -61,7 +61,8 @@ fun LiftActivity.lifting(): Flow<Lifting> =
  * at by then: the first of them the next day, each after it the day after. With no plan of a session on Lift at
  * all, the program's next day falls where its pace puts it ([programDayOn]: today, or after the rest its days a
  * week leave, and past a day [programPutOff] from Today), today while a session is under way, and leads the plans
- * of its day. A sport planned today and not
+ * of its day. A session under way that is none of the program's (a free one) is what there is to resume, with no
+ * day of the program on it. A sport planned today and not
  * yet logged brings the flow to do before it, until mobility is done.
  */
 fun TimestampFormatter.upNext(
@@ -71,6 +72,8 @@ fun TimestampFormatter.upNext(
     today: Long,
     programPutOff: Long? = null,
 ): List<UpNextItem> {
+    // An open session that is not the program's is resumed as itself: its day can't start until that one is over.
+    val openElsewhere = lifting.inProgress && lifting.activeProgram != lifting.programDay?.program?.key
     val unplanned = lifting.programDay?.takeIf { planned.none { it.workout is PlanWorkout.Lift } }?.let { day ->
         val sessionDays = lifting.sessions
             .filter { it.program == day.program.key }
@@ -84,7 +87,7 @@ fun TimestampFormatter.upNext(
         UpNextItem.Lift(
             epochDay,
             heading(epochDay, today),
-            day,
+            day.takeUnless { openElsewhere },
             resume = lifting.inProgress,
             minutes = day.takeUnless { lifting.inProgress }?.estimatedMinutes(lifting.restSeconds),
         )
@@ -103,7 +106,9 @@ fun TimestampFormatter.upNext(
             )
 
             is PlanWorkout.Lift -> {
-                val ofProgram = programDay?.takeIf { workout == PlanWorkout.Lift.ProgramDay }
+                // The plan resumed takes no day of the program where the session open is none of it: the next does.
+                val ofProgram = programDay
+                    ?.takeIf { workout == PlanWorkout.Lift.ProgramDay && !(resume && openElsewhere) }
                 if (ofProgram != null) programDay = ofProgram.program.dayAfter(ofProgram.number)
                 // The session in progress is part done: only a day still to start says how long it takes.
                 val minutes = ofProgram?.takeUnless { resume }?.estimatedMinutes(lifting.restSeconds)

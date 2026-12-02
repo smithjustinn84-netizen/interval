@@ -33,6 +33,7 @@ import dev.justinsmith.interval.timer.SparringSetup
 import dev.justinsmith.interval.timer.builtInPresets
 import dev.justinsmith.interval.timer.flowBefore
 import dev.justinsmith.interval.timer.formatClock
+import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.Motion
 import dev.justinsmith.interval.ui.Window
 import dev.justinsmith.interval.ui.runUiTest
@@ -44,6 +45,7 @@ import dev.justinsmith.lift.domain.ReadinessReason
 import dev.justinsmith.lift.domain.program
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 private const val THURSDAY = 20_741L
 
@@ -410,6 +412,19 @@ class HomeScreenTest {
         onNodeWithText("Then Sat · HIIT 30/30").assertIsDisplayed()
         onNodeWithText("Do it today").performClick()
         assertEquals(listOf("Tabata"), started)
+    }
+
+    @Test
+    fun `a day done with nothing more due wears the one plate`() = runUiTest {
+        val state = empty.copy(done = listOf(DoneStep.Session("Press ladders", 4_000)), hasPlans = true)
+        setThemedContent { HomeScreen(state, HomeActions()) }
+
+        // A session past an hour reads in hours.
+        onNodeWithText("1:06:40", substring = true).assertExists()
+        val ticked = onNodeWithText("Press ladders").fetchSemanticsNode().boundsInRoot
+        val due = onNodeWithText("Nothing more due").fetchSemanticsNode().boundsInRoot
+        val plate = with(density) { IntervalSizes.todayArtHeight.toPx() }
+        assertTrue(due.top - ticked.bottom < plate, "A second plate stands between the two cards")
     }
 
     @Test
