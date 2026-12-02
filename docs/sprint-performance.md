@@ -147,8 +147,9 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   went from 3,603 frames a minute to 3,527: the breathing "Tap anywhere to resume" (`TapHint`'s infinite
   transition) asks for every frame too. A throwaway build with the breath off drew 0 frames in the paused minute,
   so the lanes are still and what is left is the breath alone, a layer's alpha a frame, kept by the user's
-  decision (2026-12-01): it is how a pause is noticed. No JVM test holds the lanes: the UI test harness cancels an infinite
-  animation before any `InfiniteAnimationPolicy` a test hands it sees a frame, so the clock can't be counted there.
+  decision (2026-12-01): it is how a pause is noticed. No JVM test holds the lanes: one that
+  handed the UI test an `InfiniteAnimationPolicy` to count by saw no frame even while running. Why was not found
+  out (the harness's own policy taking its place is the guess), so another way to count may yet work.
 - As built, the status: `WorkoutSession` works out the notification's `status()` only when the run's `shownKey`
   turns, as the screen's state does. `WorkoutSessionTest` counts it by the flows it reads over 3.1 s of a
   minute's work with no cue: 31 at 31 ticks before, 6 after (the clock's seconds and the half-seconds the time run
@@ -183,17 +184,31 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   count: the page draws every frame while a rest's bar moves, before and after, so the gain is the composition
   skipped, which an emulator's frame times blur. `SessionTicksTest` holds it with Compose's `CompositionObserver`
   over the screen's composition and the sheet's under it: over ticks within a second the ticking clocks
-  invalidate no scope, everything that hears them hearing a computed state; it fails on the code before. A count
+  invalidate no scope; it fails on the code before, at the page. Not shown: that the observer reaches the sheet's
+  own window, so its half with the sheet up may hold nothing, and a hold running in it was not tested. A count
   of scopes recomposed couldn't be the test: the observer enters a scope whose computed state turned out the same,
   reads it again and leaves without running its body, which it reports like a run.
 
-**6. The screen's state rests with the screen off** · XS
+**6. The screen's state rests with the screen off** (done, but for two lock-screen steps the emulator hides) · XS
 - `WorkoutViewModel.state` and `progress` and `SessionViewModel.clocks` are `SharingStarted.Eagerly`, so the
   screen's mapping runs with the phone locked. The session and the timers must keep ticking (the service reads
   `WorkoutSession` and `SessionTimers`, not the ViewModels); the mapping need not.
 - Done when: with no collector the mapping doesn't run (a test), the workout and Lift's timers off screen
   behave as before (`journeys/start-workout.xml`'s screen-off steps and `lift-emom-screen-off.xml` on a
   device), and the ten-minute screen-off workout's CPU time is written down before and after.
+
+- As built: the three flows are shared `WhileShown` (`core-platform`'s
+  `Sharing.kt`: while collected and 5 s after), so `clocks` unwatched lets the session's `ticks` stop too. A test in
+  each ViewModel's holds that with no collector the state stays as it was and catches up once collected; both fail
+  with `WhileShown` made `Eagerly`. The process's CPU over ten minutes of Long efforts with the screen off (`/proc`,
+  the debug build on `amper-37`, one run each): 7.0 s before (6.1 user, 0.9 system), 6.5 s after (5.9, 0.6). Small,
+  and its two-minute samples overlap (1.2 to 1.6 s before, 1.2 to 1.5 s after), so it is no more than a hint.
+  `lift-emom-screen-off.xml` passes there (the beeps by the audio's logcat lines, not heard; its unlock not run, the
+  emulator having no keyguard). `start-workout.xml` passes but for two steps, after a cold restart of the emulator and
+  with a swipe lock: unlocked, the clock is current; swiped away in Recents, no notification is left and the app
+  opens on Today; its fresh install was not run. The two are the lock screen's showing the notification, which it
+  doesn't, and so Pause there: System UI reads `hideSilentNotificationsOnLockscreen=true` and the workout's channel
+  is low importance. The build before ticket 6 shows none there either.
 
 **7. Import and a sensor's sync off the main thread** · S
 - `SettingsViewModel.confirmImport` reaches both repositories' `importAll`, which build and JSON-encode every

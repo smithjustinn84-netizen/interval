@@ -29,6 +29,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -40,6 +41,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -94,6 +96,7 @@ class WorkoutViewModelTest : MainDispatcherTest(StandardTestDispatcher()) {
         repository: IntervalRepository = this.repository,
         id: Long = WORKOUT_ID,
         flow: String? = null,
+        shown: Boolean = true,
     ) = WorkoutViewModel(
         id,
         flow,
@@ -105,6 +108,13 @@ class WorkoutViewModelTest : MainDispatcherTest(StandardTestDispatcher()) {
         FixedTimestampFormatter,
     )
         .also { viewModels += it }
+        .also { if (shown) it.shown() }
+
+    /** Collects [viewModel]'s state and progress for as long as it lives, as its screen does while on show. */
+    private fun WorkoutViewModel.shown() {
+        viewModelScope.launch { state.collect {} }
+        viewModelScope.launch { progress.collect {} }
+    }
 
     /**
      * Where a ticker ticks: on the test's scheduler, under its background scope, so a workout still running as the
@@ -117,6 +127,21 @@ class WorkoutViewModelTest : MainDispatcherTest(StandardTestDispatcher()) {
     private fun TestScope.run(millis: Long) {
         advanceTimeBy(millis + WorkoutTicker.TICK_MILLIS)
         runCurrent()
+    }
+
+    @Test
+    fun `with its screen away the state follows nothing and catches up as it comes back`() = runTest(dispatcher) {
+        val viewModel = workoutViewModel(workoutSession(), shown = false)
+        val opening = viewModel.state.value
+        val ring = viewModel.progress.value
+        run(3_000)
+        assertEquals(opening, viewModel.state.value)
+        assertEquals(ring, viewModel.progress.value)
+
+        viewModel.shown()
+        runCurrent()
+        assertNotEquals(opening.clock, viewModel.state.value.clock)
+        assertNotEquals(ring, viewModel.progress.value)
     }
 
     @Test

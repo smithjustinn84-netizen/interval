@@ -50,6 +50,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -136,13 +137,13 @@ class SessionViewModelTest {
     }
 
     /** The session's page as the app opens it: over a session started first, as the Lift tab's button does. */
-    private fun viewModel(savedState: SavedStateHandle = SavedStateHandle()): SessionViewModel {
+    private fun viewModel(savedState: SavedStateHandle = SavedStateHandle(), shown: Boolean = true): SessionViewModel {
         repository.sessions.startSession()
-        return opened(savedState)
+        return opened(savedState, shown)
     }
 
     /** The page's ViewModel alone, over whatever is stored. */
-    private fun opened(savedState: SavedStateHandle = SavedStateHandle()) = SessionViewModel(
+    private fun opened(savedState: SavedStateHandle = SavedStateHandle(), shown: Boolean = true) = SessionViewModel(
         repository.sessions,
         repository.sets,
         repository.gear,
@@ -177,7 +178,12 @@ class SessionViewModelTest {
         liveHeartRate = live,
         tones = tones,
         computation = main,
-    )
+    ).also { if (shown) it.show() }
+
+    /** Collects the clocks, as the page does while it is on show: they are worked out only while collected. */
+    private fun SessionViewModel.show() {
+        viewModelScope.launch { clocks.collect {} }
+    }
 
     private inline fun <T> SessionViewModel.use(block: SessionViewModel.() -> T): T = try {
         block()
@@ -252,6 +258,18 @@ class SessionViewModelTest {
         viewModel().use {
             assertEquals(RestClock(60).at(20_000), clocks.value.rest)
             assertEquals(TimerRun.Rest(now - 20_000, now + 40_000), keepAlive.runs.last())
+        }
+    }
+
+    @Test
+    fun `with the page away its clocks rest and catch up as it comes back`() {
+        repository.sessions.startSession()
+        repository.sets.saveTimer(SavedTimer.Rest(now - 20_000, 60))
+        opened(shown = false).use {
+            assertEquals(SessionClocks(), clocks.value)
+            assertEquals(TimerRun.Rest(now - 20_000, now + 40_000), keepAlive.runs.last())
+            show()
+            assertEquals(RestClock(60).at(20_000), clocks.value.rest)
         }
     }
 

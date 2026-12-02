@@ -10,6 +10,7 @@ import dev.justinsmith.interval.model.PerceivedEffort
 import dev.justinsmith.interval.model.SnatchCount
 import dev.justinsmith.interval.platform.LiveHeartRateState
 import dev.justinsmith.interval.platform.TimestampFormatter
+import dev.justinsmith.interval.platform.WhileShown
 import dev.justinsmith.interval.timer.Flow
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.Preset
@@ -23,7 +24,6 @@ import dev.justinsmith.lift.domain.intervalSets
 import dev.justinsmith.lift.domain.sets
 import dev.justinsmith.lift.domain.wantsHandCare
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -66,6 +66,7 @@ class WorkoutViewModel(
     /** Whether the heart rate under the ring shows as its trace; the scale until tapped. Before [state] too. */
     private val heartTrace = MutableStateFlow(false)
 
+    // Worked out only while the screen collects it (WhileShown): locked, the workout goes on in its session alone.
     // Followed rather than read once: a preset saved from the summary lands later, and the summary must then
     // name it. Matched once per change of either, not only on a tick.
     val state: StateFlow<WorkoutUiState> = combine(
@@ -90,7 +91,7 @@ class WorkoutViewModel(
     }
         .stateIn(
             viewModelScope,
-            SharingStarted.Eagerly,
+            WhileShown,
             checkNotNull(session.state.value).shown(
                 presetStore.presets.value,
                 flowStore.flows.value,
@@ -116,7 +117,7 @@ class WorkoutViewModel(
      */
     val progress: StateFlow<Float> = session.state.filterNotNull().filter { it.id == id }
         .map { it.ringProgress }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, checkNotNull(session.state.value).ringProgress)
+        .stateIn(viewModelScope, WhileShown, checkNotNull(session.state.value).ringProgress)
 
     private val WorkoutRun.ringProgress: Float get() = if (ended || engine.isDone) 0f else engine.progress
 

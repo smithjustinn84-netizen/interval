@@ -12,6 +12,7 @@ import dev.justinsmith.interval.platform.TimestampFormatter
 import dev.justinsmith.interval.platform.TonePlayer
 import dev.justinsmith.interval.platform.ToneSynth
 import dev.justinsmith.interval.platform.WallClock
+import dev.justinsmith.interval.platform.WhileShown
 import dev.justinsmith.interval.platform.ZoneTracker
 import dev.justinsmith.interval.platform.ZoneTransition
 import dev.justinsmith.lift.data.ExerciseFilterStore
@@ -211,7 +212,10 @@ class SessionViewModel(
         }
     }.shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
 
-    /** The clocks, read at each tick of the session's own and of its timers, plus live heart rate. */
+    /**
+     * The clocks, read at each tick of the session's own and of its timers, plus live heart rate. Only while the page
+     * collects them ([WhileShown]): locked, the timers go on in [SessionTimers] and [ticks] stops.
+     */
     val clocks: StateFlow<SessionClocks> =
         combine(
             sessionStore.active,
@@ -226,7 +230,7 @@ class SessionViewModel(
             ),
         ) { session, now, timing, heart -> clocksAt(session, now, timing, heart) }
             .distinctUntilChanged()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, SessionClocks())
+            .stateIn(viewModelScope, WhileShown, SessionClocks())
 
     /** What is up next on today's plan as things stand now, not as last drawn; null in a free session. */
     private val upNextNow: UpNext?
