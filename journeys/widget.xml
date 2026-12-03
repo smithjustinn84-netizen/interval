@@ -3,11 +3,12 @@
     The week widget: this week's workouts against the goal, the streak, and Workout and Lift buttons that start one
     as the launcher's shortcuts do, a workout already running kept. Run on a fresh install (adb shell pm clear
     dev.justinsmith.interval). The widget is placed from the launcher's widget picker (a long-press on the
-    wallpaper, then Widgets, then Interval); the "This week" widget is the only one.
+    wallpaper, then Widgets, then Interval); the "This week" widget is the only one. Clearing the data leaves a
+    widget placed before on the home screen: remove it first.
   </description>
   <actions>
-    <action>Open the app, tap "Skip to Set up" on the welcome, which a fresh install opens on, then "Skip for now" on "Set up", go to Log, and set a weekly goal of 3 from its "Set a weekly goal" row</action>
-    <action>Open the Timer (the "Train" tab, "Conditioning", then "Timer"), start a workout, let a round finish, press the system back button and tap "End workout", then "Done" on the summary</action>
+    <action>Open the app, tap "Skip to Set up" on the welcome, which a fresh install opens on, then "Skip for now" on "Set up", and on Today tap "Set a weekly goal" beside "This week" and set the goal to 3</action>
+    <action>Open the Timer (the "Train" tab, "Conditioning", then "Timer"), start a workout, let a round finish, press the system back button and tap "End workout", then "Close" on the summary</action>
     <action>Press Home, long-press the wallpaper, tap "Widgets" and find "Interval"</action>
     <action>Verify that its "This week" widget is previewed drawn, with "3/5" in its ring, "2 to go" and "2-week streak" under it, and "Workout" and "Lift" buttons (Android 15 and up; the picker shows the app's icon before)</action>
     <action>Place the widget at its offered size (two cells by two)</action>
@@ -16,7 +17,7 @@
     <action>Verify that the workout screen shows "Get ready" and "Round 1 of 8"</action>
     <action>Press Home and tap "Lift" on the widget</action>
     <action>Verify that the same workout is shown, still counting, and that adb shell dumpsys activity activities lists one activity of the app (named `.AppActivity`, or by the launcher entry its task was opened through, `.MainActivity` or `.MainActivityRing`)</action>
-    <action>Press the system back button and tap "End workout" in the dialog; if a round had finished by then, the summary shows first: tap "Done"</action>
+    <action>Press the system back button and tap "End workout" in the dialog; if a round had finished by then, the summary shows first: tap "Close"</action>
     <action>Press Home</action>
     <action>Verify that the widget shows "2/3" and "1 to go" if the round had finished, else still "1/3"</action>
     <action>Tap "Lift" on the widget</action>

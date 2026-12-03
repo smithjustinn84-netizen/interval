@@ -15,7 +15,7 @@
     <action>Tap the "Mat" chip</action>
     <action>Verify that "47 exercises" is shown, starting with "The hundred"</action>
     <action>Tap "Filters"</action>
-    <action>Verify that "Focus" (Upper body, Lower body, Core, Full body), "Measured by" (Reps, Time) and "Only yours" are shown</action>
+    <action>Verify that "Focus" (Upper body, Lower body, Core, Full body), "Measured by" (Reps, Time), "Only yours", "Only what I own" and "Show archived" are shown</action>
     <action>Tap "Time" under "Measured by"</action>
     <action>Verify that "22 exercises" is shown, "Swimming" among them, "Cat-cow" and "Butterfly", and the button reads "Filters · 1"</action>
     <action>Tap "Clear"</action>
@@ -29,7 +29,7 @@
     <action>Tap "Save exercise"</action>
     <action>Verify that the library is shown, the sheet gone, still searching "Copenhagen plank", with "1 exercise": a card headed "Yours · 1" with "Copenhagen plank" over "Bodyweight · Time a side · Core" and a chevron</action>
     <action>Tap "Copenhagen plank"</action>
-    <action>Verify that its page opens in a sheet: "Copenhagen plank" over "Bodyweight · Time a side · Core", "Cues" with "Top knee on the bench", an "Edit" button, no figure and no drawing of it from the side, and under "Your history" "Not logged yet. Its sets will show here."</action>
+    <action>Verify that its page opens in a sheet: "Copenhagen plank" over "Bodyweight · Time a side · Core", "Cues" with "Top knee on the bench", an "Edit" button, no figure and no drawing of it from the side, "Works" with a body marked from the front and back and "From its focus: Core", and under "Your history" "Not logged yet. Its sets will show here."</action>
     <action>Tap "Edit"</action>
     <action>Verify that the same sheet shows "Equipment" and "Measured by" chips, and "Archive exercise"</action>
     <action>Tap "Back" to close the sheet</action>
@@ -49,9 +49,11 @@
     <action>Verify that its page shows "Done 1 time · last" with today's date, "Your best" with "Longest 0:30", and a card with "0:30 · Left"; then tap "Edit"</action>
     <action>Verify that the sheet says "Sets of it are logged, so its equipment and measure stay as they are." and shows no "Kettlebell" chip</action>
     <action>Tap "Back" to close the sheet</action>
-    <action>Clear the search and tap "Goblet squat"</action>
+    <action>Clear the search</action>
+    <action>Verify that a card headed "Recent" with "Copenhagen plank" in it stands over the equipment's cards</action>
+    <action>Tap "Goblet squat"</action>
     <action>Verify that its page shows "Goblet squat" over "Kettlebell · Reps · Lower body", no "Edit" button, and "Not logged yet. Its sets will show here."</action>
-    <action>Verify that the page's first card draws the lifter from the side, with the floor, a dashed plumb line up from the ankle and the bell's dashed path, squatting and standing again and again, and that no other figure of the lift is on the page; over the drawing a tag naming the part of the rep it is in and under the tag the cue for it, changing in step: "Sit down" with "Sit between the heels, chest up", "Bottom" with "Elbows inside the knees, spine long", "Drive up" with "Knees out, push through the whole foot", "Stand tall" with "Hips through, glutes tight"; beside the tag "Step", "1×" and a pause button; and under the drawing a bar of the rep's parts, then the lift's three cues, the one the lifter is doing lit with a bar of the bell's colour and the others dim, with no "Watch for"</action>
+    <action>Verify that the page's first card draws the lifter from the side, with the floor, a dashed plumb line up from the ankle and the bell's dashed path, squatting and standing again and again, and that no other figure of the lift is on the page; over the drawing a tag naming the part of the rep it is in and under the tag the cue for it, changing in step: "Sit down" with "Sit between the heels, chest up", "Bottom" with "Elbows inside the knees, spine long", "Drive up" with "Knees out, push through the whole foot", "Stand tall" with "Hips through, glutes tight"; beside the tag "Step", "1×" and a pause button; and under the drawing a bar of the rep's parts, then the lift's three cues, the one the lifter is doing lit with a bar of the bell's colour and the others dim, with no "Watch for"; then "Works", a body from the front and the back with the muscles the lift works marked, "Worked most" and "Assisted"</action>
     <action>Tap "1×"</action>
     <action>Verify that it reads "0.5×" and the lifter squats at half the speed; tap "0.5×" and verify that it reads "1×" again</action>
     <action>Tap the pause button beside it</action>
@@ -71,15 +73,17 @@
     <action>Tap "Hips back, shins stay vertical"</action>
     <action>Verify that the row is lit in red, "Done wrong" is marked over the drawing's corner and the lifter swings with its knees forward and its hips sunk, a squat rather than a hinge; tap the row again and verify that the mark goes and the hinge is right again, the rep where it was</action>
     <action>Tap "Back" to close the sheet, type "deadlift" into "Search exercises" and tap "Deadlift"</action>
-    <action>Verify that its page has no drawing from the side with a bell's path, and its first card shows a figure holding a kettlebell: first standing still a moment bent over the bell with "Bell between your feet, hinge with a flat back" lit under "Set up", then standing up and lowering it again and again, its bell changing colour as it goes, with "Step", "Slow" and "Pause" in the card's corner; under it a bar whose short first stretch (the set-up) stands apart from the rest, with a marker moving along it in step and staying in the rep once the set-up is done; and under "Each rep" the other two cues, the one the figure is doing lit with a bar of the bell's colour and the others dim</action>
-    <action>Tap "Pause"</action>
-    <action>Verify that the figure and the marker stop where they were and the button reads "Play"</action>
-    <action>Drag the marker along the bar from left to right</action>
-    <action>Verify that the figure stands up and lowers the bell as the marker is dragged, and the lit cue changes with the bar's colour under the marker</action>
+    <action>Verify that its page's first card draws the lifter from the side as the goblet squat's does, with the floor, the dashed plumb line and the bell's dashed path, standing up with the bell from the floor and lowering it again and again, and that no other figure of the lift is on the page; the tag over the drawing and the cue under it change in step: "Hike pass" with "Hinge back, shins vertical" at the floor, "Push the floor" with "Push the floor away, bell close to the legs", "Stand tall" with "Hips through, glutes tight" and "Hinge down" with "Hips back first, back flat", and never "Sit down", "Bottom" or "Drive up", the squat's; beside the tag "Step", "1×" and a pause button; under the drawing a bar of the rep's parts, then the lift's three cues, "Bell between your feet, hinge with a flat back", "Push the floor away and stand tall" and "Lower it the way it came up, hips back first", the one the lifter is doing lit; then "Watch for" with "Hips back, shins stay vertical", and "Works" with "Glutes · Hamstrings" and "Also Lower back · Forearms and grip"</action>
+    <action>Tap the pause button, then "1×"</action>
+    <action>Verify that the lifter stops where it is, the button is a play button and "1×" reads "0.5×"</action>
+    <action>Tap "Step" until the tag reads "Push the floor"</action>
+    <action>Verify that the lifter is held at the floor about to stand up, under it "Push the floor away, bell close to the legs", and "Push the floor away and stand tall" is lit</action>
     <action>Tap "Lower it the way it came up, hips back first"</action>
-    <action>Verify that the figure stops standing tall about to lower the bell, the marker where the bar changes colour, and that cue is lit</action>
-    <action>Tap "Bell between your feet, hinge with a flat back"</action>
-    <action>Verify that the button reads "Pause", the marker goes back to the set-up's stretch with that cue lit, and after a moment the figure lifts again, the marker carrying on into the rep</action>
+    <action>Verify that the lifter stops standing tall about to lower the bell, the tag reads "Hinge down" and that cue is lit</action>
+    <action>Tap "Hips back, shins stay vertical"</action>
+    <action>Verify that the row is lit in red, "Done wrong" is marked over the drawing's corner and the lifter bends its knees forward and sinks its hips, a squat rather than a hinge; tap the row again and verify that the mark goes</action>
+    <action>Tap the play button</action>
+    <action>Verify that the lifter stands up and lowers the bell by itself again, at half speed</action>
     <action>Tap "Back" to close the sheet, type "Pause goblet squat" into "Search exercises" and tap "Add “Pause goblet squat” as an exercise"</action>
     <action>Verify that under "Figure" the row reads "No figure" with "Change" at its end</action>
     <action>Tap "Kettlebell", type "Two seconds at the bottom" into the "Cues" field, then tap "Change" under "Figure"</action>

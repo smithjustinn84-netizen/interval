@@ -115,16 +115,14 @@ findings are that sprint's tickets 1 to 8. What neither holds:
   `exercise-library.xml` from its second step; `backup.xml`, the clock jumped 35 days with a backup on Dec 2 and
   sessions since, the file not saved to Drive and the CSV read from the app's cache rather than opened in a
   spreadsheet (a header, then 10 workouts, 5 sessions, 21 sets and a sport day). Where `exercise-library.xml` no
-  longer says what the app does: the library opens with a Recent card over the equipment's, Filters holds "Only
-  what I own" and "Show archived" too, every exercise page has a Works card, and the deadlift's steps expect a
-  figure from the front with a set-up stretch and Slow and Pause, where the page now draws it from the side like
-  the goblet squat. The spec wants those steps rewritten. `widget.xml` passed after the data was cleared: the
+  longer said what the app does (a Recent card, Filters' "Only what I own" and "Show archived", the Works card,
+  and the deadlift drawn from the side like the goblet squat rather than as a figure with a set-up stretch and
+  Slow and Pause) it was rewritten the same day, not run since. `widget.xml` passed after the data was cleared: the
   picker's preview drawn ("3/5", "2 to go", "2-week streak", Workout and Lift), the widget's 1/3 and "2 to go",
   Workout opening "Get ready", Lift keeping that workout with one activity of the app, Lift's "Log set", Workout
-  from a process killed with `kill -9`, and the 2×1 and 4×2 layouts. Where it no longer says what the app does:
-  an empty Log has no "Set a weekly goal" row (Today has it, which set the goal), the summary's button reads
-  "Close", not "Done", and the widget, left on the home screen from before the clear, was not placed again (the
-  clear doesn't remove it). The workout was ended before its first round, so the step after it read 1/3, as the
+  from a process killed with `kill -9`, and the 2×1 and 4×2 layouts. Where it no longer said what the app does
+  (the goal set from Today, an empty Log having no "Set a weekly goal" row; the summary's "Close", not "Done"; a
+  widget placed before the clear left on the home screen) it was rewritten the same day. The workout was ended before its first round, so the step after it read 1/3, as the
   spec allows. Not run: anything under reduced motion, the share card's exported PNG.
 - **The deadlift's set-up at the floor is tagged "Hike pass"**, a swing's word, though its cue ("Hinge back, shins
   vertical") fits. Its descent and rise have words of their own since 2026-12-03 (`HingeDown`, `PushAway`), and

@@ -22,7 +22,7 @@ class ExerciseLibraryAcceptanceTest {
         choose("Mat")
         seeMatches("47 exercises", "The hundred")
         tap("Filters")
-        seeMatches("Focus", "Measured by", "Only yours")
+        seeMatches("Focus", "Measured by", "Only yours", "Only what I own", "Show archived")
         choose("Time")
         seeMatches("22 exercises", "Swimming", "Cat-cow", "Filters · 1")
         tap("Clear")
@@ -83,6 +83,7 @@ class ExerciseLibraryAcceptanceTest {
         pressSystemBack()
 
         searchFor("")
+        seeMatches("Recent", "Copenhagen plank")
         scrollTo("Goblet squat")
         openExercise("Goblet squat")
         seeMatches("Kettlebell · Reps · Lower body", "Not logged yet. Its sets will show here.")
@@ -139,8 +140,8 @@ class ExerciseLibraryAcceptanceTest {
         seeBellPath("Deadlift", phase = "Hike pass", cue = "Hinge back, shins vertical")
         pauseBellPath()
         slowBellPath()
-        stepBellPath(to = "Drive up", cue = "Push the floor away and stand tall")
-        showPathCue("Lower it the way it came up, hips back first", part = "Sit down")
+        stepBellPath(to = "Push the floor", cue = "Push the floor away and stand tall")
+        showPathCue("Lower it the way it came up, hips back first", part = "Hinge down")
         showFault("Hips back, shins stay vertical")
         hideFault("Hips back, shins stay vertical")
     }
