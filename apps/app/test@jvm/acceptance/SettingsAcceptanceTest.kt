@@ -53,6 +53,16 @@ class SettingsAcceptanceTest {
     }
 
     @Test
+    fun `settings says how the system holds the app off screen and leads to where it is changed`() =
+        acceptanceScenario {
+            batteryUseIs("Optimized")
+            openSettings()
+            seeBatteryUse("Optimized. If a timer ever stops with the screen off, set this to Unrestricted")
+            openBatterySettings()
+            seeSystemSettingsOpened()
+        }
+
+    @Test
     fun `the app icon picked in settings is the one put on the home screen`() = acceptanceScenario {
         openSettings()
         seeAppIcon("Kettlebell")

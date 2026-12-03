@@ -24,12 +24,15 @@ import androidx.compose.ui.test.performTextReplacement
 import dev.justinsmith.interval.AppFixture
 import dev.justinsmith.interval.appTest
 import dev.justinsmith.interval.fakes.FakeStorage
+import dev.justinsmith.interval.fakes.RecordingBatteryCheck
 import dev.justinsmith.interval.fakes.RecordingCuePlayer
 import dev.justinsmith.interval.fakes.RecordingHealthStore
 import dev.justinsmith.interval.fakes.RecordingSharer
 import dev.justinsmith.interval.model.PlanWorkout
 import dev.justinsmith.interval.nav.Shortcut
 import dev.justinsmith.interval.platform.AppIconSwitcher
+import dev.justinsmith.interval.platform.BatteryCheck
+import dev.justinsmith.interval.platform.BatteryUse
 import dev.justinsmith.interval.platform.CuePlayer
 import dev.justinsmith.interval.platform.HealthSegment
 import dev.justinsmith.interval.platform.HealthStatus
@@ -803,6 +806,30 @@ class IntervalAcceptanceDriver(ui: DesktopComposeUiTest, val app: AppFixture) : 
         scrollTo("Theme")
         tap(name)
     }
+
+    /** The system holds the app off screen as [name] says: "Unrestricted", "Optimized" or "Restricted". */
+    fun batteryUseIs(name: String) {
+        battery.use = BatteryUse.valueOf(name)
+    }
+
+    /** Settings' battery row reads [words]. */
+    fun seeBatteryUse(words: String) {
+        scrollTo("Battery use")
+        ui.onNodeWithText(words).assertExists()
+    }
+
+    /** Taps Settings' battery row. */
+    fun openBatterySettings() {
+        scrollTo("Battery use")
+        tap("Battery use")
+    }
+
+    /** The system's settings for the app were opened, once. */
+    fun seeSystemSettingsOpened() {
+        waitFor("the system's settings") { battery.opened == 1 }
+    }
+
+    private val battery get() = app.koin.koin.get<BatteryCheck>() as RecordingBatteryCheck
 
     /** Picks [name] ("Kettlebell" or "Ring") as the app's icon. */
     fun pickAppIcon(name: String) {

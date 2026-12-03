@@ -17,6 +17,12 @@
     <string name="settings_workout_and_cues">Workout and cues</string>
     <string name="settings_keep_screen_on">Keep screen on</string>
     <string name="settings_keep_screen_on_hint">While a workout is running</string>
+    <!-- Android's battery setting for the app, as read; a tap opens the system's page for it. -->
+    <string name="settings_battery">Battery use</string>
+    <string name="settings_battery_unrestricted">Unrestricted. Timers keep going with the screen off</string>
+    <string name="settings_battery_optimized">Optimized. If a timer ever stops with the screen off, set this to Unrestricted</string>
+    <string name="settings_battery_restricted">Restricted. Timers stop with the screen off: set this to Unrestricted</string>
+    <string name="settings_battery_action">Open the app’s system settings</string>
     <!-- The plan's goal and reminder, shown here and changed on Plan. -->
     <string name="settings_plan">Plan</string>
     <string name="settings_goal">Weekly goal</string>

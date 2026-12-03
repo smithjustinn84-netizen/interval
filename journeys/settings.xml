@@ -22,6 +22,8 @@
     <action>Tap "Import" under "Your data" again, pick the same file, and verify that the sheet says "Everything in it is already here."; tap "Cancel"</action>
     <action>Scroll up to "Workout and cues" and tap the "Voice" switch</action>
     <action>Verify that the "Voice" switch is off</action>
+    <action>Verify that "Battery use" under "Keep screen on" reads "Optimized. If a timer ever stops with the screen off, set this to Unrestricted" (a fresh install); tap it and verify that the system's App info page for Interval opens</action>
+    <action>On App info open the battery usage entry and pick "Unrestricted", go back to Interval and verify that "Battery use" reads "Unrestricted. Timers keep going with the screen off"; put the setting back to "Optimized" the same way</action>
     <action>Scroll to "Appearance" and verify that "Dark" is selected under "Theme", the theme a fresh install starts on</action>
     <action>Tap "Light" under "Theme"</action>
     <action>Verify that "Light" is selected and the screen has a light background</action>

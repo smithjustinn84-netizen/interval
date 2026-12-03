@@ -11,14 +11,15 @@ import kotlin.time.TimeSource
  * Koin definitions for what both sides take from the platform: the [WallClock], the [IdGenerator] new records are
  * stored under, the monotonic [realElapsedTime] their timers count by, the [TimestampFormatter], [AppInfo], a
  * [Sharer], the [HealthStore], the [Speaker] both sides speak through, the [TonePlayer] both sides beep
- * through and the [AppIconSwitcher] Settings picks the app's icon with. The app's entry point builds it once per
+ * through, the [AppIconSwitcher] Settings picks the app's icon with and the [BatteryCheck] it reads the app's
+ * battery setting by. The app's entry point builds it once per
  * process and lists it before either side's modules, so Lift needs nothing of the interval side's to run. Tests
  * use core-testing's `fakeCorePlatformModule`.
  */
 
 /**
- * The definitions every platform shares, over its own [appInfo], [sharer], [health], [speaker], [tones] and
- * [appIcons]. The
+ * The definitions every platform shares, over its own [appInfo], [sharer], [health], [speaker], [tones],
+ * [appIcons] and [battery]. The
  * speaker and the tones are built on first use, as a screen that cues asks for them, and let go as the container
  * closes.
  */
@@ -29,6 +30,7 @@ internal fun sharedCorePlatformModule(
     speaker: () -> Speaker = { NoSpeaker },
     tones: () -> TonePlayer = { NoTones },
     appIcons: () -> AppIconSwitcher = { NoAppIconSwitcher },
+    battery: () -> BatteryCheck = { NoBatteryCheck },
 ): Module = module {
     single { WallClock(::epochMillisNow) }
     single { IdGenerator.Random }
@@ -39,6 +41,7 @@ internal fun sharedCorePlatformModule(
     single<Sharer> { sharer() }
     single<HealthStore> { health() }
     single<AppIconSwitcher> { appIcons() }
+    single<BatteryCheck> { battery() }
     single<Speaker> { speaker() }.withOptions {
         onClose { it?.release() }
     }

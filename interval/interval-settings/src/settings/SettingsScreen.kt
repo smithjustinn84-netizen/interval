@@ -16,12 +16,14 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.model.AppSettings
 import dev.justinsmith.interval.model.CueSettings
 import dev.justinsmith.interval.model.ThemeMode
 import dev.justinsmith.interval.platform.AppIcon
 import dev.justinsmith.interval.platform.AppIconSwitcher
+import dev.justinsmith.interval.platform.BatteryCheck
 import dev.justinsmith.interval.platform.HealthStatus
 import dev.justinsmith.interval.platform.HealthStore
 import dev.justinsmith.interval.platform.NearbySensor
@@ -95,6 +97,13 @@ fun SettingsRoute(
     val bluetooth = rememberBluetoothAccess()
     val icons = koinInject<AppIconSwitcher>()
     val appIcon by icons.icon.collectAsStateWithLifecycle()
+    val battery = koinInject<BatteryCheck>()
+    var batteryUse by remember(battery) { mutableStateOf(battery.read()) }
+    // Read again on each return: the setting is changed on the system's page, away from the app.
+    LifecycleResumeEffect(battery) {
+        batteryUse = battery.read()
+        onPauseOrDispose {}
+    }
     val notices = LocalNotices.current
     val failures by rememberUpdatedState(SensorFailure.entries.associateWith { stringResource(it.words) })
     LaunchedEffect(sensors, notices) { sensors.failures.collect { notices.show(failures.getValue(it)) } }
@@ -109,6 +118,7 @@ fun SettingsRoute(
         onShowAbout = onShowAbout,
         modifier = modifier,
         appIcon = AppIconRow(appIcon, icons.closesApp, icons::choose),
+        battery = BatteryRow(batteryUse, battery::openSettings),
         inPane = inPane,
         onShowPlan = onShowPlan,
         onShowSetup = onShowSetup,
@@ -153,7 +163,8 @@ fun SettingsRoute(
  * The set-once preferences, out of the way of the workout itself, the plan's goal and reminder as they stand
  * ([onShowPlan] leads to where they are changed, [onShowSetup] to Set up), your data and the way to About.
  * [inPane] when it sits beside the Timer on a wide window: there it closes rather than going back. [appIcon] is
- * the icon the app wears on the Home Screen, picked under the theme where the platform has more than one.
+ * the icon the app wears on the Home Screen, picked under the theme where the platform has more than one;
+ * [battery] the app's battery setting, shown with the workout's where the platform has one.
  */
 @Composable
 fun SettingsScreen(
@@ -168,6 +179,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     inPane: Boolean = false,
     appIcon: AppIconRow = AppIconRow(),
+    battery: BatteryRow = BatteryRow(),
     onShowPlan: () -> Unit = {},
     onShowSetup: () -> Unit = {},
     onSetWeight: (Int) -> Unit = {},
@@ -210,6 +222,7 @@ fun SettingsScreen(
         onSetEffort,
         onSetTheme,
         AppIconRow(appIcon.icon, appIcon.closesApp, pickIcon),
+        battery,
         ExportActions(onExport, onExportSheet),
         imports.onPick,
         onClearLog = { clearingLog = true },

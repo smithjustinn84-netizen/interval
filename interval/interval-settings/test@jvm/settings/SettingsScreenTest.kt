@@ -31,6 +31,7 @@ import dev.justinsmith.interval.model.BodySettings
 import dev.justinsmith.interval.model.CueSettings
 import dev.justinsmith.interval.model.ThemeMode
 import dev.justinsmith.interval.platform.AppIcon
+import dev.justinsmith.interval.platform.BatteryUse
 import dev.justinsmith.interval.platform.HealthStatus
 import dev.justinsmith.interval.platform.NearbySensor
 import dev.justinsmith.interval.platform.SensorStatus
@@ -65,6 +66,7 @@ class SettingsScreenTest {
         choices: List<NearbySensor> = emptyList(),
         appIcon: AppIcon? = null,
         iconClosesApp: Boolean = false,
+        battery: BatteryUse? = null,
     ) {
         SettingsScreen(
             state = state,
@@ -77,6 +79,7 @@ class SettingsScreenTest {
             onShowAbout = { calls += "about" },
             inPane = inPane,
             appIcon = AppIconRow(appIcon, iconClosesApp, onPick = { calls += it }),
+            battery = BatteryRow(battery, onOpen = { calls += "battery" }),
             onShowPlan = { calls += "plan" },
             onShowSetup = { calls += "set up" },
             onSetWeight = { calls += "weight $it" },
@@ -303,6 +306,29 @@ class SettingsScreenTest {
         onNodeWithText("Dark").assertIsSelected()
         onNodeWithText("Light").performScrollTo().performClick()
         assertEquals(listOf<Any>(ThemeMode.Light), calls)
+    }
+
+    @Test
+    fun `the battery row says what the setting means for a timer and opens the system's page`() = runUiTest {
+        setThemedContent { Screen(battery = BatteryUse.Optimized) }
+        scrollToText("Battery use")
+        onNodeWithText("Optimized. If a timer ever stops with the screen off, set this to Unrestricted")
+            .assertExists()
+        onNodeWithText("Battery use").performScrollTo().performClick()
+        assertEquals(listOf<Any>("battery"), calls)
+    }
+
+    @Test
+    fun `a restricted app is told its timers stop`() = runUiTest {
+        setThemedContent { Screen(battery = BatteryUse.Restricted) }
+        scrollToText("Battery use")
+        onNodeWithText("Restricted. Timers stop with the screen off: set this to Unrestricted").assertExists()
+    }
+
+    @Test
+    fun `no battery row is shown where the platform has no such setting`() = runUiTest {
+        setThemedContent { Screen() }
+        onAllNodesWithText("Battery use").assertCountEquals(0)
     }
 
     @Test

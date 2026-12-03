@@ -8,27 +8,18 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import platform.AVFAudio.AVAudioPlayer
-import platform.AVFAudio.AVAudioSession
-import platform.AVFAudio.AVAudioSessionCategoryAmbient
-import platform.AVFAudio.setActive
 import platform.Foundation.NSData
 import platform.Foundation.create
 
 /**
  * [ToneSynth]'s tones through an [AVAudioPlayer] each, built from the tone as a WAV in memory the first time it
- * plays and kept. The audio session is Ambient, set here as the speaker sets it: tones mix over the user's music
- * rather than stopping it, and follow the ringer switch as the system's own sounds do.
+ * plays and kept. The audio session is [IosAudioFocus]'s, Ambient: tones mix over the user's music, turned down
+ * under them by the [DuckingTonePlayer] this is wrapped in, and follow the ringer switch as the system's own
+ * sounds do.
  */
 class IosTonePlayer : TonePlayer {
     private val log = Logger.withTag("IosTonePlayer")
     private val players = mutableMapOf<Tone, AVAudioPlayer>()
-
-    init {
-        AVAudioSession.sharedInstance().run {
-            setCategory(AVAudioSessionCategoryAmbient, error = null)
-            setActive(true, error = null)
-        }
-    }
 
     override fun play(tone: Tone) {
         val player = players[tone] ?: player(tone)?.also { players[tone] = it } ?: return

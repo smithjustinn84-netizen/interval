@@ -3,6 +3,8 @@ package dev.justinsmith.interval.fakes
 import dev.justinsmith.interval.platform.AppIcon
 import dev.justinsmith.interval.platform.AppIconSwitcher
 import dev.justinsmith.interval.platform.AppInfo
+import dev.justinsmith.interval.platform.BatteryCheck
+import dev.justinsmith.interval.platform.BatteryUse
 import dev.justinsmith.interval.platform.FileOpener
 import dev.justinsmith.interval.platform.HealthStatus
 import dev.justinsmith.interval.platform.HealthStore
@@ -171,11 +173,23 @@ class RecordingAppIconSwitcher(
     }
 }
 
+/** A [BatteryCheck] a test sets: [use] null is a platform with no such setting, and [opened] counts the visits. */
+class RecordingBatteryCheck(var use: BatteryUse? = null) : BatteryCheck {
+    var opened = 0
+
+    override fun read(): BatteryUse? = use
+
+    override fun openSettings() {
+        opened++
+    }
+}
+
 /**
  * Stands in for core's `corePlatformModule`: a [clock] standing at 0 unless a test moves it, real monotonic
  * time unless a test passes a `TestTimeSource` as [timeSource], the [FixedTimestampFormatter], [FakeAppInfo], a
  * [sharer] that records, a [health] store and a [speaker] that do too, random [ids] unless a test passes
- * [SequentialIds], [tones] that play nothing, and [appIcons] that keep the icon picked.
+ * [SequentialIds], [tones] that play nothing, [appIcons] that keep the icon picked, and a [battery] check with no
+ * setting to read.
  */
 fun fakeCorePlatformModule(
     clock: WallClock = WallClock { 0L },
@@ -188,6 +202,7 @@ fun fakeCorePlatformModule(
     tones: TonePlayer = NoTones,
     liveHeartRate: LiveHeartRate = FakeLiveHeartRate(),
     appIcons: AppIconSwitcher = RecordingAppIconSwitcher(),
+    battery: BatteryCheck = RecordingBatteryCheck(),
 ): Module = module {
     single { clock }
     single { timeSource }
@@ -200,4 +215,5 @@ fun fakeCorePlatformModule(
     single<TonePlayer> { tones }
     single { liveHeartRate }
     single { appIcons }
+    single<BatteryCheck> { battery }
 }

@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.semantics
 import dev.justinsmith.interval.model.CueSettings
 import dev.justinsmith.interval.model.ThemeMode
 import dev.justinsmith.interval.platform.AppIcon
+import dev.justinsmith.interval.platform.BatteryUse
 import dev.justinsmith.interval.platform.DEFAULT_MAX_BPM
 import dev.justinsmith.interval.platform.HealthStatus
 import dev.justinsmith.interval.platform.LOW_SENSOR_BATTERY
@@ -31,6 +32,11 @@ import dev.justinsmith.interval.settings.resources.effort_steady
 import dev.justinsmith.interval.settings.resources.settings_about_app
 import dev.justinsmith.interval.settings.resources.settings_about_app_hint
 import dev.justinsmith.interval.settings.resources.settings_appearance
+import dev.justinsmith.interval.settings.resources.settings_battery
+import dev.justinsmith.interval.settings.resources.settings_battery_action
+import dev.justinsmith.interval.settings.resources.settings_battery_optimized
+import dev.justinsmith.interval.settings.resources.settings_battery_restricted
+import dev.justinsmith.interval.settings.resources.settings_battery_unrestricted
 import dev.justinsmith.interval.settings.resources.settings_body
 import dev.justinsmith.interval.settings.resources.settings_clear_log
 import dev.justinsmith.interval.settings.resources.settings_clear_log_hint
@@ -159,10 +165,19 @@ class AppIconRow(
 )
 
 /**
- * The groups in order: the workout and its cues; the body and the heart rate (what the calories and the zones go
- * by, then the health store and the heart-rate sensor, each where the platform has one); the plan's goal and
- * reminder; appearance (the theme, and the app's icon where the platform has more than one); your data and, at
- * the foot with no label, the way to About.
+ * The battery's row: the app's battery [use] as the system has it, and the way to the system's page where it is
+ * changed. None, as it is by default and where the platform has no such setting, shows no row.
+ */
+class BatteryRow(
+    val use: BatteryUse? = null,
+    val onOpen: () -> Unit = {},
+)
+
+/**
+ * The groups in order: the workout and its cues (with the app's battery setting where the platform has one); the
+ * body and the heart rate (what the calories and the zones go by, then the health store and the heart-rate
+ * sensor, each where the platform has one); the plan's goal and reminder; appearance (the theme, and the app's
+ * icon where the platform has more than one); your data and, at the foot with no label, the way to About.
  */
 @Suppress("detekt.LongParameterList") // One callback per setting, as the screen takes them.
 internal fun settingsGroups(
@@ -177,6 +192,7 @@ internal fun settingsGroups(
     onSetEffort: (Effort) -> Unit,
     onSetTheme: (ThemeMode) -> Unit,
     appIcon: AppIconRow,
+    battery: BatteryRow,
     exports: ExportActions,
     onImport: () -> Unit,
     onClearLog: () -> Unit,
@@ -188,7 +204,7 @@ internal fun settingsGroups(
 ): List<SettingsGroup> = listOfNotNull(
     SettingsGroup("workout") {
         GroupLabel(stringResource(Res.string.settings_workout_and_cues))
-        WorkoutCard(state, onEditPrep, onToggleKeepScreenOn, onToggle)
+        WorkoutCard(state, onEditPrep, onToggleKeepScreenOn, onToggle, battery)
     },
     SettingsGroup("body") {
         GroupLabel(stringResource(Res.string.settings_body))
@@ -363,7 +379,8 @@ private fun PairedSensorRow(name: String, hint: String, onForget: () -> Unit, mo
 }
 
 /**
- * The workout's card: the prep before it and whether the screen stays on, then the cue switches, which of the
+ * The workout's card: the prep before it, whether the screen stays on and, where the platform has the setting,
+ * how the system holds the app with the screen off ([battery]), then the cue switches, which of the
  * beeps, voice, halfway alert, vibration and heart-rate alerts play. A switch turned on plays its cue once. The
  * halfway alert is a beep or spoken, so it dims while sound and voice are both off, keeping its own setting for
  * when one comes back; with every cue off, a line under the card says so.
@@ -374,6 +391,7 @@ private fun WorkoutCard(
     onEditPrep: () -> Unit,
     onToggleKeepScreenOn: () -> Unit,
     onToggle: (CueToggle) -> Unit,
+    battery: BatteryRow,
     modifier: Modifier = Modifier,
 ) {
     val cues = state.cues
@@ -388,6 +406,15 @@ private fun WorkoutCard(
                 state.app.keepScreenOn,
                 onToggle = onToggleKeepScreenOn,
             )
+            battery.use?.let { use ->
+                RowDivider()
+                LinkRow(
+                    stringResource(Res.string.settings_battery),
+                    stringResource(use.words),
+                    onClick = battery.onOpen,
+                    onClickLabel = stringResource(Res.string.settings_battery_action),
+                )
+            }
             RowDivider()
             CueRows(cues, halfwayAudible, onToggle)
         }
@@ -405,6 +432,14 @@ private fun WorkoutCard(
         }
     }
 }
+
+/** What each battery setting means for a timer with the screen off. */
+private val BatteryUse.words: StringResource
+    get() = when (this) {
+        BatteryUse.Unrestricted -> Res.string.settings_battery_unrestricted
+        BatteryUse.Optimized -> Res.string.settings_battery_optimized
+        BatteryUse.Restricted -> Res.string.settings_battery_restricted
+    }
 
 /** The cue rows of [WorkoutCard]'s card, in its column. */
 @Suppress("detekt.MultipleEmitters", "detekt.ModifierMissing") // The card's rows, laid out by the ListCard.

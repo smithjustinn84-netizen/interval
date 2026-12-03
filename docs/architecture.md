@@ -469,6 +469,9 @@ flowchart TD
   plan); `Program.pickedDayNumber` numbers it so that only the followed program's next day moves the program on.
 - **Audio & Cues**:
   - Audio cues are managed by `CuePlayer` (interval) and `Beeper` (Lift).
+  - Other apps' sound is turned down under a cue and given back after: one `Ducker` per process (`core-platform`,
+    `Ducking.kt`) under the `TonePlayer` and each platform's `Speaker`, over the platform's `AudioFocus` (Android's
+    transient focus that may duck, iOS's Ambient session with ducking, active only round a cue).
   - Voice is one `Speaker` per process (`core-platform`: Android's text-to-speech, iOS's speech synthesizer, none on
     desktop), bound in `corePlatformModule`. Each side puts its own lines into words through `SpokenLines`: the
     interval side's `Speech` in `SpeechQueue`, Lift's `Coaching` (a lift's cue at an EMOM's or a density block's

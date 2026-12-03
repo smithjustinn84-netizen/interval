@@ -122,7 +122,9 @@ core/
                      iOS's Lock Screen and Dynamic Island, worded and timed, and the `LiveActivityRelay` iosApp points
                      at Swift's), `Speaker` (the device's voice, both sides', and `SpokenLines`, which
                      words a side's lines one at a time), `ToneSynth` and `TonePlayer` (the app's tones,
-                     both sides', and each platform's player of them), `HealthStore` (`Health.kt`: the workout both sides hand it as they finish;
+                     both sides', and each platform's player of them), `Ducker` (`Ducking.kt`: other apps'
+                     sound turned down under the tones and the voice, over each platform's `AudioFocus`),
+                     `BatteryCheck` (`BatteryUse.kt`: Android's battery setting for the app, read for Settings), `HealthStore` (`Health.kt`: the workout both sides hand it as they finish;
                      Android's is
                      `HealthConnectStore`, in src@android, writes workouts and reads the weight and the heart rate; iOS's is
                      `HealthKitStore`, Apple Health; desktop's `NoHealthStore`),
@@ -534,7 +536,13 @@ which the toolchain can't name, so `compose-material3` and the nav suite are cat
   which core's `TonePlayer`, one per process like the `Speaker`, keeps and plays (Android an `AudioTrack` a tone on
   the media stream, iOS an `AVAudioPlayer` from a WAV in memory, desktop a `Clip`). Each side says which tone a cue
   is (`Beep.tone` in `interval-platform`, `EmomCue.tone` in `lift-platform`); a new tone is a `Tone` of `Note`s in
-  `ToneSynth`, and `ToneSynthTest` holds their shape. A preset that `alternateHands` (15:15 MVO2, or a kettlebell preset with the editor's
+  `ToneSynth`, and `ToneSynthTest` holds their shape. Music or a podcast playing under
+  the app is turned down for a cue and given back after: one `Ducker` a process (`core-platform`, made in each
+  platform's `corePlatformModule`) under the `TonePlayer` (`DuckingTonePlayer`) and the platform's `Speaker`, which
+  tells it as a line starts and, by the engine's word, ends. It holds the platform's `AudioFocus` (Android's
+  transient focus that may duck; iOS's session, Ambient with ducking, set once in `IosAudioFocus` and active only
+  round a cue) until `Ducker.LINGER_MILLIS` past the last cue, so a countdown, the phase's tone and its line are
+  one dip. Nothing else may make iOS's session active or set its category. A preset that `alternateHands` (15:15 MVO2, or a kettlebell preset with the editor's
   switch on) has every work after the first said as "Switch hands. Work": `WorkoutSession` reads the flag from the
   preset the workout `matching`s as each cue plays, so nothing beside the workout stores it. Preset
   names are stored data, not labels: the built-ins' names live in `builtInPresets`. Never load a resource
@@ -605,7 +613,11 @@ which the toolchain can't name, so `compose-material3` and the nav suite are cat
   (`ic_launcher_ring`), both over `AppActivity`, which only the app starts by name. Disabling the alias the task was
   opened through ends the task, so the app closes a moment after a pick (`closesApp`, which Settings asks about
   first); the process lives on. So nothing may hold a launcher entry's name: `openAppIntent` names the activity
-  behind it, as `ShortcutActivity` does. A third icon is an `AppIcon`, an alias, an icon set and a label. The animated intro
+  behind it, as `ShortcutActivity` does. A third icon is an `AppIcon`, an alias, an icon set and a label. Settings' "Battery use" row, under Keep
+  screen on, is Android's alone the same way: `BatteryCheck` (`core-platform`, bound in `corePlatformModule`; its
+  `read()` null, as on iOS and the desktop, shows no row) says whether the system holds the app unrestricted,
+  optimized or restricted, read again each time Settings comes back on show, and the row opens the app's page in
+  the system's settings. The app never asks for the exemption itself (no `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`). The animated intro
   (`interval/interval-ui/src/splash/`) draws the same mark in code (`IntervalMark.kt`, keep its numbers in step) and
   opens on exactly Android's splash and iOS's launch screen, so the hand-off is seamless.
 - **Platform code**: `expect`/`actual` in `src/` + `src@<platform>/`. Prefer an interface injected via Koin

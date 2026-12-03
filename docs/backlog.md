@@ -74,10 +74,9 @@ After the class recorded on a heart-rate sensor (2026-11-18: record, sync, round
 - **A morning reading into readiness.** Two minutes seated against a week's baseline, as a fourth reason beside
   `ReadinessReason`'s three (`readiness(...)` takes its inputs as parameters; `CoachLine` words each reason). An
   optical armband's beat-to-beat intervals are only good at rest and still; a chest strap's are the ones to trust.
-- **A class's grip load by its rounds.** `GRAPPLING_GRIP_LOAD` weighs every BJJ day the same; a recorded class
-  knows how long it was rolled for.
-- **The class in Health Connect.** Written as a martial-arts session with its heart rate; `HealthWorkoutKind` has
-  no such kind yet, and the write would add a heart-rate permission to Play's declaration.
+- **The class in Health Connect.** A class recorded on a sensor written as a martial-arts session with its heart
+  rate (`HealthWorkoutKind.MartialArts` is there, the sparring timer's); the write would add a heart-rate
+  permission to Play's declaration.
 - **A class recorded on iOS.** Polar's iOS SDK is Swift alone: a `swiftPackage` dependency of `iosApp` and a bridge
   handed into Kotlin as `startWidgetFeed`'s closure is, recording and syncing beside `StreamingSensor`'s live
   stream. Until then iOS streams any sensor and records no class on it.
@@ -87,7 +86,19 @@ After the class recorded on a heart-rate sensor (2026-11-18: record, sync, round
 Full findings, cleanup items, and the 3-phase `0.6.0 → 1.0.0` roadmap live in [product-review.md](product-review.md). Unscheduled items awaiting a sprint:
 
 - **Clean up & dead weight (C1–C6).** Batch `ExportBundle.SCHEMA` bumps once per release (the rule is in CLAUDE.md's Storage and release.md's pre-flight from 2026-11-22; Room stays one bump a change); prune the `Presets` route (and its `subclass` in `navConfiguration`, its line in `NavKeyRoundTripTest`) and `timerUnderTrain`/`rootAtToday` only after a release past `v0.4.0`, the last build with the Timer as a tab, is tagged and installed (no tag holds them yet; `Timer`'s `@SerialName` stays, it is the name every build saves under); curate the built-in program catalogue.
-- **Next-level `1.0` features (F5–F7; F1 to F4 are done).** Superset / paired blocks in Lift; CSV export & gentle offline backup nudges; audio ducking & OEM battery-optimization check.
+- **Ducking and the battery row, on phones (F7, built 2026-12-02; F1 to F6 were done before).** Other apps' sound
+  is turned down under the tones and the voice (`Ducker`, core-platform: Android's transient audio focus, iOS's
+  Ambient session with ducking, active only round a cue), and Settings reads Android's battery setting for the app
+  and opens its page. Tested against fakes, and the iOS simulator takes the session's category. On `amper-37`
+  (2026-12-02, the debug build) the row followed the setting through all three, changed from the shell, and
+  opened App info; `dumpsys audio` showed the focus asked as a tone and a line played from Settings' switches and
+  given back 1.5 s and 1.9 s later. Nothing was heard: no other app was playing.
+  Not tried: music and a podcast under a workout's cues on an Android phone and an iPhone (that the music comes
+  back after the last cue, that a podcast app that pauses resumes, that a countdown is one dip and not three, and
+  on iOS that the ringer switch still silences the cues and a tone still sounds with the session made active as it
+  plays), `journeys/settings.xml`'s second battery step (the setting picked on the system's own page), and the row on a Samsung, a Xiaomi or a OnePlus, whose own
+  killers it can't read. Whether ducking wants a switch in Settings is undecided: there is none.
+  *Brings it in:* a phone with music on it.
 
 ### Seen on the emulator, 2026-11-30
 

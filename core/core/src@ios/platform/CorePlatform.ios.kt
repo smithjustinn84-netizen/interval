@@ -6,17 +6,20 @@ import platform.Foundation.NSBundle
 
 /**
  * What both sides take from iOS: Apple Health is the health store, the speech synthesizer the voice, AVAudio the
- * tones, its alternate icons the app icon's choice. The Live Activities are a [LiveActivityRelay] the app points
+ * tones, its alternate icons the app icon's choice. The voice and the tones share one [Ducker], which turns
+ * other apps' sound down under both. The Live Activities are a [LiveActivityRelay] the app points
  * at Swift's once it starts (`WidgetFeed.kt`).
  */
 fun corePlatformModule(): Module = module {
+    // Made on first use, on the main thread, as the voice and the tones are.
+    val ducker by lazy { Ducker(IosAudioFocus()) }
     includes(
         sharedCorePlatformModule(
             appInfo = { IosAppInfo() },
             sharer = { IosSharer() },
             health = { HealthKitStore() },
-            speaker = { IosSpeaker() },
-            tones = { IosTonePlayer() },
+            speaker = { IosSpeaker(ducker) },
+            tones = { DuckingTonePlayer(IosTonePlayer(), ducker) },
             appIcons = { IosAppIconSwitcher() },
         ),
     )
