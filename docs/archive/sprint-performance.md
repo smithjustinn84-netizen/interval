@@ -7,8 +7,13 @@ happens only when the user asks for one, never as a ticket.
 
 ## Context
 
+Every ticket of this sprint is built and on `main`, by 2026-12-02; each ticket's own note says what was run on it
+and what was not. The sprint was not verified as a whole (the last section): the seven stretches were not measured
+again side by side, and `widget.xml` and `backup.xml` were not run; [backlog.md](../backlog.md) holds that. The plan
+below is kept as it was written. No sprint is open after it.
+
 `0.6.0` is feature-complete on `main` and untagged; the graphics sprint before this one is done
-([archive/sprint-graphics.md](archive/sprint-graphics.md), verified on 2026-11-30). That sprint added to what is
+([sprint-graphics.md](sprint-graphics.md), verified on 2026-11-30). That sprint added to what is
 drawn each frame (lit diagrams, a larger ghost on an EMOM's stage, minute pips that breathe, the summary's
 sheen, three moving drawings on the welcome), so the audit's findings about per-frame work weigh a little more
 than when they were written.
@@ -23,7 +28,7 @@ before anything is changed.
 
 ## How this sprint measures
 
-Nothing in the toolchain benchmarks (no Macrobenchmark, no screenshot tests: [testing.md](testing.md)), so the
+Nothing in the toolchain benchmarks (no Macrobenchmark, no screenshot tests: [testing.md](../testing.md)), so the
 sprint keeps to what a phone and a JVM test can say:
 
 - **Frames**: `adb shell dumpsys gfxinfo dev.justinsmith.interval framestats` (reset, drive a fixed stretch,
@@ -99,7 +104,7 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   to get wrong than the fraction of a millisecond is worth. Not measured: a real phone (a slow one may take
   several times as long, still well inside a frame), and whether the GPU's own compile of the program is kept
   between instances of one source, which the log's falling times suggest but don't show. It is in
-  [backlog.md](backlog.md)'s "Left out on purpose" with what would bring it back.
+  [backlog.md](../backlog.md)'s "Left out on purpose" with what would bring it back.
 
 **3. The figure without a brush a limb a frame** (done: the cache key fixed, the brushes measured and left) · M
 - `BodyShading` and `BodyProps` make a gradient brush a limb, form and prop each frame of the compact and
@@ -127,7 +132,7 @@ ticket 8; ticket 9 (what the graphics sprint's device check saw in passing) sits
   the light, so one brush can't serve two frames unless each limb's path is carried into the brush's own space
   and back, twice a limb a frame, with the shading no longer the same to the pixel. The props' radial gradients
   (`BodyProps`) were not timed apart; they are fewer. Not measured on a real phone. In
-  [backlog.md](backlog.md)'s "Left out on purpose".
+  [backlog.md](../backlog.md)'s "Left out on purpose".
 
 **4. The workout at rest** (done: the lanes still, the status a second, the ring's cache kept) · S
 - `WorkoutLanes` keeps its clock running paused, a frame every vsync for as long as the pause lasts (the
@@ -300,8 +305,8 @@ their tests' counts. A phone on the release build is where their numbers are wor
 - **Features.** Nothing new on screen but ticket 9's fixes.
 - **Room or export schema changes.**
 - **A benchmark harness in CI.** The toolchain has none; the numbers here are taken by hand and written down.
-- **The heart rate on real sensors, round tags, and the rest of the unscheduled work**: [backlog.md](backlog.md).
-- **Tagging a release.** Only on the user's request ([release.md](release.md)).
+- **The heart rate on real sensors, round tags, and the rest of the unscheduled work**: [backlog.md](../backlog.md).
+- **Tagging a release.** Only on the user's request ([release.md](../release.md)).
 
 ## Suggested order and calendar
 
@@ -342,5 +347,5 @@ fresh; 5 and 6 are the ticks; 7 and 8 stand alone and can move anywhere after 1.
    `python3 tools/check_module_rules.py` and `python3 tools/check_ios_shards.py` are green on `main`.
 2. The seven stretches measured again on the baseline's device and build, the two tables side by side here.
 3. `journeys/start-workout.xml`, `lift-emom-screen-off.xml`, `widget.xml` and `backup.xml` pass on a device.
-4. Every finding is either fixed here or written back into [backlog.md](backlog.md) with what was learned
+4. Every finding is either fixed here or written back into [backlog.md](../backlog.md) with what was learned
    (the audit's section moved from there into these tickets when the sprint was planned).

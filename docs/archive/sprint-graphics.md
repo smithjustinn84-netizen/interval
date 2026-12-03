@@ -10,7 +10,7 @@ asks for one, never as a ticket.
 
 Every ticket of this sprint is built, and the sprint was verified as a whole on 2026-11-30 (the last section says
 what was run and what was not). The plan below is kept as it was written; what came next:
-[sprint-performance.md](../sprint-performance.md).
+[sprint-performance.md](sprint-performance.md).
 
 `0.6.0` is feature-complete on `main` (unreleased; last sprint: [archive/sprint-0.6.md](sprint-0.6.md)).
 The visual system already has strong foundations: the deep pine & warm chalk palette (`Theme.kt`), Barlow

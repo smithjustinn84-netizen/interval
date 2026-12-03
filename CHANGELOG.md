@@ -537,6 +537,7 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   session and Start day on Strength no longer wrap.
 - A Lift session past an hour reads in hours, and Today resumes a free session as itself rather than under the
   program's day. A day done with nothing more due shows one picture, not the same one twice.
+- Today's coach line reads "the week's goal", without a stray backslash.
 - Importing a large backup no longer holds the screen still for a moment.
 - The weight a Lift session moved, in pounds, no longer counts its warm-ups, as it never did in kilograms.
 - A workout skipped through or ended after a few seconds with a body weight set now reaches Health Connect and

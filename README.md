@@ -293,8 +293,8 @@ The user guide, privacy policy and developer docs are published at
 - [Testing Strategy](./docs/testing.md): Compose UI desktop harness, fakes, and on-device journeys.
 - [Kettlebell Coaching](./docs/kettlebell-coaching.md): How Lift weighs the grip and readiness, eases a taxed day, and works out density, pace and challenges.
 - [Release Guide](./docs/release.md): Release preparation, R8 optimization, keystore setup, and deployment checklist.
-- [The performance sprint](./docs/sprint-performance.md): The sprint open now: the 2026-11-22 performance audit's findings, measured first.
-- [The graphics sprint](./docs/archive/sprint-graphics.md): The last sprint, done: seamless studio plates, the whole icon family, lit diagrams, an EMOM's stage, the welcome's moving drawings, the share card's backdrop and the store frames. Before it:
+- [The performance sprint](./docs/archive/sprint-performance.md): The last sprint, done: the 2026-11-22 performance audit's findings measured, fixed where they mattered, and what the graphics sprint's device check saw on screen. Before it:
+  - [The graphics sprint](./docs/archive/sprint-graphics.md): seamless studio plates, the whole icon family, lit diagrams, an EMOM's stage, the welcome's moving drawings, the share card's backdrop and the store frames. Before it:
   - [Sprint 0.6](./docs/archive/sprint-0.6.md): a density block (rounds in a time cap) and the ABC either way, and 15:15's snatches counted in Lift. Before it:
   - [Sprint 0.5](./docs/archive/sprint-0.5.md): multi-block sequences, Today, Train's three pillars, sport days, mobility flows, first-run Set up, and the iOS Home Screen widget.
   - [Sprint 0.4](./docs/archive/sprint-0.4.md): precomputed courses, sets of rounds, ladders, the per-store `IntervalRepository` split, iOS quick actions, and Android 15+'s widget picker preview (`v0.4.0`).

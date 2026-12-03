@@ -2,8 +2,8 @@
 
 Work that is out of every sprint for now, each with why and what would bring it in. A sprint that takes an item
 moves it into its own tickets and deletes it here; a sprint's "Explicitly not this sprint" section links here
-rather than copying the list forward. What is in a sprint is in that sprint's file (open now:
-[sprint-performance.md](sprint-performance.md); last finished: [sprint-graphics.md](archive/sprint-graphics.md)); finished sprints
+rather than copying the list forward. What is in a sprint is in that sprint's file (none open now; last finished:
+[sprint-performance.md](archive/sprint-performance.md)); finished sprints
 and reviews are in [archive/](archive/).
 
 ## Waiting on something
@@ -92,11 +92,16 @@ Full findings, cleanup items, and the 3-phase `0.6.0 → 1.0.0` roadmap live in 
 ### Seen on the emulator, 2026-11-30
 
 From the graphics sprint's device check ([archive/sprint-graphics.md](archive/sprint-graphics.md)). The five things
-it saw on screen are ticket 9 of [sprint-performance.md](sprint-performance.md); the 2026-11-22 performance audit's
+it saw on screen are ticket 9 of [sprint-performance.md](archive/sprint-performance.md); the 2026-11-22 performance audit's
 findings are that sprint's tickets 1 to 8. What neither holds:
 
 - **`journeys/exercise-library.xml`, `lift-emom-screen-off.xml` and `settings.xml` not run** since the graphics
   sprint, nor anything under reduced motion on a device, nor the share card's exported PNG looked at.
+- **The performance sprint not verified as a whole** ([archive/sprint-performance.md](archive/sprint-performance.md)).
+  Each ticket was measured or tested on its own; the baseline's seven stretches were not measured again side by
+  side, `journeys/widget.xml` and `backup.xml` were not run, nor ticket 6's two lock-screen steps (System UI hides
+  a silent notification there) or ticket 9's fixes on a device. *Brings it in:* the next time a device is at hand,
+  best a phone on the release build, where tickets 3's and 5's numbers are worth taking.
 - **The notification prompt comes back** at the next workout's start after it is declined. Android shows its
   sheet twice before it stops; whether the app should stop asking after one no is undecided.
 
@@ -106,14 +111,14 @@ findings are that sprint's tickets 1 to 8. What neither holds:
   figure. Measured in the performance sprint (2026-11-30, the debug build on `amper-37`): the figure's whole draw
   is about 0.7 ms a frame, and about 0.1 ms of it is all of those gradients together. Each turns with its limb
   and takes its colours from the limb's angle to the light, so keeping them means drawing each limb in the
-  brush's space ([sprint-performance.md](sprint-performance.md), ticket 3). *Brings it in:* a figure's frames
+  brush's space ([sprint-performance.md](archive/sprint-performance.md), ticket 3). *Brings it in:* a figure's frames
   running long on a real phone, with a trace that puts the time in its shaders.
 
 - **One compiled shader a source on Android.** `shaderProgram` makes a `RuntimeShader` at each call where Skia
   keeps one effect a source. Measured in the performance sprint (2026-11-30, the debug build on `amper-37`): 0.2
   to 0.6 ms for the ring's source and under 0.2 ms for the clock's, once as a composable appears. A pool to save
   that would need a release at every call site and every uniform set at every draw
-  ([sprint-performance.md](sprint-performance.md), ticket 2). *Brings it in:* a hitch seen as a rest, a record or
+  ([sprint-performance.md](archive/sprint-performance.md), ticket 2). *Brings it in:* a hitch seen as a rest, a record or
   a workout arrives on a slow phone, with a trace that puts it in the shader's making.
 
 - **Import atomicity across both databases (E5** in the [2026-10-31 review](archive/architecture-review.md)).

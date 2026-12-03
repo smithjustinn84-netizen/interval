@@ -2,8 +2,8 @@
 
 Compose Multiplatform app for **Android and iOS**, with a desktop (JVM) host kept for development, built with the **Kotlin Toolchain**
 (`./kotlin`, Amper-based, version pinned in the `kotlin` wrapper). Docs: https://kotlin-toolchain.org/0.14/
-Full architecture guide: [docs/architecture.md](docs/architecture.md). Active sprint: [docs/sprint-performance.md](docs/sprint-performance.md)
-(last finished: [docs/archive/sprint-graphics.md](docs/archive/sprint-graphics.md));
+Full architecture guide: [docs/architecture.md](docs/architecture.md). No sprint is open
+(last finished: [docs/archive/sprint-performance.md](docs/archive/sprint-performance.md));
 what no sprint holds yet, and why: [docs/backlog.md](docs/backlog.md); the 2026-11-22 product review and `1.0` roadmap:
 [docs/product-review.md](docs/product-review.md). Finished sprints and reviews: `docs/archive/`.
 
@@ -37,7 +37,7 @@ what no sprint holds yet, and why: [docs/backlog.md](docs/backlog.md); the 2026-
 tools/run_android.sh [serial]       # Build the debug APK, install it (data kept) and open the app: the one phone
                                     # on USB, else the one device attached; a serial or ANDROID_SERIAL names another
 tools/perf_frames.sh [-s serial] [-t seconds] [-l label]   # Frames drawn, janky share and percentiles over a
-                                    # stretch of the app on a device (docs/sprint-performance.md's baseline)
+                                    # stretch of the app on a device (docs/archive/sprint-performance.md's baseline)
 ./kotlin package -m androidApp -f aab   # Release bundle (R8 on; rules in apps/androidApp/proguard-rules.pro).
                                         # Unsigned until a keystore is set up (`./kotlin tool generate-keystore`)
 python3 tools/check_versions.py         # Verify Android and iOS version parity (run in CI)

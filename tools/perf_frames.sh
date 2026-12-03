@@ -10,7 +10,7 @@
 #                                             # the command run over and over until the time is up
 #
 # One line a run, tab-separated: label, frames, janky %, p50, p90, p99 (ms). An emulator's times mean little on
-# their own; compare a before and an after on the same device and build (docs/sprint-performance.md).
+# their own; compare a before and an after on the same device and build (docs/archive/sprint-performance.md).
 set -euo pipefail
 
 PACKAGE=dev.justinsmith.interval
