@@ -123,6 +123,18 @@ To change one later (a new password, say), run its command again: `gh secret set
      needs: Glance's WorkManager 2.7.1 keeps its input mergers' classes but not their constructors under R8's full
      mode, so the widget never drew (0.3.0 shipped so). Run `widget.xml` on every release build. Tagged `v0.4.0`
      the same day; CI's `release` job attached `interval-v0.4.0.aab`.
+   - **2026-12-03 (0.6.0):** On `amper-37` (phone), a fresh install of the release APK. `start-workout`: the Timer's
+     work set to 1:00, the notification `PROMOTED_ONGOING` with its length as the bar's max, Pause from the shade,
+     Resume, Skip, End, the summary saved; a workout killed with `kill -9` came back on its own clock. Not run: the
+     "Don't keep activities" and lock-screen steps, and swiping the task away. `lift-equipment` whole: the four
+     kinds of set in their own words, the four records, and Balance's counts. `widget.xml` whole but its first
+     check: the widget drew "1/3" and "2 to go", Workout and Lift kept one activity, a cold start from Workout
+     opened "Get ready", and the 2×1 and 4×2 layouts drew; the picker showed the app's icon in place of the drawn
+     preview, after the first start and after a cold start too. R8 kept `providePreview` and `setWidgetPreviews`,
+     and the debug builds installed earlier that day may have spent the system's few publishes an hour; it is
+     open until the picker is seen again after an hour. Also the deadlift's page (its figure and its own tags)
+     and Export, which offered `interval-2026-12-03.json` and, closed with nothing picked, left "Not backed up yet".
+     No crash from the app in the whole run.
 3. **On-device checks CI cannot run.**
    - `journeys/settings.xml`: Export opens the share sheet with `interval-<date>.json`.
    - `journeys/lift-rest-alert.xml` and `journeys/lift-emom-screen-off.xml`: a rest and an EMOM keep counting on the lock screen and beep with the screen off.

@@ -333,6 +333,11 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   switch silences Lift as it does the Timer.
 - Exports are schema 10, with a block's own rest.
 
+- Music and podcasts duck under the cues. A tone or a spoken line turns other apps' sound down and gives it back
+  a moment after the last cue, so a countdown, the phase's tone and its line are one dip rather than three.
+- Battery use in Settings, on Android: says whether the system lets the app run unrestricted, optimized or
+  restricted, what that means for a timer with the screen off, and opens the app's page in the system's settings
+  to change it.
 - The week on iOS's Home Screen, as Android's widget shows it: small and medium widgets with the week's ring
   ("3/5", or the count alone with no goal), "2 to go" or "Goal met this week", the streak, and Workout and Lift,
   which open the app as its quick actions do, a workout already running kept. It follows a workout or session as it
@@ -538,6 +543,14 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
 - A Lift session past an hour reads in hours, and Today resumes a free session as itself rather than under the
   program's day. A day done with nothing more due shows one picture, not the same one twice.
 - Today's coach line reads "the week's goal", without a stray backslash.
+- The deadlift's drawing tags its descent and rise "Hinge down" and "Push the floor", and the push press's, the
+  jerk's and the long cycle's dip and drive have words of their own, where all four borrowed the goblet squat's.
+- A paused rep's tag and lit cue follow the rep again once it plays on after a fault was shown and hidden.
+- A share card's numbers shrink to fit rather than cut off, so a session past an hour reads "2:06:48" whole.
+- On a phone held sideways, an exercise's sheet shows the whole figure and its scrubber, not the figure cut at
+  the knees.
+- Export marks the log backed up only once the file is handed on: a share sheet closed with nothing picked leaves
+  the last backup, and Today's ask, as they were.
 - Importing a large backup no longer holds the screen still for a moment.
 - The weight a Lift session moved, in pounds, no longer counts its warm-ups, as it never did in kilograms.
 - A workout skipped through or ended after a few seconds with a body weight set now reaches Health Connect and
