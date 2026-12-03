@@ -8,8 +8,10 @@ happens only when the user asks for one, never as a ticket.
 ## Context
 
 Every ticket of this sprint is built and on `main`, by 2026-12-02; each ticket's own note says what was run on it
-and what was not. The sprint was not verified as a whole (the last section): the seven stretches were not measured
-again side by side, and `widget.xml` and `backup.xml` were not run; [backlog.md](../backlog.md) holds that. The plan
+and what was not. The sprint was not verified as a whole by then (the last section). On 2026-12-03 the stretches were
+measured again side by side on `amper-37` (under the verification) and `widget.xml` and `backup.xml` passed there;
+what is still not done (ticket 6's lock-screen steps, ticket 9's plate on a day done, tickets 3's and 5's times
+on a phone) is in [backlog.md](../backlog.md). The plan
 below is kept as it was written. No sprint is open after it.
 
 `0.6.0` is feature-complete on `main` and untagged; the graphics sprint before this one is done
@@ -349,3 +351,30 @@ fresh; 5 and 6 are the ticks; 7 and 8 stand alone and can move anywhere after 1.
 3. `journeys/start-workout.xml`, `lift-emom-screen-off.xml`, `widget.xml` and `backup.xml` pass on a device.
 4. Every finding is either fixed here or written back into [backlog.md](../backlog.md) with what was learned
    (the audit's section moved from there into these tickets when the sprint was planned).
+
+### Measured again, 2026-12-03
+
+The baseline's stretches on the same device and build type (`amper-37`, the debug build, the phone size), the
+sprint's tickets all in, by `tools/perf_frames.sh`, a minute each but Today left alone.
+
+| Stretch | Frames before → after | Janky | p50 | p90 | p99 |
+|---|---|---|---|---|---|
+| Tabata running | 3,594 → 3,604 | 0.03% | 21 ms | 23 ms | 27 ms |
+| Tabata paused | 3,603 → 3,531 | 1.05% | 17 ms | 18 ms | 19 ms |
+| Summary, settled | 0 → 0 | – | – | – | – |
+| Lift session, a rest running | 3,604 → 3,604 | 0% | 17 ms | 18 ms | 19 ms |
+| EMOM | 3,602 → 3,545 | 0.06% | 22 ms | 24 ms | 28 ms |
+| Exercise page, the figure playing (from the library) | 4,433 → 4,205 | 0.05% | 22 ms | 25 ms | 28 ms |
+| Today, scrolled up and down | 3,607 → 3,563 | 0.06% | 23 ms | 28 ms | 32 ms |
+| Today, left alone (30 s) | 515 → 590, and 0 once settled | 0% | 17 ms | 19 ms | 19 ms |
+
+The frame counts hold where the tickets said they would: paused is still a frame a vsync, the pause hint's breath
+kept by decision (ticket 4), and the summary settles at nothing. Elsewhere times moved a few milliseconds either
+way, which on an emulator drawing through the host's GPU says little. Neither Today row compares like with like:
+the page held other cards than on the baseline's day (the goal met, a session to resume, the First week card),
+and scrolling's p99 went from 19 to 32 ms, which wants measuring again on a page like the baseline's. "Left
+alone" was first taken 5 seconds after the tab was opened, the lanes still running down; taken again after 30
+seconds' settling it drew no frame at all in the 30. The exercise page opened over a session in
+progress drew 7,090 frames, the session's own figure moving behind the sheet, so the row above is the page opened
+from the library (where the baseline's was opened from is not written down). Still for a phone on the
+release build: tickets 3's and 5's times.

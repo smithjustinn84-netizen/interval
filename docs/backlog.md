@@ -93,10 +93,11 @@ Full findings, cleanup items, and the 3-phase `0.6.0 → 1.0.0` roadmap live in 
   (2026-12-02, the debug build) the row followed the setting through all three, changed from the shell, and
   opened App info; `dumpsys audio` showed the focus asked as a tone and a line played from Settings' switches and
   given back 1.5 s and 1.9 s later. Nothing was heard: no other app was playing.
+  `journeys/settings.xml`'s second battery step, the setting picked on the system's own page, passed on 2026-12-03.
   Not tried: music and a podcast under a workout's cues on an Android phone and an iPhone (that the music comes
   back after the last cue, that a podcast app that pauses resumes, that a countdown is one dip and not three, and
   on iOS that the ringer switch still silences the cues and a tone still sounds with the session made active as it
-  plays), `journeys/settings.xml`'s second battery step (the setting picked on the system's own page), and the row on a Samsung, a Xiaomi or a OnePlus, whose own
+  plays), and the row on a Samsung, a Xiaomi or a OnePlus, whose own
   killers it can't read. Whether ducking wants a switch in Settings is undecided: there is none.
   *Brings it in:* a phone with music on it.
 
@@ -106,13 +107,46 @@ From the graphics sprint's device check ([archive/sprint-graphics.md](archive/sp
 it saw on screen are ticket 9 of [sprint-performance.md](archive/sprint-performance.md); the 2026-11-22 performance audit's
 findings are that sprint's tickets 1 to 8. What neither holds:
 
-- **`journeys/exercise-library.xml`, `lift-emom-screen-off.xml` and `settings.xml` not run** since the graphics
-  sprint, nor anything under reduced motion on a device, nor the share card's exported PNG looked at.
+- **Journeys run on `amper-37` on 2026-12-03** (the debug build, an install that was not fresh: the data could
+  not be cleared). Passing: `lift-emom-screen-off.xml` (with the screen off the app took audio focus and gave it
+  back at each minute's countdown, 23:51:19, 23:52:19 and 23:53:19, though nothing was listened to and no
+  `AudioTrack` line read; the wake lock held, the notification said each minute, and both were gone once it ended);
+  `settings.xml` (the goal and reminder were off already), both battery steps included, all but its widget step;
+  `exercise-library.xml` from its second step; `backup.xml`, the clock jumped 35 days with a backup on Dec 2 and
+  sessions since, the file not saved to Drive and the CSV read from the app's cache rather than opened in a
+  spreadsheet (a header, then 10 workouts, 5 sessions, 21 sets and a sport day). Where `exercise-library.xml` no
+  longer says what the app does: the library opens with a Recent card over the equipment's, Filters holds "Only
+  what I own" and "Show archived" too, every exercise page has a Works card, and the deadlift's steps expect a
+  figure from the front with a set-up stretch and Slow and Pause, where the page now draws it from the side like
+  the goblet squat. The spec wants those steps rewritten. `widget.xml` passed after the data was cleared: the
+  picker's preview drawn ("3/5", "2 to go", "2-week streak", Workout and Lift), the widget's 1/3 and "2 to go",
+  Workout opening "Get ready", Lift keeping that workout with one activity of the app, Lift's "Log set", Workout
+  from a process killed with `kill -9`, and the 2×1 and 4×2 layouts. Where it no longer says what the app does:
+  an empty Log has no "Set a weekly goal" row (Today has it, which set the goal), the summary's button reads
+  "Close", not "Done", and the widget, left on the home screen from before the clear, was not placed again (the
+  clear doesn't remove it). The workout was ended before its first round, so the step after it read 1/3, as the
+  spec allows. Not run: anything under reduced motion, the share card's exported PNG.
+- **A rep's tag words come from its phase alone, so a hinge is coached as a squat.** The deadlift's page tags its
+  descent "Sit down · Sit between the heels, chest up" and its rise "Drive up · Knees out, push through the whole
+  foot", the goblet squat's words, beside its own cue "Lower it the way it came up, hips back first"
+  (`RepPhaseWords.kt` in core words a `RepPhase` the same for every lift). Seen 2026-12-03; which other lifts share
+  a phase whose words don't fit them was not looked for.
+- **On a phone on its side an exercise's sheet shows the figure cut at the knees** until it is scrolled: the card,
+  its cues beside the drawing, is taller than the sheet's first view. Seen 2026-12-03 on `amper-37`.
+- **A Lift session's time past an hour is cut short on its share card** ("2:06:…"): `formatElapsed` gives
+  h:mm:ss, which is wider than the card's third stat (`ShareStatCell`, core's `ShareCard.kt`, one line with an
+  ellipsis). Seen 2026-12-03 on `amper-37` with a session left open two hours; the tiles, the summary, the Log
+  and Lately read "2:06:48" whole.
+- **Export marks the log backed up as the share sheet opens**, so closing the sheet without saving still reads
+  "Last backed up" today and puts off Today's ask a month (`Backups.backUp`, as its KDoc says). Whether to wait
+  for the sheet's choice (Android's chooser can report the target picked) is undecided.
 - **The performance sprint not verified as a whole** ([archive/sprint-performance.md](archive/sprint-performance.md)).
-  Each ticket was measured or tested on its own; the baseline's seven stretches were not measured again side by
-  side, `journeys/widget.xml` and `backup.xml` were not run, nor ticket 6's two lock-screen steps (System UI hides
-  a silent notification there) or ticket 9's fixes on a device. *Brings it in:* the next time a device is at hand,
-  best a phone on the release build, where tickets 3's and 5's numbers are worth taking.
+  The stretches were measured again side by side on 2026-12-03 (the table under its verification), and ticket 9's
+  fixes were seen on `amper-37`: the pillars stacked at a font scale of 2, Resume session over Start day 1 each the
+  card's width, Today's "Lift session" for a free session open, and a session two hours old as h:mm:ss, except on its share card (above). `backup.xml` and
+  `widget.xml` passed (above). Not yet: ticket 6's two lock-screen steps (System UI
+  hides a silent notification there), ticket 9's plate on a day done, and tickets 3's and 5's times on a phone on
+  the release build.
 - **The notification prompt comes back** at the next workout's start after it is declined. Android shows its
   sheet twice before it stops; whether the app should stop asking after one no is undecided.
 
