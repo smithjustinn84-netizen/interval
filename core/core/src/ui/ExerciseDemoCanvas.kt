@@ -194,7 +194,7 @@ fun ExerciseDemoCanvas(
     val activeRep = celebration.rep ?: rep
     val celebratingNow = celebration.rep != null
     RunLoop(rep, position, if (celebratingNow) position.share else staticProgress, inView || !tracksView, speed, mode)
-    ReportProgress(rep, position, held, onPhase, onSpan)
+    ReportProgress(rep, position, { held }, onPhase, onSpan)
     val celebrationState = celebration.rep?.celebration?.let {
         stringResource(if (it == Celebration.RaisedBell) Res.string.rep_raising_bell else Res.string.rep_bowing)
     }
@@ -277,24 +277,30 @@ internal fun rememberCelebrationInterlude(
     return interlude
 }
 
+/**
+ * Tells [onPhase] and [onSpan] the part of [rep] it is in as it runs or is held. [held] is read as state, never
+ * captured: a rep swapped while held (a fault shown or hidden) starts these again, and one that kept the point it
+ * was held at would report that part for good once the rep played on.
+ */
 @Composable
 private fun ReportProgress(
     rep: ExerciseRep,
     position: RepPosition,
-    held: Float?,
+    held: () -> Float?,
     onPhase: ((RepPhase?) -> Unit)?,
     onSpan: ((RepSpan?) -> Unit)?,
 ) {
+    val heldNow by rememberUpdatedState(held)
     if (onPhase != null) {
         val report by rememberUpdatedState(onPhase)
         LaunchedEffect(rep, position) {
-            snapshotFlow { rep.phaseAt(held ?: position.share) }.collect { report(it) }
+            snapshotFlow { rep.phaseAt(heldNow() ?: position.share) }.collect { report(it) }
         }
     }
     if (onSpan != null) {
         val report by rememberUpdatedState(onSpan)
         LaunchedEffect(rep, position) {
-            snapshotFlow { rep.spanAt(held ?: position.share) }.collect { report(it) }
+            snapshotFlow { rep.spanAt(heldNow() ?: position.share) }.collect { report(it) }
         }
     }
 }

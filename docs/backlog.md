@@ -117,13 +117,20 @@ findings are that sprint's tickets 1 to 8. What neither holds:
   spreadsheet (a header, then 10 workouts, 5 sessions, 21 sets and a sport day). Where `exercise-library.xml` no
   longer said what the app does (a Recent card, Filters' "Only what I own" and "Show archived", the Works card,
   and the deadlift drawn from the side like the goblet squat rather than as a figure with a set-up stretch and
-  Slow and Pause) it was rewritten the same day, not run since. `widget.xml` passed after the data was cleared: the
+  Slow and Pause) it was rewritten the same day. `widget.xml` passed after the data was cleared: the
   picker's preview drawn ("3/5", "2 to go", "2-week streak", Workout and Lift), the widget's 1/3 and "2 to go",
   Workout opening "Get ready", Lift keeping that workout with one activity of the app, Lift's "Log set", Workout
   from a process killed with `kill -9`, and the 2×1 and 4×2 layouts. Where it no longer said what the app does
   (the goal set from Today, an empty Log having no "Set a weekly goal" row; the summary's "Close", not "Done"; a
-  widget placed before the clear left on the home screen) it was rewritten the same day. The workout was ended before its first round, so the step after it read 1/3, as the
-  spec allows. Not run: anything under reduced motion, the share card's exported PNG.
+  widget placed before the clear left on the home screen) it was rewritten the same day. Both rewritten journeys
+  were run again that afternoon on a cleared install and passed whole, `exercise-library.xml` from its first step,
+  the fixes of the day seen on the way (the deadlift's own tags, the sheet's figure whole on a phone on its side).
+  On the way the deadlift's steps found the tag and the lit cue stuck on the part a paused rep was held in, once a
+  fault had been shown and hidden there and the rep played on (core's `ExerciseDemoCanvas` reported the part from
+  the point it was held at when the fault swapped the rep); fixed, `ExerciseDemoCanvasPhaseTest`, and seen right
+  on the device. `widget.xml`'s count after a second workout wanted "2/3" for a finished round, where the week
+  counts days trained, each day once: it reads "1/3" either way now. Not run: anything under reduced motion, the
+  share card's exported PNG.
 - **The deadlift's set-up at the floor is tagged "Hike pass"**, a swing's word, though its cue ("Hinge back, shins
   vertical") fits. Its descent and rise have words of their own since 2026-12-03 (`HingeDown`, `PushAway`), and
   the push press's, the jerk's and the long cycle's dips theirs (`Dip`, `LegDrive`), where all four were worded as
