@@ -10,8 +10,8 @@ import kotlin.test.assertTrue
 
 /**
  * `journeys/backup.xml`: a month after the first thing trained with no backup, Today asks to back up the log; Export
- * offers the export file and the ask goes, and Settings says when it was last backed up. Settings' Export a
- * spreadsheet offers the log as a CSV, a row a session and a set, which is no backup.
+ * offers the export file and the ask goes once a target is picked, and Settings says when it was last backed up.
+ * Settings' Export a spreadsheet offers the log as a CSV, a row a session and a set, which is no backup.
  */
 class BackupAcceptanceTest {
     @Test
@@ -23,6 +23,18 @@ class BackupAcceptanceTest {
 
         openSettings()
         scrollToPart("Last backed up")
+    }
+
+    @Test
+    fun `a share sheet closed with nothing picked leaves the ask`() = acceptanceScenario(lift = aSessionAMonthAgo()) {
+        closeShareSheetsUnpicked()
+        see("Back up your log")
+        tap("Export")
+        sharedFile("interval-1970-01-01.json")
+        see("Back up your log")
+
+        pickShareTarget()
+        seeNo("Back up your log")
     }
 
     @Test

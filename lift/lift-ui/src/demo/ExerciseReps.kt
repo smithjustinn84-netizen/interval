@@ -188,9 +188,9 @@ private val namedPhaseCues: Map<BuiltInExercise, Map<RepPhase, Int>> = mapOf(
     ),
     BuiltInExercise.Deadlift to mapOf(
         RepPhase.HikePass to 0,
-        RepPhase.Drive to 1,
+        RepPhase.PushAway to 1,
         RepPhase.Stand to 1,
-        RepPhase.Descend to 2,
+        RepPhase.HingeDown to 2,
     ),
     BuiltInExercise.HighPull to mapOf(
         RepPhase.HipSnap to 0,
@@ -216,15 +216,15 @@ private val namedPhaseCues: Map<BuiltInExercise, Map<RepPhase, Int>> = mapOf(
     ),
     BuiltInExercise.PushPress to mapOf(
         RepPhase.Rack to 0,
-        RepPhase.Descend to 1,
-        RepPhase.Drive to 2,
+        RepPhase.Dip to 1,
+        RepPhase.LegDrive to 2,
         RepPhase.Lockout to 2,
         RepPhase.Lower to 0,
     ),
     BuiltInExercise.Jerk to mapOf(
         RepPhase.Rack to 0,
-        RepPhase.Descend to 0,
-        RepPhase.Drive to 1,
+        RepPhase.Dip to 0,
+        RepPhase.LegDrive to 1,
         RepPhase.Lockout to 1,
         RepPhase.Stand to 2,
         RepPhase.Lower to 2,
@@ -248,8 +248,8 @@ private val namedPhaseCues: Map<BuiltInExercise, Map<RepPhase, Int>> = mapOf(
     BuiltInExercise.LongCycle to mapOf(
         RepPhase.Pull to 0,
         RepPhase.Rack to 0,
-        RepPhase.Descend to 0,
-        RepPhase.Drive to 0,
+        RepPhase.Dip to 0,
+        RepPhase.LegDrive to 0,
         RepPhase.Lockout to 0,
         RepPhase.Lower to 1,
         RepPhase.Drop to 1,

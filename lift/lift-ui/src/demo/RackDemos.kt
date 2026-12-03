@@ -87,14 +87,14 @@ val PushPressRep: ExerciseRep = ExerciseRep(
         ExerciseKeyframe(
             RackDip.freeArm(),
             weight = 0.14f,
-            phase = RepPhase.Descend,
+            phase = RepPhase.Dip,
             beat = RepBeat.Ease,
             cueIndex = 1,
         ),
         ExerciseKeyframe(
             KettlebellPoses.Press.freeArm(),
             weight = 0.12f,
-            phase = RepPhase.Drive,
+            phase = RepPhase.LegDrive,
             passing = true,
             beat = RepBeat.Drive,
             cueIndex = 2,
@@ -102,7 +102,7 @@ val PushPressRep: ExerciseRep = ExerciseRep(
         ExerciseKeyframe(
             KettlebellPoses.Lockout.freeArm(),
             weight = 0.14f,
-            phase = RepPhase.Drive,
+            phase = RepPhase.LegDrive,
             beat = RepBeat.Drive,
             cueIndex = 2,
         ),
@@ -150,14 +150,14 @@ val JerkRep: ExerciseRep = ExerciseRep(
         ExerciseKeyframe(
             RackDip.freeArm(),
             weight = 0.14f,
-            phase = RepPhase.Descend,
+            phase = RepPhase.Dip,
             beat = RepBeat.Ease,
             cueIndex = 0,
         ),
         ExerciseKeyframe(
             KettlebellPoses.Press.freeArm(),
             weight = 0.09f,
-            phase = RepPhase.Drive,
+            phase = RepPhase.LegDrive,
             passing = true,
             beat = RepBeat.Drive,
             cueIndex = 1,
@@ -165,7 +165,7 @@ val JerkRep: ExerciseRep = ExerciseRep(
         ExerciseKeyframe(
             JerkCatch.freeArm(),
             weight = 0.11f,
-            phase = RepPhase.Drive,
+            phase = RepPhase.LegDrive,
             beat = RepBeat.Drive,
             cueIndex = 1,
         ),

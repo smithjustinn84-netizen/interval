@@ -716,6 +716,18 @@ class IntervalAcceptanceDriver(ui: DesktopComposeUiTest, val app: AppFixture) : 
         return sharer.files.last().content
     }
 
+    /** Each share sheet from here on is closed with nothing picked, until [pickShareTarget]. */
+    fun closeShareSheetsUnpicked() {
+        (app.koin.koin.get<Sharer>() as RecordingSharer).picks = false
+    }
+
+    /** A target picked on the share sheet left open by [closeShareSheetsUnpicked]. */
+    fun pickShareTarget() {
+        val sharer = app.koin.koin.get<Sharer>() as RecordingSharer
+        sharer.unpicked.removeAt(sharer.unpicked.lastIndex).invoke()
+        sharer.picks = true
+    }
+
     /** Scrolls to a line with [part] in it. */
     fun scrollToPart(part: String) = waitFor("to scroll to a line with \"$part\"") {
         runCatching {

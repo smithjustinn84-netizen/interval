@@ -68,6 +68,10 @@
     <string name="rep_phase_down_to_elbow">Down to the elbow</string>
     <string name="rep_phase_roll_down">Roll down</string>
     <string name="rep_phase_lower_bell">Lower the bell</string>
+    <string name="rep_phase_hinge_down">Hinge down</string>
+    <string name="rep_phase_push_away">Push the floor</string>
+    <string name="rep_phase_dip">Dip</string>
+    <string name="rep_phase_leg_drive">Leg drive</string>
     <string name="rep_track_cd">Where in the bell's path</string>
     <string name="rep_track_rep_cd">Where in the rep</string>
     <string name="rep_step">Step</string>
@@ -99,6 +103,10 @@
     <string name="rep_cue_down_to_elbow">Lower to the elbow under control</string>
     <string name="rep_cue_roll_down">Roll down to the back, arm still locked</string>
     <string name="rep_cue_lower_bell">Both hands bring the bell to the chest</string>
+    <string name="rep_cue_hinge_down">Hips back first, back flat</string>
+    <string name="rep_cue_push_away">Push the floor away, bell close to the legs</string>
+    <string name="rep_cue_dip">Short dip, heels down, torso upright</string>
+    <string name="rep_cue_leg_drive">Snap the knees straight, the legs launch the bell</string>
     <string name="rep_pause_cd">Pause the bell path</string>
     <string name="rep_play_cd">Play the bell path</string>
     <string name="rep_pause_rep_cd">Pause</string>

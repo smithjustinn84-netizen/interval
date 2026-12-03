@@ -42,14 +42,14 @@ val LongCycleRep: ExerciseRep = ExerciseRep(
         ExerciseKeyframe(
             RackDip.freeArm(),
             weight = 0.08f,
-            phase = RepPhase.Descend,
+            phase = RepPhase.Dip,
             beat = RepBeat.Drive,
             cueIndex = 0,
         ),
         ExerciseKeyframe(
             KettlebellPoses.Press.freeArm(),
             weight = 0.06f,
-            phase = RepPhase.Drive,
+            phase = RepPhase.LegDrive,
             passing = true,
             beat = RepBeat.Drive,
             cueIndex = 0,
@@ -57,7 +57,7 @@ val LongCycleRep: ExerciseRep = ExerciseRep(
         ExerciseKeyframe(
             JerkCatch.freeArm(),
             weight = 0.08f,
-            phase = RepPhase.Drive,
+            phase = RepPhase.LegDrive,
             beat = RepBeat.Drive,
             cueIndex = 0,
         ),

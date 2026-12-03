@@ -89,11 +89,18 @@ class RecordingSharer : Sharer {
     val files = mutableListOf<ShareableFile>()
     val texts = mutableListOf<String>()
 
+    /** Whether a file offered is handed on at once, as if a target were picked; off, it waits in [unpicked]. */
+    var picks = true
+
+    /** What each file offered while [picks] was off would do once a target is picked. */
+    val unpicked = mutableListOf<() -> Unit>()
+
     /** Each picture offered, by its name, with its bytes. */
     val images = mutableListOf<Pair<String, ByteArray>>()
 
-    override suspend fun shareFile(file: ShareableFile) {
+    override suspend fun shareFile(file: ShareableFile, onShared: () -> Unit) {
         files += file
+        if (picks) onShared() else unpicked += onShared
     }
 
     override suspend fun shareImage(name: String, png: ByteArray) {

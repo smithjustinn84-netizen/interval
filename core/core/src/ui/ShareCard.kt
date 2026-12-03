@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -46,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import dev.justinsmith.core.resources.Res
 import dev.justinsmith.core.resources.share_as_text
@@ -291,17 +294,25 @@ private fun ShareStatCell(stat: ShareStat, compact: Boolean, modifier: Modifier 
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(if (compact) Spacing.space4 / 2 else Spacing.space4),
         ) {
-            Text(
+            // Shrinks to fit rather than cut: a session past an hour, "2:06:48", is wider than a third of the card
+            // at full size. Weighted, so the unit is measured first and the value takes what is left; a line
+            // height in em, so it shrinks with the font.
+            BasicText(
                 stat.value,
+                Modifier.weight(1f, fill = false),
                 style = type.stat.copy(
+                    color = if (stat.accent) palette.accent else palette.text,
                     fontSize = valueSize,
-                    lineHeight = valueSize,
+                    lineHeight = 1.em,
                     fontFeatureSettings = TABULAR_NUMERALS,
                 ),
-                color = if (stat.accent) palette.accent else palette.text,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = if (compact) STAT_VALUE_COMPACT_MIN_SP.sp else STAT_VALUE_MIN_SP.sp,
+                    maxFontSize = valueSize,
+                ),
             )
             stat.unit?.let { unit ->
                 Text(
@@ -596,6 +607,8 @@ private const val COMPACT_STAT_COUNT = 4
 private const val STAT_DIVIDER_ALPHA = 0.6f
 private const val STAT_VALUE_SP = 30f
 private const val STAT_VALUE_COMPACT_SP = 22f
+private const val STAT_VALUE_MIN_SP = 16f
+private const val STAT_VALUE_COMPACT_MIN_SP = 12f
 private const val STAT_UNIT_SP = 13f
 private const val STAT_UNIT_COMPACT_SP = 10f
 private const val STAT_LABEL_SP = 9.5f

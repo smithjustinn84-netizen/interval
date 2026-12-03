@@ -21,8 +21,8 @@ fun interface SheetExporter {
 }
 
 /**
- * Exports to keep: the whole log to back up ([backUp], marked as the last backup once it is offered to share or
- * save), the spreadsheet ([shareSheet], no backup), and Today's ask held off a month ([notNow]).
+ * Exports to keep: the whole log to back up ([backUp], marked as the last backup once it is handed on, not as the
+ * sheet opens), the spreadsheet ([shareSheet], no backup), and Today's ask held off a month ([notNow]).
  */
 class Backups(
     private val exporter: DataExporter,
@@ -31,11 +31,15 @@ class Backups(
     private val settings: SettingsStore,
     private val clock: WallClock,
 ) {
-    /** Offers the whole log to share or save, and marks it backed up now. */
+    /**
+     * Offers the whole log to share or save, and marks it backed up once a target is picked: a sheet closed with
+     * nothing picked leaves the last backup, and Today's ask, as they were.
+     */
     suspend fun backUp() {
-        sharer.shareFile(exporter.export())
-        val now = clock.nowMillis()
-        settings.updateAppSettings { it.copy(lastBackupEpochMillis = now) }
+        sharer.shareFile(exporter.export()) {
+            val now = clock.nowMillis()
+            settings.updateAppSettings { it.copy(lastBackupEpochMillis = now) }
+        }
     }
 
     /** Offers the log as a spreadsheet to share or save. */

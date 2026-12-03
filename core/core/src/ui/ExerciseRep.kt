@@ -44,6 +44,10 @@ enum class RepPhase {
     DownToElbow,
     RollDown,
     LowerBell,
+    HingeDown,
+    PushAway,
+    Dip,
+    LegDrive,
 }
 
 /** What a stretch of a rep is doing, which colours the weight or mat: setting up, driving effort, or easing back. */

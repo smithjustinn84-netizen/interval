@@ -72,6 +72,18 @@ class SettingsViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `an export closed with nothing picked is no backup until a target is picked`() {
+        sharer.picks = false
+        viewModel.export()
+        assertEquals(listOf(export), sharer.files)
+        assertNull(repository.settings.appSettings.value.lastBackupEpochMillis)
+        assertNull(viewModel.state.value.lastBackup)
+
+        sharer.unpicked.single().invoke()
+        assertEquals(now, repository.settings.appSettings.value.lastBackupEpochMillis)
+    }
+
+    @Test
     fun `the spreadsheet is offered to share and is no backup`() {
         viewModel.exportSheet()
         assertEquals(listOf(sheet), sharer.files)

@@ -28,13 +28,13 @@ import platform.UIKit.popoverPresentationController
  * whole history, and the sheet is then presented on it, as UIKit requires.
  */
 internal class IosSharer : Sharer {
-    override suspend fun shareFile(file: ShareableFile) {
+    override suspend fun shareFile(file: ShareableFile, onShared: () -> Unit) {
         val path = NSTemporaryDirectory() + file.name
         withContext(Dispatchers.IO) {
             NSString.create(string = file.content)
                 .writeToFile(path, atomically = true, encoding = NSUTF8StringEncoding, error = null)
         }
-        present(listOf(NSURL.fileURLWithPath(path)))
+        present(listOf(NSURL.fileURLWithPath(path)), onShared)
     }
 
     /**
@@ -53,10 +53,12 @@ internal class IosSharer : Sharer {
 
     override fun shareText(text: String) = present(listOf(text))
 
-    private fun present(items: List<Any>) {
+    /** [onDone] runs as the sheet closes having done what was picked, not when it is closed with nothing. */
+    private fun present(items: List<Any>, onDone: () -> Unit = {}) {
         val root = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return
         val host = root.presentedViewController ?: root
         val sheet = UIActivityViewController(activityItems = items, applicationActivities = null)
+        sheet.completionWithItemsHandler = { _, completed, _, _ -> if (completed) onDone() }
         // An iPad shows it as a popover, which needs somewhere to point.
         sheet.popoverPresentationController?.sourceView = host.view
         host.presentViewController(sheet, animated = true, completion = null)

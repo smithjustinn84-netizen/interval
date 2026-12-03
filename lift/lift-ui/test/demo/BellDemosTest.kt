@@ -1,9 +1,11 @@
 package dev.justinsmith.lift.ui.demo
 
 import dev.justinsmith.interval.ui.BodyJoints
+import dev.justinsmith.interval.ui.ExerciseRep
 import dev.justinsmith.interval.ui.KettlebellReps
 import dev.justinsmith.interval.ui.RepBench
 import dev.justinsmith.interval.ui.RepHold
+import dev.justinsmith.interval.ui.RepPhase
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,6 +20,21 @@ class BellDemosTest {
         assertTrue(floor.kettlebellCenter.y in 0.06f..0.22f, "The bell stops at ${floor.kettlebellCenter}")
         val top = DeadliftRep.jointsAt(0.55f)
         assertTrue(top.hip.y > floor.hip.y + 0.12f, "The hips never rise")
+    }
+
+    @Test
+    fun `a hinge and a dip are worded as themselves and not as a squat`() {
+        val squat = setOf(RepPhase.Descend, RepPhase.Bottom, RepPhase.Drive)
+        fun ExerciseRep.parts() = phases.map { it.phase }.toSet()
+        assertTrue(DeadliftRep.parts().none { it in squat }, "The deadlift is coached as a squat")
+        assertTrue(DeadliftRep.parts().containsAll(setOf(RepPhase.PushAway, RepPhase.HingeDown)))
+        listOf(PushPressRep, JerkRep, LongCycleRep).forEach { rep ->
+            assertTrue(rep.parts().none { it in squat }, "A dip is coached as a squat")
+            assertTrue(rep.parts().containsAll(setOf(RepPhase.Dip, RepPhase.LegDrive)))
+        }
+        listOf(KettlebellReps.GobletSquat, FrontSquatRep, ThrusterRep).forEach { rep ->
+            assertTrue(rep.parts().containsAll(squat), "A squat keeps its own words")
+        }
     }
 
     @Test

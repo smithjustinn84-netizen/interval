@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,9 +29,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import dev.justinsmith.interval.platform.prefersReducedMotion
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.ExerciseDemoColors
@@ -45,6 +50,7 @@ import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.rememberRepPlayer
+import dev.justinsmith.interval.ui.sheetIsSideways
 import dev.justinsmith.interval.ui.showingRepPlayer
 import dev.justinsmith.interval.ui.surfaceButton
 import dev.justinsmith.lift.domain.BuiltInExercise
@@ -116,7 +122,7 @@ private fun DemonstrationCard(
                         drawn,
                         Modifier
                             .fillMaxWidth()
-                            .height(Sizes.figurePage + Sizes.iconButton * 2)
+                            .height(drawingHeight())
                             .padding(horizontal = Spacing.space12, vertical = Spacing.space4),
                         contentDescription = stringResource(descriptionRes, name),
                         progress = progress,
@@ -191,6 +197,21 @@ private fun DemonstrationCueRows(
             Cue(i)
         }
     }
+}
+
+/**
+ * The drawing's height with its controls: its own, or on a phone on its side what the window has under a sheet's
+ * head and the system bars, so the whole figure is in the sheet's first view rather than cut at the knees.
+ */
+@Composable
+private fun drawingHeight(): Dp {
+    val full = Sizes.figurePage + Sizes.iconButton * 2
+    if (!sheetIsSideways()) return full
+    val window = LocalWindowInfo.current.containerSize
+    val bars = WindowInsets.safeDrawing
+    val density = LocalDensity.current
+    val left = with(density) { (window.height - bars.getTop(this) - bars.getBottom(this)).toDp() }
+    return (left - LiftSizes.sidewaysSheetHead).coerceIn(LiftSizes.figureSidewaysMin, full)
 }
 
 /**

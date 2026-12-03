@@ -58,6 +58,14 @@ object LiftSizes {
      */
     val pathBesideNotes = 560.dp
 
+    /**
+     * On a phone on its side, what a sheet keeps above an exercise's drawing: its handle, the title, the exercise's
+     * name and facts and the card's edge. The drawing takes the window's height less this and the system bars, so
+     * the figure and its controls are whole in the sheet's first view; never less than [figureSidewaysMin].
+     */
+    val sidewaysSheetHead = 120.dp
+    val figureSidewaysMin = 180.dp
+
     /** The grip's four weeks on Lift's Grip card: short bars under its lines. */
     val gripChart = 48.dp
 

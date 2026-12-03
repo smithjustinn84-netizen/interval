@@ -26,8 +26,12 @@ fun interface FileOpener {
  * or a picture goes to a save dialog and text to the clipboard. Injected, so tests record what was offered.
  */
 interface Sharer {
-    /** Offers [file] to share or save. It is written somewhere temporary first, so this may suspend. */
-    suspend fun shareFile(file: ShareableFile)
+    /**
+     * Offers [file] to share or save. It is written somewhere temporary first, so this may suspend. [onShared] runs
+     * once it is handed on (a target picked from Android's chooser, iOS's sheet done, the desktop's file saved), on
+     * the main thread and perhaps after this returns; never when the sheet is closed with nothing picked.
+     */
+    suspend fun shareFile(file: ShareableFile, onShared: () -> Unit = {})
 
     /**
      * Offers a picture, [png] the bytes of one, under [name] (with its `.png`): written somewhere temporary
