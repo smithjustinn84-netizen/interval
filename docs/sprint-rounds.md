@@ -1,0 +1,123 @@
+# Rounds Sprint — "What happened on the mat"
+
+Two weeks, 2026-12-04 to 2026-12-17, one developer and Claude Code, ten working days. The goal is to make a class
+recorded on a heart-rate sensor worth opening a second time: each round tagged in a tap or two with who it was
+against, how it went and where it got stuck, the tags shown wherever the class is, and the rounds read over weeks
+in Trends. A release tag happens only when the user asks for one, never as a ticket.
+
+## Context
+
+The app is for someone who owns a bell or two and trains BJJ or climbs most of the week
+([product-review.md](product-review.md), the product direction). A class on the sensor is synced into the Log with
+its rounds found by `detectRounds` (`interval-domain`, `timer/Rounds.kt`), each with its heart rate and how far that
+fell after. That is all a round is today: numbers, found afresh at every read, nothing of them stored
+([conventions.md](conventions.md), a class on a heart-rate sensor). The backlog's "Round tags and trends" is this
+sprint; what it left in the backlog stays there (the detector's tuning on real classes, composure, the class in
+Health Connect, a class on iOS).
+
+No acceptance spec drives a workout or a Lift session with a sensor, though `FakeLiveHeartRate` can. Everything here
+leans on the heart rate, so the sprint opens by holding what is already built in specs.
+
+## Decided before the tickets
+
+- **A class's rounds are kept once one is tagged, not once it is synced.** A class no one has tagged keeps being
+  read afresh, so a retuned detector (its constants are still a first reading, its tuning waiting on a sensor in
+  hand) reads it anew. Tagging any round of a class freezes all its rounds as they were found, then and there, so a
+  tag never moves to another stretch of the class. Room can't run `detectRounds` in a migration, so nothing is
+  filled in for the classes already kept: a null `rounds` column means "found afresh", as every class is today.
+- **A class synced again keeps its kept rounds and their tags.** A class is known by the moment it started and a
+  second sync of it replaces the row; the replacement carries the rounds and tags over.
+- **Tags are typed in the domain and worded on screen.** `RoundTags` (`interval-domain`, `model/SportClass.kt`
+  beside `ClassRound`): `partner: Partner?` (Newer, Even, Better), `went: RoundWent?` (Rough, Even, Well) and
+  `stuck: Position?` (Standing, Closed guard, Half guard, Under side control, Under mount, Back taken, Passing),
+  every one optional. Stored and exported by a stable key each, as `Sport.exportKey` is; worded by
+  `interval-history`'s `strings.xml`.
+- **Which classes take which tags.** Every class's rounds take a partner and how it went; the position is offered on
+  a BJJ class alone, its words being BJJ's. A climbing or running class rarely has rounds found, and when it does
+  they are tagged as any other's.
+- **Schemas.** `AppDatabase` moves once, 20 to 21: `sport_class` gains a nullable `rounds` text column, the kept
+  rounds and their tags as JSON as `samples` is (`ClassesJson.kt`), with a migration, its test and the new
+  `schemas/` JSON. `ExportBundle.SCHEMA` stays 16, moved already since `v0.4.0` (which wrote 4): `ClassExport` gains
+  `rounds`, defaulting to none, and a file's kept rounds are taken as they are, `detectRounds` run only on a class
+  that has none.
+
+## Explicitly not this sprint
+
+- **A round marked "not a round"**, or one moved, split or joined by hand. A wrongly found round can be left
+  untagged; the detector's tuning is the fix, and it waits on real classes ([backlog.md](backlog.md)).
+- **Tuning `detectRounds`**, the H10's rounds by heart rate alone, composure: all wait on a sensor in hand.
+- **Tags typed freely**, a partner by name, a note a round. The class keeps its sport day's note.
+- A release tag, the R8 smoke test, dating the changelog.
+
+## Definition of done (every ticket)
+
+- The ticket's spec or step failing first where it is user-facing (outer loop), then unit tests driving the logic.
+- `./kotlin test -p jvm` for the modules touched and those that depend on them, and `./kotlin check lint detekt`;
+  `python3 tools/check_module_rules.py` where a dependency moves. The whole JVM run and `./kotlin build` (links iOS)
+  once, before the sprint is called done, with `./kotlin test -p android` where `src@android/` changed.
+- Every new screen state has a `@Preview` drawn to PNG and looked at, on a phone and a tablet.
+- A line under `## [0.6.0] — Unreleased` in `CHANGELOG.md` where a user could tell.
+- One commit per ticket on `main` (`jj`), message in the repo's `Area: what changed` style.
+
+Sizes: XS ≤ half a day, S ≈ 1 day, M ≈ 2 days. Tickets 1 to 5 come to eight days; ticket 6 is days 9 and 10.
+
+## The backlog, in order
+
+### 1. The heart rate through a workout and a session, in specs · S
+
+- Interval side: `WorkoutHeartRateAcceptanceTest` (`apps/app/test@jvm/acceptance/`), its steps in a file of their own
+  (`HeartRateSteps.kt`; `ClassSteps.kt` and the driver are at their size limit, so `heart` comes out of
+  `ClassSteps.kt` to be shared). A sensor paired, a workout started: the readout's heart rate follows the sensor and
+  says its zone; the summary has the workout's average, recovery and heart load; the Log's page of it has them too.
+  A sensor that drops out mid-workout leaves the readout without a number and the workout running.
+- Lift side: `LiftHeartRateAcceptanceTest` (`lift/lift-nav/test@jvm/acceptance/`, `liftScenario`): a session's heart
+  card follows the sensor; in a rest it says "ready" once the heart rate is down in zone 2.
+- Done when: both specs pass against the app as it is (this ticket finds what is built; a step that can't pass is a
+  bug, fixed here or written into the backlog).
+
+### 2. A class's rounds kept once tagged · M
+
+- `RoundTags` and its three enums (above); `ClassRound.tags: RoundTags = RoundTags()`; `SportClass.roundsKept`.
+- `AppDatabase` 21, `SportClassEntity.rounds: String?`, encoded and decoded beside the samples (a column unreadable
+  reads as null, so the class is found afresh rather than lost).
+- `HistoryStore.tagRound(startedAtEpochMillis, round: Int, tags: RoundTags)`: keeps the rounds as last read, with
+  this one's tags, in one write. `keepClass` of a class already kept carries its kept rounds over.
+- `ClassExport.rounds` (start, end, heart rates, drops and the three tags' keys), and `toDomain` taking them as they
+  are.
+- Done when: `RoundsTest`-style unit tests for the JSON (unknown keys read as no tag), the migration test (a v20 row
+  reads with no kept rounds), a repository test (tag, sync again, the tag stays; a class untagged still read afresh),
+  and an export-import round trip keeping every tag.
+
+### 3. Tagging a round on the class's page · M
+
+- Outer loop first: `ClassRecordingAcceptanceTest` gains "a round tagged on the class's page stays tagged" (tag
+  round 2, go back, open it from the Log, see its tags), with `journeys/class-recording.xml`'s step.
+- A round's row on `ClassDetailScreen` opens a sheet (`IntervalSheet`) of three rows of chips, each a tap to set and
+  a tap to clear, the position's row on a BJJ class alone. Each tap is kept at once (`ClassDetailViewModel.tag`),
+  nothing to save.
+- The row says its tags after its numbers ("Even · Went well · Half guard"), as `JoinedText`.
+- Done when: the spec passes, `ClassDetailViewModelTest` covers the tag and a BJJ-only position, and the sheet's and
+  the tagged page's previews are looked at.
+
+### 4. The tags where the class is shown · S
+
+- The Log's class row says how its rounds went where any is tagged ("3 rounds · 2 went well").
+- The class page's head counts the rounds by how they went under the heart rate.
+- Done when: the spec's Log step and a `HistoryViewModelTest` case pass, and the row's preview is looked at.
+
+### 5. Rounds in Trends · M
+
+- `trends()` takes the classes too (pure, `interval-history`'s `trends/`): rounds a week over the 12 weeks beside
+  time trained; of the tagged rounds, how they went against each partner's level; the positions most often stuck
+  in, over the 12 weeks, on BJJ classes.
+- A card of its own on Trends, shown once any round is tagged (rounds a week shows from the first class).
+- Done when: `TrendsAcceptanceTest` gains the card's step, `TrendsTest` covers the counts (an untagged round counted
+  as a round and nowhere else), and the card's preview is looked at.
+
+### 6. Docs, the device and the sprint's check · S
+
+- `conventions.md`'s class section says rounds are kept once tagged; `modules.md` and `architecture.md` where they
+  name what a class stores; the backlog keeps what this left.
+- On `amper-37`: a class brought in by importing a backup that holds one (no sensor reaches the emulator), its
+  rounds tagged, the Log and Trends looked at, at a font scale of 2 too.
+- The whole JVM run, `./kotlin build`, and this file's "As built" written as each ticket lands.

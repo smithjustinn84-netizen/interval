@@ -2,7 +2,7 @@
 
 Work that is out of every sprint for now, each with why and what would bring it in. A sprint that takes an item
 moves it into its own tickets and deletes it here; a sprint's "Explicitly not this sprint" section links here
-rather than copying the list forward. What is in a sprint is in that sprint's file (none open now; last finished:
+rather than copying the list forward. What is in a sprint is in that sprint's file (open now: [sprint-rounds.md](sprint-rounds.md); last finished:
 [sprint-performance.md](archive/sprint-performance.md)); finished sprints
 and reviews are in [archive/](archive/).
 
@@ -63,9 +63,6 @@ After the class recorded on a heart-rate sensor (2026-11-18: record, sync, round
   reading rather than its own start, so its recovery in the Log may be read a few seconds off. Recovery is read
   for Lift nowhere but live in the rest. Lift's zone change has no haptic, as the workout's has under Vibrate.
   No acceptance spec drives a workout or a session with a sensor: the fakes can (`FakeLiveHeartRate`).
-- **Round tags and trends.** A partner's level, how the round went and the position it stuck in, a tap or two a
-  round on the class's page, then the rounds over weeks by tag. Needs the rounds stored once tagged (today they
-  are found afresh from the samples at each read, so a retuned detector would move the tags' rounds).
 - **Composure: heart rate against movement.** Each sample keeps how much the arm moved, so a round can be read as
   a scramble, a grind or easy work without a second sync. Wants real classes first, to see what the armband's
   accelerometer tells apart.
