@@ -791,6 +791,16 @@ private fun HistoryScreenPreview() {
                                 id = 3,
                             ),
                         ),
+                        sports = listOf(Sport.Bjj),
+                        classes = listOf(
+                            ClassRow(
+                                PREVIEW_CLASS_STARTED,
+                                Sport.Bjj,
+                                rounds = 5,
+                                "1:02:10",
+                                WentCounts(well = 2, rough = 1),
+                            ),
+                        ),
                     ),
                 ),
                 summary = RangeSummary(
@@ -817,3 +827,5 @@ private fun HistoryScreenPreview() {
         )
     }
 }
+
+private const val PREVIEW_CLASS_STARTED = 1_760_000_000_000L

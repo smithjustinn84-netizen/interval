@@ -62,7 +62,9 @@ class ClassRecordingAcceptanceTest {
         closeRoundSheet()
         seeRoundTagged(2, "Better · Went well")
 
+        seeRoundsWent("3 rounds · 1 went well")
         goBack()
+        seeClassLineInLog("3 rounds · 1 went well · 38:00")
         openClassFromLog()
         seeRoundTagged(2, "Better · Went well")
         seeRoundUntagged(1)

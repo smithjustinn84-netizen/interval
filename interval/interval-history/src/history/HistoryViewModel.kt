@@ -300,7 +300,7 @@ class HistoryViewModel(
         val liftLog = timestamps.liftLog(today, lifting, followedSince)
 
         val classes = logged.classes.groupBy({ it.epochDay }) {
-            ClassRow(it.startedAtEpochMillis, it.sport, it.rounds.size, formatClock(it.seconds))
+            ClassRow(it.startedAtEpochMillis, it.sport, it.rounds.size, formatClock(it.seconds), it.rounds.wentCounts())
         }
         val sessionsByUid = lifting.sessions.associateBy { it.uid }
         val prUids = prSessionUids(lifting.sessions)

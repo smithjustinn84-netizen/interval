@@ -39,3 +39,9 @@ fun IntervalAcceptanceDriver.roundTagsKept(round: Int) = waitFor("round $round's
     recorded?.roundsKept == true &&
         recorded.rounds.withIndex().all { (index, each) -> (index + 1 == round) != (each.tags == RoundTags()) }
 }
+
+/** The class page's head counts its rounds by how they went, under the heart rate. */
+fun IntervalAcceptanceDriver.seeRoundsWent(line: String) = see(line)
+
+/** The log's row of the class says [line]: its rounds, how the tagged ones went, and its length. */
+fun IntervalAcceptanceDriver.seeClassLineInLog(line: String) = see(hasText("BJJ class") and hasText(line))

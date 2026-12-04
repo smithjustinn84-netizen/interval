@@ -31,6 +31,9 @@ import androidx.compose.ui.unit.dp
 import dev.justinsmith.interval.history.resources.Res
 import dev.justinsmith.interval.history.resources.class_recorded
 import dev.justinsmith.interval.history.resources.class_rounds
+import dev.justinsmith.interval.history.resources.class_rounds_went_even
+import dev.justinsmith.interval.history.resources.class_rounds_went_rough
+import dev.justinsmith.interval.history.resources.class_rounds_went_well
 import dev.justinsmith.interval.history.resources.common_joined
 import dev.justinsmith.interval.history.resources.history_calories_value
 import dev.justinsmith.interval.history.resources.history_cap_rounds
@@ -204,7 +207,7 @@ internal fun SportRow(
         StripeMark(palette.textDim, height = IntervalSizes.historyMarkHeight)
         Column(Modifier.weight(1f)) {
             Text(name, style = IntervalTheme.type.label, color = palette.text)
-            Text(
+            JoinedText(
                 recorded?.let { classLine(it) } ?: stringResource(Res.string.history_sport_logged),
                 style = IntervalTheme.type.meta,
                 color = palette.textDim,
@@ -357,15 +360,26 @@ private fun HistoryRowText(item: HistoryItem, name: String, day: DayMark?) {
     }
 }
 
-/** What a recorded class's row says of it: "5 rounds · 1:02:10", or its length alone with no round found. */
+/**
+ * What a recorded class's row says of it: "5 rounds · 2 went well · 1:02:10", how the rounds went only where one is
+ * tagged so, or its length alone with no round found.
+ */
 @Composable
 internal fun classLine(recorded: ClassRow): String =
     if (recorded.rounds == 0) {
         stringResource(Res.string.class_recorded, recorded.length)
     } else {
-        stringResource(
-            Res.string.common_joined,
-            pluralStringResource(Res.plurals.class_rounds, recorded.rounds, recorded.rounds),
-            recorded.length,
-        )
+        stringResource(Res.string.common_joined, roundsWent(recorded.rounds, recorded.went), recorded.length)
     }
+
+/** "5 rounds", then how many went well, even and rough, each where any did: "5 rounds · 2 went well · 1 went rough". */
+@Composable
+internal fun roundsWent(rounds: Int, went: WentCounts): String {
+    val parts = listOfNotNull(
+        pluralStringResource(Res.plurals.class_rounds, rounds, rounds),
+        went.well.takeIf { it > 0 }?.let { stringResource(Res.string.class_rounds_went_well, it) },
+        went.even.takeIf { it > 0 }?.let { stringResource(Res.string.class_rounds_went_even, it) },
+        went.rough.takeIf { it > 0 }?.let { stringResource(Res.string.class_rounds_went_rough, it) },
+    )
+    return parts.reduce { joined, part -> stringResource(Res.string.common_joined, joined, part) }
+}

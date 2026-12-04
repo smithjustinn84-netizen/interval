@@ -56,6 +56,8 @@ data class RecordedClass(
     val heartLoad: Int? = null,
     /** Whether a round is tagged with where it got stuck: on a BJJ class alone, the positions being BJJ's. */
     val offersStuck: Boolean = false,
+    /** How its rounds went, of those tagged with it. */
+    val went: WentCounts = WentCounts(),
 )
 
 /** [recorded] is null once the class is gone, deleted here or cleared with the log: the page leaves. */
@@ -122,6 +124,7 @@ class ClassDetailViewModel(
                 heartLoad = heartLoad(samples, maxBpm, restingBpm = body.restingHeartRate).takeIf { it > 0 },
                 rounds = recorded.rounds.mapIndexed { index, round -> round.line(index + 1) },
                 offersStuck = recorded.sport == Sport.Bjj,
+                went = recorded.rounds.wentCounts(),
             ),
         )
     }

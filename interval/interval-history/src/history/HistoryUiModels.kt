@@ -1,7 +1,9 @@
 package dev.justinsmith.interval.history
 
+import dev.justinsmith.interval.model.ClassRound
 import dev.justinsmith.interval.model.PerceivedEffort
 import dev.justinsmith.interval.model.PlanWorkout
+import dev.justinsmith.interval.model.RoundWent
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.plan.MoveSheet
 import dev.justinsmith.interval.plan.PlanChoice
@@ -40,8 +42,29 @@ data class HistoryItem(
     val hasPr: Boolean = false,
 )
 
-/** A class recorded on a sensor, as its sport's row says it: found again by the moment it started. */
-data class ClassRow(val startedAtEpochMillis: Long, val sport: Sport, val rounds: Int, val length: String)
+/**
+ * A class recorded on a sensor, as its sport's row says it: found again by the moment it started, its rounds and
+ * how the tagged ones went.
+ */
+data class ClassRow(
+    val startedAtEpochMillis: Long,
+    val sport: Sport,
+    val rounds: Int,
+    val length: String,
+    val went: WentCounts = WentCounts(),
+)
+
+/** How many of a class's rounds went each way, of those tagged with how they went. */
+data class WentCounts(val well: Int = 0, val even: Int = 0, val rough: Int = 0) {
+    val any: Boolean get() = well + even + rough > 0
+}
+
+/** How these rounds went, counted. */
+internal fun List<ClassRound>.wentCounts() = WentCounts(
+    well = count { it.tags.went == RoundWent.Well },
+    even = count { it.tags.went == RoundWent.Even },
+    rough = count { it.tags.went == RoundWent.Rough },
+)
 
 /**
  * One day's workouts, the sports logged on it and the [classes] recorded on it, each shown on its sport's row.

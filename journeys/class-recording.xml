@@ -28,7 +28,9 @@
     <action>Verify that a sheet titled "Round 2" shows "Partner" (Newer, Even, Better), "How it went" (Rough, Even, Well) and "Stuck in" (Standing to Passing), none marked; tap "Better", "Well" and "Half guard", then tap "Half guard" again</action>
     <action>Verify that "Better" and "Well" are marked and "Half guard" is not; tap "Done"</action>
     <action>Verify that round 2's row reads "Better · Went well" under its heart rate, with no "Tag" at its end</action>
+    <action>Verify that under "Average · … peak" a line reads "… rounds · 1 went well"</action>
     <action>Tap "Back"</action>
+    <action>Verify that the log's "BJJ class" row reads "… rounds · 1 went well" and the length</action>
     <action>Verify that the log lists "BJJ class" under today reading its rounds and length ("2 rounds · 21:40"), and the week card's "Sport days" row reads "1 of 1"</action>
     <action>Tap the "Today" tab</action>
     <action>Verify that the card says "Done for today" with "BJJ class" ticked and no sensor card shows</action>

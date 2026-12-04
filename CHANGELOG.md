@@ -9,7 +9,8 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
 ### Added
 - Tag a class's rounds. On a class recorded on the sensor, tap a round to say who it was against (newer, even or
   better), how it went (rough, even or well) and, on a BJJ class, the position it got stuck in. Each tap is kept at
-  once and the round's row says its tags after its heart rate. A tagged class keeps its rounds as they were found,
+  once and the round's row says its tags after its heart rate; the Log's row of the class and the class's page
+  count its rounds by how they went ("5 rounds · 2 went well · 1:02:10"). A tagged class keeps its rounds as they were found,
   so a tag never moves, and they go with it in a backup.
 - A sparring timer on BJJ days. Today's card has a Sparring timer row on a day with BJJ planned or logged: a sheet
   sets how long a round is, the rest between and how many (it opens on what you last ran), and Start runs them.

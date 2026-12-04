@@ -184,7 +184,7 @@ fun ClassDetailScreen(
 /**
  * When it was and its length, then its heart rate as a finished workout's reads: the average with its zone, its dot
  * held still, the heart rate drawn with a band a round, and the time in each zone; under that card the peak and
- * what the class cost the heart.
+ * what the class cost the heart, then its rounds counted by how they went, once one is tagged so.
  */
 @Composable
 private fun ColumnScope.ClassFigures(recorded: RecordedClass) {
@@ -218,6 +218,14 @@ private fun ColumnScope.ClassFigures(recorded: RecordedClass) {
         ZoneBreakdown(recorded.samples, maxBpm = recorded.maxHeartRate)
     }
     HeartInsights(peak = peak, recovery = null, load = recorded.heartLoad)
+    if (recorded.went.any) {
+        JoinedText(
+            roundsWent(recorded.rounds.size, recorded.went),
+            style = IntervalTheme.type.meta,
+            color = palette.textDim,
+            modifier = Modifier.padding(horizontal = Spacing.space4),
+        )
+    }
 }
 
 /** A row a round, or a line saying none was found; a round's row opens its tags ([onOpen], with its number). */
@@ -345,6 +353,7 @@ private fun previewClass(): RecordedClass {
             RoundLine(2, "4:55", averageBpm = 169, peakBpm = 181, drop = 11, dropSeconds = 30),
         ),
         offersStuck = true,
+        went = WentCounts(well = 1),
     )
     return recorded
 }

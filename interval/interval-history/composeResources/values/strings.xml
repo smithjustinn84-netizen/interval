@@ -245,6 +245,9 @@
     <string name="class_round">Round %1$d</string>
     <string name="class_round_figures">%1$d avg · %2$d peak</string>
     <string name="class_round_drop">down %1$d in %2$d s</string>
+    <string name="class_rounds_went_well">%1$d went well</string>
+    <string name="class_rounds_went_even">%1$d went even</string>
+    <string name="class_rounds_went_rough">%1$d went rough</string>
     <string name="class_round_tag">Tag</string>
     <string name="class_round_tag_action">Tag round</string>
     <string name="class_tags_hint">Each tap is kept. Tap a tag again to clear it.</string>

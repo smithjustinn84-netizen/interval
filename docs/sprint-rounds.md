@@ -142,6 +142,16 @@ Sizes: XS ≤ half a day, S ≈ 1 day, M ≈ 2 days. Tickets 1 to 5 come to eigh
 - The class page's head counts the rounds by how they went under the heart rate.
 - Done when: the spec's Log step and a `HistoryViewModelTest` case pass, and the row's preview is looked at.
 
+- As built (2026-12-04): `WentCounts` (`HistoryUiModels.kt`), counted from the rounds tagged with how they went, on
+  `ClassRow` and `RecordedClass`; `roundsWent` words both ("5 rounds · 2 went well · 1 went rough", each count only
+  where any round went so), the Log's row adding the length after it, now as `JoinedText` so the longer line wraps
+  after a dot. A round tagged with its partner or position alone is counted as a round and nowhere else. The page's
+  line sits under the heart rate's "Average · … peak". The spec's tag scenario sees both, and the journey says so.
+  `HistoryScreenPreview` has a BJJ class with tagged rounds (seen on the tablet, where the day's rows show) and
+  `ClassDetailScreenPreview` its line, looked at on a phone and a tablet. `HistoryClassesTest` (out of
+  `HistoryViewModelTest`, at detekt's size limit) keeps its classes in a `runTest` of their own, as
+  `ClassDetailViewModelTest` does: built inside one, the ViewModel's midnight ticker keeps the test waiting for good.
+
 ### 5. Rounds in Trends · M
 
 - `trends()` takes the classes too (pure, `interval-history`'s `trends/`): rounds a week over the 12 weeks beside
