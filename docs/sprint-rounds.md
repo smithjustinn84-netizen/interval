@@ -126,6 +126,16 @@ Sizes: XS ≤ half a day, S ≈ 1 day, M ≈ 2 days. Tickets 1 to 5 come to eigh
 - Done when: the spec passes, `ClassDetailViewModelTest` covers the tag and a BJJ-only position, and the sheet's and
   the tagged page's previews are looked at.
 
+- As built (2026-12-03): `RoundTagSheet.kt` (interval-history): a chip a choice in a `FlowRow` under each tag's
+  label, read out as a radio button, a tap on the one set clearing it; Done only closes it. `ClassDetailViewModel.tag`
+  takes the round's number from 1, as its row says it, and drops the position on a class not of BJJ
+  (`RecordedClass.offersStuck`). A round's row is a button ("Tag round") whose third line is its tags as
+  `JoinedText`, the partner and the position by their chip's word and how it went as "Went …" ("Better · Went well
+  · Half guard"); an untagged one ends in "Tag" in the accent. `roundTagsText` words the tags for ticket 4's Log row
+  too. The row is no longer a heading, being a button. The spec's steps are in `RoundTagSteps.kt`; the journey's
+  steps tag round 2 and see it again from the Log. Previews: `ClassDetailScreenPreview` (one round tagged, one not)
+  and `RoundTagSheetPreview`, looked at on a phone and a tablet.
+
 ### 4. The tags where the class is shown · S
 
 - The Log's class row says how its rounds went where any is tagged ("3 rounds · 2 went well").

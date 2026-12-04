@@ -6,6 +6,7 @@ import dev.justinsmith.interval.data.HistoryStore
 import dev.justinsmith.interval.data.SettingsStore
 import dev.justinsmith.interval.model.BodySettings
 import dev.justinsmith.interval.model.ClassRound
+import dev.justinsmith.interval.model.RoundTags
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.model.SportClass
 import dev.justinsmith.interval.platform.DAY_CHECK_MILLIS
@@ -20,7 +21,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-/** A round of a recorded class as its row says it: its place, its length as a clock, its heart rate and recovery. */
+/**
+ * A round of a recorded class as its row says it: its place, its length as a clock, its heart rate and recovery, and
+ * what the user tagged it with.
+ */
 data class RoundLine(
     val number: Int,
     val length: String,
@@ -30,6 +34,7 @@ data class RoundLine(
     val drop: Int?,
     /** The seconds [drop] is over: 60 or 30. */
     val dropSeconds: Int,
+    val tags: RoundTags = RoundTags(),
 )
 
 /** A class recorded on a sensor, as its page shows it. */
@@ -49,12 +54,17 @@ data class RecordedClass(
     val maxHeartRate: Int = DEFAULT_MAX_BPM,
     /** What the class cost the heart, minutes in each zone weighed by the zone; null with nothing read. */
     val heartLoad: Int? = null,
+    /** Whether a round is tagged with where it got stuck: on a BJJ class alone, the positions being BJJ's. */
+    val offersStuck: Boolean = false,
 )
 
 /** [recorded] is null once the class is gone, deleted here or cleared with the log: the page leaves. */
 data class ClassDetailUiState(val recorded: RecordedClass? = null)
 
-/** The class that started at [startedAtEpochMillis]: its heart rate, its rounds, and the way to delete it. */
+/**
+ * The class that started at [startedAtEpochMillis]: its heart rate, its rounds and the way to tag each, and the way
+ * to delete it.
+ */
 class ClassDetailViewModel(
     private val startedAtEpochMillis: Long,
     private val historyStore: HistoryStore,
@@ -76,6 +86,16 @@ class ClassDetailViewModel(
             SharingStarted.Eagerly,
             buildState(historyStore.classes.value, settingsStore.appSettings.value.body),
         )
+
+    /**
+     * Tags round [roundNumber] (from 1, as its row says it) with [tags], kept at once: nothing to save. A class not of
+     * BJJ takes no position.
+     */
+    fun tag(roundNumber: Int, tags: RoundTags) {
+        val bjj = historyStore.classes.value.firstOrNull { it.startedAtEpochMillis == startedAtEpochMillis }
+            ?.sport == Sport.Bjj
+        historyStore.tagRound(startedAtEpochMillis, roundNumber - 1, if (bjj) tags else tags.copy(stuck = null))
+    }
 
     /** Removes the recording; the day it was logged on stays. */
     fun delete() {
@@ -101,6 +121,7 @@ class ClassDetailViewModel(
                 maxHeartRate = maxBpm,
                 heartLoad = heartLoad(samples, maxBpm, restingBpm = body.restingHeartRate).takeIf { it > 0 },
                 rounds = recorded.rounds.mapIndexed { index, round -> round.line(index + 1) },
+                offersStuck = recorded.sport == Sport.Bjj,
             ),
         )
     }
@@ -116,6 +137,7 @@ private fun ClassRound.line(number: Int) = RoundLine(
     peakBpm = peakBpm,
     drop = drop60 ?: drop30,
     dropSeconds = if (drop60 != null) LONG_DROP_SECONDS else SHORT_DROP_SECONDS,
+    tags = tags,
 )
 
 /** Each round's start and end as shares of the class's length. */

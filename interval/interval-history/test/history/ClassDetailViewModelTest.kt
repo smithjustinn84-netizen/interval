@@ -8,10 +8,15 @@ import dev.justinsmith.interval.fakes.noonOf
 import dev.justinsmith.interval.fakes.sparringRecording
 import dev.justinsmith.interval.model.ClassRecording
 import dev.justinsmith.interval.model.ClassSample
+import dev.justinsmith.interval.model.Partner
+import dev.justinsmith.interval.model.Position
+import dev.justinsmith.interval.model.RoundTags
+import dev.justinsmith.interval.model.RoundWent
 import dev.justinsmith.interval.model.Sport
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -98,5 +103,31 @@ class ClassDetailViewModelTest : MainDispatcherTest() {
     @Test
     fun `a class that is not there shows nothing`() {
         assertNull(viewModel(startedAt = 1).state.value.recorded)
+    }
+
+    @Test
+    fun `a round tagged says its tags on the page and keeps the class's rounds`() {
+        keep(Sport.Bjj, TODAY, sparringRecording(rounds = 3, startedAtEpochMillis = started))
+        val viewModel = viewModel()
+        val tags = RoundTags(Partner.Better, RoundWent.Well, Position.HalfGuard)
+
+        viewModel.tag(roundNumber = 2, tags)
+
+        val recorded = requireNotNull(viewModel.state.value.recorded)
+        assertTrue(recorded.offersStuck)
+        assertEquals(listOf(RoundTags(), tags, RoundTags()), recorded.rounds.map { it.tags })
+        assertTrue(repository.history.classes.value.single().roundsKept)
+    }
+
+    @Test
+    fun `a round of a class not of BJJ is tagged with no position`() {
+        keep(Sport.Climbing, TODAY, sparringRecording(rounds = 2, startedAtEpochMillis = started))
+        val viewModel = viewModel()
+
+        viewModel.tag(roundNumber = 1, RoundTags(Partner.Newer, RoundWent.Rough, Position.UnderMount))
+
+        val recorded = requireNotNull(viewModel.state.value.recorded)
+        assertFalse(recorded.offersStuck)
+        assertEquals(RoundTags(Partner.Newer, RoundWent.Rough), recorded.rounds.first().tags)
     }
 }

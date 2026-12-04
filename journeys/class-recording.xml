@@ -24,11 +24,15 @@
     <action>Verify that "Today" still shows "Recording since" and the time it was started</action>
     <action>Tap "Sync class"</action>
     <action>Verify that the "Log" tab opens on a page titled "BJJ class" with today and the time the recording started, a "Length" close to how long it ran, a card of the heart rate (a dot, the average over "BPM" and its zone, a line with a shaded band a round, the time in each zone) and under it "Average · … peak", and under "Rounds" a row a round reading its length, "avg", "peak" and "down … in 60 s" or "in 30 s"</action>
+    <action>Verify that each round's row ends in "Tag"; tap round 2's row</action>
+    <action>Verify that a sheet titled "Round 2" shows "Partner" (Newer, Even, Better), "How it went" (Rough, Even, Well) and "Stuck in" (Standing to Passing), none marked; tap "Better", "Well" and "Half guard", then tap "Half guard" again</action>
+    <action>Verify that "Better" and "Well" are marked and "Half guard" is not; tap "Done"</action>
+    <action>Verify that round 2's row reads "Better · Went well" under its heart rate, with no "Tag" at its end</action>
     <action>Tap "Back"</action>
     <action>Verify that the log lists "BJJ class" under today reading its rounds and length ("2 rounds · 21:40"), and the week card's "Sport days" row reads "1 of 1"</action>
     <action>Tap the "Today" tab</action>
     <action>Verify that the card says "Done for today" with "BJJ class" ticked and no sensor card shows</action>
-    <action>Tap the "Log" tab, open the "BJJ class" row, tap "More options", "Delete recording", then "Delete"</action>
+    <action>Tap the "Log" tab, open the "BJJ class" row, verify that round 2 still reads "Better · Went well", tap "More options", "Delete recording", then "Delete"</action>
     <action>Verify that a notice says "Recording deleted" and the "BJJ class" row reads "Logged" with an "×"</action>
     <action>Switch the sensor off, plan nothing more, and on a day with a class still to log tap "Record class"</action>
     <action>Verify that after a while a notice says "Couldn’t find the sensor. Wear it and keep it close." and the card still offers "Record class"</action>

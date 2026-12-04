@@ -37,6 +37,38 @@ class ClassRecordingAcceptanceTest {
     }
 
     @Test
+    fun `a round tagged on the class's page stays tagged`() = acceptanceScenario {
+        haveSensorToPair()
+        openSettings()
+        pairSensor()
+        pressSystemBack()
+        openPlanFromToday()
+        planSportEvery("BJJ", weekday = "Thursday")
+        goBack()
+        recordClass()
+        trainWithSensor(rounds = 3)
+        syncClass()
+        seeClassPage(rounds = 3)
+
+        openRound(2)
+        seeStuckOffered()
+        tagRound(partner = "Better", went = "Well", stuck = "Half guard")
+        closeRoundSheet()
+        seeRoundTagged(2, "Better · Went well · Half guard")
+        roundTagsKept(round = 2)
+
+        openRound(2)
+        tagRound(stuck = "Half guard")
+        closeRoundSheet()
+        seeRoundTagged(2, "Better · Went well")
+
+        goBack()
+        openClassFromLog()
+        seeRoundTagged(2, "Better · Went well")
+        seeRoundUntagged(1)
+    }
+
+    @Test
     fun `a strap that only streams pairs and beats live and is never offered a class`() = acceptanceScenario {
         haveOtherStrapToPair()
         openSettings()
