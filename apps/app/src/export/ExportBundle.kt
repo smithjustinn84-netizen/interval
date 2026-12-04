@@ -21,7 +21,8 @@ import kotlinx.serialization.Serializable
  * workout's or a session's heart rate as a sensor read it live, `heartRateSamples`; schema 16 the built-in an
  * exercise of the user's own is shown by, `figure`, a set logged as a warm-up, `warmUp`, how the superset a block
  * is one of rests, `superset`, how many blocks it holds, `supersetSize`, and the rest between them, `switchRest`,
- * the dumbbell sizes owned, `dumbbellsKg`, and the sparring timer as last set, `sparring`, the rest absent from
+ * the dumbbell sizes owned, `dumbbellsKg`, the sparring timer as last set, `sparring`, and a class's rounds once
+ * one is tagged, `rounds` (each with its `partner`, `went` and `stuck`), the rest absent from
  * older files). [SCHEMA] moves at most once between releases: a field added after the cycle's bump joins that
  * number's entry. Lift's sessions carry their sets but not how a day's plan was changed: the sets are the record.
  */
@@ -210,7 +211,8 @@ data class SportDayExport(
 /**
  * A class recorded on a heart-rate sensor: its day and sport as [SportDayExport]'s, the moment it started, and a
  * reading every five seconds, [bpm] (0 where the sensor read none) with [movement] in step, how much the arm moved.
- * Its rounds are worked out from these, so the file holds none.
+ * Its rounds are worked out from these, but once one is tagged they are kept as they were found: [rounds], none
+ * for a class whose rounds are still found afresh, and in a file from before they were kept.
  */
 @Serializable
 data class ClassExport(
@@ -220,6 +222,26 @@ data class ClassExport(
     val startedAtEpochMillis: Long,
     val bpm: List<Int>,
     val movement: List<Float> = emptyList(),
+    val rounds: List<RoundExport> = emptyList(),
+)
+
+/**
+ * A round kept in a class: where it sits, in seconds into the recording, its heart rate and how far that fell
+ * after it, and its tags by key ([Partner][dev.justinsmith.interval.model.Partner],
+ * [RoundWent][dev.justinsmith.interval.model.RoundWent], [Position][dev.justinsmith.interval.model.Position]); a
+ * key this build doesn't know reads as no tag.
+ */
+@Serializable
+data class RoundExport(
+    val startSecond: Int,
+    val endSecond: Int,
+    val averageBpm: Int,
+    val peakBpm: Int,
+    val drop30: Int? = null,
+    val drop60: Int? = null,
+    val partner: String? = null,
+    val went: String? = null,
+    val stuck: String? = null,
 )
 
 @Serializable

@@ -9,6 +9,7 @@ import dev.justinsmith.interval.model.LoggedSport
 import dev.justinsmith.interval.model.PerceivedEffort
 import dev.justinsmith.interval.model.PlanWorkout
 import dev.justinsmith.interval.model.PlannedWorkout
+import dev.justinsmith.interval.model.RoundTags
 import dev.justinsmith.interval.model.SnatchCount
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.model.SportClass
@@ -121,15 +122,26 @@ interface HistoryStore {
     /** Takes back [logSport]: Undo, or the day's own remove. */
     fun unlogSport(sport: Sport, epochDay: Long)
 
-    /** The classes recorded on a heart-rate sensor, the latest first, each with the rounds found in it. */
+    /**
+     * The classes recorded on a heart-rate sensor, the latest first, each with its rounds: found afresh, or as they
+     * were kept when one was tagged ([SportClass.roundsKept]).
+     */
     val classes: StateFlow<List<SportClass>>
 
     /**
      * Keeps [recording] as a class of [sport] on [epochDay]. It is known by the moment it started: one synced
-     * again replaces itself. It logs nothing: the day is [logSport]'s. Returns once it is stored and throws if it
-     * couldn't be, unlike the store's other writes: the sensor is cleared of the recording only after.
+     * again replaces itself, keeping the rounds kept and their tags. It logs nothing: the day is [logSport]'s.
+     * Returns once it is stored and throws if it couldn't be, unlike the store's other writes: the sensor is cleared
+     * of the recording only after.
      */
     suspend fun keepClass(sport: Sport, epochDay: Long, recording: ClassRecording)
+
+    /**
+     * Tags the round at [roundIndex] (from 0, as [SportClass.rounds] lists them) of the class that started at
+     * [startedAtEpochMillis] with [tags], all of them at once: what it leaves out is cleared. The class's rounds are
+     * kept from then on as they were read in the same write, so a retuned detector never moves a tag.
+     */
+    fun tagRound(startedAtEpochMillis: Long, roundIndex: Int, tags: RoundTags)
 
     /** Removes the class that started at [startedAtEpochMillis]; its day stays logged. */
     fun removeClass(startedAtEpochMillis: Long)

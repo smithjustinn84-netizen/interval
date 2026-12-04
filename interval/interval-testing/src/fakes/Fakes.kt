@@ -290,6 +290,14 @@ class FakeSportClassDao : SportClassDao {
         }
     }
 
+    override suspend fun find(startedAt: Long): SportClassEntity? =
+        rows.value.firstOrNull { it.startedAtEpochMillis == startedAt }
+
+    override suspend fun keepRounds(startedAt: Long, rounds: String) {
+        check(!failWrites) { "disk full" }
+        rows.update { all -> all.map { if (it.startedAtEpochMillis == startedAt) it.copy(rounds = rounds) else it } }
+    }
+
     /** As the unique index with IGNORE does, for an import. */
     suspend fun insertNew(row: SportClassEntity) {
         if (rows.value.none { it.startedAtEpochMillis == row.startedAtEpochMillis }) insert(row)

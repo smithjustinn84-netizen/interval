@@ -1,7 +1,12 @@
 package dev.justinsmith.interval.export
 
+import dev.justinsmith.interval.model.ClassRound
 import dev.justinsmith.interval.model.ClassSample
 import dev.justinsmith.interval.model.LoggedSport
+import dev.justinsmith.interval.model.Partner
+import dev.justinsmith.interval.model.Position
+import dev.justinsmith.interval.model.RoundTags
+import dev.justinsmith.interval.model.RoundWent
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.model.SportClass
 import dev.justinsmith.interval.platform.HeartRate
@@ -41,6 +46,7 @@ internal fun SportDayExport.toDomain() = LoggedSport(0, sportNamed(sport, name),
 /** What makes two logged sport days the same one: the day and the sport. */
 internal val LoggedSport.key get() = epochDay to sport
 
+/** This class as a file holds it: its rounds only where they are kept, so one untagged is found afresh. */
 internal fun SportClass.export() = ClassExport(
     epochDay,
     sport.exportKey,
@@ -48,9 +54,13 @@ internal fun SportClass.export() = ClassExport(
     startedAtEpochMillis,
     bpm = samples.map { it.bpm },
     movement = samples.map { it.movement },
+    rounds = if (roundsKept) rounds.map { it.export() } else emptyList(),
 )
 
-/** The class a file holds, its rounds found afresh; a heart rate no heart has makes the file unreadable. */
+/**
+ * The class a file holds, its rounds as kept or, where it keeps none, found afresh; a heart rate no heart has, or a
+ * round outside the recording, makes the file unreadable. A tag this build doesn't know is left off.
+ */
 internal fun ClassExport.toDomain(): SportClass {
     require(bpm.isNotEmpty() && bpm.size <= SportClass.MAX_SAMPLES) { "class length" }
     val samples = bpm.mapIndexed { index, rate ->
@@ -59,5 +69,64 @@ internal fun ClassExport.toDomain(): SportClass {
         require(moved.isFinite() && moved >= 0f) { "class movement" }
         ClassSample(rate, moved)
     }
-    return SportClass(0, sportNamed(sport, name), epochDay, startedAtEpochMillis, samples, detectRounds(samples))
+    val kept = rounds.map { it.toDomain(samples.size * SportClass.SAMPLE_SECONDS) }
+    return SportClass(
+        0,
+        sportNamed(sport, name),
+        epochDay,
+        startedAtEpochMillis,
+        samples,
+        rounds = kept.ifEmpty { detectRounds(samples) },
+        roundsKept = kept.isNotEmpty(),
+    )
 }
+
+private fun ClassRound.export() = RoundExport(
+    startSecond,
+    endSecond,
+    averageBpm,
+    peakBpm,
+    drop30,
+    drop60,
+    partner = tags.partner?.exportKey,
+    went = tags.went?.exportKey,
+    stuck = tags.stuck?.exportKey,
+)
+
+private fun RoundExport.toDomain(classSeconds: Int): ClassRound {
+    require(startSecond >= 0 && endSecond > startSecond && endSecond <= classSeconds) { "round" }
+    require(averageBpm in HeartRate.BPM_RANGE && peakBpm in HeartRate.BPM_RANGE) { "round heart rate" }
+    val tags = RoundTags(
+        partner = Partner.entries.firstOrNull { it.exportKey == partner },
+        went = RoundWent.entries.firstOrNull { it.exportKey == went },
+        stuck = Position.entries.firstOrNull { it.exportKey == stuck },
+    )
+    return ClassRound(startSecond, endSecond, averageBpm, peakBpm, drop30, drop60, tags)
+}
+
+// A tag by name, as a sport is, so the domain's names can change while a file still reads.
+
+private val Partner.exportKey: String
+    get() = when (this) {
+        Partner.Newer -> "Newer"
+        Partner.Even -> "Even"
+        Partner.Better -> "Better"
+    }
+
+private val RoundWent.exportKey: String
+    get() = when (this) {
+        RoundWent.Rough -> "Rough"
+        RoundWent.Even -> "Even"
+        RoundWent.Well -> "Well"
+    }
+
+private val Position.exportKey: String
+    get() = when (this) {
+        Position.Standing -> "Standing"
+        Position.ClosedGuard -> "ClosedGuard"
+        Position.HalfGuard -> "HalfGuard"
+        Position.UnderSideControl -> "UnderSideControl"
+        Position.UnderMount -> "UnderMount"
+        Position.BackTaken -> "BackTaken"
+        Position.Passing -> "Passing"
+    }

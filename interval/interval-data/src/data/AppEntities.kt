@@ -154,7 +154,8 @@ data class FlowEntity(
 /**
  * A class recorded on a heart-rate sensor: its day and sport as a [SportLogEntity] has them, the moment it started,
  * which tells it from every other, and [samples], its heart rate and movement every five seconds as JSON
- * (`ClassesJson.kt`). Its rounds are worked out from those as it is read.
+ * (`ClassesJson.kt`). Its rounds are worked out from those as it is read, until one is tagged: then [rounds] keeps
+ * them all, with their tags, as JSON too. Null (as in every row from before version 21): found afresh.
  */
 @Entity(tableName = "sport_class", indices = [Index(value = ["started_at"], unique = true)])
 data class SportClassEntity(
@@ -164,4 +165,5 @@ data class SportClassEntity(
     val name: String,
     @ColumnInfo(name = "started_at") val startedAtEpochMillis: Long,
     val samples: String,
+    val rounds: String? = null,
 )

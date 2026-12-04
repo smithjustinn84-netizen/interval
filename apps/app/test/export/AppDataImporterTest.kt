@@ -12,11 +12,17 @@ import dev.justinsmith.interval.fixtures.FOREIGN_JSON
 import dev.justinsmith.interval.fixtures.SCHEMA_17_EXPORT
 import dev.justinsmith.interval.fixtures.SCHEMA_1_EXPORT
 import dev.justinsmith.interval.model.CapRound
+import dev.justinsmith.interval.model.ClassRound
+import dev.justinsmith.interval.model.Partner
 import dev.justinsmith.interval.model.PerceivedEffort
 import dev.justinsmith.interval.model.PlanSchedule
 import dev.justinsmith.interval.model.PlanWorkout
+import dev.justinsmith.interval.model.Position
+import dev.justinsmith.interval.model.RoundTags
+import dev.justinsmith.interval.model.RoundWent
 import dev.justinsmith.interval.model.SnatchCount
 import dev.justinsmith.interval.model.Sport
+import dev.justinsmith.interval.model.SportClass
 import dev.justinsmith.interval.model.ThemeMode
 import dev.justinsmith.interval.platform.HeartRate
 import dev.justinsmith.interval.platform.ShareableFile
@@ -47,6 +53,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -265,6 +272,41 @@ class AppDataImporterTest {
         val classes = target.intervals.history.classes.value
         assertEquals(listOf(now to 3, 5L to 2), classes.map { it.startedAtEpochMillis to it.rounds.size })
         assertEquals(source.intervals.history.classes.value.map { it.samples }, classes.map { it.samples })
+    }
+
+    @Test
+    fun `a class's tagged rounds come across as kept and one untagged is found afresh`() = runTest {
+        val tags = RoundTags(Partner.Even, RoundWent.Rough, Position.UnderMount)
+        val source = Phone(now).apply {
+            intervals.history.keepClass(Sport.Bjj, TODAY, sparringRecording(rounds = 3, startedAtEpochMillis = now))
+            intervals.history.keepClass(Sport.Bjj, TODAY - 2, sparringRecording(rounds = 2, startedAtEpochMillis = 5))
+            intervals.history.tagRound(startedAtEpochMillis = now, roundIndex = 1, tags)
+        }
+        val file = source.file()
+        // Only the tagged class's rounds are in the file: the other's are found again as it is read.
+        assertEquals(1, Regex("\"rounds\"\\s*:\\s*\\[\\s*\\{").findAll(file.content).count())
+
+        val target = Phone(now + 1)
+        target.importer.import(file, withSettings = false)
+
+        val (tagged, untagged) = target.intervals.history.classes.value
+        assertEquals(source.intervals.history.classes.value.first().rounds, tagged.rounds)
+        assertEquals(listOf(RoundTags(), tags, RoundTags()), tagged.rounds.map { it.tags })
+        assertTrue(tagged.roundsKept)
+        assertFalse(untagged.roundsKept)
+        assertEquals(2, untagged.rounds.size)
+    }
+
+    @Test
+    fun `every tag a class's rounds can have comes back from the file as itself`() {
+        val tags = Partner.entries.map { RoundTags(partner = it) } +
+            RoundWent.entries.map { RoundTags(went = it) } +
+            Position.entries.map { RoundTags(stuck = it) }
+        val recorded = sparringRecording(rounds = 1, startedAtEpochMillis = now)
+        val rounds = tags.mapIndexed { index, tag -> ClassRound(index * 10, index * 10 + 5, 150, 170, tags = tag) }
+        val kept = SportClass(0, Sport.Bjj, TODAY, now, recorded.samples, rounds, roundsKept = true)
+
+        assertEquals(kept, kept.export().toDomain())
     }
 
     @Test

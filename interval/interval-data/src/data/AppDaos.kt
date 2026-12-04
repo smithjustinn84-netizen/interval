@@ -103,6 +103,14 @@ interface SportClassDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(row: SportClassEntity)
 
+    /** The class that started at [startedAt], if one is here. */
+    @Query("SELECT * FROM sport_class WHERE started_at = :startedAt")
+    suspend fun find(startedAt: Long): SportClassEntity?
+
+    /** Keeps [rounds], encoded, as the rounds of the class that started at [startedAt]. */
+    @Query("UPDATE sport_class SET rounds = :rounds WHERE started_at = :startedAt")
+    suspend fun keepRounds(startedAt: Long, rounds: String)
+
     @Query("DELETE FROM sport_class WHERE started_at = :startedAt")
     suspend fun delete(startedAt: Long)
 

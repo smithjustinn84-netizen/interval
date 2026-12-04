@@ -6,9 +6,11 @@ import dev.justinsmith.interval.model.ClassRecording
 import dev.justinsmith.interval.model.HistoryEntry
 import dev.justinsmith.interval.model.LoggedSport
 import dev.justinsmith.interval.model.PerceivedEffort
+import dev.justinsmith.interval.model.RoundTags
 import dev.justinsmith.interval.model.SnatchCount
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.model.SportClass
+import dev.justinsmith.interval.model.tagged
 import dev.justinsmith.interval.platform.HeartRate
 import dev.justinsmith.interval.platform.IdGenerator
 import dev.justinsmith.interval.platform.WallClock
@@ -178,9 +180,22 @@ class HistoryRepository(
     }
 
     override suspend fun keepClass(sport: Sport, epochDay: Long, recording: ClassRecording) {
-        // Encoded on the storage scope: a class's samples are too many for the caller's thread.
+        // Encoded on the storage scope: a class's samples are too many for the caller's thread. Rounds kept are
+        // carried over as they are, so a class synced again keeps its tags.
         writer.await {
-            classDao.insert(classEntity(sport, epochDay, recording.startedAtEpochMillis, recording.samples))
+            val kept = classDao.find(recording.startedAtEpochMillis)?.rounds
+            classDao.insert(
+                classEntity(sport, epochDay, recording.startedAtEpochMillis, recording.samples).copy(rounds = kept),
+            )
+        }
+    }
+
+    override fun tagRound(startedAtEpochMillis: Long, roundIndex: Int, tags: RoundTags) {
+        // Read and written in the one write, so the rounds kept are those found as it ran.
+        writer.persist {
+            val recorded = classDao.find(startedAtEpochMillis)?.toDomain() ?: return@persist
+            if (roundIndex !in recorded.rounds.indices) return@persist
+            classDao.keepRounds(startedAtEpochMillis, encodeRounds(recorded.rounds.tagged(roundIndex, tags)))
         }
     }
 

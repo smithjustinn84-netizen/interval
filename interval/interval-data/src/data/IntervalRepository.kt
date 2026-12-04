@@ -111,7 +111,7 @@ class IntervalRepository(
             val names = planned.map { (it.workout as? PlanWorkout.Interval)?.takeIf { w -> w.presetId == null }?.name }
             val sportRows = sportDays.map { it.copy(id = 0).toEntity() }
             val flowRows = flows.map { it.copy(id = null).toEntity() }
-            val classRows = classes.map { classEntity(it.sport, it.epochDay, it.startedAtEpochMillis, it.samples) }
+            val classRows = classes.map { it.toEntity() }
             importDao.importAll(rows, presetRows, planRows, names, sportRows, flowRows, classRows)
         }
     }

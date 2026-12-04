@@ -35,7 +35,8 @@ import kotlinx.coroutines.IO
  * rows from before; version 18 whether a workout's, preset's or plan's first block is a time cap
  * ([HistoryEntity.capped]) and the rounds done in a workout's caps ([HistoryEntity.capRounds]), neither in rows
  * from before; version 19 the classes recorded on a heart-rate sensor ([SportClassEntity]); version 20 a workout's
- * heart rate as a sensor read it live ([HistoryEntity.heartRateSamples]), none in rows from before.
+ * heart rate as a sensor read it live ([HistoryEntity.heartRateSamples]), none in rows from before; version 21 a
+ * class's rounds once one is tagged ([SportClassEntity.rounds]), none in rows from before.
  */
 @Database(
     entities = [
@@ -46,7 +47,7 @@ import kotlinx.coroutines.IO
         FlowEntity::class,
         SportClassEntity::class,
     ],
-    version = 20,
+    version = 21,
     // 3 to 4 and 4 to 5 are MIGRATION_3_4 and MIGRATION_4_5, added by buildAppDatabase.
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -66,6 +67,7 @@ import kotlinx.coroutines.IO
         AutoMigration(from = 17, to = 18),
         AutoMigration(from = 18, to = 19),
         AutoMigration(from = 19, to = 20),
+        AutoMigration(from = 20, to = 21),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)

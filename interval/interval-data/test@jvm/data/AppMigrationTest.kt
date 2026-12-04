@@ -4,6 +4,10 @@ import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -88,6 +92,46 @@ class AppMigrationTest {
         writeVersion2(VERSION_2)
         opensWithRowsKept()
     }
+
+    @Test
+    fun `a class kept at version 20 opens with its rounds found afresh`() = runBlocking {
+        writeVersion20()
+        val database = open()
+        try {
+            val row = database.sportClassDao().find(startedAt = 5_000)
+            assertEquals("bjj" to "{\"bpm\":[120]}", row?.sport to row?.samples)
+            assertNull(row?.rounds)
+            database.sportClassDao().keepRounds(startedAt = 5_000, rounds = "[]")
+            assertEquals("[]", database.sportClassDao().find(startedAt = 5_000)?.rounds)
+        } finally {
+            database.close()
+        }
+    }
+
+    /** Version 20 as `schemas/…/20.json` lays it out, every table and index, with a class kept. */
+    private fun writeVersion20() {
+        val schema = File(projectRoot(), "interval/interval-data/schemas/${AppDatabase::class.qualifiedName}/20.json")
+        val database = Json.parseToJsonElement(schema.readText()).jsonObject.getValue("database").jsonObject
+        BundledSQLiteDriver().open(file.absolutePath).apply {
+            database.getValue("entities").jsonArray.map { it.jsonObject }.forEach { entity ->
+                val table = entity.getValue("tableName").jsonPrimitive.content
+                val indices = entity["indices"]?.jsonArray.orEmpty().map { it.jsonObject.getValue("createSql") }
+                (listOf(entity.getValue("createSql")) + indices).forEach {
+                    execSQL(it.jsonPrimitive.content.replace("\${TABLE_NAME}", table))
+                }
+            }
+            database.getValue("setupQueries").jsonArray.forEach { execSQL(it.jsonPrimitive.content) }
+            execSQL(
+                "INSERT INTO sport_class (id, epoch_day, sport, name, started_at, samples) " +
+                    "VALUES (1, 20744, 'bjj', '', 5000, '{\"bpm\":[120]}')",
+            )
+            execSQL("PRAGMA user_version = 20")
+            close()
+        }
+    }
+
+    private fun projectRoot(): File =
+        generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "project.yaml").exists() }
 
     private companion object {
         /**

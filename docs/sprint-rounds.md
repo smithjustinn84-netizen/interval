@@ -102,6 +102,19 @@ Sizes: XS ≤ half a day, S ≈ 1 day, M ≈ 2 days. Tickets 1 to 5 come to eigh
   reads with no kept rounds), a repository test (tag, sync again, the tag stays; a class untagged still read afresh),
   and an export-import round trip keeping every tag.
 
+- As built (2026-12-03): `RoundTags`, `Partner`, `RoundWent` and `Position` in `SportClass.kt`, with `ClassRound.tags`
+  and `SportClass.roundsKept` last and defaulted, and `List<ClassRound>.tagged(roundIndex, tags)`. The store's call is
+  `tagRound(startedAtEpochMillis, roundIndex, tags)`, the index from 0 as `rounds` lists them, the tags whole (what
+  they leave out is cleared); it reads the row and writes its rounds in one write (`SportClassDao.find` and
+  `keepRounds`), and `keepClass` reads the kept rounds in the write that replaces the row. A tag is kept by a key, as
+  a sport is: lowercase in the column (`ClassesJson.kt`, `StoredRound`), by name in the file (`SportExport.kt`,
+  `RoundExport`), each read through a lookup, so a key this build doesn't know is no tag and leaves the rest. A rounds
+  column unreadable, or with no round left in it, reads as found afresh; a kept round outside the recording is left
+  out of the column and makes a file unreadable, as a heart rate no heart has does. `AppDatabase` 21 is an
+  `AutoMigration`; `AppMigrationTest` builds version 20 from its `schemas/` JSON, every table, to open one. A class
+  exports its rounds only where they are kept, so one untagged is still found afresh on the other phone. Tests:
+  `ClassRoundsTest` (interval-data), `AppMigrationTest`, and `AppDataImporterTest`'s tagged class across a file.
+
 ### 3. Tagging a round on the class's page · M
 
 - Outer loop first: `ClassRecordingAcceptanceTest` gains "a round tagged on the class's page stays tagged" (tag
