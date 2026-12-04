@@ -75,6 +75,20 @@ Sizes: XS ≤ half a day, S ≈ 1 day, M ≈ 2 days. Tickets 1 to 5 come to eigh
 - Done when: both specs pass against the app as it is (this ticket finds what is built; a step that can't pass is a
   bug, fixed here or written into the backlog).
 
+- As built (2026-12-03): both specs pass against the app as it was; nothing in the app changed. The interval side's
+  `WorkoutHeartRateAcceptanceTest` and its `HeartRateSteps.kt` (`heart` is now `internal` in `ClassSteps.kt`): the
+  readout's heart rate by its zone's name too ("142 beats per minute, Zone 3, Tempo"), gone while the sensor is out
+  of reach and the workout still running, the summary's and the Log page's "Average · 160 peak · Heart load …". Two
+  things in the harness, not the app, had to move for it. The workout places each reading by the wall clock, which
+  `appTest` keeps still while `letTimePass` moves the workout's time, so every reading fell in one sample and no
+  heart load showed: `heartBeatsFor` moves both, a reading a second as a sensor sends. And the readings are
+  collected on the main thread behind a test's tight loop, so the clock had moved on before each was placed:
+  `FakeLiveHeartRate` counts each reading once handled (`taken`, and its `collectors`), and the step waits for it.
+  A workout holds the stream with no sensor paired, which `LiveHeartRate.start` makes a no-op, so the spec with none
+  asserts only that nothing shows. Lift's `LiftHeartRateAcceptanceTest` (`LiftHeartRateSteps.kt`;
+  `LiftAppFixture.heart`): the session's page follows the sensor, a rest says "high" at 175, "easing" at 150 and
+  "ready" at 125, zone 2, and a session finished lets the stream go.
+
 ### 2. A class's rounds kept once tagged · M
 
 - `RoundTags` and its three enums (above); `ClassRound.tags: RoundTags = RoundTags()`; `SportClass.roundsKept`.

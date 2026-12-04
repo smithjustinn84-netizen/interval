@@ -74,7 +74,8 @@ fun IntervalAcceptanceDriver.pairOtherStrap() {
 fun IntervalAcceptanceDriver.seeStrapPulse(bpm: Int, zone: Int) =
     see(hasContentDescription("Heart rate $bpm, zone $zone, $OTHER_STRAP") and hasClickAction())
 
-private val IntervalAcceptanceDriver.heart: FakeLiveHeartRate
+/** The sensor's heart rate as the app reads it: in memory, told what it reads. */
+internal val IntervalAcceptanceDriver.heart: FakeLiveHeartRate
     get() = app.koin.koin.get<LiveHeartRate>() as FakeLiveHeartRate
 
 /** A sensor is the app's already, within reach but not yet read, its battery as it last said. */

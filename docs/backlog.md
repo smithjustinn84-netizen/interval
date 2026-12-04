@@ -62,7 +62,8 @@ After the class recorded on a heart-rate sensor (2026-11-18: record, sync, round
 - **Live heart rate, still left.** A workout recorded before 2026-11-19 keeps samples that start at the sensor's first
   reading rather than its own start, so its recovery in the Log may be read a few seconds off. Recovery is read
   for Lift nowhere but live in the rest. Lift's zone change has no haptic, as the workout's has under Vibrate.
-  No acceptance spec drives a workout or a session with a sensor: the fakes can (`FakeLiveHeartRate`).
+  A workout and a session run with a sensor have specs since 2026-12-03 (`WorkoutHeartRateAcceptanceTest`,
+  `LiftHeartRateAcceptanceTest`); a zone's alert, the trace's chart and a summary's recovery line are not in them.
 - **Composure: heart rate against movement.** Each sample keeps how much the arm moved, so a round can be read as
   a scramble, a grind or easy work without a second sync. Wants real classes first, to see what the armband's
   accelerometer tells apart.

@@ -8,10 +8,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.transform
+import kotlin.concurrent.Volatile
 
 /**
  * Controllable [LiveHeartRate] fake for unit, UI, and acceptance tests. Tracks who holds the stream ([users];
- * [started] while anyone does) and lets tests push any [LiveHeartRateState].
+ * [started] while anyone does) and lets tests push any [LiveHeartRateState]. A test that moves its clocks between
+ * readings waits for each to be [taken] first, as a phone's are long before the next.
  */
 class FakeLiveHeartRate(initial: LiveHeartRateState = LiveHeartRateState.Unavailable) : LiveHeartRate {
     private val _reading = MutableStateFlow(initial)
@@ -19,6 +24,22 @@ class FakeLiveHeartRate(initial: LiveHeartRateState = LiveHeartRateState.Unavail
 
     private val _readings = MutableSharedFlow<Int>(extraBufferCapacity = READINGS_BUFFER)
     override val readings: Flow<Int> = _readings.asSharedFlow()
+        .transform {
+            emit(it)
+            taken++
+        }
+        .onStart { collectors++ }
+        .onCompletion { collectors-- }
+
+    /** How many readings the collectors of [readings] have handled, each counted once it has been. */
+    @Volatile
+    var taken: Int = 0
+        private set
+
+    /** How many collect [readings] now. */
+    @Volatile
+    var collectors: Int = 0
+        private set
 
     private val holding = mutableSetOf<Any>()
 

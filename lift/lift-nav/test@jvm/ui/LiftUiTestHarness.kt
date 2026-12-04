@@ -23,8 +23,10 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.savedstate.serialization.SavedStateConfiguration
+import dev.justinsmith.interval.fakes.FakeLiveHeartRate
 import dev.justinsmith.interval.fakes.RecordingSharer
 import dev.justinsmith.interval.fakes.RecordingSpeaker
+import dev.justinsmith.interval.platform.LiveHeartRate
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.LocalNotices
 import dev.justinsmith.interval.ui.LocalWeightUnit
@@ -63,6 +65,8 @@ class LiftAppFixture(
     val sharer: RecordingSharer,
     /** What the timers said aloud, in words. */
     val speaker: RecordingSpeaker,
+    /** The paired sensor's heart rate: in memory, told what it reads. */
+    val heart: FakeLiveHeartRate,
     private val backInput: DirectNavigationEventInput,
 ) {
     /** The system back gesture, completed, on the main thread as a device delivers it. */
@@ -138,7 +142,8 @@ fun liftAppTest(
     owner.navigationEventDispatcher.addInput(input)
     try {
         setContent { LiftHost(koin, owner) }
-        block(LiftAppFixture(storage, clock, beeper, sharer, speaker, input))
+        val heart = koin.koin.get<LiveHeartRate>() as FakeLiveHeartRate
+        block(LiftAppFixture(storage, clock, beeper, sharer, speaker, heart, input))
     } finally {
         koin.close()
     }
