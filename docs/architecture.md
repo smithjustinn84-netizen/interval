@@ -485,7 +485,7 @@ flowchart TD
   worked out from the stored five-second samples at each read, nothing of them stored. The UI reads the resting
   rate from `LocalRestingHeartRate`, provided once in `AppContent`. Lift's readiness takes each day's heart load
   as a number (`HeartLoad`, `heavyHeartDay`), since `lift-domain` depends on nothing: the app's
-  `IntervalActivity` works out the interval side's, `lift-data`'s `heartLoads` Lift's own. CLAUDE.md has the detail.
+  `IntervalActivity` works out the interval side's, `lift-data`'s `heartLoads` Lift's own. [Conventions](conventions.md#the-heart-rate-read) has the detail.
 - **Heart-rate sensor** (`ClassSensor`, `interval-platform-api`): the strap or armband paired, whose heart rate
   shows live, and the armband a class is recorded on. Android's `PolarClassSensor` (`interval-polar-platform`) pairs
   any sensor of Bluetooth's standard Heart Rate service and streams it over GATT (core-platform's
@@ -496,7 +496,7 @@ flowchart TD
   `keep`, which stores it with `HistoryStore.keepClass` (`sport_class`, the one write that is waited on) before the
   sensor is cleared, so a class that couldn't be stored is on the sensor still; it is read back as a `SportClass` whose rounds `detectRounds`
   (`interval-domain`) finds afresh each time. Today records and syncs (`ClassSensorCard`), Settings pairs, and
-  `ClassDetail` shows the class in the Log. CLAUDE.md's "A class on a heart-rate sensor" has the detail.
+  `ClassDetail` shows the class in the Log. [Conventions](conventions.md#a-class-on-a-heart-rate-sensor) has the detail.
 - **Health store** (`HealthStore`, `core-platform`):
   - As a workout or a Lift session finishes, its ViewModel hands the store a `HealthWorkout`: when it ran, a segment
     per interval, rest, pause or set (the workout's course is kept as `CourseSpan`s in `WorkoutProgress`, so a

@@ -101,6 +101,8 @@ nav:
   - Developers:
       - developers/index.md
       - Architecture: architecture.md
+      - Modules: modules.md
+      - Conventions: conventions.md
       - "ADR-0001: KMP app choices": adr/0001-kmp-app-choices.md
       - Testing: testing.md
       - Kettlebell coaching: kettlebell-coaching.md
