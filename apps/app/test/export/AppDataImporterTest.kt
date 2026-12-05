@@ -263,9 +263,9 @@ class AppDataImporterTest {
             sparringRecording(rounds = 2, startedAtEpochMillis = 5),
         )
 
-        // A class rides with its day: the sheet counts the day logged and nothing for the recordings.
+        // The day logged and the recording counted as themselves, not as workouts; the class here already is not.
         val review = assertIs<ImportReview.Ready>(target.importer.review(source.file()))
-        assertEquals(ImportCounts(workouts = 1), review.new)
+        assertEquals(ImportCounts(sportDays = 1, classes = 1), review.new)
         target.importer.import(source.file(), withSettings = false)
         target.importer.import(source.file(), withSettings = false)
 
@@ -335,7 +335,7 @@ class AppDataImporterTest {
         target.intervals.history.logSport(Sport.Bjj, TODAY - 2)
 
         val review = assertIs<ImportReview.Ready>(target.importer.review(source.file()))
-        assertEquals(ImportCounts(workouts = 1, plans = 3), review.new)
+        assertEquals(ImportCounts(sportDays = 1, plans = 3), review.new)
         assertEquals(1, review.alreadyHere)
         target.importer.import(source.file(), withSettings = false)
 

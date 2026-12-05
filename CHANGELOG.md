@@ -351,6 +351,8 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   is finished and empties at Monday's midnight without the app.
 
 ### Changed
+- Importing a backup says its sport days and recorded classes as themselves ("New: 12 workouts, 6 sport days, 2
+  recorded classes"), where it counted a sport day as a workout and named no class.
 - A studio backdrop for the picture you share, and a cast-iron app icon. Share's sheet has a Backdrop switch
   beside its other layers: on, the card is printed on chalked slate under a warm light, a poster of the workout
   or session; off, as before, it is the plain readout. Either way the picture is 1080 by 1350. The kettlebell

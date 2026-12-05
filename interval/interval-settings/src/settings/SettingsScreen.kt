@@ -29,6 +29,7 @@ import dev.justinsmith.interval.platform.HealthStore
 import dev.justinsmith.interval.platform.NearbySensor
 import dev.justinsmith.interval.platform.SensorFailure
 import dev.justinsmith.interval.platform.SensorStatus
+import dev.justinsmith.interval.platform.ShareableFile
 import dev.justinsmith.interval.platform.rememberBluetoothAccess
 import dev.justinsmith.interval.platform.rememberFileOpener
 import dev.justinsmith.interval.platform.rememberHealthConnector
@@ -442,6 +443,34 @@ private fun SettingsScreenConnectedPreview() {
             onSetTheme = {},
             onShowAbout = {},
             sensor = SensorRow(SensorStatus.Paired("Polar H10 1A2B3C4D"), battery = 82),
+        )
+    }
+}
+
+/** A backup picked to import, under review: its workouts, sport days and a recorded class new, a few here already. */
+@PreviewFormFactors
+@Composable
+private fun SettingsImportPreview() {
+    IntervalTheme {
+        SettingsScreen(
+            state = SettingsUiState(CueSettings(vibrate = false), prepSeconds = 10, app = AppSettings()),
+            onBack = {},
+            onToggle = {},
+            onStepPrep = {},
+            onSetPrep = {},
+            onToggleKeepScreenOn = {},
+            onSetTheme = {},
+            onShowAbout = {},
+            importStep = ImportStep.Review(
+                ShareableFile("interval-2026-12-05.json", "application/json", ""),
+                ImportReview.Ready(
+                    exportedAtEpochMillis = 0,
+                    version = "0.6.0",
+                    new = ImportCounts(workouts = 12, sportDays = 6, classes = 2, sessions = 5, presets = 1),
+                    alreadyHere = 3,
+                ),
+                exportedOn = "Dec 5, 2026",
+            ),
         )
     }
 }

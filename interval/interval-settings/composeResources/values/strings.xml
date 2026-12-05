@@ -115,6 +115,14 @@
         <item quantity="one">%1$d workout</item>
         <item quantity="other">%1$d workouts</item>
     </plurals>
+    <plurals name="import_sport_days">
+        <item quantity="one">%1$d sport day</item>
+        <item quantity="other">%1$d sport days</item>
+    </plurals>
+    <plurals name="import_classes">
+        <item quantity="one">%1$d recorded class</item>
+        <item quantity="other">%1$d recorded classes</item>
+    </plurals>
     <plurals name="import_presets">
         <item quantity="one">%1$d preset</item>
         <item quantity="other">%1$d presets</item>

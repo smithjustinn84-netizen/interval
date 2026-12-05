@@ -40,6 +40,10 @@ sealed interface ImportReview {
 /** Things an import adds, kind by kind. */
 data class ImportCounts(
     val workouts: Int = 0,
+    /** The days of a sport logged: a class, a day on the wall. */
+    val sportDays: Int = 0,
+    /** The classes recorded on a heart-rate sensor, each riding with its sport day. */
+    val classes: Int = 0,
     val presets: Int = 0,
     val plans: Int = 0,
     val sessions: Int = 0,
@@ -47,5 +51,5 @@ data class ImportCounts(
     val programs: Int = 0,
     val flows: Int = 0,
 ) {
-    val total: Int get() = workouts + presets + plans + sessions + exercises + programs + flows
+    val total: Int get() = workouts + sportDays + classes + presets + plans + sessions + exercises + programs + flows
 }

@@ -65,3 +65,23 @@ const val FOREIGN_JSON = """{ "schema": 1, "app": "someone-else", "workouts": []
 
 /** Half a file. */
 const val DAMAGED_EXPORT = """{ "schema": 2, "app": "interval", "version": "0.2.0", "history": [ { "id": 1, "fini"""
+
+/**
+ * [SCHEMA_1_EXPORT] with what a later phone adds beside it: two BJJ days logged, one of them recorded on a sensor
+ * (ten minutes at a steady 120).
+ */
+val SPORT_DAYS_EXPORT: String = SCHEMA_1_EXPORT.trimEnd().removeSuffix("}") + """,
+    "sportDays": [
+        { "epochDay": 20375, "sport": "Bjj", "loggedAtEpochMillis": 1760443200000 },
+        { "epochDay": 20373, "sport": "Bjj", "loggedAtEpochMillis": 1760270400000 }
+    ],
+    "classes": [
+        {
+            "epochDay": 20375,
+            "sport": "Bjj",
+            "startedAtEpochMillis": 1760439600000,
+            "bpm": [${List(120) { 120 }.joinToString()}]
+        }
+    ]
+}
+"""

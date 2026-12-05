@@ -17,6 +17,7 @@ import dev.justinsmith.interval.settings.resources.import_already
 import dev.justinsmith.interval.settings.resources.import_also_settings
 import dev.justinsmith.interval.settings.resources.import_also_settings_hint
 import dev.justinsmith.interval.settings.resources.import_cancel
+import dev.justinsmith.interval.settings.resources.import_classes
 import dev.justinsmith.interval.settings.resources.import_counts_joined
 import dev.justinsmith.interval.settings.resources.import_done
 import dev.justinsmith.interval.settings.resources.import_done_nothing
@@ -30,6 +31,7 @@ import dev.justinsmith.interval.settings.resources.import_plans
 import dev.justinsmith.interval.settings.resources.import_presets
 import dev.justinsmith.interval.settings.resources.import_programs
 import dev.justinsmith.interval.settings.resources.import_sessions
+import dev.justinsmith.interval.settings.resources.import_sport_days
 import dev.justinsmith.interval.settings.resources.import_title
 import dev.justinsmith.interval.settings.resources.import_too_new
 import dev.justinsmith.interval.settings.resources.import_too_new_unnamed
@@ -134,10 +136,15 @@ internal fun importedText(added: ImportCounts): String =
         stringResource(Res.string.import_done, countsText(added))
     }
 
-/** The kinds with something in them, in words, one after another: "12 workouts, 3 presets, 2 flows, 1 Lift session". */
+/**
+ * The kinds with something in them, in words, one after another: "12 workouts, 4 sport days, 1 recorded class,
+ * 3 presets".
+ */
 @Composable
 private fun countsText(counts: ImportCounts): String = listOfNotNull(
     counts.workouts.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.import_workouts, it, it) },
+    counts.sportDays.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.import_sport_days, it, it) },
+    counts.classes.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.import_classes, it, it) },
     counts.sessions.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.import_sessions, it, it) },
     counts.presets.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.import_presets, it, it) },
     counts.flows.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.import_flows, it, it) },

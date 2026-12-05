@@ -97,12 +97,12 @@ data class ImportPlan(
     val history: List<HistoryEntry>,
     val presets: List<Preset>,
     val planned: List<PlannedWorkout>,
-    /** The sport days logged, which the sheet counts among the workouts. */
+    /** The sport days logged. */
     val sportDays: List<LoggedSport>,
     val lift: LiftImport,
     /** The flows the user built, of names not here yet. */
     val flows: List<Flow> = emptyList(),
-    /** The classes recorded on a sensor, none of which started at a moment one here did; the sheet counts none. */
+    /** The classes recorded on a sensor, none of which started at a moment one here did. */
     val classes: List<SportClass> = emptyList(),
     val settings: ImportedSettings,
     val added: ImportCounts,
@@ -162,8 +162,6 @@ private fun plan(bundle: ExportBundle, holdings: Holdings): ImportPlan {
     val newPlans = planned.filter { plansHere.add(it.key) }
     val sportsHere = holdings.sportDays.map { it.key }.toMutableSet()
     val newSports = sportDays.filter { sportsHere.add(it.key) }
-    // A class rides with its sport day, which the sheet counts: it is neither added to the counts nor to what
-    // is here already.
     val classesHere = holdings.classes.map { it.startedAtEpochMillis }.toMutableSet()
     val newClasses = bundle.classes.map { it.toDomain() }.filter { classesHere.add(it.startedAtEpochMillis) }
     val flows = bundle.flows.map { it.toDomain() }
@@ -171,7 +169,9 @@ private fun plan(bundle: ExportBundle, holdings: Holdings): ImportPlan {
     val newFlows = flows.filter { flowNames.add(it.name) }
 
     val added = ImportCounts(
-        workouts = newHistory.size + newSports.size,
+        workouts = newHistory.size,
+        sportDays = newSports.size,
+        classes = newClasses.size,
         presets = newPresets.size,
         plans = newPlans.size,
         sessions = lift.sessions.size,
@@ -179,8 +179,9 @@ private fun plan(bundle: ExportBundle, holdings: Holdings): ImportPlan {
         programs = lift.programs.size,
         flows = newFlows.size,
     )
-    val inFile = history.size + sportDays.size + presets.size + planned.size + bundle.lift.sessions.size +
-        bundle.lift.exercises.size + lift.customProgramsInFile + flows.size
+    val inFile =
+        history.size + sportDays.size + bundle.classes.size + presets.size + planned.size + bundle.lift.sessions.size +
+            bundle.lift.exercises.size + lift.customProgramsInFile + flows.size
     return ImportPlan(
         exportedAtEpochMillis = bundle.exportedAtEpochMillis,
         version = bundle.version,

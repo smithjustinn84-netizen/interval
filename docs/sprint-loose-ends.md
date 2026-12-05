@@ -60,6 +60,14 @@ Sizes: XS ≤ half a day, S ≈ 1 day. Tickets 1 to 4 come to three days; ticket
   `AppDataImporterTest`'s class and sport-day cases count them as themselves, and the sheet's preview with them is
   looked at.
 
+- As built (2026-12-05): `ImportCounts` gained `sportDays` and `classes`, counted by `readImport` apart from the
+  workouts, and a file's classes join what it holds, so one already here is counted among "already here".
+  `countsText` says them after the workouts ("12 workouts, 6 sport days, 2 recorded classes, 5 Lift sessions"),
+  in the review and in "Imported …" (`import_sport_days`, `import_classes`). `ImportAcceptanceTest`'s new scenario
+  imports `SPORT_DAYS_EXPORT` (0.2's file with two BJJ days and a class added) and imports it again;
+  `AppDataImporterTest`'s class and sport-day cases count them as themselves. `SettingsImportPreview` draws the
+  sheet, looked at on a phone and a tablet.
+
 ### 2. Trends keeps a tie for third · XS
 
 - `Trends.stuck` (`interval-history`, `trends/Trends.kt`) takes the three most often and every position as often as
