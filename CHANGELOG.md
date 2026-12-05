@@ -552,8 +552,9 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
 - A Lift session past an hour reads in hours, and Today resumes a free session as itself rather than under the
   program's day. A day done with nothing more due shows one picture, not the same one twice.
 - Today's coach line reads "the week's goal", without a stray backslash.
-- The deadlift's drawing tags its descent and rise "Hinge down" and "Push the floor", and the push press's, the
-  jerk's and the long cycle's dip and drive have words of their own, where all four borrowed the goblet squat's.
+- The deadlift's drawing tags its set-up at the floor "Set up", its descent and rise "Hinge down" and "Push the
+  floor", where it borrowed a swing's "Hike pass" and the goblet squat's words, and the push press's, the jerk's
+  and the long cycle's dip and drive have words of their own, where all three borrowed the goblet squat's.
 - A paused rep's tag and lit cue follow the rep again once it plays on after a fault was shown and hidden.
 - A share card's numbers shrink to fit rather than cut off, so a session past an hour reads "2:06:48" whole.
 - On a phone held sideways, an exercise's sheet shows the whole figure and its scrubber, not the figure cut at

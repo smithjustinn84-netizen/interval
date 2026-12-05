@@ -39,7 +39,7 @@ private val DeadliftStand = BodyPose()
 val DeadliftRep: ExerciseRep = ExerciseRep(
     keyframes = listOf(
         ExerciseKeyframe(DeadliftFloor),
-        ExerciseKeyframe(DeadliftFloor, weight = 0.12f, phase = RepPhase.HikePass, beat = RepBeat.Set, cueIndex = 0),
+        ExerciseKeyframe(DeadliftFloor, weight = 0.12f, phase = RepPhase.SetUp, beat = RepBeat.Set, cueIndex = 0),
         ExerciseKeyframe(
             DeadliftMid,
             weight = 0.20f,

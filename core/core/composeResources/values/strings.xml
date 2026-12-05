@@ -70,6 +70,7 @@
     <string name="rep_phase_lower_bell">Lower the bell</string>
     <string name="rep_phase_hinge_down">Hinge down</string>
     <string name="rep_phase_push_away">Push the floor</string>
+    <string name="rep_phase_set_up">Set up</string>
     <string name="rep_phase_dip">Dip</string>
     <string name="rep_phase_leg_drive">Leg drive</string>
     <string name="rep_track_cd">Where in the bell's path</string>
@@ -105,6 +106,7 @@
     <string name="rep_cue_lower_bell">Both hands bring the bell to the chest</string>
     <string name="rep_cue_hinge_down">Hips back first, back flat</string>
     <string name="rep_cue_push_away">Push the floor away, bell close to the legs</string>
+    <string name="rep_cue_set_up">Hinge back, shins vertical</string>
     <string name="rep_cue_dip">Short dip, heels down, torso upright</string>
     <string name="rep_cue_leg_drive">Snap the knees straight, the legs launch the bell</string>
     <string name="rep_pause_cd">Pause the bell path</string>

@@ -187,7 +187,7 @@ private val namedPhaseCues: Map<BuiltInExercise, Map<RepPhase, Int>> = mapOf(
         RepPhase.HikePass to 2,
     ),
     BuiltInExercise.Deadlift to mapOf(
-        RepPhase.HikePass to 0,
+        RepPhase.SetUp to 0,
         RepPhase.PushAway to 1,
         RepPhase.Stand to 1,
         RepPhase.HingeDown to 2,

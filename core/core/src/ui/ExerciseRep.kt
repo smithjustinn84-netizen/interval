@@ -48,6 +48,9 @@ enum class RepPhase {
     PushAway,
     Dip,
     LegDrive,
+
+    /** A lift's set-up at the floor, before it stands up with the bell: a deadlift's. */
+    SetUp,
 }
 
 /** What a stretch of a rep is doing, which colours the weight or mat: setting up, driving effort, or easing back. */

@@ -88,6 +88,13 @@ Sizes: XS ≤ half a day, S ≈ 1 day. Tickets 1 to 4 come to three days; ticket
 - Done when: `BellDemosTest` holds that the deadlift has no hike pass, and `ExerciseLibraryAcceptanceTest` and
   `journeys/exercise-library.xml` read "Set up" where they read "Hike pass".
 
+- As built (2026-12-05): `RepPhase.SetUp` (`core`, last in the enum), "Set up" with the hike pass's cue, worded in
+  `RepPhaseWords.kt` (`rep_phase_set_up`, `rep_cue_set_up`); `DeadliftRep`'s floor frame takes it and
+  `namedPhaseCues` maps it to the first cue, as the hike pass was, so the lit cue doesn't move. `BellDemosTest`
+  holds the set-up there and no hike pass; `ExerciseLibraryAcceptanceTest`'s deadlift scenario and
+  `journeys/exercise-library.xml` read "Set up". The changelog's deadlift line says so. No preview changed: none
+  draws the deadlift, and the spec reads the tag on its page.
+
 ### 4. The notification prompt asked once · S
 
 - Android's `AskToShowNotifications` keeps that it asked (the app's own `SharedPreferences`) and asks only while it

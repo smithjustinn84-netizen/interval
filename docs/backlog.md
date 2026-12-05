@@ -135,11 +135,6 @@ findings are that sprint's tickets 1 to 8. What neither holds:
   on the device. `widget.xml`'s count after a second workout wanted "2/3" for a finished round, where the week
   counts days trained, each day once: it reads "1/3" either way now. Not run: anything under reduced motion, the
   share card's exported PNG.
-- **The deadlift's set-up at the floor is tagged "Hike pass"**, a swing's word, though its cue ("Hinge back, shins
-  vertical") fits. Its descent and rise have words of their own since 2026-12-03 (`HingeDown`, `PushAway`), and
-  the push press's, the jerk's and the long cycle's dips theirs (`Dip`, `LegDrive`), where all four were worded as
-  the goblet squat; `BellDemosTest` holds it. A phase of its own for a lift's set-up would move which written cue
-  is lit there, so it was left.
 - **The performance sprint not verified as a whole** ([archive/sprint-performance.md](archive/sprint-performance.md)).
   The stretches were measured again side by side on 2026-12-03 (the table under its verification), and ticket 9's
   fixes were seen on `amper-37`: the pillars stacked at a font scale of 2, Resume session over Start day 1 each the

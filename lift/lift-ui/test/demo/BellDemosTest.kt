@@ -27,7 +27,8 @@ class BellDemosTest {
         val squat = setOf(RepPhase.Descend, RepPhase.Bottom, RepPhase.Drive)
         fun ExerciseRep.parts() = phases.map { it.phase }.toSet()
         assertTrue(DeadliftRep.parts().none { it in squat }, "The deadlift is coached as a squat")
-        assertTrue(DeadliftRep.parts().containsAll(setOf(RepPhase.PushAway, RepPhase.HingeDown)))
+        assertTrue(DeadliftRep.parts().containsAll(setOf(RepPhase.SetUp, RepPhase.PushAway, RepPhase.HingeDown)))
+        assertTrue(RepPhase.HikePass !in DeadliftRep.parts(), "The deadlift's set-up is worded as a swing's")
         listOf(PushPressRep, JerkRep, LongCycleRep).forEach { rep ->
             assertTrue(rep.parts().none { it in squat }, "A dip is coached as a squat")
             assertTrue(rep.parts().containsAll(setOf(RepPhase.Dip, RepPhase.LegDrive)))

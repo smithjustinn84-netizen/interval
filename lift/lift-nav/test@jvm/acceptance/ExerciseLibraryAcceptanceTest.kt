@@ -137,7 +137,7 @@ class ExerciseLibraryAcceptanceTest {
         openExerciseLibrary()
         searchFor("deadlift")
         openExercise("Deadlift")
-        seeBellPath("Deadlift", phase = "Hike pass", cue = "Hinge back, shins vertical")
+        seeBellPath("Deadlift", phase = "Set up", cue = "Hinge back, shins vertical")
         pauseBellPath()
         slowBellPath()
         stepBellPath(to = "Push the floor", cue = "Push the floor away and stand tall")

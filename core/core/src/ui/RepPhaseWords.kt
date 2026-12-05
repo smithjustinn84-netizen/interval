@@ -27,6 +27,7 @@ import dev.justinsmith.core.resources.rep_cue_push_away
 import dev.justinsmith.core.resources.rep_cue_rack
 import dev.justinsmith.core.resources.rep_cue_roll_down
 import dev.justinsmith.core.resources.rep_cue_roll_to_elbow
+import dev.justinsmith.core.resources.rep_cue_set_up
 import dev.justinsmith.core.resources.rep_cue_stand
 import dev.justinsmith.core.resources.rep_cue_stand_up
 import dev.justinsmith.core.resources.rep_cue_step_back
@@ -59,6 +60,7 @@ import dev.justinsmith.core.resources.rep_phase_push_away
 import dev.justinsmith.core.resources.rep_phase_rack
 import dev.justinsmith.core.resources.rep_phase_roll_down
 import dev.justinsmith.core.resources.rep_phase_roll_to_elbow
+import dev.justinsmith.core.resources.rep_phase_set_up
 import dev.justinsmith.core.resources.rep_phase_stand
 import dev.justinsmith.core.resources.rep_phase_stand_up
 import dev.justinsmith.core.resources.rep_phase_step_back
@@ -104,6 +106,7 @@ val RepPhase.label: StringResource
         RepPhase.PushAway -> Res.string.rep_phase_push_away
         RepPhase.Dip -> Res.string.rep_phase_dip
         RepPhase.LegDrive -> Res.string.rep_phase_leg_drive
+        RepPhase.SetUp -> Res.string.rep_phase_set_up
     }
 
 /**
@@ -144,4 +147,5 @@ val RepPhase.cue: StringResource
         RepPhase.PushAway -> Res.string.rep_cue_push_away
         RepPhase.Dip -> Res.string.rep_cue_dip
         RepPhase.LegDrive -> Res.string.rep_cue_leg_drive
+        RepPhase.SetUp -> Res.string.rep_cue_set_up
     }
