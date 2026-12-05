@@ -2,8 +2,8 @@
 
 Compose Multiplatform app for **Android and iOS**, with a desktop (JVM) host kept for development, built with the **Kotlin Toolchain**
 (`./kotlin`, Amper-based, version pinned in the `kotlin` wrapper). Docs: https://kotlin-toolchain.org/0.14/
-Full architecture guide: [docs/architecture.md](docs/architecture.md). The open sprint: [docs/sprint-rounds.md](docs/sprint-rounds.md)
-(last finished: [docs/archive/sprint-performance.md](docs/archive/sprint-performance.md));
+Full architecture guide: [docs/architecture.md](docs/architecture.md). No sprint is open
+(last finished: [docs/archive/sprint-rounds.md](docs/archive/sprint-rounds.md));
 what no sprint holds yet, and why: [docs/backlog.md](docs/backlog.md); the 2026-11-22 product review and `1.0` roadmap:
 [docs/product-review.md](docs/product-review.md). Finished sprints and reviews: `docs/archive/`.
 

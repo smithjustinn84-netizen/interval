@@ -495,8 +495,9 @@ flowchart TD
   iOS binds `StreamingSensor` (interval-platform: any strap live over core-platform's `IosHeartRateLink`, CoreBluetooth, recording no class) and desktop `NoClassSensor`. A sync hands a `ClassRecording` of five-second `ClassSample`s to its
   `keep`, which stores it with `HistoryStore.keepClass` (`sport_class`, the one write that is waited on) before the
   sensor is cleared, so a class that couldn't be stored is on the sensor still; it is read back as a `SportClass` whose rounds `detectRounds`
-  (`interval-domain`) finds afresh each time. Today records and syncs (`ClassSensorCard`), Settings pairs, and
-  `ClassDetail` shows the class in the Log. [Conventions](conventions.md#a-class-on-a-heart-rate-sensor) has the detail.
+  (`interval-domain`) finds afresh each time, until one is tagged: then `HistoryStore.tagRound` keeps them all,
+  with their tags, in the row (`sport_class.rounds`). Today records and syncs (`ClassSensorCard`), Settings pairs, and
+  `ClassDetail` shows the class in the Log, its rounds tagged there and read over weeks in Trends. [Conventions](conventions.md#a-class-on-a-heart-rate-sensor) has the detail.
 - **Health store** (`HealthStore`, `core-platform`):
   - As a workout or a Lift session finishes, its ViewModel hands the store a `HealthWorkout`: when it ran, a segment
     per interval, rest, pause or set (the workout's course is kept as `CourseSpan`s in `WorkoutProgress`, so a

@@ -59,17 +59,19 @@ private fun Stuck(stuck: List<StuckRounds>) {
     TagLine(
         stringResource(Res.string.trends_stuck_title),
         words.reduce { joined, word -> stringResource(Res.string.common_joined, joined, word) },
-        partsKept = true,
     )
 }
 
-/** A [label] over its [line], read out as one, the line wrapping after a dot, its parts [partsKept] whole. */
+/**
+ * A [label] over its [line], read out as one, the line wrapping only after a dot: neither "3 went rough" nor
+ * "Back taken × 1" is split, which large text otherwise does.
+ */
 @Composable
-private fun TagLine(label: String, line: String, partsKept: Boolean = false) {
+private fun TagLine(label: String, line: String) {
     val palette = IntervalTheme.palette
     Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
         Text(label, style = IntervalTheme.type.label, color = palette.text, modifier = Modifier.semantics { heading() })
-        JoinedText(line, style = IntervalTheme.type.meta, color = palette.textDim, partsKept = partsKept)
+        JoinedText(line, style = IntervalTheme.type.meta, color = palette.textDim, partsKept = true)
     }
 }
 

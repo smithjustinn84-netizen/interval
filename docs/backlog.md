@@ -2,8 +2,8 @@
 
 Work that is out of every sprint for now, each with why and what would bring it in. A sprint that takes an item
 moves it into its own tickets and deletes it here; a sprint's "Explicitly not this sprint" section links here
-rather than copying the list forward. What is in a sprint is in that sprint's file (open now: [sprint-rounds.md](sprint-rounds.md); last finished:
-[sprint-performance.md](archive/sprint-performance.md)); finished sprints
+rather than copying the list forward. What is in a sprint is in that sprint's file (none open now; last finished:
+[sprint-rounds.md](archive/sprint-rounds.md)); finished sprints
 and reviews are in [archive/](archive/).
 
 ## Waiting on something
@@ -64,6 +64,13 @@ After the class recorded on a heart-rate sensor (2026-11-18: record, sync, round
   for Lift nowhere but live in the rest. Lift's zone change has no haptic, as the workout's has under Vibrate.
   A workout and a session run with a sensor have specs since 2026-12-03 (`WorkoutHeartRateAcceptanceTest`,
   `LiftHeartRateAcceptanceTest`); a zone's alert, the trace's chart and a summary's recovery line are not in them.
+- **What the rounds sprint left** (2026-12, [sprint-rounds.md](archive/sprint-rounds.md)). A wrongly found round
+  is left untagged: marking one "not a round", or moving, splitting or joining one by hand, waits on the detector's
+  tuning on real classes (above), which may make it needless. Tags are a fixed choice each: a partner by name, or a
+  note a round, would want a field the sheet doesn't have and words Trends can't count. Tagging and Trends' card
+  have met the emulator and a backup, never a class on the mat. The import's review counts a backup's sport days as
+  workouts and names no class in it; Trends lists three positions, a tie for third cut by the positions' order.
+  *Brings it in:* a few weeks of real classes tagged.
 - **Composure: heart rate against movement.** Each sample keeps how much the arm moved, so a round can be read as
   a scramble, a grind or easy work without a second sync. Wants real classes first, to see what the armband's
   accelerometer tells apart.

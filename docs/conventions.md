@@ -511,7 +511,18 @@ so one synced again replaces itself; exported in schema 14) and `HistoryStore.cl
 `SportClass`es with their rounds, found afresh at each read by `detectRounds` (`timer/Rounds.kt`, pure: the
 stretches of two minutes or more with the heart rate in the upper half of the class's own range, split where
 the arm goes still for thirty seconds, each with its drop 30 and 60 seconds after; its constants are a first
-reading), so nothing of a round is stored and a retuned detector reads old classes anew. Settings pairs and
+reading), so a retuned detector reads an untagged class anew. **A class's rounds are kept once one is tagged**
+(the rounds sprint, 2026-12): `ClassRound.tags` (`RoundTags`: `Partner`, `RoundWent` and, on BJJ alone, a
+`Position`, each optional) are set on the class's page (`RoundTagSheet`, each tap kept at once through
+`ClassDetailViewModel.tag`), and `HistoryStore.tagRound` writes every round of the class as last read, with that
+one's tags, to `sport_class.rounds` (Room 21, JSON beside the samples, a tag by a stable lowercase key; a key
+unknown is no tag, a column unreadable or empty reads as found afresh), setting `SportClass.roundsKept`; so a tag
+never moves to another stretch. `keepClass` of a class already kept carries its kept rounds over. A backup
+carries kept rounds (`ClassExport.rounds`, by name) and takes them as they are; `detectRounds` runs only on a
+class with none. The tags show on the round's row, as how the class's rounds went on the Log's row and the page
+(`WentCounts`, `roundsWent`), and in Trends (`TrendWeek.rounds`, `PartnerRounds`, `StuckRounds`, `TrendsRounds.kt`):
+rounds a week from the first class, and once any is tagged, how they went against each partner's level and,
+on BJJ, the positions most often stuck in, over the twelve weeks. Settings pairs and
 forgets (`SensorSettingsViewModel`, its row in the "Body and heart rate" group, shown unless Unavailable); Today's `ClassSensorCard`
 (`interval-today/sensor/`, `ClassSensorViewModel`, its events said as notices) offers Record class on a day
 with a sport still to log and Sync class while one is on the sensor (`TodayPlan.sensorCard`), asking Bluetooth's

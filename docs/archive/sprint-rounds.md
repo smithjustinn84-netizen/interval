@@ -7,11 +7,14 @@ in Trends. A release tag happens only when the user asks for one, never as a tic
 
 ## Context
 
+Every ticket of this sprint is built and on `main` by 2026-12-05, and the sprint was checked as a whole that day:
+the whole JVM run, `./kotlin build` with iOS linked, and the device check of ticket 6 on `amper-37`. It is archived.
+
 The app is for someone who owns a bell or two and trains BJJ or climbs most of the week
-([product-review.md](product-review.md), the product direction). A class on the sensor is synced into the Log with
+([product-review.md](../product-review.md), the product direction). A class on the sensor is synced into the Log with
 its rounds found by `detectRounds` (`interval-domain`, `timer/Rounds.kt`), each with its heart rate and how far that
 fell after. That is all a round is today: numbers, found afresh at every read, nothing of them stored
-([conventions.md](conventions.md), a class on a heart-rate sensor). The backlog's "Round tags and trends" is this
+([conventions.md](../conventions.md), a class on a heart-rate sensor). The backlog's "Round tags and trends" is this
 sprint; what it left in the backlog stays there (the detector's tuning on real classes, composure, the class in
 Health Connect, a class on iOS).
 
@@ -44,7 +47,7 @@ leans on the heart rate, so the sprint opens by holding what is already built in
 ## Explicitly not this sprint
 
 - **A round marked "not a round"**, or one moved, split or joined by hand. A wrongly found round can be left
-  untagged; the detector's tuning is the fix, and it waits on real classes ([backlog.md](backlog.md)).
+  untagged; the detector's tuning is the fix, and it waits on real classes ([backlog.md](../backlog.md)).
 - **Tuning `detectRounds`**, the H10's rounds by heart rate alone, composure: all wait on a sensor in hand.
 - **Tags typed freely**, a partner by name, a note a round. The class keeps its sport day's note.
 - A release tag, the R8 smoke test, dating the changelog.
@@ -182,3 +185,18 @@ Sizes: XS ≤ half a day, S ≈ 1 day, M ≈ 2 days. Tickets 1 to 5 come to eigh
 - On `amper-37`: a class brought in by importing a backup that holds one (no sensor reaches the emulator), its
   rounds tagged, the Log and Trends looked at, at a font scale of 2 too.
 - The whole JVM run, `./kotlin build`, and this file's "As built" written as each ticket lands.
+
+- As built (2026-12-05): `conventions.md`'s class section says a class's rounds are kept once one is tagged, where
+  the tags live (`sport_class.rounds`, Room 21), how a backup carries them and where they show; `architecture.md`
+  and `modules.md` say what a class stores; the backlog's "What the rounds sprint left" holds a round marked not a
+  round or moved by hand, tags typed freely, and tagging on real classes. The whole JVM run passed (2703 tests) and
+  `./kotlin build` linked iOS. On `amper-37`, the release build of ticket 5's commit installed over the last one
+  (data kept), a backup of six BJJ classes over a month, two of them tagged, imported (written by the app's own
+  exporter in a throwaway test, deleted after): the Log's rows said how the tagged classes' rounds went
+  ("4 rounds · 1 went well · 1 went even · 1 went rough · 44:00"), the class's page had its kept rounds and tags,
+  a third round was tagged there, and Trends' card counted it all as the tags say (rounds 2, 0, 4, 8 and 7 a week,
+  usual 4; against newer, even and better; half guard, closed guard, under side control). At a font scale of 2 the
+  Log's rows wrap after a dot, and the card's partner line broke inside "3 went rough": every line of the card now
+  keeps its parts whole (`partsKept`), as the positions' did. Seen on the way, not changed: the import's review
+  counts the sport days as "6 workouts" and names no class; and the three positions listed cut a tie by the
+  positions' order, so a position as often stuck in as the third can be left off.

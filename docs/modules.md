@@ -57,7 +57,8 @@ interval/            the interval timer
                      `WorkoutProgress`, `Sport` (a class or a day on the wall, trained away from the app: planned as
                      `PlanWorkout.SportDay`, logged as a `LoggedSport`), `Flow` (a mobility session followed along,
                      `Flow.kt`, and the nine shipped, `BuiltInFlows.kt`), the sparring timer (`SparringSetup`, `isSparring`,
-                     `timer/Sparring.kt`); over `core-time` alone, neither `core` nor
+                     `timer/Sparring.kt`), a class on a sensor (`SportClass`, its `ClassRound`s and their
+                     `RoundTags`, `model/SportClass.kt`; `detectRounds`, `timer/Rounds.kt`); over `core-time` alone, neither `core` nor
                      anything of Lift's (History makes a `LiftWorkout` from a Lift session, `asLiftWorkouts` in
                      interval-history)
   interval-data      `IntervalRepository`, the root of a repository per store (`SettingsRepository`, the
