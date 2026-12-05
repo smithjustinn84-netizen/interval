@@ -68,8 +68,7 @@ After the class recorded on a heart-rate sensor (2026-11-18: record, sync, round
   is left untagged: marking one "not a round", or moving, splitting or joining one by hand, waits on the detector's
   tuning on real classes (above), which may make it needless. Tags are a fixed choice each: a partner by name, or a
   note a round, would want a field the sheet doesn't have and words Trends can't count. Tagging and Trends' card
-  have met the emulator and a backup, never a class on the mat. Trends lists three positions, a tie for third cut
-  by the positions' order ([sprint-loose-ends.md](sprint-loose-ends.md), ticket 2).
+  have met the emulator and a backup, never a class on the mat.
   *Brings it in:* a few weeks of real classes tagged.
 - **Composure: heart rate against movement.** Each sample keeps how much the arm moved, so a round can be read as
   a scramble, a grind or easy work without a second sync. Wants real classes first, to see what the armband's

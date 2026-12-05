@@ -151,8 +151,52 @@ class TrendsTest {
                 StuckRounds(Position.HalfGuard, 2),
                 StuckRounds(Position.ClosedGuard, 1),
                 StuckRounds(Position.UnderMount, 1),
+                StuckRounds(Position.BackTaken, 1),
             ),
             trends.stuck,
+        )
+    }
+
+    @Test
+    fun `positions stuck in as often as the third are all listed`() {
+        fun stuck(position: Position) = round(RoundTags(stuck = position))
+        val trends = trendsOf(
+            classes = listOf(
+                recordedClass(
+                    TODAY,
+                    stuck(Position.Passing),
+                    stuck(Position.Standing),
+                    stuck(Position.ClosedGuard),
+                    stuck(Position.HalfGuard),
+                ),
+            ),
+        )
+        assertEquals(
+            listOf(Position.Standing, Position.ClosedGuard, Position.HalfGuard, Position.Passing),
+            trends.stuck.map { it.position },
+        )
+    }
+
+    @Test
+    fun `a position less often than the third is left off`() {
+        fun stuck(position: Position) = round(RoundTags(stuck = position))
+        val trends = trendsOf(
+            classes = listOf(
+                recordedClass(
+                    TODAY,
+                    stuck(Position.HalfGuard),
+                    stuck(Position.HalfGuard),
+                    stuck(Position.ClosedGuard),
+                    stuck(Position.ClosedGuard),
+                    stuck(Position.UnderMount),
+                    stuck(Position.UnderMount),
+                    stuck(Position.Passing),
+                ),
+            ),
+        )
+        assertEquals(
+            listOf(Position.ClosedGuard, Position.HalfGuard, Position.UnderMount),
+            trends.stuck.map { it.position },
         )
     }
 

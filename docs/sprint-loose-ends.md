@@ -75,6 +75,11 @@ Sizes: XS ≤ half a day, S ≈ 1 day. Tickets 1 to 4 come to three days; ticket
 - Done when: `TrendsTest`'s positions case lists the tied position it now drops, and a case of four tied lists all
   four.
 
+- As built (2026-12-05): `stuckRounds` ranks as before, then keeps every position as often as the third
+  (`STUCK_LISTED`), so the card can name more than three, still wrapping only after a dot. `TrendsTest`'s positions
+  case lists back taken beside closed guard and under mount; two new cases list four tied for first, and leave off
+  a position less often than the third. No changelog line: the card is new in 0.6.0, unreleased.
+
 ### 3. The deadlift's set-up worded as itself · XS
 
 - `RepPhase.SetUp` (`core`, `ui/ExerciseRep.kt`), its label and cue (`RepPhaseWords.kt`, core's `strings.xml`);

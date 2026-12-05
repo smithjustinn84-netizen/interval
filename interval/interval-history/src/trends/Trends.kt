@@ -34,7 +34,7 @@ const val RECOVERY_POINTS = 12
 /** The most records the timeline lists, newest first. */
 const val RECORDS_LISTED = 8
 
-/** The most positions the rounds card names, the most often stuck in first. */
+/** The positions the rounds card names, the most often stuck in first, and any tied with the last of them. */
 const val STUCK_LISTED = 3
 
 /** The workouts at each end of the recovery line set against each other, to say which way it is going. */
@@ -207,16 +207,22 @@ private fun partnerRounds(classes: List<SportClass>): List<PartnerRounds> {
     }
 }
 
-/** The positions the rounds of the BJJ [classes] got stuck in, the most often first, ties in the positions' order. */
-private fun stuckRounds(classes: List<SportClass>): List<StuckRounds> = classes
-    .filter { it.sport == Sport.Bjj }
-    .flatMap { it.rounds }
-    .mapNotNull { it.tags.stuck }
-    .groupingBy { it }
-    .eachCount()
-    .map { (position, rounds) -> StuckRounds(position, rounds) }
-    .sortedWith(compareByDescending<StuckRounds> { it.rounds }.thenBy { it.position.ordinal })
-    .take(STUCK_LISTED)
+/**
+ * The positions the rounds of the BJJ [classes] got stuck in, the most often first, ties in the positions' order:
+ * the [STUCK_LISTED] most often and every one as often as the last of them, so a tie is never cut by that order.
+ */
+private fun stuckRounds(classes: List<SportClass>): List<StuckRounds> {
+    val ranked = classes
+        .filter { it.sport == Sport.Bjj }
+        .flatMap { it.rounds }
+        .mapNotNull { it.tags.stuck }
+        .groupingBy { it }
+        .eachCount()
+        .map { (position, rounds) -> StuckRounds(position, rounds) }
+        .sortedWith(compareByDescending<StuckRounds> { it.rounds }.thenBy { it.position.ordinal })
+    val least = ranked.getOrNull(STUCK_LISTED - 1)?.rounds ?: return ranked
+    return ranked.takeWhile { it.rounds >= least }
+}
 
 /**
  * Every record set in [sessions] (newest first, as Lift keeps them), oldest first: each session's records against
