@@ -2,8 +2,8 @@
 
 Work that is out of every sprint for now, each with why and what would bring it in. A sprint that takes an item
 moves it into its own tickets and deletes it here; a sprint's "Explicitly not this sprint" section links here
-rather than copying the list forward. What is in a sprint is in that sprint's file (none open now; last finished:
-[sprint-rounds.md](archive/sprint-rounds.md)); finished sprints
+rather than copying the list forward. What is in a sprint is in that sprint's file (open now:
+[sprint-loose-ends.md](sprint-loose-ends.md)); finished sprints
 and reviews are in [archive/](archive/).
 
 ## Waiting on something

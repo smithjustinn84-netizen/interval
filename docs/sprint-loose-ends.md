@@ -1,0 +1,93 @@
+# Loose Ends Sprint — "What the last sprints saw on the way"
+
+One week, 2026-12-05 to 2026-12-11, one developer and Claude Code. Most of the backlog waits on hardware (a sensor
+on the mat, a phone with music, an iPhone). This sprint takes the things it holds that need none: four small
+faults or open questions the device checks of the last sprints saw and left. A release tag happens only when the
+user asks for one, never as a ticket.
+
+## Context
+
+Each item comes from [backlog.md](backlog.md): the import's review and Trends' tie from "What the rounds sprint
+left", the deadlift's tag from "Seen on the emulator, 2026-11-30", and the notification prompt from the same
+section. Each is deleted there as its ticket lands.
+
+## Decided before the tickets
+
+- **The notification prompt is asked once, then never on its own again** (the user, 2026-12-05). Today a workout
+  asks each time its screen opens, Lift once a session, the reminder each time it is turned on, and nothing keeps
+  count: Android stops showing its sheet after two refusals, so the second no is asked for. From now on the app
+  keeps that it asked, one flag shared by the workout, Lift and the reminder, and asks only while it has never
+  asked. iOS asks once by itself already, so the flag matters on Android alone, and lives in its `actual`
+  (`core`, `src@android/`), beside the ask. While notifications are off, Settings shows a row that says so and
+  opens the system's page for them, as the battery row does (`BatteryUse`).
+- **The import's review counts a sport day as a sport day.** Its "workouts" are the workouts alone; a sport day
+  is "sport days" (the Log's word), and a class recorded on a sensor is said too, as "recorded classes", since a
+  backup of them is what brings one to a phone that never paired the sensor.
+- **Trends lists every position tied with the third.** Three most often stays the rule; a position stuck in as
+  often as the third is listed with it rather than cut by the positions' order. Seven positions bound the line.
+- **The deadlift's set-up at the floor is a phase of its own**, `RepPhase.SetUp`, worded "Set up" with the cue it
+  has now ("Hinge back, shins vertical"). Its lit written cue stays the first, as the hike pass's is in
+  `namedPhaseCues`, so nothing the deadlift shows moves but the tag's word. The swing's hike pass keeps its word.
+- **Schemas.** Nothing stored moves: no Room version, `ExportBundle.SCHEMA` stays 16.
+
+## Explicitly not this sprint
+
+- Everything waiting on a device or a sensor ([backlog.md](backlog.md)), the program catalogue (C3), and a release
+  tag, the R8 smoke test or dating the changelog.
+
+## Definition of done (every ticket)
+
+- The ticket's spec or step failing first where it is user-facing (outer loop), then unit tests driving the logic.
+- `./kotlin test -p jvm` for the modules touched and those that depend on them, and `./kotlin check lint detekt`.
+  The whole JVM run and `./kotlin build` (links iOS) once, before the sprint is called done, with
+  `./kotlin test -p android` where `src@android/` changed.
+- Every new screen state has a `@Preview` drawn to PNG and looked at, on a phone and a tablet.
+- A line under `## [0.6.0] — Unreleased` in `CHANGELOG.md` where a user could tell.
+- One commit per ticket on `main` (`jj`), message in the repo's `Area: what changed` style.
+
+Sizes: XS ≤ half a day, S ≈ 1 day. Tickets 1 to 4 come to three days; ticket 5 is a fourth.
+
+## The backlog, in order
+
+### 1. The import's review counts sport days and classes as themselves · S
+
+- `ImportCounts` (`interval-settings`, `DataImporter.kt`) gains `sportDays` and `classes`; `readImport`
+  (`apps/app/src/export/ImportPlanner.kt`) counts new sport days there rather than in `workouts`, the new recorded
+  classes in `classes`, and both in what the file holds, so "already here" counts a class already here too.
+- `ImportSheet`'s `countsText` says them ("2 workouts, 6 sport days, 2 recorded classes"), new plurals in
+  `interval-settings`' `strings.xml`; the import's "Imported …" message too.
+- Done when: `ImportAcceptanceTest` imports a backup with sport days and a class and reads them in the review,
+  `AppDataImporterTest`'s class and sport-day cases count them as themselves, and the sheet's preview with them is
+  looked at.
+
+### 2. Trends keeps a tie for third · XS
+
+- `Trends.stuck` (`interval-history`, `trends/Trends.kt`) takes the three most often and every position as often as
+  the third, in the positions' order within a count.
+- Done when: `TrendsTest`'s positions case lists the tied position it now drops, and a case of four tied lists all
+  four.
+
+### 3. The deadlift's set-up worded as itself · XS
+
+- `RepPhase.SetUp` (`core`, `ui/ExerciseRep.kt`), its label and cue (`RepPhaseWords.kt`, core's `strings.xml`);
+  `DeadliftRep` (`lift-ui`, `demo/SwingDemos.kt`) tags its floor frame with it and `namedPhaseCues` maps it to the
+  first cue.
+- Done when: `BellDemosTest` holds that the deadlift has no hike pass, and `ExerciseLibraryAcceptanceTest` and
+  `journeys/exercise-library.xml` read "Set up" where they read "Hike pass".
+
+### 4. The notification prompt asked once · S
+
+- Android's `AskToShowNotifications` keeps that it asked (the app's own `SharedPreferences`) and asks only while it
+  never has; Lift's per-session flag and the workout's ask go through it unchanged. The KDocs say so.
+- A platform read of whether notifications are allowed and a way to open the system's page for them
+  (`core-platform`, as `BatteryUse` is; desktop says allowed), and a Settings row, shown only while they are off.
+- Done when: `SettingsScreenTest` shows the row while they are off and not while on, its preview is looked at, and
+  on `amper-37` a fresh install declined once is not asked again at the next workout, and Settings' row opens the
+  system's page.
+
+### 5. Docs, the device and the sprint's check · S
+
+- `conventions.md` where it names the prompt or the import's review; the backlog's items deleted as they land.
+- On `amper-37`: a backup with sport days and a class imported and its review read, the deadlift's tag in the
+  library, ticket 4's step.
+- The whole JVM run, `./kotlin build`, and this file's "As built" written as each ticket lands.
