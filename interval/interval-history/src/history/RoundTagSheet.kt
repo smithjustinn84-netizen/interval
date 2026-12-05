@@ -169,7 +169,7 @@ internal fun roundTagsText(tags: RoundTags): String? {
     return words.reduceOrNull { joined, word -> stringResource(Res.string.common_joined, joined, word) }
 }
 
-private fun partnerWord(partner: Partner) = when (partner) {
+internal fun partnerWord(partner: Partner) = when (partner) {
     Partner.Newer -> Res.string.class_partner_newer
     Partner.Even -> Res.string.class_partner_even
     Partner.Better -> Res.string.class_partner_better
@@ -187,7 +187,7 @@ private fun wentRowWord(went: RoundWent) = when (went) {
     RoundWent.Well -> Res.string.class_went_well_row
 }
 
-private fun stuckWord(position: Position) = when (position) {
+internal fun stuckWord(position: Position) = when (position) {
     Position.Standing -> Res.string.class_stuck_standing
     Position.ClosedGuard -> Res.string.class_stuck_closed_guard
     Position.HalfGuard -> Res.string.class_stuck_half_guard

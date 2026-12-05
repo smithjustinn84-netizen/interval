@@ -35,6 +35,33 @@ class TrendsAcceptanceTest {
         tap("Trends")
         see("Snatch test")
     }
+
+    @Test
+    fun `trends count a class's rounds a week and how the tagged ones went`() = acceptanceScenario {
+        haveSensorToPair()
+        openSettings()
+        pairSensor()
+        pressSystemBack()
+        openPlanFromToday()
+        planSportEvery("BJJ", weekday = "Thursday")
+        goBack()
+        recordClass()
+        trainWithSensor(rounds = 3)
+        syncClass()
+        seeClassPage(rounds = 3)
+        openRound(2)
+        tagRound(partner = "Better", went = "Well", stuck = "Half guard")
+        closeRoundSheet()
+        goBack()
+
+        openTrends()
+        see("Rounds a week")
+        see("This week 3")
+        see("Against better")
+        see("1 round · 1 went well")
+        see("Stuck most in")
+        see("Half guard × 1")
+    }
 }
 
 private fun IntervalAcceptanceDriver.openTrends() {

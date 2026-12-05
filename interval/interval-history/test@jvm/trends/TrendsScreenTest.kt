@@ -2,10 +2,16 @@
 
 package dev.justinsmith.interval.trends
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import dev.justinsmith.interval.history.WentCounts
+import dev.justinsmith.interval.model.Partner
+import dev.justinsmith.interval.model.Position
 import dev.justinsmith.interval.timer.WeightUnit
 import dev.justinsmith.interval.ui.runUiTest
 import dev.justinsmith.interval.ui.setThemedContent
@@ -66,6 +72,28 @@ class TrendsScreenTest {
         onNodeWithText("Heaviest 24 kg × 12").assertExists()
         onNodeWithText("Snatch test").assertExists()
         onNodeWithText("80 reps → 100 reps").assertExists()
+    }
+
+    @Test
+    fun `rounds a week show from the first class and the tags once one is tagged`() = runUiTest {
+        // Six past weeks of 3 and five of 2: a usual of 2.5 and a bit, said as 3.
+        val rounds = weeks.mapIndexed { i, week -> week.copy(rounds = if (week.current) 4 else 2 + (i + 1) % 2) }
+        var state by mutableStateOf(full.copy(trends = full.trends.copy(weeks = rounds)))
+        setThemedContent { TrendsScreen(state, {}) }
+        onNodeWithText("Rounds a week").assertExists()
+        onNodeWithText("This week 4 · usual 3").assertExists()
+        onNodeWithText("Against better").assertDoesNotExist()
+        onNodeWithText("Stuck most in").assertDoesNotExist()
+
+        state = state.copy(
+            trends = state.trends.copy(
+                partners = listOf(PartnerRounds(Partner.Better, 3, WentCounts(well = 1, rough = 2))),
+                stuck = listOf(StuckRounds(Position.HalfGuard, 3), StuckRounds(Position.ClosedGuard, 1)),
+            ),
+        )
+        onNodeWithText("Against better").assertExists()
+        onNodeWithText("3 rounds · 1 went well · 2 went rough").assertExists()
+        onNodeWithText("Half guard × 3 · Closed guard × 1").assertExists()
     }
 
     @Test

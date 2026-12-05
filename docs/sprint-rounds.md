@@ -161,6 +161,20 @@ Sizes: XS ≤ half a day, S ≈ 1 day, M ≈ 2 days. Tickets 1 to 5 come to eigh
 - Done when: `TrendsAcceptanceTest` gains the card's step, `TrendsTest` covers the counts (an untagged round counted
   as a round and nowhere else), and the card's preview is looked at.
 
+- As built (2026-12-05): `TrendWeek.rounds` counts every round found in the week's classes, tagged or not, by the
+  moment the class started, as its heart load is; `Trends.partners` (`PartnerRounds`: the rounds tagged with a
+  partner's level, newer to better, and `WentCounts` of those tagged with how they went too) and `Trends.stuck`
+  (`StuckRounds`: BJJ classes alone, the `STUCK_LISTED` three most often, ties in the positions' order) count only
+  the classes inside the twelve weeks. The card is `RoundsTrend` (`TrendsRounds.kt`, `TrendsScreen.kt` being near
+  detekt's function limit): `WeekTrend`'s bars, now with a `footer`, then "Against better" over "3 rounds · 1 went
+  well" (`roundsWent`, the Log's words) and "Stuck most in" over "Half guard × 4 · …". It shows with the first
+  class that has rounds, the tags under it once any is tagged. Core's `JoinedText` gained `partsKept`, so the
+  positions' line wraps only after a dot, never inside "Back taken × 1". `TrendsAcceptanceTest`'s class scenario
+  (sync, tag round 2, open Trends) and `journeys/trends.xml`; `TrendsTest` (a round untagged counted in its week
+  alone, a round with no partner out of the table, a position on a climbing class ignored, a class before the
+  weeks left out) and `TrendsScreenTest` (the bars before any tag, the tags after); `TrendsScreenPreview` with
+  rounds and tags, looked at on a phone and a tablet.
+
 ### 6. Docs, the device and the sprint's check · S
 
 - `conventions.md`'s class section says rounds are kept once tagged; `modules.md` and `architecture.md` where they

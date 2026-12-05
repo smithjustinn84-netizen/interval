@@ -1,7 +1,12 @@
 package dev.justinsmith.interval.trends
 
+import dev.justinsmith.interval.history.WentCounts
 import dev.justinsmith.interval.history.asLiftWorkouts
+import dev.justinsmith.interval.history.wentCounts
 import dev.justinsmith.interval.model.HistoryEntry
+import dev.justinsmith.interval.model.Partner
+import dev.justinsmith.interval.model.Position
+import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.model.SportClass
 import dev.justinsmith.interval.platform.RECOVERY_LONG_SECONDS
 import dev.justinsmith.interval.platform.heartLoad
@@ -29,6 +34,9 @@ const val RECOVERY_POINTS = 12
 /** The most records the timeline lists, newest first. */
 const val RECORDS_LISTED = 8
 
+/** The most positions the rounds card names, the most often stuck in first. */
+const val STUCK_LISTED = 3
+
 /** The workouts at each end of the recovery line set against each other, to say which way it is going. */
 private const val RECOVERY_ENDS = 3
 
@@ -42,7 +50,8 @@ private const val SECONDS_PER_MINUTE = 60
  * One week of Trends: its Monday, the [minutes] trained (the interval workouts and Lift's sessions, as the Log's
  * time counts them: a workout logged by hand or a program day logged as planned by its estimate, a sport day by
  * nothing), the weight [lifted] in Lift's working sets in the unit the app weighs in, warm-ups left out, and the
- * [heartLoad] of everything a sensor read that week (a recorded class too), 0 with none.
+ * [heartLoad] of everything a sensor read that week (a recorded class too), 0 with none, and the [rounds] found in
+ * the classes recorded that week, tagged or not.
  */
 data class TrendWeek(
     val weekStart: Long,
@@ -50,7 +59,14 @@ data class TrendWeek(
     val lifted: Double,
     val heartLoad: Int,
     val current: Boolean,
+    val rounds: Int = 0,
 )
+
+/** The [rounds] tagged as against a [partner] of that level and how they went, of those tagged so too. */
+data class PartnerRounds(val partner: Partner, val rounds: Int, val went: WentCounts)
+
+/** A position a BJJ round got stuck in, and in how many [rounds]. */
+data class StuckRounds(val position: Position, val rounds: Int)
 
 /** A workout's recovery on the line: the day it was and how far the heart fell, on average, a minute into its rests. */
 data class RecoveryPoint(val epochDay: Long, val drop: Int)
@@ -80,14 +96,20 @@ data class Trends(
     /** The records set over [weeks]. */
     val recordsInWeeks: Int = 0,
     val tests: List<TestTrend> = emptyList(),
+    /** Over [weeks], each partner's level a round was tagged with, newer to better. */
+    val partners: List<PartnerRounds> = emptyList(),
+    /** Over [weeks], on BJJ classes, the [STUCK_LISTED] positions most often stuck in, the most first. */
+    val stuck: List<StuckRounds> = emptyList(),
 ) {
     val hasTime: Boolean get() = weeks.any { it.minutes > 0 }
+    val hasRounds: Boolean get() = weeks.any { it.rounds > 0 }
     val hasLifted: Boolean get() = weeks.any { it.lifted > 0 }
     val hasHeartLoad: Boolean get() = weeks.any { it.heartLoad > 0 }
 
     /** Nothing logged yet that any card draws. */
     val empty: Boolean
-        get() = !hasTime && !hasLifted && !hasHeartLoad && recovery.isEmpty() && records.isEmpty() && tests.isEmpty()
+        get() = !hasTime && !hasLifted && !hasHeartLoad && !hasRounds && recovery.isEmpty() && records.isEmpty() &&
+            tests.isEmpty()
 
     /** Which way recovery is going; null until there are enough workouts at both ends to say. */
     val recoveryDirection: RecoveryDirection?
@@ -148,6 +170,10 @@ fun trends(
     finished.forEach { addLoad(it.finishedAtEpochMillis ?: 0, it.heartRateSamples) }
     classes.forEach { recorded -> addLoad(recorded.startedAtEpochMillis, recorded.samples.map { it.bpm }) }
 
+    val rounds = classes.groupBy { weekOf(it.startedAtEpochMillis) }
+        .mapValues { (_, recorded) -> recorded.sumOf { it.rounds.size } }
+    val recentClasses = classes.filter { weekOf(it.startedAtEpochMillis) >= firstWeek }
+
     val weeks = (0 until TREND_WEEKS).map { i ->
         val start = firstWeek + i * DAYS_PER_WEEK
         TrendWeek(
@@ -156,6 +182,7 @@ fun trends(
             lifted = lifted[start] ?: 0.0,
             heartLoad = load[start] ?: 0,
             current = start == current,
+            rounds = rounds.getOrElse(start) { 0 },
         )
     }
 
@@ -166,8 +193,30 @@ fun trends(
         records = records.asReversed().take(RECORDS_LISTED),
         recordsInWeeks = records.count { weekStartOf(it.epochDay) >= firstWeek },
         tests = testTrends(finished),
+        partners = partnerRounds(recentClasses),
+        stuck = stuckRounds(recentClasses),
     )
 }
+
+/** The rounds of [classes] tagged with a partner, by the partner's level, and how those tagged so too went. */
+private fun partnerRounds(classes: List<SportClass>): List<PartnerRounds> {
+    val tagged = classes.flatMap { it.rounds }.filter { it.tags.partner != null }
+    return Partner.entries.mapNotNull { partner ->
+        val against = tagged.filter { it.tags.partner == partner }
+        if (against.isEmpty()) null else PartnerRounds(partner, against.size, against.wentCounts())
+    }
+}
+
+/** The positions the rounds of the BJJ [classes] got stuck in, the most often first, ties in the positions' order. */
+private fun stuckRounds(classes: List<SportClass>): List<StuckRounds> = classes
+    .filter { it.sport == Sport.Bjj }
+    .flatMap { it.rounds }
+    .mapNotNull { it.tags.stuck }
+    .groupingBy { it }
+    .eachCount()
+    .map { (position, rounds) -> StuckRounds(position, rounds) }
+    .sortedWith(compareByDescending<StuckRounds> { it.rounds }.thenBy { it.position.ordinal })
+    .take(STUCK_LISTED)
 
 /**
  * Every record set in [sessions] (newest first, as Lift keeps them), oldest first: each session's records against

@@ -2,8 +2,14 @@ package dev.justinsmith.interval.trends
 
 import dev.justinsmith.interval.fakes.TODAY
 import dev.justinsmith.interval.fakes.noonOf
+import dev.justinsmith.interval.history.WentCounts
+import dev.justinsmith.interval.model.ClassRound
 import dev.justinsmith.interval.model.ClassSample
 import dev.justinsmith.interval.model.HistoryEntry
+import dev.justinsmith.interval.model.Partner
+import dev.justinsmith.interval.model.Position
+import dev.justinsmith.interval.model.RoundTags
+import dev.justinsmith.interval.model.RoundWent
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.model.SportClass
 import dev.justinsmith.interval.platform.heartLoad
@@ -79,6 +85,85 @@ class TrendsTest {
         program = program,
         heartRateSamples = samples,
     )
+
+    private fun round(tags: RoundTags = RoundTags()) = ClassRound(0, 300, 160, 175, tags = tags)
+
+    private fun recordedClass(day: Long, vararg rounds: ClassRound, sport: Sport = Sport.Bjj) =
+        SportClass(day, sport, day, noonOf(day), emptyList(), rounds.toList(), roundsKept = true)
+
+    @Test
+    fun `a class's rounds count in its week tagged or not`() {
+        val trends = trendsOf(
+            classes = listOf(
+                recordedClass(TODAY, round(), round()),
+                recordedClass(TODAY - 7, round(RoundTags(went = RoundWent.Well))),
+            ),
+        )
+        assertEquals(2, trends.weeks.last().rounds)
+        assertEquals(1, trends.weeks[TREND_WEEKS - 2].rounds)
+        assertTrue(trends.hasRounds)
+        assertTrue(!trends.empty)
+        assertEquals(emptyList(), trends.partners)
+        assertEquals(emptyList(), trends.stuck)
+    }
+
+    @Test
+    fun `rounds against each partner's level count how the ones tagged so went`() {
+        val trends = trendsOf(
+            classes = listOf(
+                recordedClass(
+                    TODAY,
+                    round(RoundTags(Partner.Better, RoundWent.Rough)),
+                    round(RoundTags(Partner.Better, RoundWent.Well)),
+                    round(RoundTags(Partner.Better)),
+                    round(RoundTags(Partner.Newer, RoundWent.Well)),
+                    round(RoundTags(went = RoundWent.Rough)),
+                ),
+            ),
+        )
+        assertEquals(
+            listOf(
+                PartnerRounds(Partner.Newer, 1, WentCounts(well = 1)),
+                PartnerRounds(Partner.Better, 3, WentCounts(well = 1, rough = 1)),
+            ),
+            trends.partners,
+        )
+    }
+
+    @Test
+    fun `the positions stuck in come from BJJ classes the most first`() {
+        fun stuck(position: Position) = round(RoundTags(stuck = position))
+        val trends = trendsOf(
+            classes = listOf(
+                recordedClass(
+                    TODAY,
+                    stuck(Position.UnderMount),
+                    stuck(Position.HalfGuard),
+                    stuck(Position.HalfGuard),
+                    stuck(Position.ClosedGuard),
+                    stuck(Position.BackTaken),
+                ),
+                recordedClass(TODAY - 1, stuck(Position.Passing), stuck(Position.Passing), sport = Sport.Climbing),
+            ),
+        )
+        assertEquals(
+            listOf(
+                StuckRounds(Position.HalfGuard, 2),
+                StuckRounds(Position.ClosedGuard, 1),
+                StuckRounds(Position.UnderMount, 1),
+            ),
+            trends.stuck,
+        )
+    }
+
+    @Test
+    fun `a class before the twelve weeks is left out of the tags`() {
+        val tagged = RoundTags(Partner.Even, RoundWent.Even, Position.Standing)
+        val trends = trendsOf(classes = listOf(recordedClass(TODAY - TREND_WEEKS * 7L, round(tagged))))
+        assertEquals(emptyList(), trends.partners)
+        assertEquals(emptyList(), trends.stuck)
+        assertTrue(!trends.hasRounds)
+    }
 
     @Test
     fun `twelve weeks end with this one and count both sides' time`() {

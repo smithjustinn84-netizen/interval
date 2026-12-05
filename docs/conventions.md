@@ -51,7 +51,7 @@ A sheet that shows nothing but a long list while it does passes `IntervalSheet` 
 `Sheet.kt`), a lazy list in place of its content, each row its part of a card by `cardRow`; the exercise
 picker is one (`rememberPickerList`, lift-library), so a test reaches a row far down it with `scrollToText`.
 A line of parts joined by the dot that may wrap is a `JoinedText` (core: it breaks after a dot, never before, and
-is read and found by tests as its own words); a summary's scrolling column wears `fadeWhenMoreBelow` (core's
+is read and found by tests as its own words; `partsKept` keeps each part whole, for parts with spaces in them); a summary's scrolling column wears `fadeWhenMoreBelow` (core's
 `ScrollFade.kt`) before its `verticalScroll`, both sides'. Share on a summary or a finished
 one's page opens core's `ShareCardSheet` (`ShareCard.kt`): the side's card (`WorkoutShareCard` in interval-ui,
 `SessionShareCard` in lift-session) as it will be sent, over Share picture and Share as text. A `ShareCard` is

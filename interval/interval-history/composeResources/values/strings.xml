@@ -333,6 +333,14 @@
         <item quantity="one">%1$d record in 12 weeks</item>
         <item quantity="other">%1$d records in 12 weeks</item>
     </plurals>
+    <string name="trends_rounds_title">Rounds a week</string>
+    <!-- Of the rounds tagged with a partner's level: the rounds against each level and how they went. -->
+    <string name="trends_against_newer">Against newer</string>
+    <string name="trends_against_even">Against even</string>
+    <string name="trends_against_better">Against better</string>
+    <!-- The positions BJJ rounds got stuck in most, each with its count of rounds: "Half guard × 3". -->
+    <string name="trends_stuck_title">Stuck most in</string>
+    <string name="trends_stuck">%1$s × %2$d</string>
     <string name="trends_tests_title">Tests</string>
     <string name="trends_test_change">%1$s → %2$s</string>
     <string name="trends_test_cd">%1$s, latest %2$s: %3$s</string>

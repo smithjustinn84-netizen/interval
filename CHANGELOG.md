@@ -11,7 +11,9 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   better), how it went (rough, even or well) and, on a BJJ class, the position it got stuck in. Each tap is kept at
   once and the round's row says its tags after its heart rate; the Log's row of the class and the class's page
   count its rounds by how they went ("5 rounds · 2 went well · 1:02:10"). A tagged class keeps its rounds as they were found,
-  so a tag never moves, and they go with it in a backup.
+  so a tag never moves, and they go with it in a backup. Trends draws the rounds a week from the first class, and
+  once a round is tagged, how the rounds against each partner's level went and the positions you got stuck in most
+  over the twelve weeks.
 - A sparring timer on BJJ days. Today's card has a Sparring timer row on a day with BJJ planned or logged: a sheet
   sets how long a round is, the rest between and how many (it opens on what you last ran), and Start runs them.
   Each round starts and ends on a bell and is called by its number ("Round 3", then "Last round"), a voice says

@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.history.SummaryCard
+import dev.justinsmith.interval.history.WentCounts
 import dev.justinsmith.interval.history.resources.Res
 import dev.justinsmith.interval.history.resources.history_since
 import dev.justinsmith.interval.history.resources.trends_bars_cd
@@ -38,6 +39,8 @@ import dev.justinsmith.interval.history.resources.trends_this_week_usual
 import dev.justinsmith.interval.history.resources.trends_time_title
 import dev.justinsmith.interval.history.resources.trends_title
 import dev.justinsmith.interval.history.timeSpent
+import dev.justinsmith.interval.model.Partner
+import dev.justinsmith.interval.model.Position
 import dev.justinsmith.interval.timer.WeightUnit
 import dev.justinsmith.interval.ui.BackAction
 import dev.justinsmith.interval.ui.Bar
@@ -117,7 +120,10 @@ fun TrendsScreen(state: TrendsUiState, onBack: () -> Unit, modifier: Modifier = 
     }
 }
 
-/** The cards of a bar a week: the time, the weight lifted in [unit] and the heart's load, each only with any. */
+/**
+ * The cards of a bar a week: the time, the weight lifted in [unit], the heart's load and a class's rounds, each only
+ * with any.
+ */
 @Composable
 private fun WeekTrends(trends: Trends, unit: WeightUnit) {
     if (trends.hasTime) {
@@ -138,18 +144,20 @@ private fun WeekTrends(trends: Trends, unit: WeightUnit) {
             hint = stringResource(Res.string.trends_heart_hint),
         ) { it.roundToInt().toString() }
     }
+    if (trends.hasRounds) RoundsTrend(trends)
 }
 
 /**
  * A bar a week of [value], this week outlined and the usual week dashed across, over this week's figure set against
- * it, each worded by [words].
+ * it, each worded by [words]; then the card's [footer], if it has one.
  */
 @Composable
-private fun WeekTrend(
+internal fun WeekTrend(
     title: String,
     weeks: List<TrendWeek>,
     value: (TrendWeek) -> Double,
     hint: String? = null,
+    footer: @Composable () -> Unit = {},
     words: @Composable (Double) -> String,
 ) {
     val palette = IntervalTheme.palette
@@ -181,6 +189,7 @@ private fun WeekTrend(
             style = IntervalTheme.type.meta,
             color = palette.textDim,
         )
+        footer()
     }
 }
 
@@ -349,6 +358,7 @@ private fun TrendsScreenPreview() {
             lifted = minutes * PREVIEW_KG_A_MINUTE,
             heartLoad = minutes * PREVIEW_LOAD_A_MINUTE / PREVIEW_LOAD_SCALE,
             current = i == PREVIEW_MINUTES.lastIndex,
+            rounds = PREVIEW_ROUNDS[i],
         )
     }
     val record = PersonalRecord.Weighted(
@@ -364,6 +374,15 @@ private fun TrendsScreenPreview() {
         records = listOf(RecordMoment(0, "s", record)),
         recordsInWeeks = 1,
         tests = listOf(TestTrend(TestId.SnatchTest, Load.Bell(PREVIEW_BELL), PREVIEW_TESTS)),
+        partners = listOf(
+            PartnerRounds(Partner.Newer, rounds = 4, WentCounts(well = 3)),
+            PartnerRounds(Partner.Better, rounds = 7, WentCounts(well = 1, even = 2, rough = 3)),
+        ),
+        stuck = listOf(
+            StuckRounds(Position.HalfGuard, rounds = 4),
+            StuckRounds(Position.UnderSideControl, rounds = 2),
+            StuckRounds(Position.BackTaken, rounds = 1),
+        ),
     )
     IntervalTheme {
         TrendsScreen(
@@ -380,6 +399,7 @@ private fun TrendsScreenPreview() {
 }
 
 private val PREVIEW_MINUTES = listOf(95, 120, 80, 140, 0, 110, 150, 135, 160, 90, 170, 60)
+private val PREVIEW_ROUNDS = listOf(5, 6, 0, 5, 0, 4, 6, 5, 7, 3, 6, 5)
 private val PREVIEW_DROPS = listOf(22, 24, 23, 26, 25, 28, 29, 31)
 private val PREVIEW_TESTS = listOf(78, 86, 94, 100)
 private const val PREVIEW_DAYS_PER_WEEK = 7
