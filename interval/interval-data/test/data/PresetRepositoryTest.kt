@@ -11,6 +11,8 @@ import dev.justinsmith.interval.timer.Preset
 import dev.justinsmith.interval.timer.builtInPresets
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -156,5 +158,17 @@ class PresetRepositoryTest {
         repository.presets.savePreset(Preset("Twin", IntervalConfig()))
         testScheduler.advanceUntilIdle()
         assertEquals(listOf("Twin", "Twin 2"), repository.presets.customPresets.value.map { it.name })
+    }
+
+    @Test
+    fun `the user's own presets are there the moment the repository is ready`() = runTest {
+        repository().saveCurrentAsPreset("Mine")
+        val presets = storage.repository(now = { clock }, scope = deferredStorageScope()).presets
+        // Unconfined, so it reads as ready turns true, before anything else on the scheduler runs.
+        launch(UnconfinedTestDispatcher(testScheduler)) {
+            presets.ready.first { it }
+            assertEquals(listOf("Mine"), presets.customPresets.value.map { it.name })
+        }
+        testScheduler.advanceUntilIdle()
     }
 }

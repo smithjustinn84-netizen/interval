@@ -1,11 +1,19 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package dev.justinsmith.interval.data
 
 import dev.justinsmith.interval.fakes.FakeStorage
+import dev.justinsmith.interval.fakes.deferredStorageScope
 import dev.justinsmith.interval.timer.Flow
 import dev.justinsmith.interval.timer.FlowUse
 import dev.justinsmith.interval.timer.Move
 import dev.justinsmith.interval.timer.builtInFlows
 import dev.justinsmith.interval.timer.ownFlowKey
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -100,5 +108,17 @@ class FlowRepositoryTest {
         val read = repository().flows.customFlows.value.single()
         assertEquals(Move.SECONDS_RANGE.last, read.moves.single().seconds)
         assertEquals(FlowUse.After, read.use)
+    }
+
+    @Test
+    fun `the user's own flows are there the moment the repository is ready`() = runTest {
+        repository().flows.saveFlow(flow("Core", plank))
+        val flows = storage.repository(scope = deferredStorageScope()).flows
+        // Unconfined, so it reads as ready turns true, before anything else on the scheduler runs.
+        launch(UnconfinedTestDispatcher(testScheduler)) {
+            flows.ready.first { it }
+            assertEquals(listOf("Core"), flows.customFlows.value.map { it.name })
+        }
+        testScheduler.advanceUntilIdle()
     }
 }

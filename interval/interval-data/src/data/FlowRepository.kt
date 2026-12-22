@@ -7,11 +7,9 @@ import dev.justinsmith.interval.timer.Flow
 import dev.justinsmith.interval.timer.builtInFlows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -36,8 +34,10 @@ class FlowRepository(
     /** Every flow: the shipped ones, then the user's in the order they were saved. */
     override val flows: StateFlow<List<Flow>> = _flows.asStateFlow()
 
-    override val customFlows: StateFlow<List<Flow>> =
-        flows.map { all -> all.filter { it.custom } }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+    private val _customFlows = MutableStateFlow(emptyList<Flow>())
+
+    /** The user's flows: set from the same read as [flows], just after it and before [ready] turns true. */
+    override val customFlows: StateFlow<List<Flow>> = _customFlows.asStateFlow()
 
     init {
         scope.launch {
@@ -46,6 +46,7 @@ class FlowRepository(
                 .orEmptyOnError("flows", log)
                 .collect { custom ->
                     _flows.value = builtInFlows + custom
+                    _customFlows.value = custom
                     _ready.value = true
                 }
         }

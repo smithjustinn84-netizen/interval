@@ -10,11 +10,9 @@ import dev.justinsmith.interval.timer.storedName
 import dev.justinsmith.interval.timer.withPreset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -41,12 +39,13 @@ class PresetRepository(
     /** Every preset the lists show: the built-ins, then the user's. */
     override val presets: StateFlow<List<Preset>> = _presets.asStateFlow()
 
+    private val _customPresets = MutableStateFlow(emptyList<Preset>())
+
     /**
-     * The user's presets, in the order they were saved: [presets] without the built-ins, worked out from it, so
-     * the two never disagree. It can trail [presets] for a moment after a change, never the other way.
+     * The user's presets, in the order they were saved: [presets] without the built-ins, set from the same read,
+     * just after it and before [ready] turns true.
      */
-    override val customPresets: StateFlow<List<Preset>> =
-        presets.map { all -> all.filter { it.custom } }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+    override val customPresets: StateFlow<List<Preset>> = _customPresets.asStateFlow()
 
     init {
         // Mapped upstream of its fallback, so a row that fails to map counts as a failed read.
@@ -56,6 +55,7 @@ class PresetRepository(
                 .orEmptyOnError("presets", log)
                 .collect { custom ->
                     _presets.value = builtInPresets + custom
+                    _customPresets.value = custom
                     _ready.value = true
                 }
         }
