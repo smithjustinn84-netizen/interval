@@ -1,7 +1,8 @@
 name: Nightly retry
 
 # Runs a failed nightly once more. Most fail for no fault of the code: GitHub finds no macOS runner for a job and
-# cancels it, or a download is refused. A real failure fails the second time too, and stays red. Apart from CI,
+# cancels it, or a download is refused. Such a run ends as `cancelled` when nothing else in it failed, so that is
+# rerun too, and with it a nightly cancelled by hand (cancel its second attempt to stop it). A real failure fails the second time too, and stays red. Apart from CI,
 # whose permissions stay read-only: this may only rerun a workflow, and it checks out and runs none of the code.
 on:
   workflow_run:
@@ -17,7 +18,7 @@ jobs:
     if: >-
       github.event.workflow_run.event == 'schedule' &&
       github.event.workflow_run.run_attempt == 1 &&
-      github.event.workflow_run.conclusion == 'failure'
+      contains(fromJSON('["failure", "cancelled", "timed_out"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
