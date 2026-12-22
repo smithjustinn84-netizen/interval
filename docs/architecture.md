@@ -305,14 +305,14 @@ All disk I/O is encapsulated behind repositories.
   preventing UI stalls and race conditions.
 
 ### 3. Backup & JSON Data Portability
-- **Android System Backup**: Full cloud backup and device-to-device migration configured via Android Backup rules.
-- **JSON Export & Import (`ExportBundle.SCHEMA = 10`)**:
+- **Android System Backup**: Full cloud backup and device-to-device migration configured via Android Backup rules, which leave out two records that are the old device's alone: the alarms armed and that the notification prompt was shown.
+- **JSON Export & Import (`ExportBundle.SCHEMA = 16`)**:
   - **Export**: Settings > Your data > Export bundles the entire database (workouts, multi-block presets, planned routines and sport days, logged sport days, settings including `sessionMinutes`, the user's own flows (schema 8),
-    presets that switch hands and the bells owned in pairs (schema 9), a program block's own rest (schema 10),
+    presets that switch hands and the bells owned in pairs (schema 9), a program block's own rest (schema 10), what later schemas added (listed at `ExportBundle`),
     Lift sessions, programs, exercises, and gear) into a single validated JSON document sharable via system share.
-  - **Import**: Settings > Your data > Import parses exported files across schema versions 1 to 10 via `AppDataImporter`
+  - **Import**: Settings > Your data > Import parses exported files across schema versions 1 to 16 via `AppDataImporter`
     and `ImportPlanner`. It inspects the file, checks schema compatibility, rejects corrupted or newer versions,
-    strictly validates all domain ranges, prevents duplicates, assigns clean local IDs, and commits changes in atomic
+    strictly validates all domain ranges, prevents duplicates, assigns clean local IDs, and says in a review what is new, each kind counted as itself (workouts, sport days, recorded classes, …), and what is here already, and commits changes in atomic
     Room transactions (`ImportDao`, `SerialWriter.await`). Settings are imported optionally on user confirmation (marking `setupOffered` so an imported backup isn't prompted for first-run setup).
 
 ---

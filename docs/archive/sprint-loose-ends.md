@@ -7,7 +7,10 @@ user asks for one, never as a ticket.
 
 ## Context
 
-Each item comes from [backlog.md](backlog.md): the import's review and Trends' tie from "What the rounds sprint
+Every ticket of this sprint is built by 2026-12-22, and the sprint was checked as a whole that day (ticket 5). It is
+archived.
+
+Each item comes from [backlog.md](../backlog.md): the import's review and Trends' tie from "What the rounds sprint
 left", the deadlift's tag from "Seen on the emulator, 2026-11-30", and the notification prompt from the same
 section. Each is deleted there as its ticket lands.
 
@@ -32,7 +35,7 @@ section. Each is deleted there as its ticket lands.
 
 ## Explicitly not this sprint
 
-- Everything waiting on a device or a sensor ([backlog.md](backlog.md)), the program catalogue (C3), and a release
+- Everything waiting on a device or a sensor ([backlog.md](../backlog.md)), the program catalogue (C3), and a release
   tag, the R8 smoke test or dating the changelog.
 
 ## Definition of done (every ticket)
@@ -114,7 +117,8 @@ Sizes: XS ≤ half a day, S ≈ 1 day. Tickets 1 to 4 come to three days; ticket
   the row; `SettingsScreenNotificationsOffPreview` was looked at on a phone and a tablet. On `amper-37` (the release
   build over the one there, its data kept, the permission reset rather than a fresh install) one "Don't allow" was
   not followed by a prompt at the next workout, with Android itself still free to ask, and the row opened the
-  system's page and went once they were on. iOS compiles; its row has not been seen on a simulator.
+  system's page and went once they were on. A true fresh install, checked with ticket 5, did the same at its second
+  workout. iOS compiles; its row has not been seen on a simulator.
 
 ### 5. Docs, the device and the sprint's check · S
 
@@ -122,3 +126,13 @@ Sizes: XS ≤ half a day, S ≈ 1 day. Tickets 1 to 4 come to three days; ticket
 - On `amper-37`: a backup with sport days and a class imported and its review read, the deadlift's tag in the
   library, ticket 4's step.
 - The whole JVM run, `./kotlin build`, and this file's "As built" written as each ticket lands.
+
+- As built (2026-12-22): the whole JVM run passes (2721 tests), `./kotlin build` with iOS linked, `core`'s and
+  `core-platform`'s Android tests, and `check lint detekt`. A first JVM run beside the iOS build and an emulator had
+  two timeouts (`WorkoutScreenTest`'s shared picture, `WorkoutHeartRateAcceptanceTest`'s live heart rate); both
+  passed again by themselves and in the whole run on a quieter machine. The device check ran on a phone-sized
+  API 37 emulator made for it, `amper-37` being in use, with ticket 4's release build installed fresh: a backup
+  with sport days and a class was reviewed as "2 workouts, 2 sport days, 1 recorded class" and its class was in the
+  Log after; the deadlift's tag read "Set up", "Push the floor", "Stand tall" and "Hinge down" in step with its
+  cues; and one "Don't allow" was not followed by a second prompt. `architecture.md` said the export's schema was
+  10; it is 16. The README's list of sprints gained this one and the rounds sprint.
