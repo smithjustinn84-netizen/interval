@@ -83,7 +83,8 @@ internal class SessionParts(
 
 /**
  * Upright, one column: the title, then the clock, what is next and what is done scrolling, then the rest and Log
- * set, the numbers one strip; on a tablet ([isWideUpright]) the column widens and they are a row of tiles. On
+ * set, the numbers one strip (with large text on a phone, under what is next and what is done, so the next set's
+ * weight and reps stay over the rest); on a tablet ([isWideUpright]) the column widens and they are a row of tiles. On
  * its side, the title, the clock, the rest and Log set on the left, and what is next and what is done on the
  * right.
  */
@@ -130,8 +131,10 @@ internal fun SessionLayout(parts: SessionParts, modifier: Modifier = Modifier) {
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.space16),
                     verticalArrangement = scrolling,
                 ) {
+                    val setFirst = isLargeText() && !wide
+                    if (setFirst) parts.plan(this)
                     parts.tiles(if (wide) TilesForm.Row else TilesForm.Strip)
-                    parts.plan(this)
+                    if (!setFirst) parts.plan(this)
                 }
                 parts.foot()
             }

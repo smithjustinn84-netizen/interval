@@ -32,6 +32,7 @@ import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.TitleBar
 import dev.justinsmith.lift.domain.Block
+import dev.justinsmith.lift.domain.BlockKind
 import dev.justinsmith.lift.domain.BuiltInExercise
 import dev.justinsmith.lift.domain.Exercise
 import dev.justinsmith.lift.domain.ExerciseFilters
@@ -79,6 +80,8 @@ data class SessionActions(
     val onOpenExercise: (String?) -> Unit = {},
     /** The plan's next block started on its clock: an EMOM or a density block. */
     val onStartPlannedClock: () -> Unit = {},
+    /** The EMOM the plan's next set opens logged as done, every minute's set, without its clock. */
+    val onLogPlannedEmom: () -> Unit = {},
     val onTimePlannedHold: () -> Unit = {},
     val onStartEmom: () -> Unit = {},
     /** Times the sheet's hold; Stop logs the seconds held, Cancel drops it. */
@@ -439,5 +442,24 @@ private fun SessionScreenSupersetPreview() {
     )
     IntervalTheme {
         SessionScreen(state, { SessionClocks(elapsed = "0:12") }, SessionActions())
+    }
+}
+
+@PreviewFormFactors
+@Composable
+private fun SessionScreenEmomPreview() {
+    // A day opening on an EMOM: Start EMOM at the foot, and on the card its sets logged as done without the clock.
+    val swings = Block(BuiltInExercise.TwoHandSwing, rounds = 10, reps = 10, kind = BlockKind.Emom)
+    val day = ProgramDay(Program(ProgramKey.Custom("p"), listOf(listOf(swings)), 3, 4, "Swings"), 1, 1, listOf(swings))
+    val next = day.nextSet(emptyList())!!
+    val state = SessionUiState(
+        session = LiftSession("s", startedAtEpochMillis = 0, finishedAtEpochMillis = null, "Swings", emptyList()),
+        ownsBells = true,
+        upNext = UpNext(next.set, Load.Bell(24.0), next.number, next.total, next.emomMinutes),
+        programDay = day,
+        plan = day.planRows(emptyList()),
+    )
+    IntervalTheme {
+        SessionScreen(state, { SessionClocks(elapsed = "11:02") }, SessionActions())
     }
 }

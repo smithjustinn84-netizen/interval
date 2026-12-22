@@ -14,6 +14,7 @@ import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.LocalWeightUnit
 import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.longestWordWidth
 import dev.justinsmith.lift.domain.Exercise
 import dev.justinsmith.lift.domain.Load
@@ -42,7 +43,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * A figure doing the lift, a band across the top of its card: it runs the same kinematic animation as the exercise's
  * page in clean compact form, which a tap on it opens ([onHowTo], by the exercise's key). As a record lands
- * ([celebrating], the set's id while its moment is on) the figure raises what it holds, or takes a bow.
+ * ([celebrating], the set's id while its moment is on) the figure raises what it holds, or takes a bow. None with
+ * large text, where it would push the set's weight and reps under the rest: How to opens the same page.
  */
 @Composable
 internal fun NextFigure(
@@ -51,7 +53,7 @@ internal fun NextFigure(
     onHowTo: (String) -> Unit,
     celebrating: Long? = null,
 ) {
-    val rep = exercise.rep ?: return
+    val rep = exercise.rep?.takeUnless { isLargeText() } ?: return
     ExerciseBand(
         rep = rep,
         contentDescription = stringResource(Res.string.next_figure_cd, liftName(exercise, double)),

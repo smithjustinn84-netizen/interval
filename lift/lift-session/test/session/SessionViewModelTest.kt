@@ -535,6 +535,54 @@ class SessionViewModelTest {
     }
 
     @Test
+    fun `an EMOM run through on its clock without Set done is logged as done from the card`() {
+        val minimum = ProgramKey.BuiltIn(ProgramId.ProgramMinimum)
+        repository.programs.follow(minimum)
+        repository.sessions.startSession(minimum)
+        viewModel().use {
+            startPlannedClock()
+            assertNotNull(state.value.emom)
+            // Its minutes ran out with no set marked done: the plan still opens on the EMOM.
+            timers.stopEmom()
+            assertEquals(12, state.value.upNext?.emomMinutes)
+
+            logPlannedEmom()
+            val sets = repository.sessions.active.value?.sets.orEmpty()
+            assertEquals(12, sets.size)
+            assertTrue(sets.all { it.exercise == BuiltInExercise.TwoHandSwing && it.reps == 10 })
+            assertNull(state.value.upNext)
+            assertTrue(state.value.dayDone)
+            assertNull(timers.state.value.rest)
+        }
+    }
+
+    @Test
+    fun `a one-sided EMOM logged from the card takes its sides in turn`() {
+        val minimum = ProgramKey.BuiltIn(ProgramId.ProgramMinimum)
+        repository.programs.follow(minimum)
+        repository.sessions.startSession(minimum)
+        viewModel().use {
+            plan.swapBlock(0, BuiltInExercise.OneHandSwing)
+            logPlannedEmom()
+            val sides = repository.sessions.active.value?.sets.orEmpty().map { it.side }
+            assertEquals(List(6) { listOf(Side.Left, Side.Right) }.flatten(), sides)
+            assertNull(state.value.upNext)
+        }
+    }
+
+    @Test
+    fun `the card logs no EMOM when the next set opens none`() {
+        val swings = ProgramKey.BuiltIn(ProgramId.FirstHundredSwings)
+        repository.programs.follow(swings)
+        repository.sessions.startSession(swings)
+        viewModel().use {
+            assertNull(state.value.upNext?.emomMinutes)
+            logPlannedEmom()
+            assertTrue(repository.sessions.active.value?.sets.isNullOrEmpty())
+        }
+    }
+
+    @Test
     fun `a free session that takes a program's day is that day`() {
         val swings = program(ProgramId.FirstHundredSwings)
         viewModel().use {

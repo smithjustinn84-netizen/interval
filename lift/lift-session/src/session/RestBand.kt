@@ -75,7 +75,7 @@ import org.jetbrains.compose.resources.stringResource
  * last seconds pop in the rest colour with a tick under the thumb, in step with the beeps, as the workout's clock
  * does. Under the clock a row says what the rest leads to ([next]): a ghost doing the lift beside "Next" and the
  * set, so the movement is in view while its card is scrolled away. No row with nothing coming, nor on a phone
- * held sideways, where the foot has no height to give.
+ * held sideways or with large text, where the foot has no height to give.
  */
 @Composable
 internal fun RestBand(
@@ -101,11 +101,12 @@ internal data class RestNext(val rep: ExerciseRep?, val words: String)
 
 /**
  * What the rest leads to: the lift done by a ghost ([ExerciseGhost]), then "Next" over the set's words. Read as
- * one line, "Next: Goblet squat · 24 kg × 5". Nothing with no set coming, nor on a phone held sideways.
+ * one line, "Next: Goblet squat · 24 kg × 5". Nothing with no set coming, on a phone held
+ * sideways, or with large text, where the next set's own card stands over the band.
  */
 @Composable
 private fun NextRow(next: RestNext?) {
-    if (next == null || sheetIsSideways()) return
+    if (next == null || sheetIsSideways() || isLargeText()) return
     val palette = IntervalTheme.palette
     val said = stringResource(Res.string.emom_next, next.words)
     Row(
@@ -127,7 +128,7 @@ private fun NextRow(next: RestNext?) {
                 next.words,
                 style = IntervalTheme.type.label,
                 color = palette.text,
-                maxLines = if (isLargeText()) 2 else 1,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }

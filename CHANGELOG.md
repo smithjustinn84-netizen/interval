@@ -549,6 +549,11 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   program; the equipment is a row rather than a button, and Change program is All programs.
 
 ### Fixed
+- With large text, a Lift session keeps the next set's weight and reps, and their − and +, in view over a running rest.
+  The figure gives up its room (How to still opens it) and the session's numbers move under the sets.
+- A program day's EMOM run through on its clock without Set done tapped can be logged after all. When its
+  minutes ran out with nothing logged, the EMOM stayed up next and the session's button only started it again; the card now
+  offers "Done it? Log all 15 sets", which logs every minute's set as planned, sides in turn, with no rest after.
 - Train's pillars keep their whole names at larger text, one under another where they don't fit across; Resume
   session and Start day on Strength no longer wrap.
 - A Lift session past an hour reads in hours, and Today resumes a free session as itself rather than under the

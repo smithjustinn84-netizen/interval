@@ -7,7 +7,8 @@ import kotlin.test.assertEquals
 /**
  * `journeys/lift-program-day.xml`: a free session takes a day of a program from the sheet under its Next set
  * card, and is that day from then on; a day of a program not followed counts for none, and the followed
- * program's next day moves it on.
+ * program's next day moves it on. An EMOM the day opens with, run through on its clock without Set done tapped, is
+ * still up next; its card logs it as done in one go.
  */
 class LiftProgramDayAcceptanceTest {
     @Test
@@ -49,5 +50,20 @@ class LiftProgramDayAcceptanceTest {
         finish()
         closeSummary()
         seeProgramDay("Day 2 of 12 · week 1")
+    }
+
+    @Test
+    fun `an EMOM run through without Set done is logged as done from its card`() = liftScenario {
+        followProgram("20 minutes beside BJJ")
+        tap("Start day 1")
+        seeUpNext("1 of 15 sets")
+        startPlannedEmom()
+        emomRunsOut(minutes = 15)
+        see("Start EMOM")
+        seeUpNext("1 of 15 sets")
+        logEmomAsDone(sets = 15)
+        see("Today's sets are done. Finish when you are.")
+        seeNo("Start EMOM")
+        assertEquals(15, app.storage.sessions.sets.value.size)
     }
 }

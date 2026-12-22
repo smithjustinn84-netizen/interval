@@ -28,6 +28,7 @@ import dev.justinsmith.lift.session.resources.density_cap
 import dev.justinsmith.lift.session.resources.hold_time_it
 import dev.justinsmith.lift.session.resources.next_change
 import dev.justinsmith.lift.session.resources.next_day_done
+import dev.justinsmith.lift.session.resources.next_emom_log
 import dev.justinsmith.lift.session.resources.next_plan
 import dev.justinsmith.lift.session.resources.next_progress
 import dev.justinsmith.lift.session.resources.next_skip
@@ -37,13 +38,15 @@ import dev.justinsmith.lift.session.resources.session_undo
 import dev.justinsmith.lift.ui.BarbellDiagram
 import dev.justinsmith.lift.ui.countLine
 import dev.justinsmith.lift.ui.liftName
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * In a program day: the next planned set under a figure doing its lift ([NextFigure]), its load a tap a step
  * lighter or heavier for the rest of its block, and what was lifted last time; the session's foot logs the set or
- * starts its EMOM. How to (or a tap on the figure) opens the exercise's page; Change opens its block to change for
- * today, Skip skips the rest of it, and Today's plan lists every block.
+ * starts its EMOM, which the card can also log as done without its clock. How to (or a tap on the figure) opens the
+ * exercise's page; Change opens its block to change for today, Skip skips the rest of it, and Today's plan lists
+ * every block.
  */
 @Composable
 internal fun UpNextCard(
@@ -127,6 +130,14 @@ private fun NextSetCard(
                 SecondaryButton(
                     stringResource(Res.string.hold_time_it),
                     onTimeIt,
+                    Modifier.fillMaxWidth().padding(top = Spacing.space4),
+                )
+            }
+            next.emomMinutes?.let { minutes ->
+                // The EMOM done with its clock off, or run on it without Set done: its sets, logged in one go.
+                SecondaryButton(
+                    pluralStringResource(Res.plurals.next_emom_log, minutes, minutes),
+                    actions.onLogPlannedEmom,
                     Modifier.fillMaxWidth().padding(top = Spacing.space4),
                 )
             }

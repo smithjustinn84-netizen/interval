@@ -181,6 +181,28 @@ class SessionScreenTest {
         }
     }
 
+    @Test
+    fun `with the system's text at twice the size the next set stands whole over the rest`() = runUiTest {
+        val state = free.copy(
+            draft = SetDraft(exercise = BuiltInExercise.GobletSquat, bellKg = 24.0),
+            ownsBells = true,
+            bells = listOf(16.0, 24.0),
+        )
+        val clocks = SessionClocks(elapsed = "14:32", sinceLast = "0:38", rest = RestState(90, 52, 0.42f))
+        setThemedContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                SessionScreen(state, { clocks }, SessionActions())
+            }
+        }
+        val rest = onNodeWithText("Rest").fetchSemanticsNode().boundsInRoot.top
+        listOf("Goblet squat", "24 kg", "× 10").forEach { words ->
+            val node = onNodeWithText(words).assertIsDisplayed().fetchSemanticsNode()
+            val bottom = node.positionInRoot.y + node.size.height
+            assertTrue(bottom <= rest, "\"$words\" ends at $bottom, over the rest at $rest")
+        }
+    }
+
     private fun DesktopComposeUiTest.textLayout(text: String): TextLayoutResult {
         val results = mutableListOf<TextLayoutResult>()
         onNodeWithText(text).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)

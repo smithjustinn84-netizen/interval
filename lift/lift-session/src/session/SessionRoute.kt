@@ -167,6 +167,7 @@ private fun sessionActions(parts: ActionTargets, title: String, healthTitle: Str
             onStepDraftLoad = viewModel.draft::stepLoad,
             onOpenExercise = viewModel::openExercise,
             onStartPlannedClock = viewModel::startPlannedClock,
+            onLogPlannedEmom = viewModel::logPlannedEmom,
             onTimePlannedHold = viewModel::startPlannedHold,
             onStartEmom = viewModel::startDraftEmom,
             onTimeHold = viewModel::startHold,

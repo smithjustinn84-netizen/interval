@@ -302,6 +302,23 @@ class LiftAcceptanceDriver(ui: DesktopComposeUiTest, val app: LiftAppFixture) : 
         see("Get ready")
     }
 
+    /** In a program day with an EMOM up next: Start EMOM, which counts in. */
+    fun startPlannedEmom() {
+        tap("Start EMOM")
+        see("Get ready")
+    }
+
+    /** An EMOM's [minutes] go by, then Done's beat, and the session shows again. */
+    fun emomRunsOut(minutes: Int) {
+        secondsPass(10 + minutes * 60)
+        see("Done")
+        secondsPass(2)
+        see("Finish")
+    }
+
+    /** On the Next set card of an EMOM up next: its [sets] logged as done, without its clock. */
+    fun logEmomAsDone(sets: Int) = tap("Done it? Log all $sets sets")
+
     /** In an EMOM's minute, once its Work shows: Set done, and it rests out the minute. */
     fun emomSetDone() {
         see("Work")

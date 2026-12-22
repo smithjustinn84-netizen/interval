@@ -3,7 +3,8 @@
     A free session does a day of a program instead of composing each set: the programs on a sheet under its
     Next set card, a day's sets up next once one is picked, and the session logged as that day. A day of a
     program not followed counts for none; the followed program's next day, taken this way, moves it on as
-    Start day N does. Run on a fresh install (adb shell pm clear dev.justinsmith.interval).
+    Start day N does. A day that opens with an EMOM, run through on its clock without Set done tapped, still has the
+    EMOM up next, and its card logs every minute's set as done in one go. Run on a fresh install (adb shell pm clear dev.justinsmith.interval).
   </description>
   <actions>
     <action>On the welcome, which a fresh install opens on, tap "Skip to Set up", then "Skip for now" on "Set up"</action>
@@ -25,5 +26,10 @@
     <action>Tap "Day 1"</action>
     <action>Verify that "Up next · 1 of 12 sets" is shown; tap "Log set", then "Finish", then "Close"</action>
     <action>Verify that Strength shows "Day 2 of 12 · week 1"</action>
+    <action>Tap "Follow a program", scroll to "20 minutes beside BJJ", tap it, then tap "Follow this program"; tap "Start day 1"</action>
+    <action>Verify that the session shows "Up next · 1 of 15 sets" with "Start EMOM" at its foot and "Done it? Log all 15 sets" on its card</action>
+    <action>Tap "Start EMOM" and let its fifteen minutes run out without tapping "Set done"</action>
+    <action>Verify that the session shows again, still "Up next · 1 of 15 sets"; tap "Done it? Log all 15 sets"</action>
+    <action>Verify that "Today's sets are done. Finish when you are." shows over fifteen sets of the Armor Building Complex, and no rest counts down</action>
   </actions>
 </journey>

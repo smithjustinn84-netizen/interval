@@ -276,6 +276,10 @@
     <string name="next_title">Up next</string>
     <string name="next_progress">%1$d of %2$d sets</string>
     <string name="next_emom">Start EMOM</string>
+    <plurals name="next_emom_log">
+        <item quantity="one">Done it? Log the set</item>
+        <item quantity="other">Done it? Log all %1$d sets</item>
+    </plurals>
     <string name="next_day_done">Today's sets are done. Finish when you are.</string>
     <string name="next_change">Change</string>
     <string name="next_skip">Skip</string>

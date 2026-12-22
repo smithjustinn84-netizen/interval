@@ -437,6 +437,19 @@ class SessionViewModel(
     }
 
     /**
+     * Logs the EMOM the plan's next set opens as done without its clock: each of its minutes' sets as planned, with
+     * its suggested load, a one-sided lift's sides taken in turn as the clock takes them. No rest follows: an EMOM's
+     * rest is its minute. For an EMOM done with the clock off, or run on it without Set done tapped.
+     */
+    fun logPlannedEmom() {
+        val next = upNextNow?.takeUnless { it.set.held } ?: return
+        val minutes = next.emomMinutes ?: return
+        val set = next.set
+        val run = EmomRun(set.exercise, next.load, set.reps, minutes, set.side ?: Side.Left, startedAtMillis = 0)
+        for (minute in 1..minutes) setStore.logSet(set.exercise, next.load, set.reps, run.sideOf(minute))
+    }
+
+    /**
      * Logs [reps] as the round a test's cap cut short ([partRoundOf]): of its lift, at the load of the last round
      * and on the side the next would have been. Nothing unless they are fewer than a round.
      */
