@@ -156,14 +156,6 @@ fun programName(program: Program): String = when (val key = program.key) {
 fun programDayLine(day: ProgramDay): String =
     stringResource(Res.string.program_day, day.number, day.program.totalDays, day.week)
 
-/** The lifts a program day does, in its order: "Two-hand swing · Press · Two bells". */
-@Composable
-fun programDayLifts(day: ProgramDay): String = day.blocks
-    .map { liftName(it.exercise, it.double) }
-    .distinct()
-    .reduceOrNull { line, lift -> stringResource(Res.string.common_joined, line, lift) }
-    .orEmpty()
-
 /** About how long a day takes: "about 20 min". */
 @Composable
 fun estimateLine(minutes: Int): String = stringResource(Res.string.program_estimate, minutes)

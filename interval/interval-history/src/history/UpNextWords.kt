@@ -30,7 +30,7 @@ import dev.justinsmith.interval.ui.joined
 import dev.justinsmith.interval.ui.weekdayText
 import dev.justinsmith.interval.ui.workoutDescription
 import dev.justinsmith.lift.domain.program
-import dev.justinsmith.lift.ui.programDayLifts
+import dev.justinsmith.lift.ui.programDayLiftsShort
 import dev.justinsmith.lift.ui.programDayLine
 import dev.justinsmith.lift.ui.programName
 import org.jetbrains.compose.resources.stringResource
@@ -101,7 +101,7 @@ fun upNextMeta(item: UpNextItem): String = when (item) {
                 listOfNotNull(
                     stringResource(Res.string.history_kind_strength),
                     programDayLine(day),
-                    programDayLifts(day).takeIf { it.isNotEmpty() },
+                    programDayLiftsShort(day).takeIf { it.isNotEmpty() },
                 ),
             )
         }

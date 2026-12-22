@@ -374,6 +374,8 @@
         <item quantity="other">%2$d a week for %1$d weeks</item>
     </plurals>
     <string name="program_day">Day %1$d of %2$d · week %3$d</string>
+    <!-- Ends a day's first lifts where a row has no room for them all: "Press · Row · Goblet squat · 3 more". -->
+    <string name="program_day_more_lifts">%1$d more</string>
     <string name="block_sets">%1$d × %2$d</string>
     <string name="block_sets_sided">%1$d × %2$d a side</string>
     <string name="block_in_range">%1$s (%2$d–%3$d)</string>

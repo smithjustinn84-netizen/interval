@@ -115,7 +115,7 @@ import dev.justinsmith.lift.domain.ProgramId
 import dev.justinsmith.lift.domain.ProgramKey
 import dev.justinsmith.lift.domain.program
 import dev.justinsmith.lift.ui.estimateLine
-import dev.justinsmith.lift.ui.programDayLifts
+import dev.justinsmith.lift.ui.programDayLiftsShort
 import dev.justinsmith.lift.ui.programDayLine
 import dev.justinsmith.lift.ui.programName
 import org.jetbrains.compose.resources.stringResource
@@ -519,7 +519,7 @@ internal fun upNextDetail(
     is UpNextItem.Lift -> next.programDay?.let { day ->
         // How long comes first: it is what Today is asked, unless a Start beside it says so ([withLength]).
         val length = next.minutes?.takeIf { withLength }?.let { estimateLine(it) }
-        joined(listOfNotNull(length, programDayLine(day), programDayLifts(day).takeIf { withLifts }))
+        joined(listOfNotNull(length, programDayLine(day), programDayLiftsShort(day).takeIf { withLifts }))
     } ?: stringResource(Res.string.history_lift_any)
 
     is UpNextItem.SportDay -> stringResource(Res.string.sport_counts)

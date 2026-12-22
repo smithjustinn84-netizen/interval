@@ -351,6 +351,8 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   is finished and empties at Monday's midnight without the app.
 
 ### Changed
+- A program day of more than four lifts names the first three and how many more ("Press · Row · Goblet squat · 3
+  more") on Today and in the Log's Coming up. The day's own page and sheets still list them all.
 - Importing a backup says its sport days and recorded classes as themselves ("New: 12 workouts, 6 sport days, 2
   recorded classes"), where it counted a sport day as a workout and named no class.
 - A studio backdrop for the picture you share, and a cast-iron app icon. Share's sheet has a Backdrop switch
