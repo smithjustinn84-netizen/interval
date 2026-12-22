@@ -224,6 +224,9 @@ class SettingsScreenTest {
 
 ### Visual Debugging (Desktop Screen Capture)
 
+`PreviewAccessibilityTest` (`apps/app/test@jvm/`) walks every screen's `@Preview` at the usual text and at twice it,
+and fails on a control that says nothing to a screen reader or is drawn under 48 dp (a week's day may be 40 wide).
+
 Every stateless screen has a `@Preview` at the foot of its file, and `PreviewRenderTest` (`apps/app/test@jvm/`)
 draws them to PNGs off-screen, so a layout can be looked at without the IDE, a window or a device:
 

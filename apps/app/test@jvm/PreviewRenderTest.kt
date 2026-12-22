@@ -113,7 +113,7 @@ private fun DesktopComposeUiTest.capture(window: Window): BufferedImage {
 }
 
 /** The composables of no parameters named `…Preview` in the app's own classes, in the order of their names. */
-private fun previewFunctions(): List<Method> {
+internal fun previewFunctions(): List<Method> {
     val loader = Thread.currentThread().contextClassLoader
     return System.getProperty("java.class.path").split(File.pathSeparator).map(::File)
         .flatMap(::classNames)
