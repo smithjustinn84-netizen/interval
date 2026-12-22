@@ -13,6 +13,7 @@ import dev.justinsmith.interval.platform.HeartRate
 import dev.justinsmith.interval.platform.IdGenerator
 import dev.justinsmith.interval.platform.LiveHeartRate
 import dev.justinsmith.interval.platform.NoTones
+import dev.justinsmith.interval.platform.NotificationCheck
 import dev.justinsmith.interval.platform.ShareableFile
 import dev.justinsmith.interval.platform.Sharer
 import dev.justinsmith.interval.platform.Speaker
@@ -191,12 +192,23 @@ class RecordingBatteryCheck(var use: BatteryUse? = null) : BatteryCheck {
     }
 }
 
+/** A [NotificationCheck] a test sets: allowed unless [on] is false, and [opened] counts the visits. */
+class RecordingNotificationCheck(var on: Boolean = true) : NotificationCheck {
+    var opened = 0
+
+    override suspend fun allowed(): Boolean = on
+
+    override fun openSettings() {
+        opened++
+    }
+}
+
 /**
  * Stands in for core's `corePlatformModule`: a [clock] standing at 0 unless a test moves it, real monotonic
  * time unless a test passes a `TestTimeSource` as [timeSource], the [FixedTimestampFormatter], [FakeAppInfo], a
  * [sharer] that records, a [health] store and a [speaker] that do too, random [ids] unless a test passes
- * [SequentialIds], [tones] that play nothing, [appIcons] that keep the icon picked, and a [battery] check with no
- * setting to read.
+ * [SequentialIds], [tones] that play nothing, [appIcons] that keep the icon picked, a [battery] check with no
+ * setting to read, and [notifications] allowed.
  */
 fun fakeCorePlatformModule(
     clock: WallClock = WallClock { 0L },
@@ -210,6 +222,7 @@ fun fakeCorePlatformModule(
     liveHeartRate: LiveHeartRate = FakeLiveHeartRate(),
     appIcons: AppIconSwitcher = RecordingAppIconSwitcher(),
     battery: BatteryCheck = RecordingBatteryCheck(),
+    notifications: NotificationCheck = RecordingNotificationCheck(),
 ): Module = module {
     single { clock }
     single { timeSource }
@@ -223,4 +236,5 @@ fun fakeCorePlatformModule(
     single { liveHeartRate }
     single { appIcons }
     single<BatteryCheck> { battery }
+    single<NotificationCheck> { notifications }
 }

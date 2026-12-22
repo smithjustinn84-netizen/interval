@@ -27,6 +27,7 @@ import dev.justinsmith.interval.fakes.FakeStorage
 import dev.justinsmith.interval.fakes.RecordingBatteryCheck
 import dev.justinsmith.interval.fakes.RecordingCuePlayer
 import dev.justinsmith.interval.fakes.RecordingHealthStore
+import dev.justinsmith.interval.fakes.RecordingNotificationCheck
 import dev.justinsmith.interval.fakes.RecordingSharer
 import dev.justinsmith.interval.model.PlanWorkout
 import dev.justinsmith.interval.nav.Shortcut
@@ -39,6 +40,7 @@ import dev.justinsmith.interval.platform.HealthStatus
 import dev.justinsmith.interval.platform.HealthStore
 import dev.justinsmith.interval.platform.HealthWorkoutKind
 import dev.justinsmith.interval.platform.HeartRate
+import dev.justinsmith.interval.platform.NotificationCheck
 import dev.justinsmith.interval.platform.ShareableFile
 import dev.justinsmith.interval.platform.Sharer
 import dev.justinsmith.interval.platform.Speech
@@ -842,6 +844,36 @@ class IntervalAcceptanceDriver(ui: DesktopComposeUiTest, val app: AppFixture) : 
     }
 
     private val battery get() = app.koin.koin.get<BatteryCheck>() as RecordingBatteryCheck
+
+    /** The system lets the app show notifications, or not. */
+    fun notificationsAre(on: Boolean) {
+        notifications.on = on
+    }
+
+    /** Settings has a row saying notifications are off. */
+    fun seeNotificationsOff() {
+        scrollTo("Notifications")
+        ui.onNodeWithText("Off. Timers still run, but their alerts and the plan’s reminders don’t show").assertExists()
+    }
+
+    /** Settings, open, has no row for notifications. */
+    fun seeNoNotificationsRow() {
+        scrollTo("Keep screen on")
+        seeNo("Notifications")
+    }
+
+    /** Taps Settings' notifications row. */
+    fun openNotificationSettings() {
+        scrollTo("Notifications")
+        tap("Notifications")
+    }
+
+    /** The system's page for the app's notifications was opened, once. */
+    fun seeNotificationSettingsOpened() {
+        waitFor("the system's notification settings") { notifications.opened == 1 }
+    }
+
+    private val notifications get() = app.koin.koin.get<NotificationCheck>() as RecordingNotificationCheck
 
     /** Picks [name] ("Kettlebell" or "Ring") as the app's icon. */
     fun pickAppIcon(name: String) {

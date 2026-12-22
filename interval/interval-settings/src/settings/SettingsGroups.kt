@@ -71,6 +71,9 @@ import dev.justinsmith.interval.settings.resources.settings_max_hr_edit
 import dev.justinsmith.interval.settings.resources.settings_max_hr_hint
 import dev.justinsmith.interval.settings.resources.settings_max_hr_hint_default
 import dev.justinsmith.interval.settings.resources.settings_max_hr_value
+import dev.justinsmith.interval.settings.resources.settings_notifications
+import dev.justinsmith.interval.settings.resources.settings_notifications_action
+import dev.justinsmith.interval.settings.resources.settings_notifications_off
 import dev.justinsmith.interval.settings.resources.settings_plan
 import dev.justinsmith.interval.settings.resources.settings_plan_open
 import dev.justinsmith.interval.settings.resources.settings_reminder
@@ -174,7 +177,17 @@ class BatteryRow(
 )
 
 /**
- * The groups in order: the workout and its cues (with the app's battery setting where the platform has one); the
+ * The notifications' row, shown only while the system keeps them [off]: what is missed, and the way to the
+ * system's page where they are turned on.
+ */
+class NotificationsRow(
+    val off: Boolean = false,
+    val onOpen: () -> Unit = {},
+)
+
+/**
+ * The groups in order: the workout and its cues (with the app's battery setting where the platform has one, and
+ * notifications while they are off); the
  * body and the heart rate (what the calories and the zones go by, then the health store and the heart-rate
  * sensor, each where the platform has one); the plan's goal and reminder; appearance (the theme, and the app's
  * icon where the platform has more than one); your data and, at the foot with no label, the way to About.
@@ -193,6 +206,7 @@ internal fun settingsGroups(
     onSetTheme: (ThemeMode) -> Unit,
     appIcon: AppIconRow,
     battery: BatteryRow,
+    notifications: NotificationsRow,
     exports: ExportActions,
     onImport: () -> Unit,
     onClearLog: () -> Unit,
@@ -204,7 +218,7 @@ internal fun settingsGroups(
 ): List<SettingsGroup> = listOfNotNull(
     SettingsGroup("workout") {
         GroupLabel(stringResource(Res.string.settings_workout_and_cues))
-        WorkoutCard(state, onEditPrep, onToggleKeepScreenOn, onToggle, battery)
+        WorkoutCard(state, onEditPrep, onToggleKeepScreenOn, onToggle, battery, notifications)
     },
     SettingsGroup("body") {
         GroupLabel(stringResource(Res.string.settings_body))
@@ -379,11 +393,11 @@ private fun PairedSensorRow(name: String, hint: String, onForget: () -> Unit, mo
 }
 
 /**
- * The workout's card: the prep before it, whether the screen stays on and, where the platform has the setting,
- * how the system holds the app with the screen off ([battery]), then the cue switches, which of the
- * beeps, voice, halfway alert, vibration and heart-rate alerts play. A switch turned on plays its cue once. The
- * halfway alert is a beep or spoken, so it dims while sound and voice are both off, keeping its own setting for
- * when one comes back; with every cue off, a line under the card says so.
+ * The workout's card: the prep before it, whether the screen stays on and, where the platform has the setting, how
+ * the system holds the app with the screen off ([battery]) and that its [notifications] are off, then the cue
+ * switches, which of the beeps, voice, halfway alert, vibration and heart-rate alerts play. A switch turned on plays
+ * its cue once. The halfway alert is a beep or spoken, so it dims while sound and voice are both off, keeping its
+ * own setting for when one comes back; with every cue off, a line under the card says so.
  */
 @Composable
 private fun WorkoutCard(
@@ -392,6 +406,7 @@ private fun WorkoutCard(
     onToggleKeepScreenOn: () -> Unit,
     onToggle: (CueToggle) -> Unit,
     battery: BatteryRow,
+    notifications: NotificationsRow,
     modifier: Modifier = Modifier,
 ) {
     val cues = state.cues
@@ -413,6 +428,15 @@ private fun WorkoutCard(
                     stringResource(use.words),
                     onClick = battery.onOpen,
                     onClickLabel = stringResource(Res.string.settings_battery_action),
+                )
+            }
+            if (notifications.off) {
+                RowDivider()
+                LinkRow(
+                    stringResource(Res.string.settings_notifications),
+                    stringResource(Res.string.settings_notifications_off),
+                    onClick = notifications.onOpen,
+                    onClickLabel = stringResource(Res.string.settings_notifications_action),
                 )
             }
             RowDivider()

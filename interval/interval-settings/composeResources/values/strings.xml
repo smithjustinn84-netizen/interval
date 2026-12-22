@@ -23,6 +23,10 @@
     <string name="settings_battery_optimized">Optimized. If a timer ever stops with the screen off, set this to Unrestricted</string>
     <string name="settings_battery_restricted">Restricted. Timers stop with the screen off: set this to Unrestricted</string>
     <string name="settings_battery_action">Open the app’s system settings</string>
+    <!-- Shown only while the system keeps the app's notifications off; a tap opens the system's page for them. -->
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_off">Off. Timers still run, but their alerts and the plan’s reminders don’t show</string>
+    <string name="settings_notifications_action">Open the app’s notification settings</string>
     <!-- The plan's goal and reminder, shown here and changed on Plan. -->
     <string name="settings_plan">Plan</string>
     <string name="settings_goal">Weekly goal</string>

@@ -67,6 +67,7 @@ class SettingsScreenTest {
         appIcon: AppIcon? = null,
         iconClosesApp: Boolean = false,
         battery: BatteryUse? = null,
+        notificationsOff: Boolean = false,
     ) {
         SettingsScreen(
             state = state,
@@ -80,6 +81,7 @@ class SettingsScreenTest {
             inPane = inPane,
             appIcon = AppIconRow(appIcon, iconClosesApp, onPick = { calls += it }),
             battery = BatteryRow(battery, onOpen = { calls += "battery" }),
+            notifications = NotificationsRow(notificationsOff, onOpen = { calls += "notifications" }),
             onShowPlan = { calls += "plan" },
             onShowSetup = { calls += "set up" },
             onSetWeight = { calls += "weight $it" },
@@ -329,6 +331,21 @@ class SettingsScreenTest {
     fun `no battery row is shown where the platform has no such setting`() = runUiTest {
         setThemedContent { Screen() }
         onAllNodesWithText("Battery use").assertCountEquals(0)
+    }
+
+    @Test
+    fun `while notifications are off a row says what is missed and opens the system's page`() = runUiTest {
+        setThemedContent { Screen(notificationsOff = true) }
+        scrollToText("Notifications")
+        onNodeWithText("Off. Timers still run, but their alerts and the plan’s reminders don’t show").assertExists()
+        onNodeWithText("Notifications").performScrollTo().performClick()
+        assertEquals(listOf<Any>("notifications"), calls)
+    }
+
+    @Test
+    fun `no notifications row is shown while they are on`() = runUiTest {
+        setThemedContent { Screen() }
+        onAllNodesWithText("Notifications").assertCountEquals(0)
     }
 
     @Test

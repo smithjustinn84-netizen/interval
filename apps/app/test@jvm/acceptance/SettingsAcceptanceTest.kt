@@ -63,6 +63,20 @@ class SettingsAcceptanceTest {
         }
 
     @Test
+    fun `settings says while notifications are off and leads to where they are turned on`() = acceptanceScenario {
+        notificationsAre(on = false)
+        openSettings()
+        seeNotificationsOff()
+        openNotificationSettings()
+        seeNotificationSettingsOpened()
+        goBack()
+
+        notificationsAre(on = true)
+        openSettings()
+        seeNoNotificationsRow()
+    }
+
+    @Test
     fun `the app icon picked in settings is the one put on the home screen`() = acceptanceScenario {
         openSettings()
         seeAppIcon("Kettlebell")

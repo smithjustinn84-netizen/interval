@@ -351,6 +351,8 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   is finished and empties at Monday's midnight without the app.
 
 ### Changed
+- Interval asks to show notifications once. After a no it doesn't ask again at the next workout; while they are off,
+  Settings has a Notifications row that says so and opens the system's page to turn them on.
 - A program day of more than four lifts names the first three and how many more ("Press · Row · Goblet squat · 3
   more") on Today and in the Log's Coming up. The day's own page and sheets still list them all.
 - Importing a backup says its sport days and recorded classes as themselves ("New: 12 workouts, 6 sport days, 2

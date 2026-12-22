@@ -105,6 +105,17 @@ Sizes: XS ≤ half a day, S ≈ 1 day. Tickets 1 to 4 come to three days; ticket
   on `amper-37` a fresh install declined once is not asked again at the next workout, and Settings' row opens the
   system's page.
 
+- As built (2026-12-22): Android's `AskToShowNotifications` keeps that it asked in a preferences file of its own
+  (`notification_prompt`), written as the prompt goes up, and asks only while it hasn't; both backup rules leave the
+  file out, so a phone restored from a backup is asked. `NotificationCheck` (`core-platform`) says whether
+  notifications may show (Android `areNotificationsEnabled`, iOS anything but a refusal, the desktop always) and
+  opens the system's page for them. Settings' "Notifications" row sits under "Battery use" while they are off, on a
+  new Android install too until they are allowed. `SettingsScreenTest` and a `SettingsAcceptanceTest` scenario hold
+  the row; `SettingsScreenNotificationsOffPreview` was looked at on a phone and a tablet. On `amper-37` (the release
+  build over the one there, its data kept, the permission reset rather than a fresh install) one "Don't allow" was
+  not followed by a prompt at the next workout, with Android itself still free to ask, and the row opened the
+  system's page and went once they were on. iOS compiles; its row has not been seen on a simulator.
+
 ### 5. Docs, the device and the sprint's check · S
 
 - `conventions.md` where it names the prompt or the import's review; the backlog's items deleted as they land.

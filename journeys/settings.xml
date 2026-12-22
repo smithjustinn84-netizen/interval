@@ -24,6 +24,9 @@
     <action>Verify that the "Voice" switch is off</action>
     <action>Verify that "Battery use" under "Keep screen on" reads "Optimized. If a timer ever stops with the screen off, set this to Unrestricted" (a fresh install); tap it and verify that the system's App info page for Interval opens</action>
     <action>On App info open the battery usage entry and pick "Unrestricted", go back to Interval and verify that "Battery use" reads "Unrestricted. Timers keep going with the screen off"; put the setting back to "Optimized" the same way</action>
+    <action>Go back to the Timer, tap "Start workout" and tap "Don’t allow" on the system's notification prompt (a fresh install, Android 13+); end the workout, tap "Start workout" again and verify that no prompt shows; end it and open Settings from the Timer</action>
+    <action>Verify that "Notifications" under "Battery use" reads "Off. Timers still run, but their alerts and the plan’s reminders don’t show" (a fresh install, Android 13+); tap it and verify that the system's notification page for Interval opens</action>
+    <action>Turn "All Interval notifications" on, go back to Interval and verify that "Notifications" is gone from under "Battery use"</action>
     <action>Scroll to "Appearance" and verify that "Dark" is selected under "Theme", the theme a fresh install starts on</action>
     <action>Tap "Light" under "Theme"</action>
     <action>Verify that "Light" is selected and the screen has a light background</action>

@@ -2,8 +2,10 @@
 <!-- Auto Backup on Android 11 and earlier (fullBackupContent). Everything the app stores travels:
      the two Room databases (with their -wal and -shm files, so the include list stays empty and the
      default of "all of database/, files/ and shared_prefs/" applies) and the DataStore under files/.
-     Only the plan's alarm bookkeeping stays behind: it describes alarms armed on this device, and
-     PlanReminderScheduler re-arms them from the plan on the first launch after a restore. -->
+     Two things stay behind. The plan's alarm bookkeeping describes alarms armed on this device, and
+     PlanReminderScheduler re-arms them from the plan on the first launch after a restore. That the app
+     asked to show notifications (AskToShowNotifications) is this device's too: a new one hasn't been asked. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="plan_reminders.xml"/>
+    <exclude domain="sharedpref" path="notification_prompt.xml"/>
 </full-backup-content>

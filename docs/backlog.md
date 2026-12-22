@@ -142,8 +142,6 @@ findings are that sprint's tickets 1 to 8. What neither holds:
   `widget.xml` passed (above). Not yet: ticket 6's two lock-screen steps (System UI
   hides a silent notification there), ticket 9's plate on a day done, and tickets 3's and 5's times on a phone on
   the release build.
-- **The notification prompt comes back** at the next workout's start after it is declined. Android shows its
-  sheet twice before it stops; whether the app should stop asking after one no is undecided.
 
 ## Left out on purpose
 

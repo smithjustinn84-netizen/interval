@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -24,9 +25,11 @@ import dev.justinsmith.interval.model.ThemeMode
 import dev.justinsmith.interval.platform.AppIcon
 import dev.justinsmith.interval.platform.AppIconSwitcher
 import dev.justinsmith.interval.platform.BatteryCheck
+import dev.justinsmith.interval.platform.BatteryUse
 import dev.justinsmith.interval.platform.HealthStatus
 import dev.justinsmith.interval.platform.HealthStore
 import dev.justinsmith.interval.platform.NearbySensor
+import dev.justinsmith.interval.platform.NotificationCheck
 import dev.justinsmith.interval.platform.SensorFailure
 import dev.justinsmith.interval.platform.SensorStatus
 import dev.justinsmith.interval.platform.ShareableFile
@@ -71,6 +74,7 @@ import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.TabGrid
 import dev.justinsmith.interval.ui.ValueSheet
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -105,6 +109,14 @@ fun SettingsRoute(
         batteryUse = battery.read()
         onPauseOrDispose {}
     }
+    val notifications = koinInject<NotificationCheck>()
+    // Not off until the system says so, and read again on each return, as the battery's setting is.
+    var notificationsOff by remember(notifications) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(notifications) {
+        val read = scope.launch { notificationsOff = !notifications.allowed() }
+        onPauseOrDispose { read.cancel() }
+    }
     val notices = LocalNotices.current
     val failures by rememberUpdatedState(SensorFailure.entries.associateWith { stringResource(it.words) })
     LaunchedEffect(sensors, notices) { sensors.failures.collect { notices.show(failures.getValue(it)) } }
@@ -120,6 +132,7 @@ fun SettingsRoute(
         modifier = modifier,
         appIcon = AppIconRow(appIcon, icons.closesApp, icons::choose),
         battery = BatteryRow(batteryUse, battery::openSettings),
+        notifications = NotificationsRow(notificationsOff, notifications::openSettings),
         inPane = inPane,
         onShowPlan = onShowPlan,
         onShowSetup = onShowSetup,
@@ -165,7 +178,8 @@ fun SettingsRoute(
  * ([onShowPlan] leads to where they are changed, [onShowSetup] to Set up), your data and the way to About.
  * [inPane] when it sits beside the Timer on a wide window: there it closes rather than going back. [appIcon] is
  * the icon the app wears on the Home Screen, picked under the theme where the platform has more than one;
- * [battery] the app's battery setting, shown with the workout's where the platform has one.
+ * [battery] the app's battery setting, shown with the workout's where the platform has one, and [notifications]
+ * under it while the system keeps them off.
  */
 @Composable
 fun SettingsScreen(
@@ -181,6 +195,7 @@ fun SettingsScreen(
     inPane: Boolean = false,
     appIcon: AppIconRow = AppIconRow(),
     battery: BatteryRow = BatteryRow(),
+    notifications: NotificationsRow = NotificationsRow(),
     onShowPlan: () -> Unit = {},
     onShowSetup: () -> Unit = {},
     onSetWeight: (Int) -> Unit = {},
@@ -224,6 +239,7 @@ fun SettingsScreen(
         onSetTheme,
         AppIconRow(appIcon.icon, appIcon.closesApp, pickIcon),
         battery,
+        notifications,
         ExportActions(onExport, onExportSheet),
         imports.onPick,
         onClearLog = { clearingLog = true },
@@ -255,9 +271,7 @@ fun SettingsScreen(
         }
     }
     if (editingPrep) {
-        ValueSheet(ConfigField.Prep, state.prepSeconds, null, onStepPrep, onSetPrep, onDismiss = {
-            editingPrep = false
-        })
+        ValueSheet(ConfigField.Prep, state.prepSeconds, null, onStepPrep, onSetPrep, { editingPrep = false })
     }
     ImportProgress(importStep, imports)
     if (clearingLog) ClearLogDialog(onClearLog) { clearingLog = false }
@@ -443,6 +457,26 @@ private fun SettingsScreenConnectedPreview() {
             onSetTheme = {},
             onShowAbout = {},
             sensor = SensorRow(SensorStatus.Paired("Polar H10 1A2B3C4D"), battery = 82),
+        )
+    }
+}
+
+/** On Android with notifications refused: the row that says so, under the battery's. */
+@PreviewFormFactors
+@Composable
+private fun SettingsScreenNotificationsOffPreview() {
+    IntervalTheme {
+        SettingsScreen(
+            state = SettingsUiState(CueSettings(vibrate = false), prepSeconds = 10, app = AppSettings()),
+            onBack = {},
+            onToggle = {},
+            onStepPrep = {},
+            onSetPrep = {},
+            onToggleKeepScreenOn = {},
+            onSetTheme = {},
+            onShowAbout = {},
+            battery = BatteryRow(BatteryUse.Optimized),
+            notifications = NotificationsRow(off = true),
         )
     }
 }

@@ -18,9 +18,9 @@ expect fun KeepScreenOn()
 
 /**
  * Asks for whatever the platform needs before it can show a notification: Android 13's permission to post
- * them (the system stops asking after two refusals); iOS's authorization, which the system asks for once and
- * then answers from the user's settings. Desktop needs nothing. Asked as a workout starts, for its notification
- * off screen, as a Lift session's first rest starts, for the rest's, and as the plan's reminder is turned on.
+ * them; iOS's authorization. Desktop needs nothing. The user is asked once: whichever comes first of a workout
+ * starting, for its notification off screen, a Lift session's first rest, for the rest's, and the plan's reminder
+ * turned on. After a no Settings says notifications are off and leads to the system's page ([NotificationCheck]).
  */
 @Composable
 expect fun AskToShowNotifications()

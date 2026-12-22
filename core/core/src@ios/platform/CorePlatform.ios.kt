@@ -21,6 +21,7 @@ fun corePlatformModule(): Module = module {
             speaker = { IosSpeaker(ducker) },
             tones = { DuckingTonePlayer(IosTonePlayer(), ducker) },
             appIcons = { IosAppIconSwitcher() },
+            notifications = { IosNotificationCheck() },
         ),
     )
     single { LiveActivityRelay() }

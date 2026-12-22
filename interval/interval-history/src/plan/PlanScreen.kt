@@ -116,7 +116,7 @@ fun PlanRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val notices = LocalNotices.current
     val undo = stringResource(Res.string.notice_undo)
-    // Asked as the reminder is turned on, and again on opening while it is, if the system still wants asking.
+    // Asked as the reminder is turned on, or on opening while it is, unless the app has asked before.
     if (state.reminder.on) AskToShowNotifications()
     PlanScreen(
         state = state,

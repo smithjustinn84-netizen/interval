@@ -285,7 +285,10 @@ behind it, as `ShortcutActivity` does. A third icon is an `AppIcon`, an alias, a
 screen on, is Android's alone the same way: `BatteryCheck` (`core-platform`, bound in `corePlatformModule`; its
 `read()` null, as on iOS and the desktop, shows no row) says whether the system holds the app unrestricted,
 optimized or restricted, read again each time Settings comes back on show, and the row opens the app's page in
-the system's settings. The app never asks for the exemption itself (no `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`). The animated intro
+the system's settings. The app never asks for the exemption itself (no `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`). Under
+it a "Notifications" row shows only while the system keeps them off (`NotificationCheck`, bound the same way, its
+`allowed()` waited for as iOS answers in a callback; on iOS only a refusal is off, on Android anything not granted),
+read again on each return, and opens the system's page for the app's notifications. The animated intro
 (`interval/interval-ui/src/splash/`) draws the same mark in code (`IntervalMark.kt`, keep its numbers in step) and
 opens on exactly Android's splash and iOS's launch screen, so the hand-off is seamless.
 
@@ -583,5 +586,8 @@ alarm carries only its day: `PlanReminderReceiver` (a `KoinComponent`) asks the 
 `PlanReminderSource`, for the day's reminder as the plan now stands, words and posts it, then has it
 `reschedule()`, which moves the 14 days on with the app never opened; a reboot or clock change reschedules too.
 iOS words its notifications as they are scheduled, and its window moves only while the app runs. `AskToShowNotifications()` (core's `SystemServices.kt`) asks for the
-permission on Plan while it is on, as a workout starts and at a Lift session's first rest. iOS shows a reminder
+permission on Plan while it is on, as a workout starts and at a Lift session's first rest, but only once ever: the
+first of them asks, and after a no Settings' "Notifications" row is the way back. iOS keeps that count itself;
+Android's `actual` keeps it in a preferences file of its own (`notification_prompt`), which the backup rules leave
+out, so a phone restored from a backup is asked. iOS shows a reminder
 due with the app open (`willPresent` in `iosApp.swift`, by its `plan-reminder-` prefix) and nothing else then.
