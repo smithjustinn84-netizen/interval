@@ -88,6 +88,7 @@ nav:
   - Home: index.md
   - Guide:
       - guide/index.md
+      - Install: guide/install.md
       - Getting started: guide/getting-started.md
       - Today: guide/today.md
       - Strength: guide/strength.md

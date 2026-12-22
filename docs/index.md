@@ -37,7 +37,8 @@ hide:
 **A training companion for interval conditioning, kettlebell strength, guided mobility and the week's plan,
 on Android and iOS.** Everything stays on your device: no account, no analytics, no ads.
 
-[Get started](guide/getting-started.md){ .md-button .md-button--primary }
+[Install](guide/install.md){ .md-button .md-button--primary }
+[Get started](guide/getting-started.md){ .md-button }
 [Read the guide](guide/index.md){ .md-button }
 [Source on GitHub](https://github.com/smithjustinn84-netizen/interval){ .md-button }
 

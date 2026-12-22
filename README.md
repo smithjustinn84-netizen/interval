@@ -18,6 +18,7 @@ Built with **Compose Multiplatform** for **Android** and **iOS**, powered by the
 
 <p align="center">
   <a href="https://smithjustinn84-netizen.github.io/interval/">Documentation site</a> •
+  <a href="https://smithjustinn84-netizen.github.io/interval/guide/install/">Install</a> •
   <a href="#-app-showcase">App Showcase</a> •
   <a href="#-features">Features</a> •
   <a href="#-architecture--tech-stack">Architecture</a> •
@@ -230,9 +231,10 @@ python3 tools/check_versions.py
 ## 🏃 Running the Apps
 
 ### Android
+Not on Google Play yet: this builds the app and puts it on your phone ([step by step](docs/guide/install.md)).
 ```sh
-# Run on a connected Android device or running emulator
-./kotlin run -m androidApp
+# Build, install (data kept) and open on a connected phone or running emulator
+tools/run_android.sh
 
 # Or launch directly with the android CLI:
 android emulator start amper-37
