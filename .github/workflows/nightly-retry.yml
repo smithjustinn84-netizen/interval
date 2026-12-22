@@ -1,0 +1,29 @@
+name: Nightly retry
+
+# Runs a failed nightly once more. Most fail for no fault of the code: GitHub finds no macOS runner for a job and
+# cancels it, or a download is refused. A real failure fails the second time too, and stays red. Apart from CI,
+# whose permissions stay read-only: this may only rerun a workflow, and it checks out and runs none of the code.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    name: run it once more
+    if: >-
+      github.event.workflow_run.event == 'schedule' &&
+      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # The whole run rather than its failed jobs: a job no runner took is cancelled, not failed.
+      - name: Rerun
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: gh run rerun "$RUN" --repo "$GITHUB_REPOSITORY"

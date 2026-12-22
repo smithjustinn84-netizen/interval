@@ -84,6 +84,9 @@ links every module's test binary at once (about 16 GB), more than the runner's 7
   wrapper), the shard file or the workflow. The `plan` job decides with `tools/ios_test_plan.py`
   (`--self-test` checks its rules).
 
+A nightly that fails is run once more by itself (`.github/workflows/nightly-retry.yml`): GitHub sometimes finds no
+macOS runner for a job and cancels it. Red after its second attempt, it is worth reading.
+
 A new module with tests goes on one of the shard lines, grouped by the part of the tree its modules
 compile, or `tools/check_ios_shards.py` fails the run. `main` requires the `CI` job (the ruleset "main: CI
 must pass"), which passes only when every other job did; admins bypass it, so a direct push still lands.
