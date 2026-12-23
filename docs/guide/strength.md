@@ -81,6 +81,13 @@ can be:
 :   As many rounds of a lift as fit a time cap. Tap each round as it's done; the clock is called aloud. The same
     small figure does the lift beside the rounds.
 
+The next set's card has − and + for its reps as well as its load, so a set that came out shorter or longer than
+planned is logged as it was; the sets after it stay as planned.
+
+The **×** leaves a session without ending it: its sets are kept, and **Resume session**, on Today or Train, picks
+it up. To throw one away, tap × and then **Discard session**. **Finish** with sets still to do asks first, since the
+day then counts as done.
+
 While you rest, the band over **Log set** says what comes next under its clock: the lift, its load and reps, and
 that figure doing it.
 

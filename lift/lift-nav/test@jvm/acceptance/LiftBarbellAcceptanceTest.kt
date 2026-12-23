@@ -39,7 +39,7 @@ class LiftBarbellAcceptanceTest {
         seeMoved("412.5 kg")
         setsLogged(2)
 
-        finish()
+        finishEarly("1 of 15 sets done")
         seeRecord("Back squat", "Heaviest 20 kg × 5")
         seeRecord("Power clean", "Heaviest 62.5 kg × 5")
         sayHowItWas("Hard", "Grip went")
@@ -75,7 +75,7 @@ class LiftBarbellAcceptanceTest {
         seeSet("140 lb × 5")
         seeMoved("925 lb")
 
-        finish()
+        finishEarly("1 of 15 sets done")
         seeRecord("Back squat", "Heaviest 45 lb × 5")
         seeRecord("Power clean", "Heaviest 140 lb × 5")
     }

@@ -130,7 +130,7 @@ class ProgramProgressScreenTest {
     fun `before the first day the list says so`() = runUiTest {
         setThemedContent(dark = true) { ProgramProgressScreen(state(), ProgramProgressActions()) }
         onNodeWithText("Day 1 of 8 · week 1").assertIsDisplayed()
-        onNodeWithText("No days done yet. Start day 1 from Lift.").assertIsDisplayed()
+        onNodeWithText("No days done yet. Start day 1 on Train.").assertIsDisplayed()
     }
 
     @Test

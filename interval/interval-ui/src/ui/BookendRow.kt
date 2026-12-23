@@ -6,7 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import dev.justinsmith.interval.timer.ConfigField
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.valueOf
+import dev.justinsmith.interval.ui.isLargeText
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -35,7 +36,14 @@ fun BookendRow(
     modifier: Modifier = Modifier,
     fields: List<ConfigField> = ConfigField.bookends,
 ) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.space8)) {
+    // Side by side, or one under another with large text, where "Warm-up" and "Cool-down" would be cut short.
+    val stacked = isLargeText()
+    FlowRow(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+        verticalArrangement = Arrangement.spacedBy(Spacing.space8),
+        maxItemsInEachRow = if (stacked) 1 else Int.MAX_VALUE,
+    ) {
         fields.forEach { field ->
             val value = config.valueOf(field)
             val text = if (field == ConfigField.Sets && config.sets > 1 && config.setRestSeconds > 0) {

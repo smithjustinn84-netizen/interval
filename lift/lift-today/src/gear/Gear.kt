@@ -36,6 +36,7 @@ import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.TabGrid
+import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.lift.domain.Band
 import dev.justinsmith.lift.domain.BandColour
 import dev.justinsmith.lift.domain.BuiltInExercise
@@ -196,22 +197,14 @@ private fun BellsSection(owned: Set<Double>, onToggle: (Double) -> Unit, modifie
                 if (owned.isNotEmpty()) {
                     KettlebellRack(owned, Modifier.padding(bottom = Spacing.space8))
                 }
-                standardBells.chunked(BELL_COLUMNS).forEach { row ->
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
-                    ) {
-                        row.forEach { kg ->
-                            Choice(
-                                weightValue(kg, Equipment.Kettlebell),
-                                kg in owned,
-                                onClick = { onToggle(kg) },
-                                modifier = Modifier.weight(1f),
-                                role = Role.Checkbox,
-                            )
-                        }
-                        repeat(BELL_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
+                SizeRows(standardBells) { kg, cell ->
+                    Choice(
+                        weightValue(kg, Equipment.Kettlebell),
+                        kg in owned,
+                        onClick = { onToggle(kg) },
+                        modifier = cell,
+                        role = Role.Checkbox,
+                    )
                 }
             }
         }
@@ -239,22 +232,14 @@ private fun DumbbellsSection(owned: Set<Double>, onToggle: (Double) -> Unit, mod
                 Modifier.padding(Spacing.space16),
                 verticalArrangement = Arrangement.spacedBy(Spacing.space8),
             ) {
-                sizes.chunked(BELL_COLUMNS).forEach { row ->
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
-                    ) {
-                        row.forEach { kg ->
-                            Choice(
-                                weightValue(kg, Equipment.Dumbbell),
-                                kg in owned,
-                                onClick = { onToggle(kg) },
-                                modifier = Modifier.weight(1f),
-                                role = Role.Checkbox,
-                            )
-                        }
-                        repeat(BELL_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
+                SizeRows(sizes) { kg, cell ->
+                    Choice(
+                        weightValue(kg, Equipment.Dumbbell),
+                        kg in owned,
+                        onClick = { onToggle(kg) },
+                        modifier = cell,
+                        role = Role.Checkbox,
+                    )
                 }
             }
         }
@@ -267,6 +252,21 @@ private fun DumbbellsSection(owned: Set<Double>, onToggle: (Double) -> Unit, mod
     }
 }
 
+/**
+ * [sizes] in even rows, [BELL_COLUMNS] to a row or, with large text, half as many, where "12.5 kg" would break; each
+ * is drawn by [choice], handed the cell's modifier. A short last row keeps the columns.
+ */
+@Composable
+private fun <T> SizeRows(sizes: List<T>, choice: @Composable (size: T, cell: Modifier) -> Unit) {
+    val columns = if (isLargeText()) BELL_COLUMNS / 2 else BELL_COLUMNS
+    sizes.chunked(columns).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.space8)) {
+            row.forEach { choice(it, Modifier.weight(1f)) }
+            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
 /** The user's bar by what it weighs empty, or None: a tap on another picks it ([onBar]). */
 @Composable
 private fun BarSection(bar: Double?, onBar: (Double?) -> Unit, modifier: Modifier = Modifier) {
@@ -274,16 +274,16 @@ private fun BarSection(bar: Double?, onBar: (Double?) -> Unit, modifier: Modifie
         GroupLabel(stringResource(Res.string.bar_owned))
         val none = stringResource(Res.string.bar_none)
         ListCard {
-            Row(
-                Modifier.fillMaxWidth().padding(Spacing.space16).selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+            Column(
+                Modifier.padding(Spacing.space16).selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(Spacing.space8),
             ) {
-                (listOf(null) + bars).forEach { kg ->
+                SizeRows(listOf(null) + bars) { kg, cell ->
                     Choice(
                         kg?.let { weightValue(it, Equipment.Barbell) } ?: none,
                         kg == bar,
                         onClick = { onBar(kg) },
-                        modifier = Modifier.weight(1f),
+                        modifier = cell,
                     )
                 }
             }

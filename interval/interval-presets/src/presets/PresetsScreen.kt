@@ -325,6 +325,8 @@ private fun PresetRow(item: PresetRowItem, onClick: () -> Unit, modifier: Modifi
     val palette = IntervalTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val accent = if (item.selected) palette.accent else palette.workMark
+    // A line each, so the cards keep one height; with large text, as many as it takes to say them whole.
+    val lines = if (isLargeText()) Int.MAX_VALUE else 1
     Row(
         modifier
             .fillMaxWidth()
@@ -360,14 +362,14 @@ private fun PresetRow(item: PresetRowItem, onClick: () -> Unit, modifier: Modifi
                 item.preset.name,
                 style = IntervalTheme.type.label,
                 color = palette.text,
-                maxLines = 1,
+                maxLines = lines,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 workoutDescription(item.preset.config),
                 style = IntervalTheme.type.meta,
                 color = palette.textDim,
-                maxLines = 1,
+                maxLines = lines,
                 overflow = TextOverflow.Ellipsis,
             )
             // Its shape at a glance, so Tabata and 15:15 differ before their words are read.
@@ -443,7 +445,7 @@ private fun TimerRow(state: PresetsUiState, onOpen: () -> Unit, modifier: Modifi
                 onTimer ?: workoutDescription(state.current),
                 style = IntervalTheme.type.meta,
                 color = palette.textDim,
-                maxLines = 2,
+                maxLines = if (isLargeText()) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

@@ -1,6 +1,6 @@
 <journey name="App shortcuts">
   <description>
-    The launcher's shortcuts: Start a workout starts the Timer's workout, Start a Lift session starts one, each
+    The launcher's shortcuts: Start a workout starts the Timer's workout, Start a strength session starts one, each
     over its tab, and a workout already running is kept; a workout started from a shortcut with the app closed
     comes back from its notification as one app, not two. Run on a fresh install (adb shell pm clear
     dev.justinsmith.interval). The app's icon is the one on the home screen or, without one there, in All apps. A
@@ -9,16 +9,16 @@
   </description>
   <actions>
     <action>Long-press the app's icon on the home screen</action>
-    <action>Verify that the menu offers "Start a workout" and "Start a Lift session"</action>
+    <action>Verify that the menu offers "Start a workout" and "Start a strength session"</action>
     <action>Tap "Start a workout"</action>
     <action>Verify that the workout screen shows "Get ready" and "Round 1 of 8"</action>
     <action>Pull down the shade and tap the workout's notification</action>
     <action>Verify that the same workout is shown, and that adb shell dumpsys activity activities lists one activity of the app (named `.AppActivity`, or by the launcher entry its task was opened through, `.MainActivity` or `.MainActivityRing`)</action>
-    <action>Press Home, long-press the app's icon and tap "Start a Lift session"</action>
+    <action>Press Home, long-press the app's icon and tap "Start a strength session"</action>
     <action>Verify that the same workout is shown, still counting, and that adb shell dumpsys activity activities lists one activity of the app (named `.AppActivity`, or by the launcher entry its task was opened through, `.MainActivity` or `.MainActivityRing`)</action>
     <action>Press the system back button and tap "End workout" in the dialog; if a round had finished by then, the summary shows first: tap "Close"</action>
     <action>Verify that the Timer is shown with a "Start workout" button</action>
-    <action>Press Home, long-press the app's icon and tap "Start a Lift session"</action>
+    <action>Press Home, long-press the app's icon and tap "Start a strength session"</action>
     <action>Verify that the session shows "Log set"</action>
     <action>Press the system back button and tap "Leave" in the dialog</action>
     <action>Verify that Train's Strength pillar is shown with "Start session"</action>

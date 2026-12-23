@@ -383,7 +383,7 @@ class SessionFlowTest {
         onNodeWithText("Set done").performClick()
         waitForText("Rest")
         it.back()
-        waitForText("The EMOM stops. Its sets so far are kept: Resume session on Lift picks it up.")
+        waitForText("The EMOM stops. Its sets so far are kept. Resume session, on Today or Train, picks it up.")
     }
 
     @Test
@@ -417,6 +417,8 @@ class SessionFlowTest {
         onNodeWithText("Resume session").performClick()
         waitForText("Finish")
         onNodeWithText("Finish").performClick()
+        waitForText("Finish early?")
+        onNodeWithText("Finish day").performClick()
         waitForText("Goblet squat and row finished · every day done")
     }
 
@@ -441,7 +443,7 @@ class SessionFlowTest {
         onNodeWithText("Time it").assertExists()
 
         // Skipping a block shows an Undo notice that brings it straight back.
-        onNodeWithText("Skip").performClick()
+        onNodeWithText("Skip lift").performClick()
         waitForText("Skipped Plank")
         onNodeWithText("Two-hand swing").assertExists()
         onNodeWithText("Undo").performClick()

@@ -30,7 +30,7 @@
     <!-- The plan's goal and reminder, shown here and changed on Plan. -->
     <string name="settings_plan">Plan</string>
     <string name="settings_goal">Weekly goal</string>
-    <string name="settings_goal_hint">Days a week you train: a lift, intervals, mobility or a sport</string>
+    <string name="settings_goal_hint">Days a week you train: strength, conditioning, mobility or a sport</string>
     <string name="settings_reminder">Reminder</string>
     <string name="settings_reminder_hint">On days with a workout planned</string>
     <string name="settings_plan_open">Change on Plan</string>
@@ -140,8 +140,8 @@
         <item quantity="other">%1$d plans</item>
     </plurals>
     <plurals name="import_sessions">
-        <item quantity="one">%1$d Lift session</item>
-        <item quantity="other">%1$d Lift sessions</item>
+        <item quantity="one">%1$d strength session</item>
+        <item quantity="other">%1$d strength sessions</item>
     </plurals>
     <plurals name="import_exercises">
         <item quantity="one">%1$d exercise</item>
@@ -152,8 +152,8 @@
         <item quantity="other">%1$d programs</item>
     </plurals>
     <!-- The platform's health store's row, named by core's `healthStoreName`: only where there is one. -->
-    <string name="settings_health_off_hint">Save finished workouts and Lift sessions there too</string>
-    <string name="settings_health_on_hint">Finished workouts and Lift sessions are saved there</string>
+    <string name="settings_health_off_hint">Save finished workouts and strength sessions there too</string>
+    <string name="settings_health_on_hint">Finished workouts and strength sessions are saved there</string>
     <string name="settings_health_install_hint">Get it from Google Play to save workouts there</string>
     <!-- The heart-rate sensor a class is recorded on: only where the platform can reach one. -->
     <string name="settings_sensor_pair">Pair a sensor</string>

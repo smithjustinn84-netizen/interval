@@ -86,20 +86,22 @@ import org.jetbrains.compose.resources.stringResource
  * at least Material's medium width and height (a tablet, a desktop, an unfolded foldable) gets a
  * side sheet instead: full height at the end edge, under a close button. Either one scrolls content
  * taller than its room (a phone on its side, or the keyboard up over the preset editor), so its last
- * button is always reachable.
+ * button is always reachable. A form whose choices can run longer than the screen puts its action in [foot], which
+ * stays in view under them.
  */
 @Composable
 fun IntervalSheet(
     title: String,
     onDismiss: () -> Unit,
     list: SheetList? = null,
+    foot: (@Composable (hide: () -> Unit) -> Unit)? = null,
     content: @Composable ColumnScope.(hide: () -> Unit) -> Unit,
 ) {
     // Read here, not inside the modal, which may be a window of its own. Kept for as long as the
     // sheet is open, so resizing the window mid-edit does not swap the sheet and lose its content.
     val windowSize = currentWindowAdaptiveInfoV2().windowSizeClass
     val beside = remember { opensBeside(windowSize) }
-    if (beside) SideSheet(title, onDismiss, list, content) else BottomSheet(title, onDismiss, list, content)
+    if (beside) SideSheet(title, onDismiss, list, foot, content) else BottomSheet(title, onDismiss, list, foot, content)
 }
 
 /**
@@ -145,6 +147,7 @@ private fun BottomSheet(
     title: String,
     onDismiss: () -> Unit,
     list: SheetList?,
+    foot: (@Composable (hide: () -> Unit) -> Unit)?,
     content: @Composable ColumnScope.(hide: () -> Unit) -> Unit,
 ) {
     val palette = IntervalTheme.palette
@@ -208,7 +211,8 @@ private fun BottomSheet(
                             .handle(palette.textDim.copy(alpha = Opacity.HANDLE)),
                     )
                     // A list is bounded by what is left under the handle, as it must be to scroll lazily.
-                    SheetBody(hide, list, if (list != null) Modifier.weight(1f, fill = false) else Modifier, content)
+                    val body = if (list != null) Modifier.weight(1f, fill = false) else Modifier
+                    SheetBody(hide, list, foot, body, content)
                 }
             }
         }
@@ -225,6 +229,7 @@ private fun SideSheet(
     title: String,
     onDismiss: () -> Unit,
     list: SheetList?,
+    foot: (@Composable (hide: () -> Unit) -> Unit)?,
     content: @Composable ColumnScope.(hide: () -> Unit) -> Unit,
 ) {
     val palette = IntervalTheme.palette
@@ -280,7 +285,7 @@ private fun SideSheet(
                         onClick = hide,
                         modifier = Modifier.align(Alignment.End),
                     )
-                    SheetBody(hide, list, Modifier.weight(1f, fill = false), content)
+                    SheetBody(hide, list, foot, Modifier.weight(1f, fill = false), content)
                 }
             }
         }
@@ -307,11 +312,15 @@ private fun sheetExitSpec() = tween<Float>(Motion.EXIT_MILLIS, easing = ExitEasi
 private fun ModalBottomSheetState.shownShare(): Float =
     if (offset > 0f) progress(SheetDetent.Hidden, SheetDetent.FullyExpanded) else 0f
 
-/** A sheet's content under its handle or close button: it scrolls, its blocks spaced alike in every sheet. */
+/**
+ * A sheet's content under its handle or close button: it scrolls, its blocks spaced alike in every sheet, over the
+ * [foot] when there is one, fading into it while there is more below.
+ */
 @Composable
 private fun SheetBody(
     hide: () -> Unit,
     list: SheetList?,
+    foot: (@Composable (hide: () -> Unit) -> Unit)?,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.(hide: () -> Unit) -> Unit,
 ) {
@@ -319,11 +328,19 @@ private fun SheetBody(
         LazyColumn(modifier.fillMaxWidth().padding(top = Spacing.space8).then(list.modifier)) { list.items(this, hide) }
         return
     }
-    Column(
-        modifier.fillMaxWidth().padding(top = Spacing.space8).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(Spacing.space20),
-    ) {
-        content(hide)
+    val scroll = rememberScrollState()
+    Column(modifier.fillMaxWidth().padding(top = Spacing.space8)) {
+        Column(
+            Modifier
+                .weight(1f, fill = false)
+                .fillMaxWidth()
+                .then(if (foot != null) Modifier.fadeWhenMoreBelow(scroll) else Modifier)
+                .verticalScroll(scroll),
+            verticalArrangement = Arrangement.spacedBy(Spacing.space20),
+        ) {
+            content(hide)
+        }
+        if (foot != null) Box(Modifier.fillMaxWidth().padding(top = Spacing.space16)) { foot(hide) }
     }
 }
 

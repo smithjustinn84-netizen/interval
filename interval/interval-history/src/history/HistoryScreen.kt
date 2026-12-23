@@ -44,7 +44,6 @@ import dev.justinsmith.interval.history.resources.history_empty
 import dev.justinsmith.interval.history.resources.history_empty_plan
 import dev.justinsmith.interval.history.resources.history_empty_start
 import dev.justinsmith.interval.history.resources.history_empty_title
-import dev.justinsmith.interval.history.resources.history_plan_add_cd
 import dev.justinsmith.interval.history.resources.history_setup
 import dev.justinsmith.interval.history.resources.history_title
 import dev.justinsmith.interval.history.resources.history_today
@@ -53,18 +52,11 @@ import dev.justinsmith.interval.history.resources.history_yesterday
 import dev.justinsmith.interval.history.resources.notice_undo
 import dev.justinsmith.interval.model.PlanWorkout
 import dev.justinsmith.interval.model.Sport
-import dev.justinsmith.interval.plan.AddToPlanSheet
-import dev.justinsmith.interval.plan.LiftChoices
 import dev.justinsmith.interval.plan.MovePlanSheet
-import dev.justinsmith.interval.plan.PlanRepeat
-import dev.justinsmith.interval.plan.dayChoices
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.builtInPresets
-import dev.justinsmith.interval.timer.weekdayOf
 import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.GroupLabel
-import dev.justinsmith.interval.ui.IconAction
-import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.LocalNotices
 import dev.justinsmith.interval.ui.NoticeAction
@@ -293,7 +285,7 @@ class HistoryActions(
 /**
  * The training log. A range picker leads to this week (goal, streak and a block per day), a month's
  * calendar, or all time; under it, what is planned next and every finished workout by day. A day opens
- * a sheet of its plans and workouts. The title bar's + plans a workout; clearing the log is Settings' (Your data).
+ * a sheet of its plans and workouts. The title bar's + logs a workout or plans one; clearing the log is Settings'.
  * The row of [selectedWorkout] or [selectedLift] shows it is the one open beside the log.
  *
  * One column on a phone. With the width for two columns (an upright tablet), the summary keeps a column of
@@ -312,16 +304,24 @@ fun HistoryScreen(
     var addingOn by rememberSaveable { mutableStateOf<Long?>(null) }
     // The day the day sheet's Log a workout is logging on, while its log sheet is open.
     var loggingOn by rememberSaveable { mutableStateOf<Long?>(null) }
+    // Logging from the title bar's +, on today unless another of the week behind it is picked.
+    var loggingRecent by rememberSaveable { mutableStateOf(false) }
     // Planning from the title bar's +, on any of the next two weeks' days, rather than one day's.
     var planning by rememberSaveable { mutableStateOf(false) }
     // The row of Coming up looked at before Start, by its place.
     var looking by rememberSaveable { mutableStateOf<Int?>(null) }
     val title = stringResource(Res.string.history_title)
-    // Two actions, as the board draws them: the plan is a tap away in the body ("Edit plan", "Set a weekly
-    // goal", the day sheet's "Open plan"), and clearing the log lives in Settings beside export.
+    // Two actions, as the board draws them: + for a workout done or one to come, and Settings. The plan is a tap
+    // away in the body ("Edit plan", "Set a weekly goal", the day sheet's "Open plan"), and clearing the log lives
+    // in Settings beside export.
     val titleActions: @Composable RowScope.() -> Unit = {
-        val addCd = stringResource(Res.string.history_plan_add_cd)
-        IconAction(IntervalIcons.Add, addCd, { planning = true }, bordered = true)
+        AddAction(
+            onLog = {
+                loggingRecent = true
+                loggingOn = state.today
+            },
+            onPlan = { planning = true },
+        )
         SettingsAction(actions.onOpenSettings)
     }
     val selected = { item: HistoryItem ->
@@ -358,31 +358,12 @@ fun HistoryScreen(
         MovePlanSheet(sheet, state.today, onMove = actions.onMovePlanned, onDismiss = actions.onCloseMove)
     }
     loggingOn?.let { day ->
-        LogWorkoutSheet(
-            choices = state.choices,
-            flows = state.flows,
-            epochDay = day,
-            liftDay = state.liftLog?.on(day),
-            onLogWorkout = actions.onLogWorkout,
-            onLogSport = actions.onLogSport,
-            onLogLift = actions.onLogLift,
-            onDismiss = { loggingOn = null },
-        )
+        LogOnDaySheet(state, actions, day, recent = loggingRecent, onDay = { loggingOn = it }) {
+            loggingOn = null
+            loggingRecent = false
+        }
     }
-    addingOn?.let { day ->
-        AddToPlanSheet(
-            choices = state.choices,
-            days = dayChoices(day, count = 1),
-            onPlanWeekly = actions.onPlanWeekly,
-            onPlanOnce = actions.onPlanOnce,
-            onDismiss = { addingOn = null },
-            repeat = PlanRepeat.Once,
-            weekday = weekdayOf(day),
-            epochDay = day,
-            lift = LiftChoices(state.programDay),
-            sports = true,
-        )
-    }
+    addingOn?.let { day -> PlanOnDaySheet(state, actions, day, onDismiss = { addingOn = null }) }
     LookAndPlanSheets(
         state,
         actions,
@@ -391,41 +372,6 @@ fun HistoryScreen(
         planning = planning,
         onClosePlan = { planning = false },
     )
-}
-
-/** A row of Coming up looked at before Start, by its place, and the title bar's + planning a workout. */
-@Composable
-private fun LookAndPlanSheets(
-    state: HistoryUiState,
-    actions: HistoryActions,
-    looking: Int?,
-    onCloseLook: () -> Unit,
-    planning: Boolean,
-    onClosePlan: () -> Unit,
-) {
-    looking?.let { state.upNext.getOrNull(it)?.preview() }?.let { preview ->
-        PreviewHost(
-            preview,
-            today = state.today,
-            onStartWorkout = { actions.onStart(it.name, it.config) },
-            onStartLift = { actions.onStartLift(it?.program?.key) },
-            onPlanWeekly = actions.onPlanWeekly,
-            onPlanOnce = actions.onPlanOnce,
-            onDone = onCloseLook,
-        )
-    }
-    if (planning) {
-        AddToPlanSheet(
-            choices = state.choices,
-            days = dayChoices(state.today),
-            onPlanWeekly = actions.onPlanWeekly,
-            onPlanOnce = actions.onPlanOnce,
-            onDismiss = onClosePlan,
-            weekday = weekdayOf(state.today),
-            lift = LiftChoices(state.programDay),
-            sports = true,
-        )
-    }
 }
 
 /** The page's side margins. */

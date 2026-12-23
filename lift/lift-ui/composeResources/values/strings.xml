@@ -218,9 +218,9 @@
     <string name="bar_empty">%1$s bar, empty</string>
     <string name="bar_too_light">Lighter than your %1$s bar</string>
     <string name="bar_unloadable">%1$s bar · not loadable with standard plates</string>
-    <string name="log_no_bar">Set your bar under Your equipment on Lift to see the plates a side.</string>
-    <string name="log_no_bells">Add the bells you own under Your equipment on Lift; until then every size shows.</string>
-    <string name="log_no_dumbbells">Add the dumbbells you own under Your equipment on Lift; until then every size shows.</string>
+    <string name="log_no_bar">Set your bar on Train, under Your equipment, to see the plates a side.</string>
+    <string name="log_no_bells">Add the bells you own on Train, under Your equipment; until then every size shows.</string>
+    <string name="log_no_dumbbells">Add the dumbbells you own on Train, under Your equipment; until then every size shows.</string>
     <string name="summary_reps">Reps</string>
     <string name="summary_records">New records</string>
     <string name="record_tag">Record</string>

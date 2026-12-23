@@ -109,7 +109,28 @@ data class UpNext(
     /** In a superset, the round it is of (from 1) of the [rounds] its longest block comes to; null for none. */
     val round: Int? = null,
     val rounds: Int? = null,
-)
+    /** The reps, or a hold's seconds, the plan asks for: [set]'s own, unless they were stepped for this set alone. */
+    val planned: Int = set.reps,
+) {
+    /**
+     * Whether its count can be stepped on the card: not an EMOM's or a density block's, whose reps are every
+     * round's rather than one set's.
+     */
+    val countSteps: Boolean get() = emomMinutes == null && densityMinutes == null
+
+    /** This set with the count it was [stepped] to, when that was this set; as planned otherwise. */
+    fun counted(stepped: SteppedCount?): UpNext =
+        if (stepped != null && stepped.isOf(this)) copy(set = set.copy(reps = stepped.count)) else this
+}
+
+/**
+ * The next set's reps (a hold's seconds) stepped to [count] on its card, for that set alone: the one that is
+ * [number]th in the day, of [exercise], where the plan asks for [planned].
+ */
+data class SteppedCount(val number: Int, val exercise: String, val planned: Int, val count: Int) {
+    fun isOf(next: UpNext): Boolean =
+        next.countSteps && next.number == number && next.set.exercise.key == exercise && next.planned == planned
+}
 
 /**
  * The session's clocks, which move every tick while a timer runs and every second besides. Apart from
@@ -272,6 +293,13 @@ data class SessionUiState(
     /** The exercise whose page is open, and the user's history with it. */
     val detail: ExerciseDetailUiState? = null,
 )
+
+/**
+ * How many of a program day's sets are done, of how many, while some are still to do: what Finish asks about before
+ * it ends the day early. Null in a free session, and once the day's sets are done.
+ */
+val SessionUiState.setsToGo: Pair<Int, Int>?
+    get() = upNext?.let { it.number - 1 to it.total }
 
 /**
  * The set a rest leads to, its lift and load: the plan's next set, none once the day is done, or in a free session

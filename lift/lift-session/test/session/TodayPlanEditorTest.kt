@@ -2,6 +2,7 @@ package dev.justinsmith.lift.session
 
 import dev.justinsmith.lift.domain.BlockKind
 import dev.justinsmith.lift.domain.BuiltInExercise
+import dev.justinsmith.lift.domain.Load
 import dev.justinsmith.lift.domain.ProgramId
 import dev.justinsmith.lift.domain.ProgramKey
 import dev.justinsmith.lift.domain.otherAbcProtocol
@@ -60,6 +61,47 @@ class TodayPlanEditorTest {
 
         assertTrue(start < once && once < twice)
         assertEquals(twice, blocks.first().block.load?.kg)
+    }
+
+    private val upNext get() = editor.next(repository.sessions.active.value, emptyList(), SetDraft())
+
+    @Test
+    fun `the next set's reps stepped are for that set alone and change nothing planned`() {
+        startDay()
+        editor.stepNextCount(-1, assertNotNull(upNext))
+        editor.stepNextCount(-1, assertNotNull(upNext))
+        assertEquals(8 to 10, assertNotNull(upNext).let { it.set.reps to it.planned })
+        // Nothing of today's plan is written, so there is nothing to keep once the day is finished.
+        assertNull(repository.sessions.active.value?.plan)
+
+        repository.sets.logSet(BuiltInExercise.GobletSquat, Load.Bell(16.0), 8, null)
+        assertEquals(2 to 10, assertNotNull(upNext).let { it.number to it.set.reps })
+    }
+
+    @Test
+    fun `reps stepped give way to the block's reps changed in today's plan`() {
+        startDay()
+        editor.stepNextCount(1, assertNotNull(upNext))
+        assertEquals(11, upNext?.set?.reps)
+        editor.changeBlock(0) { it.copy(reps = 12) }
+        assertEquals(12, upNext?.set?.reps)
+    }
+
+    @Test
+    fun `reps step down to one and no further`() {
+        startDay()
+        repeat(20) { editor.stepNextCount(-1, assertNotNull(upNext)) }
+        assertEquals(1, upNext?.set?.reps)
+    }
+
+    @Test
+    fun `an EMOM's reps are every minute's and don't step`() {
+        val bjj = ProgramKey.BuiltIn(ProgramId.BjjKettlebell)
+        repository.programs.follow(bjj)
+        repository.sessions.startSession(bjj)
+        val planned = assertNotNull(upNext).set.reps
+        editor.stepNextCount(1, assertNotNull(upNext))
+        assertEquals(planned, upNext?.set?.reps)
     }
 
     @Test

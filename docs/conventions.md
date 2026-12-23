@@ -50,6 +50,13 @@ own workout, a sequence's blocks and all, and Done puts it back on the Timer wit
 A sheet that shows nothing but a long list while it does passes `IntervalSheet` a `SheetList` (core's
 `Sheet.kt`), a lazy list in place of its content, each row its part of a card by `cardRow`; the exercise
 picker is one (`rememberPickerList`, lift-library), so a test reaches a row far down it with `scrollToText`.
+A sheet whose choices can run longer than the screen passes its action as `foot`, which stays in view under them,
+and puts what must be seen before the tap (the day, on Log a workout and Add to plan) above the list.
+A choice of a few is a `SegmentedPicker`, which says every label whole: it drops its check, then stacks into
+rows, where they don't fit across, so a caller never counts its options or asks for the text's size. With large
+text (`core/core/src/ui/LargeText.kt`) a row's value or button goes under its words by `BesideOrUnder`, a figure
+stays on one line by `FigureText`, and a fixed grid takes fewer columns by `isLargeText()`; look at a changed
+page at `-Dpreviews.fontScale=2 -Dpreviews.height=2600`, which shows it below the fold too.
 A line of parts joined by the dot that may wrap is a `JoinedText` (core: it breaks after a dot, never before, and
 is read and found by tests as its own words; `partsKept` keeps each part whole, for parts with spaces in them); a summary's scrolling column wears `fadeWhenMoreBelow` (core's
 `ScrollFade.kt`) before its `verticalScroll`, both sides'. Share on a summary or a finished
@@ -107,7 +114,8 @@ planned from `AddToPlanSheet`'s Sport side (`plan/PlanChoices.kt`) and worded by
 strip names it under its day (`DayCell.sport`). It is logged from Today (`HomeViewModel.logSport`) or from its
 day in History, each with Undo. A workout done away from the app, or without the Timer, is logged after the fact
 from its day's sheet in the Log, today or a day gone by ("Log a workout": a preset or the Timer's workout, a
-flow, or a sport day, `LogWorkoutSheet`; a planned interval workout's row has "Log it"): `HistoryStore.logWorkout`
+flow, or a sport day, `LogWorkoutSheet`; the Log's + opens the same sheet with the last seven days to pick from,
+`days`; a planned interval workout's row has "Log it"): `HistoryStore.logWorkout`
 stores a plain `HistoryEntry.loggedByHand` (the whole course, work estimated, the start run back from the finish,
 which with no work time is the mark, `loggedByHand`; no column) dated `TimestampFormatter.middayOf(day)`, today's
 at the moment, and `unlogWorkout(uid)` is the notice's Undo. Nothing goes to the health store, and its page in

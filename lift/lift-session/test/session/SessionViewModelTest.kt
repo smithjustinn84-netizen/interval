@@ -701,6 +701,27 @@ class SessionViewModelTest {
     }
 
     @Test
+    fun `reps stepped on the next set are what is logged and what the sheet opens on`() {
+        val goblets = ProgramKey.BuiltIn(ProgramId.GobletSquatRow)
+        repository.programs.follow(goblets)
+        repository.sessions.startSession(goblets)
+        viewModel().use {
+            repeat(2) { stepNextCount(-1) }
+            assertEquals(8, state.value.upNext?.set?.reps)
+            openLogSheet()
+            assertEquals(8, state.value.draft.reps)
+
+            logNext()
+            assertEquals(8, repository.sessions.active.value?.sets?.single()?.reps)
+            assertEquals(2 to 10, state.value.upNext?.let { it.number to it.set.reps })
+
+            // The set taken back, its own reps are the plan's again.
+            repository.sets.removeSet(assertNotNull(repository.sessions.active.value).sets.single().id)
+            assertEquals(1 to 10, state.value.upNext?.let { it.number to it.set.reps })
+        }
+    }
+
+    @Test
     fun `finishing a day before the last names no program finished`() {
         val goblets = ProgramKey.BuiltIn(ProgramId.GobletSquatRow)
         storage.following.row.value = FollowingEntity(programId = goblets.stored, startedAtEpochMillis = 0)

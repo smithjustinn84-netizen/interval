@@ -28,7 +28,8 @@ in the week, the streak and the widget. One you didn't log is never counted as m
 
 ## Logging after the fact
 
-Trained without the Timer, or forgot? On any day's sheet, today or a day gone by, **Log a workout**:
+Trained without the Timer, or forgot? Tap the **+** at the top of the Log, then **Log a workout**, and pick what it
+was and which of the last seven days. An older day has the same **Log a workout** on its own sheet. You can log:
 
 - a preset or the Timer's workout,
 - a flow,
@@ -46,6 +47,7 @@ sport keeps its day.
 
 ## Planning
 
+Tap the **+** at the top of the Log, then **Plan a workout**, or **Edit plan** for the whole week.
 Add to the plan by weekday, on a date, or in words: `tabata mon wed fri`,
 `8 × 20/10 then 5 × 1:00/0:30 mon`. Interval workouts, Lift program days and sport days can all be planned.
 [Set up](getting-started.md#set-up) builds a whole week at once.

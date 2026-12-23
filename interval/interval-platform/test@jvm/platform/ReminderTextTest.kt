@@ -53,15 +53,15 @@ class ReminderTextTest {
     @Test
     fun `a session on Lift is named as one`() = runBlocking {
         assertEquals(
-            ReminderWords("Lift session", "Planned today · the program’s next day"),
+            ReminderWords("Strength session", "Planned today · the program’s next day"),
             reminderWords(PlanReminder(0, 420, listOf(programDay))),
         )
         assertEquals(
-            ReminderWords("Lift session", "Planned today · any session on Lift"),
+            ReminderWords("Strength session", "Planned today · any strength session"),
             reminderWords(PlanReminder(0, 420, listOf(anySession))),
         )
         assertEquals(
-            ReminderWords("2 workouts planned today", "Tabata · Lift session"),
+            ReminderWords("2 workouts planned today", "Tabata · Strength session"),
             reminderWords(PlanReminder(0, 420, listOf(tabata, programDay))),
         )
     }

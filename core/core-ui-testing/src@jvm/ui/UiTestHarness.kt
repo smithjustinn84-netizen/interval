@@ -40,18 +40,19 @@ val UI_TEST_TIMEOUT: Duration = 1.minutes
 val JOURNEY_TIMEOUT: Duration = 3.minutes
 
 /**
- * Runs [block] in a desktop window of [window]'s size, failing it after [timeout]. It is the v2
- * `runDesktopComposeUiTest` written out, because that wraps the test in a `runTest` of its own with the
+ * Runs [block] in a desktop window of [window]'s size, or as wide and [height] tall, failing it after [timeout]. It
+ * is the v2 `runDesktopComposeUiTest` written out, because that wraps the test in a `runTest` of its own with the
  * coroutines default of a minute, which ends any test before a longer `testTimeout` can matter.
  */
 fun runUiTest(
     window: Window = Window.Phone,
     timeout: Duration = UI_TEST_TIMEOUT,
+    height: Int = window.height,
     block: suspend DesktopComposeUiTest.() -> Unit,
 ) = runTest(timeout = timeout) {
     val test = DesktopComposeUiTest(
         width = window.width,
-        height = window.height,
+        height = height,
         testTimeout = timeout,
         useStandardTestDispatcherForComposition = true,
     )

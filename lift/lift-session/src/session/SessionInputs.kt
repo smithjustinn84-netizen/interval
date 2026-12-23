@@ -83,6 +83,8 @@ internal data class Inputs(
     val finished: Finished?,
     val runs: Triple<EmomRun?, HoldTiming, DensityRun?>,
     val filters: ExerciseFilters,
+    /** The next set's reps as stepped on its card, for that set alone; null as planned. */
+    val nextCount: SteppedCount? = null,
 ) {
     /** Everything but the clocks, worked out again only when something changes, not every tick. */
     fun state(): SessionUiState {
@@ -106,7 +108,8 @@ internal data class Inputs(
             draft = draft,
             free = active != null && plan == null,
             draftLastTime = if (plan == null) lastTime(before.oldestFirst, draft.exercise, draft.doubled) else null,
-            upNext = plan?.let { upNext(it, sets, before.oldestFirst, bar, offered, draft, owned, gear.dumbbells) },
+            upNext = plan?.let { upNext(it, sets, before.oldestFirst, bar, offered, draft, owned, gear.dumbbells) }
+                ?.counted(nextCount),
             dayDone = plan != null && nextPlanned(plan.plannedSets(), sets) == null,
             plan = plan?.planRows(sets).orEmpty(),
             programDay = plan,

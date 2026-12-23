@@ -18,18 +18,26 @@
     <string name="session_finish">Finish</string>
     <string name="session_health_title">%1$s · day %2$d</string>
     <string name="session_discard">Discard</string>
+    <!-- The × in the session's title bar, read aloud: it asks what to do with the session. -->
+    <string name="session_leave_cd">Leave session</string>
+    <string name="session_leave_discard">Discard session</string>
     <string name="session_remove_set_cd">Remove %1$s</string>
     <string name="session_discard_title">Discard session?</string>
     <string name="session_discard_text">Its sets are not saved.</string>
     <string name="session_set_removed">Removed %1$s</string>
     <string name="session_undo">Undo</string>
     <string name="session_leave_title">Leave the session?</string>
-    <string name="session_leave_text">Its sets are kept: Resume session on Lift picks it up.</string>
-    <string name="session_leave_emom_text">The EMOM stops. Its sets so far are kept: Resume session on Lift picks it up.</string>
-    <string name="session_leave_density_text">The clock stops. Its rounds so far are kept: Resume session on Lift picks it up.</string>
+    <string name="session_leave_text">Its sets are kept. Resume session, on Today or Train, picks it up.</string>
+    <string name="session_leave_emom_text">The EMOM stops. Its sets so far are kept. Resume session, on Today or Train, picks it up.</string>
+    <string name="session_leave_density_text">The clock stops. Its rounds so far are kept. Resume session, on Today or Train, picks it up.</string>
     <string name="session_leave_empty_text">Nothing is logged yet, so the session isn't kept.</string>
     <string name="session_leave">Leave</string>
     <string name="session_stay">Stay</string>
+    <!-- Finish with sets of the program's day still to do. -->
+    <string name="session_early_title">Finish early?</string>
+    <string name="session_early_text">%1$d of %2$d sets done. What you did is saved, and the day counts as done.</string>
+    <string name="session_early_finish">Finish day</string>
+    <string name="session_early_stay">Keep going</string>
     <string name="common_cancel">Cancel</string>
     <string name="log_change">Change</string>
     <string name="log_title">Add to the session</string>
@@ -138,11 +146,11 @@
     <string name="programs_mixed">Bodyweight and mixed</string>
     <string name="programs_barbell">Barbell</string>
     <string name="programs_barbell_show">Show barbell programs</string>
-    <string name="programs_barbell_hint">The Olympic lifts and a 5×5, for when there's a bar. Add one under Gear to keep them shown</string>
+    <string name="programs_barbell_hint">The Olympic lifts and a 5×5, for when there's a bar. Add one under Your equipment to keep them shown</string>
     <string name="programs_dumbbell">Dumbbells</string>
     <string name="programs_functional">Functional fitness</string>
     <string name="programs_dumbbell_show">Show dumbbell programs</string>
-    <string name="programs_dumbbell_hint">A full body and an upper and lower split, for when there are dumbbells. Add yours under Gear to keep them shown</string>
+    <string name="programs_dumbbell_hint">A full body and an upper and lower split, for when there are dumbbells. Add yours under Your equipment to keep them shown</string>
     <string name="programs_yours">Your programs</string>
     <string name="programs_new">New program</string>
     <string name="programs_new_hint">Lay out your own days of sets, EMOMs and ladders.</string>
@@ -171,7 +179,7 @@
     <string name="program_day_done_before">done before</string>
     <string name="program_day_missed">not logged</string>
     <string name="program_days_done">Days done</string>
-    <string name="program_none_done">No days done yet. Start day 1 from Lift.</string>
+    <string name="program_none_done">No days done yet. Start day 1 on Train.</string>
     <string name="program_sets_done">%1$d of %2$d sets</string>
     <string name="program_open_session_cd">Open the session</string>
     <string name="program_days_before_copy">Days 1 to %1$d</string>
@@ -282,7 +290,7 @@
     </plurals>
     <string name="next_day_done">Today's sets are done. Finish when you are.</string>
     <string name="next_change">Change</string>
-    <string name="next_skip">Skip</string>
+    <string name="next_skip">Skip lift</string>
     <string name="next_plan">Today's plan</string>
     <string name="next_how_to">How to</string>
     <string name="next_how_to_cd">How to do %1$s</string>

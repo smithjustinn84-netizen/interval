@@ -226,7 +226,7 @@ class IntervalAcceptanceDriver(ui: DesktopComposeUiTest, val app: AppFixture) : 
     }
 
     fun seeLogTab() {
-        see(hasContentDescription("Plan a workout"))
+        see(hasContentDescription("Log or plan a workout"))
         ui.tab("Log").assertIsSelected()
     }
 
@@ -490,10 +490,10 @@ class IntervalAcceptanceDriver(ui: DesktopComposeUiTest, val app: AppFixture) : 
                 .fetchSemanticsNodes().isNotEmpty()
     }
 
-    /** On Plan: a weekday's + and the add sheet's Lift side, with no program followed, then Add to plan. */
+    /** On Plan: a weekday's + and the add sheet's Strength side, with no program followed, then Add to plan. */
     fun planAnyLiftSessionEvery(weekday: String) {
         tapDescribed("Add a workout every $weekday")
-        tap(hasText("Lift") and isSelectable())
+        tap(hasText("Strength") and isSelectable())
         see("No program followed")
         tap(hasText("Add to plan") and hasClickAction())
         waitFor("a session on Lift planned") {
@@ -601,7 +601,8 @@ class IntervalAcceptanceDriver(ui: DesktopComposeUiTest, val app: AppFixture) : 
 
     fun removeLoggedClass(name: String) = tapDescribed("Remove $name")
 
-    fun seeLiftSessionPlannedOn(weekday: String) = see(hasContentDescription("Remove Any lift session from $weekday"))
+    fun seeLiftSessionPlannedOn(weekday: String) =
+        see(hasContentDescription("Remove Any strength session from $weekday"))
 
     fun seeUpNext(name: String) {
         see(hasText("Up next", substring = true))

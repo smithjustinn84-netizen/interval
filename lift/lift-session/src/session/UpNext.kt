@@ -26,6 +26,10 @@ import dev.justinsmith.lift.session.resources.Res
 import dev.justinsmith.lift.session.resources.common_joined
 import dev.justinsmith.lift.session.resources.density_cap
 import dev.justinsmith.lift.session.resources.hold_time_it
+import dev.justinsmith.lift.session.resources.log_fewer_reps
+import dev.justinsmith.lift.session.resources.log_less_time
+import dev.justinsmith.lift.session.resources.log_more_reps
+import dev.justinsmith.lift.session.resources.log_more_time
 import dev.justinsmith.lift.session.resources.next_change
 import dev.justinsmith.lift.session.resources.next_day_done
 import dev.justinsmith.lift.session.resources.next_emom_log
@@ -36,6 +40,7 @@ import dev.justinsmith.lift.session.resources.next_title
 import dev.justinsmith.lift.session.resources.notice_block_skipped
 import dev.justinsmith.lift.session.resources.session_undo
 import dev.justinsmith.lift.ui.BarbellDiagram
+import dev.justinsmith.lift.ui.Stepper
 import dev.justinsmith.lift.ui.countLine
 import dev.justinsmith.lift.ui.liftName
 import org.jetbrains.compose.resources.pluralStringResource
@@ -43,10 +48,10 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * In a program day: the next planned set under a figure doing its lift ([NextFigure]), its load a tap a step
- * lighter or heavier for the rest of its block, and what was lifted last time; the session's foot logs the set or
- * starts its EMOM, which the card can also log as done without its clock. How to (or a tap on the figure) opens the
- * exercise's page; Change opens its block to change for today, Skip skips the rest of it, and Today's plan lists
- * every block.
+ * lighter or heavier for the rest of its block, its reps for this set alone, and what was lifted last time; the
+ * session's foot logs the set or starts its EMOM, which the card can also log as done without its clock. How to (or a
+ * tap on the figure) opens the exercise's page; Change opens its block to change for today, Skip lift skips the rest
+ * of it, and Today's plan lists every block.
  */
 @Composable
 internal fun UpNextCard(
@@ -166,8 +171,10 @@ private fun NextSetCard(
 }
 
 /**
- * The next set's load, large, with Lighter and Heavier a step either way ([LoadStep]), then how much of it:
- * "× 10 · Left". With no load to change, the mat or a band not yet known, only how much.
+ * The next set's load, large, with Lighter and Heavier a step either way ([LoadStep]), then how much of it, "× 10 ·
+ * Left", with fewer and more for a set that came out short or went over: for that set alone, where the load's step
+ * is the rest of its block's. With no load to change, the mat or a band not yet known, only how much; an EMOM's or a
+ * density block's reps are every round's, so they don't step.
  */
 @Composable
 private fun ColumnScope.NextLoad(next: UpNext, state: SessionUiState, actions: SessionActions) {
@@ -176,9 +183,23 @@ private fun ColumnScope.NextLoad(next: UpNext, state: SessionUiState, actions: S
     (next.load as? Load.Bar)?.let { barLoad ->
         BarbellDiagram(barLoad.kg, state.bar ?: DEFAULT_BAR_KG, Modifier.padding(vertical = Spacing.space4))
     }
-    Text(
-        countLine(if (set.held) 0 else set.reps, set.side, set.reps.takeIf { set.held }),
-        style = IntervalTheme.type.value,
-        color = IntervalTheme.palette.text,
-    )
+    val count = countLine(if (set.held) 0 else set.reps, set.side, set.reps.takeIf { set.held })
+    if (next.countSteps) {
+        val (least, most) = if (set.held) {
+            SetDraft.SECONDS_STEP to SetDraft.MAX_SECONDS
+        } else {
+            1 to SetDraft.MAX_REPS
+        }
+        Stepper(
+            count,
+            fewer = stringResource(if (set.held) Res.string.log_less_time else Res.string.log_fewer_reps),
+            more = stringResource(if (set.held) Res.string.log_more_time else Res.string.log_more_reps),
+            canLower = set.reps > least,
+            canRaise = set.reps < most,
+            onStep = actions.onStepCount,
+            compact = true,
+        )
+    } else {
+        Text(count, style = IntervalTheme.type.value, color = IntervalTheme.palette.text)
+    }
 }

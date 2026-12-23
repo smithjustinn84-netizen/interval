@@ -8,7 +8,8 @@ import kotlin.test.assertEquals
  * `journeys/lift-program-day.xml`: a free session takes a day of a program from the sheet under its Next set
  * card, and is that day from then on; a day of a program not followed counts for none, and the followed
  * program's next day moves it on. An EMOM the day opens with, run through on its clock without Set done tapped, is
- * still up next; its card logs it as done in one go.
+ * still up next; its card logs it as done in one go. A set that came out short is logged from its card with the reps
+ * done; × leaves the session with its sets kept, or drops it once asked again; and Finish with sets to go asks first.
  */
 class LiftProgramDayAcceptanceTest {
     @Test
@@ -28,7 +29,7 @@ class LiftProgramDayAcceptanceTest {
         seeNo("Next set")
         seeNo("Do a program day")
         logNextSet()
-        finish()
+        finishEarly("1 of 12 sets done")
         closeSummary()
         see("Follow a program")
         val session = app.storage.sessions.sessions.value.single()
@@ -47,9 +48,67 @@ class LiftProgramDayAcceptanceTest {
         pickDay("Day 1")
         seeUpNext("1 of 12 sets")
         logNextSet()
-        finish()
+        finishEarly("1 of 12 sets done")
         closeSummary()
         seeProgramDay("Day 2 of 12 · week 1")
+    }
+
+    @Test
+    fun `a set that came out short is logged from the card with the reps done`() = liftScenario {
+        followProgram("Goblet squat and row")
+        startProgramDay(1)
+        seeUpNext("1 of 9 sets")
+        see("× 10")
+        fewerReps(2)
+        see("× 8")
+        logNextSet()
+        seeUpNext("2 of 9 sets")
+        seeSet("16 kg × 8")
+        // The set after it is back to what the plan asks for.
+        see("× 10")
+        logNextSet()
+        seeSet("16 kg × 10")
+        assertEquals(listOf(8, 10), app.storage.sessions.sets.value.map { it.reps })
+    }
+
+    @Test
+    fun `the close button leaves a session with its sets kept or drops it once asked again`() = liftScenario {
+        followProgram("Goblet squat and row")
+        startProgramDay(1)
+        logNextSet()
+        seeSet("16 kg × 10")
+        closeSession()
+        see("Its sets are kept. Resume session, on Today or Train, picks it up.")
+        tap("Leave")
+        tap("Resume session")
+        seeUpNext("2 of 9 sets")
+        seeSet("16 kg × 10")
+
+        closeSession()
+        tap("Discard session")
+        see("Discard session?")
+        see("Its sets are not saved.")
+        tap("Discard")
+        see("Start day 1")
+        assertEquals(0, app.storage.sessions.sets.value.size)
+    }
+
+    @Test
+    fun `finishing with sets to go asks first and Keep going stays on the day`() = liftScenario {
+        followProgram("Goblet squat and row")
+        startProgramDay(1)
+        logNextSet()
+        seeUpNext("2 of 9 sets")
+        tap("Finish")
+        see("Finish early?")
+        see("1 of 9 sets done. What you did is saved, and the day counts as done.")
+        tap("Keep going")
+        seeNo("Finish early?")
+        logNextSet()
+        seeUpNext("3 of 9 sets")
+        finishEarly("2 of 9 sets done")
+        closeSummary()
+        seeProgramDay("Day 2 of 8 · week 1")
     }
 
     @Test

@@ -351,6 +351,22 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   is finished and empties at Monday's midnight without the app.
 
 ### Changed
+- Log a set as it went, from its card. The next set's card in a session steps its reps (or a hold's time) as it does
+  its load, for that set alone; before, a set short of its reps meant opening Add set, or changing the plan.
+- Leaving a session no longer throws it away. The × asks to leave, keeping the sets for Resume session on Today or
+  Train, and offers Discard session apart, asked again. Finish with planned sets left says how many are done and
+  that the day counts as done, before it does. Skip on a program day's card reads Skip lift, told from the rest's.
+- The Log's + logs as well as plans. Log a workout opens with the last seven days to pick from, so one done
+  yesterday no longer has to be found on its day; Plan a workout is under it. On both sheets the day comes before
+  the list of workouts, and Log it and Add to plan stay in view under it, where a long list used to hide them.
+- One name for each kind of training. Planning and logging say Conditioning and Strength, as Train does, where they
+  said Interval and Lift: on Plan, Today, the Log's week, the reminder, Settings, the launcher's shortcut and the
+  widget. The hints that sent you to "Your gear" or to Lift name Your equipment and Train.
+- A note on a workout or session wraps, and shows whole, where it ran off the end of one line.
+- Large text reads whole. With the system's largest text, words no longer break in the middle and clocks no longer
+  stack a digit to a line: choices stack into rows, a row's value or button goes under its words, and the sizes you
+  own take two columns. On Today, Plan, the Log and its pages, Train, the Timer, a session and its timers, Your
+  equipment, Settings and the sheets.
 - Interval asks to show notifications once. After a no it doesn't ask again at the next workout; while they are off,
   Settings has a Notifications row that says so and opens the system's page to turn them on.
 - A program day of more than four lifts names the first three and how many more ("Press · Row · Goblet squat · 3

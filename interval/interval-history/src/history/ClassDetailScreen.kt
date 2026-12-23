@@ -49,6 +49,7 @@ import dev.justinsmith.interval.plan.sportTitle
 import dev.justinsmith.interval.platform.heartRateZone
 import dev.justinsmith.interval.ui.BackAction
 import dev.justinsmith.interval.ui.ConfirmDialog
+import dev.justinsmith.interval.ui.FigureText
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.HeartRateChart
 import dev.justinsmith.interval.ui.HeartReading
@@ -201,7 +202,7 @@ private fun ColumnScope.ClassFigures(recorded: RecordedClass) {
             style = IntervalTheme.type.caption,
             color = palette.textDim,
         )
-        Text(recorded.length, style = IntervalTheme.type.display, color = palette.text)
+        FigureText(recorded.length, IntervalTheme.type.display, color = palette.text)
     }
     val average = recorded.averageBpm
     val peak = recorded.peakBpm

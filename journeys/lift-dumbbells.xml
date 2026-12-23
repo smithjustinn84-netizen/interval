@@ -25,7 +25,7 @@
     <action>Tap "12.5"</action>
     <action>Tap "Log set" at the bottom of the sheet</action>
     <action>Verify that the session shows "Dumbbell bench press" with a set "2 × 12.5 kg × 8", and "Moved" reads "272 kg"</action>
-    <action>Tap "Finish"</action>
+    <action>Tap "Finish", then "Finish day": the day has sets left</action>
     <action>Verify that the summary lists "Dumbbell goblet squat" with "Heaviest 9 kg × 8" and "Dumbbell bench press" with "Heaviest 12.5 kg × 8" under "New records"</action>
     <action>Tap "Close"</action>
     <action>Verify that Lift shows "Day 2 of 24 · week 1" with "Dumbbell Romanian deadlift", "Dumbbell overhead press · Two dumbbells", "Dumbbell split squat" and "Dumbbell curl"</action>

@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
@@ -317,7 +318,7 @@ class HistoryScreenTest {
         val state = oneWorkout.copy(weekCount = 2, weekLifts = 1, weekIntervals = 3, weekSports = 1)
         setThemedContent { HistoryScreen(state, actions) }
         onNodeWithText("2 days trained").assertExists()
-        onNodeWithText("1 lift · 3 intervals · 1 sport day").assertExists()
+        onNodeWithText("1 strength · 3 conditioning · 1 sport day").assertExists()
     }
 
     @Test
@@ -428,7 +429,8 @@ class HistoryScreenTest {
     fun `plus plans a workout from the title bar`() = runUiTest {
         val state = oneWorkout.copy(choices = listOf(PlanChoice(tabata)), today = 20_741)
         setThemedContent { HistoryScreen(state, actions) }
-        onNodeWithContentDescription("Plan a workout").performClick()
+        onNodeWithContentDescription("Log or plan a workout").performClick()
+        onNodeWithText("Plan a workout").performClick()
         onNodeWithText("Tabata").assertExists()
     }
 
@@ -510,7 +512,7 @@ class HistoryScreenTest {
             past = false,
         )
         setThemedContent { HistoryScreen(oneWorkout.copy(daySheet = sheet), actions) }
-        onNodeWithText("Any lift session").assertExists()
+        onNodeWithText("Any strength session").assertExists()
         onNodeWithText("Next program day").assertExists()
         onNodeWithText("Missed · Every Friday").assertExists()
         onNodeWithText("Start").performClick()
@@ -521,8 +523,8 @@ class HistoryScreenTest {
     fun `a free session on Lift up next starts one`() = runUiTest {
         val upNext = listOf(UpNextItem.Lift(20_742, HistoryDay.Today, programDay = null, planId = 1))
         setThemedContent { HistoryScreen(oneWorkout.copy(upNext = upNext, hasPlans = true), actions) }
-        onNodeWithText("Lift session").assertExists()
-        onNodeWithText("Strength · Any session on Lift").assertExists()
+        onNodeWithText("Strength session").assertExists()
+        onNodeWithText("Strength · Any strength session").assertExists()
         onNodeWithText("Start").performClick()
         assertEquals(listOf("lift null"), events)
     }
@@ -637,7 +639,7 @@ class HistoryScreenTest {
         }
         onNodeWithText("Add workout").performClick()
         onNodeWithText("HIIT 30/30").performScrollTo().performClick()
-        onNode(hasText("Add to plan") and hasClickAction()).performScrollTo().performClick()
+        onNode(hasText("Add to plan") and hasClickAction()).assertIsDisplayed().performClick()
         assertEquals(listOf("once HIIT 30/30 20743"), events)
     }
 

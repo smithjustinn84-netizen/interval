@@ -119,7 +119,7 @@ class SettingsScreenTest {
 
         state = defaults.copy(health = HealthStatus.Connected)
         onNodeWithText("Health Connect").assertIsOn()
-        onNodeWithText("Finished workouts and Lift sessions are saved there").assertExists()
+        onNodeWithText("Finished workouts and strength sessions are saved there").assertExists()
         onNodeWithText("Health Connect").performClick()
 
         state = defaults.copy(health = HealthStatus.NotInstalled)

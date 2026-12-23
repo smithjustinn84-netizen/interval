@@ -151,7 +151,7 @@ private fun TagChip(text: String, selected: Boolean, onClick: () -> Unit) {
             )
             .border(Sizes.border, line, shape)
             .semantics { this.selected = selected }
-            .padding(horizontal = Spacing.space16),
+            .padding(horizontal = Spacing.space16, vertical = Spacing.space8),
         contentAlignment = Alignment.Center,
     ) {
         Text(text, style = IntervalTheme.type.control, color = palette.text)

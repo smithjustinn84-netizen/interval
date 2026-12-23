@@ -38,6 +38,7 @@ import kotlin.test.Test
  * - `-Dpreviews.window=Phone` (the default), or any other [Window], or `all`
  * - `-Dpreviews.dark=true`: the dark theme (a preview that names its own theme keeps it)
  * - `-Dpreviews.fontScale=2`: the system's text that much larger, as Android's font size setting makes it
+ * - `-Dpreviews.height=2600`: a window that tall, to see at once what the page scrolls to
  * - `-Dpreviews.out=<dir>`: where the PNGs go; `build/previews` at the project's root otherwise
  *
  * A preview is any top-level composable of no parameters whose name ends in `Preview`, in any module `app`
@@ -56,6 +57,7 @@ class PreviewRenderTest {
         check(windows.isNotEmpty()) { "No such window; there are ${Window.entries}" }
         val dark = System.getProperty("previews.dark").toBoolean()
         val fontScale = System.getProperty("previews.fontScale")?.toFloat()
+        val height = System.getProperty("previews.height")?.toInt()
         val out = System.getProperty("previews.out")?.let(::File) ?: File(projectRoot(), "build/previews")
         out.mkdirs()
         for (preview in previews) {
@@ -67,7 +69,7 @@ class PreviewRenderTest {
                     fontScale?.let { "font$it" },
                 )
                 val file = File(out, name.joinToString("-") + ".png")
-                runUiTest(window) {
+                runUiTest(window, height = height ?: window.height) {
                     setContent {
                         // Deprecated as public by mistake, with nothing yet in its place: it is the one way
                         // to say which theme `isSystemInDarkTheme` reads here, rather than the machine's.
@@ -83,7 +85,7 @@ class PreviewRenderTest {
                         }
                     }
                     waitForIdle()
-                    ImageIO.write(capture(window), "png", file)
+                    ImageIO.write(capture(window, height ?: window.height), "png", file)
                 }
                 println("Preview drawn: ${file.absolutePath}")
             }
@@ -95,8 +97,8 @@ private const val ALL = "all"
 private const val PACKAGES = "dev/justinsmith/"
 
 /** Every root there is (the page, then each sheet or dialog over it), drawn in order onto one image. */
-private fun DesktopComposeUiTest.capture(window: Window): BufferedImage {
-    val image = BufferedImage(window.width, window.height, BufferedImage.TYPE_INT_ARGB)
+private fun DesktopComposeUiTest.capture(window: Window, height: Int): BufferedImage {
+    val image = BufferedImage(window.width, height, BufferedImage.TYPE_INT_ARGB)
     val graphics = image.createGraphics()
     val roots = onAllNodes(isRoot())
     for (index in roots.fetchSemanticsNodes().indices) {

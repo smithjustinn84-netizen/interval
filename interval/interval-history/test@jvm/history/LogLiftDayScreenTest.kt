@@ -6,10 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.justinsmith.interval.model.PlanWorkout
@@ -21,6 +23,7 @@ import dev.justinsmith.lift.domain.ProgramId
 import dev.justinsmith.lift.domain.program
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The followed program's next day logged done as planned from the Log: the log sheet's Strength side, a plan's row. */
 class LogLiftDayScreenTest {
@@ -42,6 +45,7 @@ class LogLiftDayScreenTest {
         val closing = HistoryActions(
             onOpenDay = { if (it == null) state = state.copy(daySheet = null) },
             onLogLift = { title, day, text -> events += "logLift $title $day: $text" },
+            onLogWorkout = { _, day, text -> events += "log $day: $text" },
         )
         return ({ state }) to closing
     }
@@ -66,7 +70,26 @@ class LogLiftDayScreenTest {
 
         onNodeWithText("Log a workout").performClick()
         onNode(hasText("Strength") and isSelectable()).assertDoesNotExist()
-        onNode(hasText("Interval") and isSelectable()).assertIsSelected()
+        onNode(hasText("Conditioning") and isSelectable()).assertIsSelected()
+    }
+
+    @Test
+    fun `plus logs on today or a day of the week behind and offers the program day where it can go`() = runUiTest {
+        val (state, closing) = logging(from = 20_741)
+        setThemedContent { HistoryScreen(state().copy(daySheet = null, today = 20_741), closing) }
+
+        onNodeWithContentDescription("Log or plan a workout").performClick()
+        onNodeWithText("Log a workout").performClick()
+        // Today, picked first, can hold the program's day; the day before it was taken up can't.
+        onNode(hasText("Strength") and isSelectable()).assertIsSelected()
+        onNodeWithContentDescription("Wednesday · 14").assertIsDisplayed().performClick()
+        onNode(hasText("Strength") and isSelectable()).assertDoesNotExist()
+        onNode(hasText("Conditioning") and isSelectable()).assertIsSelected()
+        // The day and the button stay in view over a list longer than the phone.
+        onNodeWithContentDescription("Wednesday · 14").assertIsDisplayed()
+        onNode(hasText("Log it") and hasClickAction()).assertIsDisplayed().performClick()
+        assertEquals(1, events.size)
+        assertTrue(events.single().startsWith("log 20740: "), events.single())
     }
 
     @Test

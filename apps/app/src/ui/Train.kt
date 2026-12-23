@@ -1,8 +1,5 @@
 package dev.justinsmith.interval.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableIntState
@@ -40,26 +37,15 @@ internal val TrainPillars: List<Tab> = listOf(LiftTab, ConditioningTab, Mobility
  */
 @Composable
 internal fun PillarPicker(current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
-    val names = TrainPillars.associateWith { pillarName(it) }
-    BoxWithConstraints(modifier.padding(horizontal = Spacing.space16).padding(bottom = Spacing.space8)) {
-        val rows = if (segmentsFit(names.values.toList(), maxWidth)) {
-            listOf(TrainPillars)
-        } else {
-            TrainPillars.map { listOf(it) }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
-            rows.forEach { row ->
-                SegmentedPicker(
-                    options = row,
-                    selected = current,
-                    label = { names.getValue(it) },
-                    // Three across a phone: a check beside the one chosen would cut "Conditioning" short.
-                    check = false,
-                    onSelect = { if (it != current) onSelect(it) },
-                )
-            }
-        }
-    }
+    SegmentedPicker(
+        options = TrainPillars,
+        selected = current,
+        label = { pillarName(it) },
+        onSelect = { if (it != current) onSelect(it) },
+        modifier = modifier.padding(horizontal = Spacing.space16).padding(bottom = Spacing.space8),
+        // Three across a phone: no check beside the one chosen, so the names keep still as the pick moves.
+        check = false,
+    )
 }
 
 @Composable

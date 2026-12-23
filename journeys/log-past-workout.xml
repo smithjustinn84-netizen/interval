@@ -1,7 +1,7 @@
 <journey name="Log a past workout">
   <description>
     A workout done away from the app, or without the Timer, goes into the Log after the fact from its day's
-    sheet, today or a day gone by: a preset, a flow, a sport day or the followed program's next day done as
+    sheet, today or a day gone by, or from the title bar's +: a preset, a flow, a sport day or the followed program's next day done as
     planned, logged in full on that day with Undo. A
     workout planned that day and still to do, or missed, is logged from its own row. Run on a fresh install
     (adb shell pm clear dev.justinsmith.interval).
@@ -14,7 +14,7 @@
     <action>Tap yesterday's dot on the week</action>
     <action>Verify that the day sheet reads "Yesterday" over "Nothing done or planned.", with one button, "Log a workout", and neither "Open plan" nor "Add workout"</action>
     <action>Tap "Log a workout"</action>
-    <action>Verify that a "Log a workout" sheet opens with "Interval", "Mobility" and "Sport" to pick from, a list of workouts headed "Workout" ("On the Timer" first, then the presets), the line "Done away from the app, or without the Timer. It goes on this day in full and counts toward your week." and a "Log it" button</action>
+    <action>Verify that a "Log a workout" sheet opens with "Conditioning", "Mobility" and "Sport" to pick from, a list of workouts headed "Workout" ("On the Timer" first, then the presets), the line "Done away from the app, or without the Timer. It goes on this day in full and counts toward your week.", and a "Log it" button in view under the list without scrolling</action>
     <action>Tap "Tabata", then "Log it"</action>
     <action>Verify that a notice says "Tabata logged" with "Undo"</action>
     <action>Verify that yesterday's dot on the week is filled, the week card counts "1 day trained", and the log lists "Tabata" under yesterday's short weekday ("Sat") with "Conditioning" and "4:00"</action>
@@ -41,6 +41,7 @@
     <action>Tap "Log it" and verify that a notice says "Press ladders 1-2-3 logged" and the log lists "Press and Two-hand swing" under today with "Strength"</action>
     <action>Tap yesterday's dot, then "Log a workout", and verify that there is no "Strength" to pick: the program was taken up today</action>
     <action>Close the sheet. On the "Train" tab's Strength pillar, verify that the program is at day 2; back on the "Log" tab, tap "Undo" if its notice still shows, or open the session's page and delete it, and verify that the program is back at day 1</action>
+    <action>Tap the title bar's + ("Log or plan a workout"), then "Log a workout", and verify that the same sheet opens with the last seven days to pick from under "When", today picked; pick "Conditioning", "Tabata" and yesterday, then tap "Log it", and verify that the log lists "Tabata" under yesterday; tap the + again and verify that "Plan a workout" opens the "Add to plan" sheet</action>
     <action>Open the "Tabata" row from earlier if it is still there, or any logged workout's page, and verify that it shows the whole workout as done with no heart rate</action>
   </actions>
 </journey>

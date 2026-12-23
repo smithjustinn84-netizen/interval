@@ -67,6 +67,7 @@ import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.BackAction
 import dev.justinsmith.interval.ui.ConfirmDialog
 import dev.justinsmith.interval.ui.Corners
+import dev.justinsmith.interval.ui.FigureText
 import dev.justinsmith.interval.ui.HeartRateChart
 import dev.justinsmith.interval.ui.HeartReading
 import dev.justinsmith.interval.ui.HowWasIt
@@ -87,6 +88,7 @@ import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.Timeline
 import dev.justinsmith.interval.ui.ZoneBreakdown
 import dev.justinsmith.interval.ui.effortWord
+import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.workoutDescription
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -263,6 +265,13 @@ private fun DetailFigures(
         }
     }
     SummaryCard {
+        val badge = when {
+            workout.endedEarly -> stringResource(Res.string.history_ended_early)
+            workout.planned -> stringResource(Res.string.detail_planned_done)
+            else -> null
+        }
+        // Beside the clock, or under it with large text, which leaves the clock the card's width.
+        val beside = !isLargeText()
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -270,15 +279,11 @@ private fun DetailFigures(
                     style = IntervalTheme.type.caption,
                     color = palette.textDim,
                 )
-                Text(workout.total, style = IntervalTheme.type.display, color = palette.text)
+                FigureText(workout.total, IntervalTheme.type.display, color = palette.text)
             }
-            val badge = when {
-                workout.endedEarly -> stringResource(Res.string.history_ended_early)
-                workout.planned -> stringResource(Res.string.detail_planned_done)
-                else -> null
-            }
-            badge?.let { Badge(it, check = !workout.endedEarly) }
+            if (beside) badge?.let { Badge(it, check = !workout.endedEarly) }
         }
+        if (!beside) badge?.let { Badge(it, check = !workout.endedEarly) }
         Timeline(workout.config, Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space8)) {
             Stat(stringResource(Res.string.detail_work), workout.work)

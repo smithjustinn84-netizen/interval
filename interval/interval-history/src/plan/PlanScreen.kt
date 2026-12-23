@@ -27,20 +27,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.history.HistoryDay
 import dev.justinsmith.interval.history.dayHeading
 import dev.justinsmith.interval.history.resources.Res
 import dev.justinsmith.interval.history.resources.common_joined
-import dev.justinsmith.interval.history.resources.history_kind_lift
+import dev.justinsmith.interval.history.resources.history_kind_strength
 import dev.justinsmith.interval.history.resources.history_streak
-import dev.justinsmith.interval.history.resources.history_week_intervals
-import dev.justinsmith.interval.history.resources.history_week_lifts
+import dev.justinsmith.interval.history.resources.history_week_conditioning
 import dev.justinsmith.interval.history.resources.history_week_sports
+import dev.justinsmith.interval.history.resources.history_week_strength
 import dev.justinsmith.interval.history.resources.notice_plan_removed
 import dev.justinsmith.interval.history.resources.notice_plan_removed_on
 import dev.justinsmith.interval.history.resources.notice_undo
@@ -73,6 +75,7 @@ import dev.justinsmith.interval.model.PlanWorkout
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.model.asPlan
 import dev.justinsmith.interval.platform.AskToShowNotifications
+import dev.justinsmith.interval.timer.DAYS_PER_WEEK
 import dev.justinsmith.interval.timer.builtInPresets
 import dev.justinsmith.interval.timer.weekdayOf
 import dev.justinsmith.interval.ui.BackAction
@@ -96,6 +99,7 @@ import dev.justinsmith.interval.ui.StripeMark
 import dev.justinsmith.interval.ui.TabGrid
 import dev.justinsmith.interval.ui.WeekdayForm
 import dev.justinsmith.interval.ui.joined
+import dev.justinsmith.interval.ui.longestWordWidth
 import dev.justinsmith.interval.ui.rememberRising
 import dev.justinsmith.interval.ui.surfaceButton
 import dev.justinsmith.interval.ui.weekdayText
@@ -174,28 +178,34 @@ fun PlanScreen(
         if (state.loading) return@TabGrid
         item(key = "goal") { GoalCard(state, onStepGoal, Modifier.padding(horizontal = Spacing.space16)) }
         item(key = "reminder") {
-            ReminderCard(state.reminder, { editingReminder = true }, Modifier.padding(horizontal = Spacing.space16))
+            ReminderCard(state.reminder, { editingReminder = true }, CardBelow)
         }
         state.programDay?.let { programDay ->
             item(key = "program") {
-                ProgramCard(programDay, state.programWeekdays, Modifier.padding(horizontal = Spacing.space16))
+                ProgramCard(programDay, state.programWeekdays, CardBelow)
             }
         }
         item(key = "routine") {
             Column(Modifier.padding(horizontal = Spacing.space16)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                    GroupLabel(stringResource(Res.string.plan_routine), Modifier.weight(1f))
+                // What it holds at the label's end, or under it where the two don't fit across.
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.Bottom,
+                ) {
+                    GroupLabel(stringResource(Res.string.plan_routine))
                     Text(
                         routineCaption(state),
                         style = IntervalTheme.type.caption,
                         color = IntervalTheme.palette.textDim,
-                        modifier = Modifier.padding(bottom = Spacing.space8, end = Spacing.space4),
+                        modifier = Modifier.padding(horizontal = Spacing.space4).padding(bottom = Spacing.space8),
                     )
                 }
+                val dayWidth = weekdayColumn()
                 ListCard {
                     state.routine.forEachIndexed { index, day ->
                         if (index > 0) RowDivider()
-                        RoutineRow(day, onAdd = { adding = day.weekday }, onRemove = onRemove)
+                        RoutineRow(day, dayWidth, onAdd = { adding = day.weekday }, onRemove = onRemove)
                     }
                 }
             }
@@ -225,6 +235,9 @@ fun PlanScreen(
     if (describing) DescribeRoutineSheet(state, onPlanRoutine, onDismiss = { describing = false })
     if (editingReminder) ReminderSheet(state.reminder, onSetReminder, onDismiss = { editingReminder = false })
 }
+
+/** A card under another, with no label of its own to part them. */
+private val CardBelow = Modifier.padding(horizontal = Spacing.space16).padding(top = Spacing.space12)
 
 /** The one-offs still to come under their label and "Add on a date", or a line saying there are none. */
 @Composable
@@ -399,9 +412,18 @@ private fun GoalStepper(goal: Int?, onStepGoal: (Int) -> Unit) {
     }
 }
 
+/** The width the routine's day names share: a touch target's, or the widest name's where large text makes it more. */
+@Composable
+private fun weekdayColumn(): Dp {
+    val widest = (1..DAYS_PER_WEEK).maxOf {
+        longestWordWidth(weekdayText(it, WeekdayForm.Short), IntervalTheme.type.label)
+    }
+    return maxOf(Sizes.pillHeight, with(LocalDensity.current) { widest.toDp() })
+}
+
 /** A weekday: its short name, a chip per workout planned on it every week (tap to remove), and +. */
 @Composable
-private fun RoutineRow(day: RoutineDay, onAdd: () -> Unit, onRemove: (Long, String) -> Unit) {
+private fun RoutineRow(day: RoutineDay, dayWidth: Dp, onAdd: () -> Unit, onRemove: (Long, String) -> Unit) {
     val palette = IntervalTheme.palette
     val dayName = weekdayText(day.weekday)
     Row(
@@ -416,7 +438,7 @@ private fun RoutineRow(day: RoutineDay, onAdd: () -> Unit, onRemove: (Long, Stri
             weekdayText(day.weekday, WeekdayForm.Short),
             style = IntervalTheme.type.label,
             color = palette.textDim,
-            modifier = Modifier.width(Sizes.pillHeight).semantics { contentDescription = dayName },
+            modifier = Modifier.width(dayWidth).semantics { contentDescription = dayName },
         )
         FlowRow(
             Modifier.weight(1f),
@@ -462,9 +484,20 @@ private fun PlanChip(plan: PlanEntry, description: String, onRemove: () -> Unit)
         horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
     ) {
         Icon(planIcon(plan.workout), null, tint = planMark(plan.workout), modifier = Modifier.size(Sizes.chipIcon))
-        Text(chipName(plan.workout), style = IntervalTheme.type.label, color = palette.text)
-        plan.programDay?.let {
-            Text(stringResource(Res.string.plan_lift_day, it), style = IntervalTheme.type.meta, color = palette.textDim)
+        // The program's day beside the name, or under it, whole, where the chip has no room across.
+        FlowRow(
+            Modifier.weight(1f, fill = false),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(chipName(plan.workout), style = IntervalTheme.type.label, color = palette.text)
+            plan.programDay?.let {
+                Text(
+                    stringResource(Res.string.plan_lift_day, it),
+                    style = IntervalTheme.type.meta,
+                    color = palette.textDim,
+                )
+            }
         }
         Icon(IntervalIcons.Close, null, tint = palette.textDim, modifier = Modifier.size(Sizes.chipIcon))
     }
@@ -473,20 +506,20 @@ private fun PlanChip(plan: PlanEntry, description: String, onRemove: () -> Unit)
 /** A chip's name: short for a plan of the program's next day, whose day follows it. */
 @Composable
 private fun chipName(workout: PlanWorkout): String =
-    if (workout == PlanWorkout.Lift.ProgramDay) stringResource(Res.string.history_kind_lift) else planName(workout)
+    if (workout == PlanWorkout.Lift.ProgramDay) stringResource(Res.string.history_kind_strength) else planName(workout)
 
 /**
  * The routine's caption: "Every week", then what it plans by kind once it holds more than interval workouts,
- * "3 lifts · 2 intervals · 2 sport days".
+ * "3 strength · 2 conditioning · 2 sport days".
  */
 @Composable
 private fun routineCaption(state: PlanUiState): String {
     val mixed = state.routineLifts > 0 || state.routineSports > 0
     val parts = listOfNotNull(
         stringResource(Res.string.plan_every_week),
-        state.routineLifts.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.history_week_lifts, it, it) },
+        state.routineLifts.takeIf { it > 0 }?.let { stringResource(Res.string.history_week_strength, it) },
         state.routineIntervals.takeIf { it > 0 && mixed }
-            ?.let { pluralStringResource(Res.plurals.history_week_intervals, it, it) },
+            ?.let { stringResource(Res.string.history_week_conditioning, it) },
         state.routineSports.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.history_week_sports, it, it) },
     )
     return joined(parts)

@@ -79,6 +79,7 @@ import dev.justinsmith.interval.today.resources.preview_open_cd
 import dev.justinsmith.interval.today.resources.sport_counts
 import dev.justinsmith.interval.today.resources.sport_log_it
 import dev.justinsmith.interval.ui.AccentButton
+import dev.justinsmith.interval.ui.BesideOrUnder
 import dev.justinsmith.interval.ui.ExerciseRep
 import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalSizes
@@ -95,6 +96,7 @@ import dev.justinsmith.interval.ui.ToggleRow
 import dev.justinsmith.interval.ui.glassCard
 import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.joined
+import dev.justinsmith.interval.ui.longestWordWidth
 import dev.justinsmith.interval.ui.rep
 import dev.justinsmith.interval.ui.workoutDescription
 import dev.justinsmith.lift.ui.demo.FigureStrip
@@ -559,29 +561,32 @@ internal fun QuietRow(
     button: @Composable () -> Unit,
 ) {
     val palette = IntervalTheme.palette
-    Row(
-        modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
-    ) {
-        Column(
-            Modifier
-                .weight(1f)
-                .then(
-                    if (onClick != null) {
-                        Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick)
-                    } else {
-                        Modifier
-                    },
-                ),
-        ) {
-            caption?.let { Text(it, style = IntervalTheme.type.caption, color = palette.textDim) }
-            Text(name, style = IntervalTheme.type.label, color = palette.text)
-            JoinedText(detail, style = IntervalTheme.type.meta, color = palette.textDim)
-            shape?.let { MiniTimeline(it, Modifier.padding(top = Spacing.space8), work = palette.workMark) }
-        }
-        button()
-    }
+    // With large text the button goes under the words rather than squeeze them to a few letters a line.
+    BesideOrUnder(
+        main = {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (onClick != null) {
+                            Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick)
+                        } else {
+                            Modifier
+                        },
+                    ),
+            ) {
+                caption?.let { Text(it, style = IntervalTheme.type.caption, color = palette.textDim) }
+                Text(name, style = IntervalTheme.type.label, color = palette.text)
+                JoinedText(detail, style = IntervalTheme.type.meta, color = palette.textDim)
+                shape?.let { MiniTimeline(it, Modifier.padding(top = Spacing.space8), work = palette.workMark) }
+            }
+        },
+        trailing = button,
+        gap = Spacing.space12,
+        modifier = modifier.fillMaxWidth(),
+        mainMinWidth = longestWordWidth(name, IntervalTheme.type.label),
+        under = isLargeText(),
+    )
 }
 
 /** How a step's mark is drawn: ticked, the one to do now, or one for later; the last two by their number. */

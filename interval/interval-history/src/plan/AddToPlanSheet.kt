@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -30,9 +31,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import dev.justinsmith.interval.history.resources.Res
 import dev.justinsmith.interval.history.resources.common_joined
-import dev.justinsmith.interval.history.resources.history_kind_interval
-import dev.justinsmith.interval.history.resources.history_kind_lift
+import dev.justinsmith.interval.history.resources.history_kind_conditioning
 import dev.justinsmith.interval.history.resources.history_kind_sport
+import dev.justinsmith.interval.history.resources.history_kind_strength
 import dev.justinsmith.interval.history.resources.notice_plan_added
 import dev.justinsmith.interval.history.resources.plan_add_confirm
 import dev.justinsmith.interval.history.resources.plan_add_title
@@ -51,6 +52,7 @@ import dev.justinsmith.interval.model.PlanWorkout
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.model.asPlan
 import dev.justinsmith.interval.timer.DAYS_PER_WEEK
+import dev.justinsmith.interval.timer.builtInPresets
 import dev.justinsmith.interval.timer.spreadWeekdays
 import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.Corners
@@ -59,6 +61,7 @@ import dev.justinsmith.interval.ui.IntervalSheet
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.LocalNotices
+import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.SegmentedPicker
 import dev.justinsmith.interval.ui.Sizes
@@ -136,7 +139,25 @@ fun AddToPlanSheet(
         }
     }
     val title = stringResource(Res.string.plan_add_title)
-    IntervalSheet(title = title, onDismiss = onDismiss) { hide ->
+    // Null while there is nothing to plan: no workout to pick from, or a sport still to be named.
+    val workout: PlanWorkout? = when (kind) {
+        PlanKind.Interval -> choices.getOrNull(picked.coerceAtMost(choices.lastIndex))?.preset?.asPlan()
+        PlanKind.Lift -> liftPlan(ofProgram && programDay != null)
+        PlanKind.Sport -> Sport.picked(sport, sportName.text.toString())?.let(PlanWorkout::SportDay)
+    }
+    IntervalSheet(
+        title = title,
+        onDismiss = onDismiss,
+        foot = { hide ->
+            AddButton(workout) {
+                when (mode) {
+                    PlanRepeat.Weekly -> onPlanWeekly(it, weekdaysOf(weekdays))
+                    PlanRepeat.Once -> onPlanOnce(it, day)
+                }
+                hide()
+            }
+        },
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.space16)) {
             Text(
                 title,
@@ -145,11 +166,6 @@ fun AddToPlanSheet(
                 modifier = Modifier.semantics { heading() },
             )
             if (kinds.size > 1) KindPicker(kinds, kind, onPick = { kind = it })
-            when (kind) {
-                PlanKind.Interval -> IntervalChoiceList(choices, picked, onPick = { picked = it })
-                PlanKind.Lift -> LiftChoiceList(programDay, ofProgram = ofProgram, onPick = { ofProgram = it })
-                PlanKind.Sport -> SportChoiceList(sport, sportName, onPick = { sport = it })
-            }
             // The program's days a week, offered spread over the week while its next day is the pick.
             val pace = programDay?.program?.daysPerWeek
                 ?.takeIf { kind == PlanKind.Lift && ofProgram && it in 2 until DAYS_PER_WEEK }
@@ -163,22 +179,10 @@ fun AddToPlanSheet(
                 onDay = { day = it },
                 pace = pace?.let { it to spreadWeekdays((1..DAYS_PER_WEEK).toSet(), it, including = weekday) },
             )
-            // Null while there is nothing to plan: no workout to pick from, or a sport still to be named.
-            val workout: PlanWorkout? = when (kind) {
-                PlanKind.Interval -> choices.getOrNull(picked.coerceAtMost(choices.lastIndex))?.preset?.asPlan()
-                PlanKind.Lift -> liftPlan(ofProgram && programDay != null)
-                PlanKind.Sport -> Sport.picked(sport, sportName.text.toString())?.let(PlanWorkout::SportDay)
-            }
-            AddButton(workout) {
-                when (mode) {
-                    PlanRepeat.Weekly -> onPlanWeekly(
-                        it,
-                        weekdaysOf(weekdays),
-                    )
-
-                    PlanRepeat.Once -> onPlanOnce(it, day)
-                }
-                hide()
+            when (kind) {
+                PlanKind.Interval -> IntervalChoiceList(choices, picked, onPick = { picked = it })
+                PlanKind.Lift -> LiftChoiceList(programDay, ofProgram = ofProgram, onPick = { ofProgram = it })
+                PlanKind.Sport -> SportChoiceList(sport, sportName, onPick = { sport = it })
             }
         }
     }
@@ -206,7 +210,7 @@ private fun AddButton(workout: PlanWorkout?, onAdd: (PlanWorkout) -> Unit) {
 private fun liftPlan(ofProgram: Boolean): PlanWorkout.Lift =
     if (ofProgram) PlanWorkout.Lift.ProgramDay else PlanWorkout.Lift.AnySession
 
-/** Interval, Lift or Sport: the [kinds] this sheet offers. */
+/** Conditioning, Strength or Sport, as Train names them: the [kinds] this sheet offers. */
 @Composable
 private fun KindPicker(kinds: List<PlanKind>, kind: PlanKind, onPick: (PlanKind) -> Unit) {
     SegmentedPicker(
@@ -214,8 +218,8 @@ private fun KindPicker(kinds: List<PlanKind>, kind: PlanKind, onPick: (PlanKind)
         selected = kind,
         label = {
             when (it) {
-                PlanKind.Interval -> stringResource(Res.string.history_kind_interval)
-                PlanKind.Lift -> stringResource(Res.string.history_kind_lift)
+                PlanKind.Interval -> stringResource(Res.string.history_kind_conditioning)
+                PlanKind.Lift -> stringResource(Res.string.history_kind_strength)
                 PlanKind.Sport -> stringResource(Res.string.history_kind_sport)
             }
         },
@@ -351,7 +355,7 @@ private fun ProgramPace(pace: Int, suggested: Set<Int>, weekdays: Int, onUse: (I
 
 /** [days] a week to a row, the [picked] one accent; a short last row keeps the columns. */
 @Composable
-private fun DayPicker(days: List<DayChoice>, picked: Long, onPick: (Long) -> Unit) {
+internal fun DayPicker(days: List<DayChoice>, picked: Long, onPick: (Long) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
         days.chunked(DAYS_PER_WEEK).forEach { week ->
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space4)) {
@@ -374,5 +378,26 @@ private fun DayPicker(days: List<DayChoice>, picked: Long, onPick: (Long) -> Uni
                 repeat(DAYS_PER_WEEK - week.size) { Spacer(Modifier.weight(1f)) }
             }
         }
+    }
+}
+
+private const val PREVIEW_TODAY = 20_741L
+
+/** The sheet as Plan opens it from a weekday's +, with everything it can plan. */
+@PreviewFormFactors
+@Composable
+private fun AddToPlanSheetPreview() {
+    IntervalTheme {
+        // A page for it to open over.
+        Spacer(Modifier.fillMaxSize())
+        AddToPlanSheet(
+            choices = builtInPresets.map { PlanChoice(it) },
+            days = dayChoices(PREVIEW_TODAY),
+            onPlanWeekly = { _, _ -> },
+            onPlanOnce = { _, _ -> },
+            onDismiss = {},
+            lift = LiftChoices(programDay = null),
+            sports = true,
+        )
     }
 }

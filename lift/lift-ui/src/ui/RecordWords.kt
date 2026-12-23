@@ -2,7 +2,7 @@ package dev.justinsmith.lift.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,8 +42,9 @@ fun RecordRow(record: PersonalRecord, modifier: Modifier = Modifier, tagged: Boo
             Text(recordLine(record), style = IntervalTheme.type.body, color = palette.text)
             return@Column
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        // The tag goes under a name that leaves it no room, whole.
+        FlowRow(
+            itemVerticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
         ) {
             Text(liftName(record.exercise, record.double), style = IntervalTheme.type.label, color = palette.text)

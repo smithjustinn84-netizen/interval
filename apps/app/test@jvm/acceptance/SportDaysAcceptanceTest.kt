@@ -137,7 +137,7 @@ class SportDaysAcceptanceTest {
         planSportEvery("BJJ", weekday = "Thursday")
         goBack()
 
-        seeUpNext("Lift session")
+        seeUpNext("Strength session")
         seeStepAfter("BJJ class")
         seeNoFlowSuggested()
         logClassFromToday()
@@ -145,7 +145,7 @@ class SportDaysAcceptanceTest {
         // The session planned is still to do, so today is not ticked yet.
         seeSportOnTheWeek("Today, planned, BJJ logged")
         sportDaysLogged(1)
-        seeUpNext("Lift session")
+        seeUpNext("Strength session")
         seeNo("If there is time")
     }
 

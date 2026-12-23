@@ -5,6 +5,7 @@ package dev.justinsmith.interval.plan
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -64,8 +65,8 @@ private val state = PlanUiState(
 
 /** The sheet's confirming button: the sheet's title says "Add to plan" too, so take the clickable one. */
 private fun SemanticsNodeInteractionsProvider.clickAdd() {
-    // Under the presets, more than a phone's sheet shows at once.
-    onNode(hasText("Add to plan") and hasClickAction()).performScrollTo().performClick()
+    // In view under the presets, more than a phone's sheet shows at once.
+    onNode(hasText("Add to plan") and hasClickAction()).assertIsDisplayed().performClick()
 }
 
 class PlanScreenTest {
@@ -92,7 +93,7 @@ class PlanScreenTest {
     fun `on a tablet the routine sits beside the goal and the one-offs`() = runUiTest(Window.TabletPortrait) {
         setThemedContent { Screen(state) }
         val goal = onNodeWithText(
-            "Days a week you train: a lift, intervals, mobility or a sport · 5-week streak",
+            "Days a week you train: strength, conditioning, mobility or a sport · 5-week streak",
         ).fetchSemanticsNode().boundsInRoot
         val routine = onNodeWithText("Routine").fetchSemanticsNode().boundsInRoot
         val oneOffs = onNodeWithText("One-offs").fetchSemanticsNode().boundsInRoot
@@ -111,7 +112,8 @@ class PlanScreenTest {
     @Test
     fun `the goal steps either way and shows the streak`() = runUiTest {
         setThemedContent { Screen(state) }
-        onNodeWithText("Days a week you train: a lift, intervals, mobility or a sport · 5-week streak").assertExists()
+        onNodeWithText("Days a week you train: strength, conditioning, mobility or a sport · 5-week streak")
+            .assertExists()
         onNodeWithContentDescription("Raise the goal").performClick()
         onNodeWithContentDescription("Lower the goal").performClick()
         assertEquals(listOf("goal 1", "goal -1"), events)
@@ -183,7 +185,7 @@ class PlanScreenTest {
         onNodeWithText("day 3", useUnmergedTree = true).assertExists()
 
         onNodeWithContentDescription("Add a workout every Wednesday").performClick()
-        onNode(hasText("Lift") and isSelectable()).performClick()
+        onNode(hasText("Strength") and isSelectable()).performClick()
         onNodeWithText("The program asks for 3 days a week").assertExists()
         onNodeWithText("Use Wed · Fri · Sun").performClick()
         clickAdd()
@@ -194,7 +196,7 @@ class PlanScreenTest {
     fun `with no program followed Lift offers any session`() = runUiTest {
         setThemedContent { Screen(state) }
         onNodeWithText("Add on a date").performClick()
-        onNode(hasText("Lift") and isSelectable()).performClick()
+        onNode(hasText("Strength") and isSelectable()).performClick()
         onNodeWithText("No program followed").assertExists()
         onNodeWithContentDescription("Saturday · 17").performClick()
         clickAdd()

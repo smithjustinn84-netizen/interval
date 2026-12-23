@@ -4,7 +4,8 @@
     Next set card, a day's sets up next once one is picked, and the session logged as that day. A day of a
     program not followed counts for none; the followed program's next day, taken this way, moves it on as
     Start day N does. A day that opens with an EMOM, run through on its clock without Set done tapped, still has the
-    EMOM up next, and its card logs every minute's set as done in one go. Run on a fresh install (adb shell pm clear dev.justinsmith.interval).
+    EMOM up next, and its card logs every minute's set as done in one go. On the way: a set logged with fewer
+    reps from its card, the session left by its × and resumed, and the day finished early. Run on a fresh install (adb shell pm clear dev.justinsmith.interval).
   </description>
   <actions>
     <action>On the welcome, which a fresh install opens on, tap "Skip to Set up", then "Skip for now" on "Set up"</action>
@@ -16,7 +17,9 @@
     <action>Verify that the sheet is titled "Your first 100 swings", with "All programs" above "Day 1", "Day 2" and "Day 3", each over "Deadlift · Two-hand swing" and about how long it takes, and that none is marked "Next"</action>
     <action>Tap "Day 2"</action>
     <action>Verify that the session shows "Up next · 1 of 12 sets" with a figure doing the deadlift over "Deadlift", "Today's plan", and neither "Next set" nor "Do a program day"</action>
-    <action>Tap "Log set", then "Finish", then "Close"</action>
+    <action>Tap "Fewer reps" beside the reps twice and verify that the card reads two reps fewer; tap "Log set" and verify that the set is logged with those reps, and that Up next is back at the plan's</action>
+    <action>Tap the title bar's × ("Leave session") and verify that "Leave the session?" says its sets are kept, with "Stay", "Leave" and "Discard session"; tap "Leave", then "Resume session" on Strength, and verify that the set logged is still there</action>
+    <action>Tap "Finish" and verify that "Finish early?" says "1 of 12 sets done. What you did is saved, and the day counts as done."; tap "Keep going" and verify that the session is still up, then tap "Finish", "Finish day" and "Close"</action>
     <action>Verify that Strength still shows "Follow a program": the day done was of no program followed</action>
     <action>Tap "Follow a program", scroll to "Your first 100 swings", tap it, then tap "Follow this program"</action>
     <action>Verify that Strength shows "Day 1 of 12 · week 1"; scroll to "Free session" under "On your own" and tap it</action>
@@ -24,7 +27,7 @@
     <action>Verify that the sheet lists "Your first 100 swings" under "Following", above "Built-in"</action>
     <action>Tap "Your first 100 swings" on the sheet and verify that "Day 1" is marked "Next"</action>
     <action>Tap "Day 1"</action>
-    <action>Verify that "Up next · 1 of 12 sets" is shown; tap "Log set", then "Finish", then "Close"</action>
+    <action>Verify that "Up next · 1 of 12 sets" is shown; tap "Log set", then "Finish", "Finish day" and "Close"</action>
     <action>Verify that Strength shows "Day 2 of 12 · week 1"</action>
     <action>Tap "Follow a program", scroll to "20 minutes beside BJJ", tap it, then tap "Follow this program"; tap "Start day 1"</action>
     <action>Verify that the session shows "Up next · 1 of 15 sets" with "Start EMOM" at its foot and "Done it? Log all 15 sets" on its card</action>

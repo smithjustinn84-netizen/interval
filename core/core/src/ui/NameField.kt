@@ -46,7 +46,9 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * A filled field for a name or short note, [maxLength] characters at most, read out by its [label] and showing
  * its [placeholder] while empty; the accent ring appears while focused, or [IntervalPalette.danger] when [isError].
- * When [onDone] is null, the IME action hides the soft keyboard and clears focus instead of stranding it.
+ * When [onDone] is null, the IME action hides the soft keyboard and clears focus instead of stranding it. The action
+ * is Done unless [imeAction] says another; [multiLine], the key starts a new line instead, so a note that only wraps
+ * asks for Done back.
  */
 @Composable
 fun NameField(
@@ -57,10 +59,11 @@ fun NameField(
     modifier: Modifier = Modifier,
     onDone: (() -> Unit)? = null,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.Sentences,
-    imeAction: ImeAction = ImeAction.Done,
+    imeAction: ImeAction? = null,
     autoCorrectEnabled: Boolean = true,
     isError: Boolean = false,
     multiLine: Boolean = false,
+    minLines: Int = MIN_MULTILINE_LINES,
 ) {
     val palette = IntervalTheme.palette
     val keyboard = LocalSoftwareKeyboardController.current
@@ -87,7 +90,7 @@ fun NameField(
         selectionColors = TextSelectionColors(handleColor = palette.accent, backgroundColor = palette.accentTint),
         lineLimits = if (multiLine) {
             TextFieldLineLimits.MultiLine(
-                minHeightInLines = MIN_MULTILINE_LINES,
+                minHeightInLines = minLines,
                 maxHeightInLines = MAX_MULTILINE_LINES,
             )
         } else {
@@ -97,7 +100,7 @@ fun NameField(
         keyboardOptions = KeyboardOptions(
             capitalization = capitalization,
             autoCorrectEnabled = autoCorrectEnabled,
-            imeAction = if (multiLine) ImeAction.Default else imeAction,
+            imeAction = imeAction ?: if (multiLine) ImeAction.Default else ImeAction.Done,
         ),
         onKeyboardAction = {
             if (onDone != null) {

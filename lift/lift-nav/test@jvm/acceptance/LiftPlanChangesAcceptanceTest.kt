@@ -46,7 +46,7 @@ class LiftPlanChangesAcceptanceTest {
         skipBlock("Row")
         see("Up next · 2 of 3 sets")
 
-        tap("Finish")
+        finishEarly("1 of 3 sets done")
         see("Keep today's changes?")
         see("3 × 10 (10–15) → 3 × 10 (10–15) · 24 kg")
         tap("Every day")

@@ -29,6 +29,15 @@ fun IntervalAcceptanceDriver.logAWorkoutOnItsDay(name: String) {
     tap(hasText("Log it") and hasClickAction())
 }
 
+/** The Log's +, Log a workout, then the preset [name] on [day] of the week behind ("Wednesday · 31") and Log it. */
+fun IntervalAcceptanceDriver.logAWorkoutFromPlus(name: String, day: String) {
+    tapDescribed("Log or plan a workout")
+    tap("Log a workout")
+    tap(hasText(name) and isSelectable())
+    tapDescribed(day)
+    tap(hasText("Log it") and hasClickAction())
+}
+
 /** The day sheet's Log a workout, its Mobility side, then the flow [name] and Log it. */
 fun IntervalAcceptanceDriver.logAFlowOnItsDay(name: String) {
     tap("Log a workout")

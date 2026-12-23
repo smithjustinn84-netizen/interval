@@ -18,7 +18,6 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import dev.justinsmith.interval.platform.Sharer
-import dev.justinsmith.interval.ui.ConfirmDialog
 import dev.justinsmith.interval.ui.HeartBeatBadge
 import dev.justinsmith.interval.ui.Motion
 import dev.justinsmith.interval.ui.RingZone
@@ -29,13 +28,8 @@ import dev.justinsmith.lift.data.SetStore
 import dev.justinsmith.lift.domain.testOf
 import dev.justinsmith.lift.session.resources.Res
 import dev.justinsmith.lift.session.resources.session_health_title
-import dev.justinsmith.lift.session.resources.session_leave
 import dev.justinsmith.lift.session.resources.session_leave_density_text
 import dev.justinsmith.lift.session.resources.session_leave_emom_text
-import dev.justinsmith.lift.session.resources.session_leave_empty_text
-import dev.justinsmith.lift.session.resources.session_leave_text
-import dev.justinsmith.lift.session.resources.session_leave_title
-import dev.justinsmith.lift.session.resources.session_stay
 import dev.justinsmith.lift.ui.programName
 import dev.justinsmith.lift.ui.sessionTitle
 import dev.justinsmith.lift.ui.testName
@@ -164,6 +158,7 @@ private fun sessionActions(parts: ActionTargets, title: String, healthTitle: Str
             onLogNext = viewModel::logNext,
             onOpenLog = viewModel::openLogSheet,
             onStepLoad = viewModel::stepNextLoad,
+            onStepCount = viewModel::stepNextCount,
             onStepDraftLoad = viewModel.draft::stepLoad,
             onOpenExercise = viewModel::openExercise,
             onStartPlannedClock = viewModel::startPlannedClock,
@@ -192,6 +187,10 @@ private fun sessionActions(parts: ActionTargets, title: String, healthTitle: Str
             // The screen asks first when nothing is logged; should one slip through, it is thrown away and the page
             // closes.
             onFinish = { if (!viewModel.finish(title, healthTitle)) onExit() },
+            onLeave = {
+                viewModel.leave()
+                onExit()
+            },
             onDiscard = {
                 viewModel.discard()
                 onExit()
@@ -201,9 +200,8 @@ private fun sessionActions(parts: ActionTargets, title: String, healthTitle: Str
 
 /**
  * Back, or the back gesture, asks before leaving a session: with sets logged or an EMOM or a density block running,
- * the sets stay, for Resume session on Lift, but the clock running can't ([running] the words that say so). With
- * nothing logged there is nothing to keep, and Leave drops the session, as × → Discard does: a session with no sets is
- * never kept.
+ * the sets stay, for Resume session on Today and Train, but the clock running can't ([running] the words that say
+ * so). With nothing logged there is nothing to keep, and Leave drops the session: one with no sets is never kept.
  */
 @Composable
 private fun LeaveGuard(running: StringResource?, hasSets: Boolean, onLeave: () -> Unit, onDiscard: () -> Unit) {
@@ -216,35 +214,11 @@ private fun LeaveGuard(running: StringResource?, hasSets: Boolean, onLeave: () -
         LeaveDialog(
             running = running,
             hasSets = hasSets,
-            onLeave = {
-                asking = false
-                if (hasSets) onLeave() else onDiscard()
-            },
+            onLeave = onLeave,
+            onDiscard = onDiscard,
             onDismiss = { asking = false },
         )
     }
-}
-
-/**
- * "Leave the session?", Stay or Leave: what Leave does to the sets, or that there are none to keep. Back asks it
- * on every session, Finish on one with nothing logged.
- */
-@Composable
-internal fun LeaveDialog(running: StringResource?, hasSets: Boolean, onLeave: () -> Unit, onDismiss: () -> Unit) {
-    ConfirmDialog(
-        title = stringResource(Res.string.session_leave_title),
-        text = stringResource(
-            when {
-                !hasSets -> Res.string.session_leave_empty_text
-                running != null -> running
-                else -> Res.string.session_leave_text
-            },
-        ),
-        confirm = stringResource(Res.string.session_leave),
-        dismiss = stringResource(Res.string.session_stay),
-        onConfirm = onLeave,
-        onDismiss = onDismiss,
-    )
 }
 
 /** The finished session's [SummaryScreen], bound to [summary] and the platform's share sheet. */

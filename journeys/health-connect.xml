@@ -9,12 +9,12 @@
   </description>
   <actions>
     <action>Tap the "Train" tab, tap "Conditioning", then tap "Timer" at the top of the presets, then the Timer's "Settings" button</action>
-    <action>Scroll to "Health" and verify that it shows a "Health Connect" switch, off, saying "Save finished workouts and Lift sessions there too"</action>
+    <action>Scroll to "Health" and verify that it shows a "Health Connect" switch, off, saying "Save finished workouts and strength sessions there too"</action>
     <action>Tap the "Health Connect" switch</action>
     <action>Verify that Health Connect's permission sheet opens, asking to write exercise and total calories burned and to read weight and heart rate, with Interval's privacy policy linked</action>
     <action>Tap the privacy policy link and verify that Interval's "Privacy" page opens, with a "Health Connect" section; go back to the sheet</action>
     <action>Allow all</action>
-    <action>Verify that the "Health Connect" switch is on and says "Finished workouts and Lift sessions are saved there"</action>
+    <action>Verify that the "Health Connect" switch is on and says "Finished workouts and strength sessions are saved there"</action>
     <action>Open Health Connect (Settings > Security and privacy > Health Connect > Data and access > Weight), add a weight entry of 82 kg for today, and return to Interval's Settings</action>
     <action>Tap "Back", then the Timer's "Settings" button again, so Settings reads Health Connect afresh</action>
     <action>Scroll to "Body and heart rate", tap "Body weight" (which reads its value in a pill), and verify that the sheet offers "Use Health Connect's: 82 kg"</action>

@@ -159,11 +159,12 @@ class SessionViewModel(
     private val inputs: Flow<Inputs> = combine(
         combine(logged, programStore.programDay, programStore.customPrograms, ::Triple),
         combine(gearStore.bells, gearStore.bands, gearStore.bar, setStore.restSeconds, gearStore.dumbbells, ::Gear),
-        combine(draft.draft, draft.editing, summary.finished, ::Triple),
+        combine(combine(draft.draft, plan.nextCount, ::Pair), draft.editing, summary.finished, ::Triple),
         timers.state.map { Triple(it.emom, it.hold, it.density) }.distinctUntilChanged(),
         filters.filters,
-    ) { (logged, day, custom), gear, (draft, editing, finished), runs, narrowed ->
-        Inputs(logged, day, shippedPrograms + custom, gear, draft, editing, finished, runs, narrowed)
+    ) { (logged, day, custom), gear, (counts, editing, finished), runs, narrowed ->
+        val (draft, nextCount) = counts
+        Inputs(logged, day, shippedPrograms + custom, gear, draft, editing, finished, runs, narrowed, nextCount)
     }
 
     // On the main thread, so a tap on the sheet shows at once: what scans the history is worked out apart, above.
@@ -276,6 +277,10 @@ class SessionViewModel(
                 }
             }
         }
+        // Reps stepped on the card are for the set they were stepped on: one logged, or taken back, ends them.
+        viewModelScope.launch {
+            sessionStore.active.map { it?.sets?.size }.distinctUntilChanged().drop(1).collect { plan.clearNextCount() }
+        }
         // An exercise added from the sheet's search is the one the sheet goes on with.
         viewModelScope.launch {
             exerciseStore.customExercises.collect(draft::exercisesChanged)
@@ -365,7 +370,7 @@ class SessionViewModel(
         }
     }
 
-    /** Logs the plan's next set as planned, with its suggested load: a hold for its seconds. */
+    /** Logs the plan's next set as its card has it, with its suggested load: a hold for its seconds. */
     fun logNext() {
         val next = upNextNow ?: return
         val set = next.set
@@ -400,6 +405,11 @@ class SessionViewModel(
     /** Steps the next set's load one [step] (−1 or +1), for the rest of its block today: see [TodayPlanEditor]. */
     fun stepNextLoad(step: Int) {
         plan.stepNextLoad(step, before.value.oldestFirst, draft.draft.value, intervals.weightUnit.value)
+    }
+
+    /** Steps the next set's reps (a hold's seconds) one [step] (−1 or +1), for that set alone. */
+    fun stepNextCount(step: Int) {
+        upNextNow?.let { plan.stepNextCount(step, it) }
     }
 
     /**
@@ -530,6 +540,7 @@ class SessionViewModel(
             summary.finished.value,
             timers.state.value.let { Triple(it.emom, it.hold, it.density) },
             filters.filters.value,
+            plan.nextCount.value,
         )
 
     private companion object {

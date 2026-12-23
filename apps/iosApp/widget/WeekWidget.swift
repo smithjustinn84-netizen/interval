@@ -121,7 +121,7 @@ enum Start {
     var description: Text {
         switch self {
         case .workout: Text("Start a workout")
-        case .lift: Text("Start a Lift session")
+        case .lift: Text("Start a strength session")
         }
     }
 }

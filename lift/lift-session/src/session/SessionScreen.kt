@@ -1,5 +1,7 @@
 package dev.justinsmith.lift.session
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,7 +19,6 @@ import dev.justinsmith.interval.platform.AskToShowNotifications
 import dev.justinsmith.interval.platform.KeepScreenOn
 import dev.justinsmith.interval.platform.LiveHeartRateState
 import dev.justinsmith.interval.ui.Celebration
-import dev.justinsmith.interval.ui.ConfirmDialog
 import dev.justinsmith.interval.ui.HeartBeatBadge
 import dev.justinsmith.interval.ui.IconAction
 import dev.justinsmith.interval.ui.IntervalIcons
@@ -48,14 +49,11 @@ import dev.justinsmith.lift.domain.nextSet
 import dev.justinsmith.lift.domain.planRows
 import dev.justinsmith.lift.library.ExerciseDetailSheet
 import dev.justinsmith.lift.session.resources.Res
-import dev.justinsmith.lift.session.resources.common_cancel
 import dev.justinsmith.lift.session.resources.next_program_day
 import dev.justinsmith.lift.session.resources.next_program_day_hint
 import dev.justinsmith.lift.session.resources.notice_record
 import dev.justinsmith.lift.session.resources.session_add_cd
-import dev.justinsmith.lift.session.resources.session_discard
-import dev.justinsmith.lift.session.resources.session_discard_text
-import dev.justinsmith.lift.session.resources.session_discard_title
+import dev.justinsmith.lift.session.resources.session_leave_cd
 import dev.justinsmith.lift.session.resources.session_title
 import dev.justinsmith.lift.session.resources.session_undo
 import dev.justinsmith.lift.ui.setLine
@@ -74,6 +72,8 @@ data class SessionActions(
     val onOpenLog: () -> Unit = {},
     /** The next set's load a step lighter (−1) or heavier (+1), for the rest of its block today. */
     val onStepLoad: (Int) -> Unit = {},
+    /** The next set's reps, or a hold's seconds, a step fewer (−1) or more (+1), for that set alone. */
+    val onStepCount: (Int) -> Unit = {},
     /** The sheet's draft a step lighter (−1) or heavier (+1): the Next set card's load in a free session. */
     val onStepDraftLoad: (Int) -> Unit = {},
     /** An exercise's page, by its key, opened; null closes it. */
@@ -115,6 +115,8 @@ data class SessionActions(
     /** Adds the reps of the round a test's cap cut short. */
     val onLogPartRound: (Int) -> Unit = {},
     val onFinish: () -> Unit = {},
+    /** Leaves the session for later, its sets kept. */
+    val onLeave: () -> Unit = {},
     val onDiscard: () -> Unit = {},
 )
 
@@ -130,9 +132,10 @@ fun SessionScreen(
     modifier: Modifier = Modifier,
 ) {
     var logging by rememberSaveable { mutableStateOf(false) }
-    var discarding by rememberSaveable { mutableStateOf(false) }
-    // Finish with nothing logged: the same ask as Back, since there is nothing to save.
+    // ×, and Finish with nothing logged, since there is nothing to save: the same ask as Back.
     var leaving by rememberSaveable { mutableStateOf(false) }
+    // Finish with sets of the program's day still to do.
+    var finishingEarly by rememberSaveable { mutableStateOf(false) }
     var planning by rememberSaveable { mutableStateOf(false) }
     // The exercise's page open over the session, from Up next or the Next set card.
     var reading by rememberSaveable { mutableStateOf(false) }
@@ -166,19 +169,7 @@ fun SessionScreen(
         },
     )
     val parts = SessionParts(
-        bar = {
-            TitleBar(
-                stringResource(Res.string.session_title),
-                navigation = {
-                    IconAction(IntervalIcons.Close, stringResource(Res.string.session_discard), { discarding = true })
-                },
-                actions = {
-                    val (live, max) = rememberLiveHeart(clocks)
-                    HeartBeatBadge(live, maxBpm = max, onWorkoutGround = false)
-                    IconAction(IntervalIcons.Add, stringResource(Res.string.session_add_cd), openSheet)
-                },
-            )
-        },
+        bar = { SessionBar(clocks, onLeave = { leaving = true }, onAdd = openSheet) },
         tiles = { form -> SessionTiles(state, clocks, form) },
         plan = {
             SessionPlanContent(
@@ -199,7 +190,13 @@ fun SessionScreen(
                 state,
                 clocks,
                 actions,
-                onFinish = { if (state.session?.sets.isNullOrEmpty()) leaving = true else actions.onFinish() },
+                onFinish = {
+                    when {
+                        state.session?.sets.isNullOrEmpty() -> leaving = true
+                        state.setsToGo != null -> finishingEarly = true
+                        else -> actions.onFinish()
+                    }
+                },
                 onOpenSheet = openSheet,
             )
         },
@@ -210,7 +207,24 @@ fun SessionScreen(
     if (picking) ExercisePickerSheet(state, actions, onDismiss = { picking = false })
     if (pickingDay) ProgramDaySheet(state, onPick = actions.onPickDay, onDismiss = { pickingDay = false })
     PlanSheets(state, actions, planning, changing, onPlanning = { planning = it }, onChanging = { changing = it })
-    EndDialogs(leaving, discarding, actions.onDiscard, { leaving = it }, { discarding = it })
+    SessionAsks(state, actions, leaving, finishingEarly) {
+        leaving = false
+        finishingEarly = false
+    }
+}
+
+/** × to leave, the live heart rate, and + for the Log sheet. */
+@Composable
+private fun SessionBar(clocks: () -> SessionClocks, onLeave: () -> Unit, onAdd: () -> Unit) {
+    TitleBar(
+        stringResource(Res.string.session_title),
+        navigation = { IconAction(IntervalIcons.Close, stringResource(Res.string.session_leave_cd), onLeave) },
+        actions = {
+            val (live, max) = rememberLiveHeart(clocks)
+            HeartBeatBadge(live, maxBpm = max, onWorkoutGround = false)
+            IconAction(IntervalIcons.Add, stringResource(Res.string.session_add_cd), onAdd)
+        },
+    )
 }
 
 @Composable
@@ -267,45 +281,6 @@ private fun SessionPlanContent(
         )
     }
     LoggedSets(state.session?.sets.orEmpty(), state.recordSetIds, sets, state.ladderTopIds, state.supersetMarks)
-}
-
-/**
- * The two ways out of a session that drop it: Finish with nothing logged ([leaving], asked in Back's words) and
- * × ([discarding]). Each confirms with [onDiscard].
- */
-@Composable
-private fun EndDialogs(
-    leaving: Boolean,
-    discarding: Boolean,
-    onDiscard: () -> Unit,
-    onLeaving: (Boolean) -> Unit,
-    onDiscarding: (Boolean) -> Unit,
-) {
-    if (leaving) {
-        LeaveDialog(
-            running = null,
-            hasSets = false,
-            onLeave = {
-                onLeaving(false)
-                onDiscard()
-            },
-            onDismiss = { onLeaving(false) },
-        )
-    }
-    if (discarding) {
-        ConfirmDialog(
-            title = stringResource(Res.string.session_discard_title),
-            text = stringResource(Res.string.session_discard_text),
-            confirm = stringResource(Res.string.session_discard),
-            dismiss = stringResource(Res.string.common_cancel),
-            onConfirm = {
-                onDiscarding(false)
-                onDiscard()
-            },
-            onDismiss = { onDiscarding(false) },
-            destructive = true,
-        )
-    }
 }
 
 /**
@@ -461,5 +436,23 @@ private fun SessionScreenEmomPreview() {
     )
     IntervalTheme {
         SessionScreen(state, { SessionClocks(elapsed = "11:02") }, SessionActions())
+    }
+}
+
+/** The sheet over a free session: an exercise, its bell and its reps. */
+@PreviewFormFactors
+@Composable
+private fun LogSetSheetPreview() {
+    val state = SessionUiState(
+        session = LiftSession("s", startedAtEpochMillis = 0, finishedAtEpochMillis = null, "Swings", emptyList()),
+        ownsBells = true,
+        bells = listOf(16.0, 24.0),
+        draft = SetDraft(exercise = BuiltInExercise.GobletSquat, bellKg = 16.0),
+        free = true,
+    )
+    IntervalTheme {
+        // A page for it to open over.
+        Spacer(Modifier.fillMaxSize())
+        LogSetSheet(state, { SessionClocks(elapsed = "14:32") }, SessionActions(), onDismiss = {})
     }
 }

@@ -49,6 +49,7 @@ import dev.justinsmith.interval.ui.SheetColumns
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.TabGrid
+import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.sheetIsSideways
 import dev.justinsmith.lift.domain.Block
 import dev.justinsmith.lift.domain.BuiltInExercise
@@ -597,7 +598,7 @@ private fun ProgramRow(
                 if (forWhom != null) facts else programAbout(program),
                 style = IntervalTheme.type.meta,
                 color = palette.textDim,
-                maxLines = 2,
+                maxLines = if (isLargeText()) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

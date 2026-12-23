@@ -1,9 +1,12 @@
 package dev.justinsmith.interval.ui
 
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
@@ -15,6 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 
 /**
  * Past this font scale (the system's text size, 1 at its default) a screen trades what it shows beside for what
@@ -87,6 +91,25 @@ fun BesideOrUnder(
             }
         }
     }
+}
+
+/**
+ * A figure the page is read for, such as a clock, on one line: as large as [style] where there is room and smaller
+ * where there isn't, since "1:02:10" broken over two lines, or a digit to a line, is no longer a time.
+ */
+@Composable
+fun FigureText(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
+    BasicText(
+        text,
+        modifier,
+        // A line height in em, so it shrinks with the font.
+        style = style.copy(color = color, lineHeight = 1.em),
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = IntervalTheme.type.section.fontSize,
+            maxFontSize = style.fontSize,
+        ),
+    )
 }
 
 private fun List<Placeable>.widest(): Int = maxOfOrNull { it.width } ?: 0

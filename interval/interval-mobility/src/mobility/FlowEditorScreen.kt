@@ -63,6 +63,7 @@ import dev.justinsmith.interval.timer.formatClock
 import dev.justinsmith.interval.timer.keyed
 import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.BackAction
+import dev.justinsmith.interval.ui.BesideOrUnder
 import dev.justinsmith.interval.ui.DragHandle
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalTheme
@@ -80,6 +81,8 @@ import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.SegmentedPicker
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.isLargeText
+import dev.justinsmith.interval.ui.longestWordWidth
 import dev.justinsmith.interval.ui.pressScale
 import dev.justinsmith.interval.ui.rememberReorderState
 import dev.justinsmith.interval.ui.reorderItem
@@ -318,20 +321,28 @@ private fun EditorMoveRowBody(number: Int, move: Move, onOpen: () -> Unit, modif
     ) {
         MoveNumberBadge(number)
         Column(Modifier.weight(1f)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space12), verticalAlignment = Alignment.Top) {
-                Text(
-                    move.name.ifBlank { stringResource(Res.string.flow_move_unnamed) },
-                    style = IntervalTheme.type.label,
-                    color = if (move.name.isBlank()) palette.danger else palette.text,
-                    modifier = Modifier.weight(1f),
-                )
-                val time = formatClock(move.seconds)
-                Text(
-                    if (move.sided) stringResource(Res.string.mobility_move_time_sides, time) else time,
-                    style = IntervalTheme.type.label,
-                    color = palette.textDim,
-                )
-            }
+            val name = move.name.ifBlank { stringResource(Res.string.flow_move_unnamed) }
+            // The time at the name's end, or under it with large text, where "0:40 a side" leaves a name no room.
+            BesideOrUnder(
+                main = {
+                    Text(
+                        name,
+                        style = IntervalTheme.type.label,
+                        color = if (move.name.isBlank()) palette.danger else palette.text,
+                    )
+                },
+                trailing = {
+                    val time = formatClock(move.seconds)
+                    Text(
+                        if (move.sided) stringResource(Res.string.mobility_move_time_sides, time) else time,
+                        style = IntervalTheme.type.label,
+                        color = palette.textDim,
+                    )
+                },
+                gap = Spacing.space12,
+                mainMinWidth = longestWordWidth(name, IntervalTheme.type.label),
+                under = isLargeText(),
+            )
             if (move.cue.isNotBlank()) Text(move.cue, style = IntervalTheme.type.meta, color = palette.textDim)
         }
         move.rep?.let { MoveThumb(it) }

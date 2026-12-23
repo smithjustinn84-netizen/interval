@@ -74,7 +74,7 @@ class TodayAcceptanceTest {
         seeWeeklyGoal(3)
         goBack()
 
-        seeUpNext("Lift session")
+        seeUpNext("Strength session")
         seeThisWeekOnToday("0 of 3 done")
         startSessionFromToday()
         logASetAndFinish()

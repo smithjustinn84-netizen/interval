@@ -327,7 +327,7 @@ class HomeScreenTest {
         val state = empty.copy(upNext = listOf(UpNextItem.Lift(THURSDAY, HistoryDay.Today, programDay = null)))
         setThemedContent { HomeScreen(state, HomeActions(onStartLift = { started += it })) }
 
-        onNodeWithText("Lift session").assertIsDisplayed()
+        onNodeWithText("Strength session").assertIsDisplayed()
         onNodeWithText("Start session").performClick()
         assertEquals(listOf<ProgramKey?>(null), started)
     }

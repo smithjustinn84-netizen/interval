@@ -30,7 +30,7 @@ month.
 
 **Android**
 :   A home-screen widget with the week's goal ring, your streak and one-tap starts. Long-press the app's icon for
-    *Start a workout* and *Start a Lift session*.
+    *Start a workout* and *Start a strength session*.
 
 **iOS**
 :   Home Screen and Lock Screen widgets with the week. Long-press the icon for the same quick actions. A workout

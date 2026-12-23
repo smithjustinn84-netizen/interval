@@ -14,10 +14,10 @@ class ImportAcceptanceTest {
         importFile(SCHEMA_1_EXPORT)
         seeImportReview(
             exported = "by Interval 0.2.0",
-            new = "New: 2 workouts, 1 Lift session, 1 preset, 1 plan",
+            new = "New: 2 workouts, 1 strength session, 1 preset, 1 plan",
         )
         confirmImport()
-        seeImported("Imported 2 workouts, 1 Lift session, 1 preset, 1 plan")
+        seeImported("Imported 2 workouts, 1 strength session, 1 preset, 1 plan")
         savedWorkouts(2)
         savedPresetsNamed("Hills")
 
@@ -34,10 +34,10 @@ class ImportAcceptanceTest {
         importFile(SPORT_DAYS_EXPORT)
         seeImportReview(
             exported = "by Interval 0.2.0",
-            new = "New: 2 workouts, 2 sport days, 1 recorded class, 1 Lift session, 1 preset, 1 plan",
+            new = "New: 2 workouts, 2 sport days, 1 recorded class, 1 strength session, 1 preset, 1 plan",
         )
         confirmImport()
-        seeImported("Imported 2 workouts, 2 sport days, 1 recorded class, 1 Lift session, 1 preset, 1 plan")
+        seeImported("Imported 2 workouts, 2 sport days, 1 recorded class, 1 strength session, 1 preset, 1 plan")
 
         importFile(SPORT_DAYS_EXPORT)
         see("Everything in it is already here.")

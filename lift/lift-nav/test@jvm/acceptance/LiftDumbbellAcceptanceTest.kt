@@ -43,7 +43,7 @@ class LiftDumbbellAcceptanceTest {
         seeMoved("272 kg")
         setsLogged(2)
 
-        finish()
+        finishEarly("1 of 15 sets done")
         seeRecord("Dumbbell goblet squat", "Heaviest 9 kg × 8")
         seeRecord("Dumbbell bench press", "Heaviest 12.5 kg × 8")
         closeSummary()

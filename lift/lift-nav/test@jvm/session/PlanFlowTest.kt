@@ -95,7 +95,7 @@ class PlanFlowTest {
     @Test
     fun `skipping a block moves on to the next`() = liftAppTest(followed()) {
         startDay()
-        onNodeWithText("Skip").performScrollTo().performClick()
+        onNodeWithText("Skip lift").performScrollTo().performClick()
         waitForText("Up next · 1 of 6 sets")
         onNodeWithText("Row").assertExists()
         onNodeWithText("Today's plan").performScrollTo().performClick()
@@ -142,6 +142,8 @@ class PlanFlowTest {
         onNodeWithText("Log set").performClick()
         waitForText("Up next · 2 of 9 sets")
         onNodeWithText("Finish").performClick()
+        waitForText("Finish early?")
+        onNodeWithText("Finish day").performClick()
         waitForText("Keep today's changes?")
         onNodeWithText("3 × 10 (10–15) → 3 × 10 (10–15) · 28 kg").assertExists()
         onNodeWithText("Every day").performScrollTo().performClick()
@@ -167,6 +169,8 @@ class PlanFlowTest {
         onNodeWithText("Log set").performClick()
         waitForText("Up next · 2 of 9 sets")
         onNodeWithText("Finish").performClick()
+        waitForText("Finish early?")
+        onNodeWithText("Finish day").performClick()
         waitForText("Keep today's changes?")
     }
 
@@ -209,11 +213,13 @@ class PlanFlowTest {
     @Test
     fun `today only keeps the program as it was`() = liftAppTest(followed()) { app ->
         startDay()
-        onNodeWithText("Skip").performScrollTo().performClick()
+        onNodeWithText("Skip lift").performScrollTo().performClick()
         waitForText("Up next · 1 of 6 sets")
         onNodeWithText("Log set").performClick()
         waitForText("Up next · 2 of 6 sets")
         onNodeWithText("Finish").performClick()
+        waitForText("Finish early?")
+        onNodeWithText("Finish day").performClick()
         waitForText("Done")
         // A skip is for the day it was skipped: nothing to keep.
         onNodeWithText("Keep today's changes?").assertDoesNotExist()

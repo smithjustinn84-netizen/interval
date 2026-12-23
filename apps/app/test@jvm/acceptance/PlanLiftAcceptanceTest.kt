@@ -13,7 +13,7 @@ class PlanLiftAcceptanceTest {
         seeLiftSessionPlannedOn("Thursday")
         goBack()
 
-        seeComingUp("Lift session")
+        seeComingUp("Strength session")
         startUpNext()
         logASetAndFinish()
 

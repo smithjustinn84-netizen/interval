@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import dev.justinsmith.interval.platform.KeepScreenOn
 import dev.justinsmith.interval.timer.formatClock
+import dev.justinsmith.interval.ui.BesideOrUnder
 import dev.justinsmith.interval.ui.ConfirmDialog
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.CountdownClock
@@ -75,6 +76,7 @@ import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.TextScaleAtMost
 import dev.justinsmith.interval.ui.isLandscape
+import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.ringClockSize
 import dev.justinsmith.interval.ui.surfaceButton
 import dev.justinsmith.interval.ui.windowIsRoomy
@@ -451,13 +453,16 @@ private fun TopRow(
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         SecondaryButton(stringResource(Res.string.emom_stop), onStop, Modifier.widthIn(min = Sizes.pillWidth))
-        Text(
-            block.heading,
-            style = IntervalTheme.type.label,
-            color = IntervalTheme.workout.onGround,
-            modifier = Modifier.weight(1f).padding(horizontal = Spacing.space8),
+        // The heart rate at the end, or under the heading with large text, which it would squeeze to a word a line.
+        BesideOrUnder(
+            main = {
+                Text(block.heading, style = IntervalTheme.type.label, color = IntervalTheme.workout.onGround)
+            },
+            trailing = heart,
+            gap = Spacing.space4,
+            modifier = Modifier.weight(1f).padding(start = Spacing.space8),
+            under = isLargeText(),
         )
-        heart()
     }
 }
 

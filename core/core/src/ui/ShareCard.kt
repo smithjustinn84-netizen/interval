@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -520,7 +521,7 @@ private fun ShareToggleChip(
     val ink = if (active) palette.accent else palette.textDim
     Box(
         modifier
-            .height(Sizes.shareToggleHeight)
+            .heightIn(min = Sizes.shareToggleHeight)
             .clip(Corners.full)
             .background(fill)
             .border(Sizes.hairline, border, Corners.full)

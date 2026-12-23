@@ -4,8 +4,9 @@ import kotlin.test.Test
 
 /**
  * `journeys/log-past-workout.xml`: a workout done away from the app, or without the Timer, goes into the Log after
- * the fact from its day's sheet, today or a day gone by: a preset, a flow or a sport day, in full, or the program's
- * next day done as planned, with Undo; a workout planned that day is logged from its row.
+ * the fact from its day's sheet, today or a day gone by, or from the Log's + on a day of the week behind: a preset,
+ * a flow or a sport day, in full, or the program's next day done as planned, with Undo; a workout planned that day is
+ * logged from its row.
  */
 class LogPastWorkoutAcceptanceTest {
     // The app's clock starts on Thursday 1 January 1970: yesterday is Wednesday, epoch day -1. The week shows
@@ -28,6 +29,15 @@ class LogPastWorkoutAcceptanceTest {
         undoNotice()
         workoutsLogged(0)
         seeDayOnTheWeek("Wednesday, no workout")
+    }
+
+    @Test
+    fun `plus logs a workout done yesterday without its day being found first`() = acceptanceScenario {
+        openTab("Log")
+        logAWorkoutFromPlus("Tabata", day = "Wednesday · 31")
+        see("Tabata logged")
+        workoutLoggedOn(-1, "Tabata")
+        seeLoggedUnder("Wed", "Tabata")
     }
 
     @Test

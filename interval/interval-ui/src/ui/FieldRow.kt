@@ -133,16 +133,26 @@ fun ValueRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
     ) {
-        Column(Modifier.weight(1f).padding(vertical = Spacing.space8)) {
-            Text(title, style = IntervalTheme.type.label, color = palette.text)
-            if (hint != null) Text(hint, style = IntervalTheme.type.meta, color = palette.textDim)
-        }
-        ValuePill(
-            value,
-            color = if (dim) palette.textDim else palette.text,
-            tint = palette.surfaceVariant,
-            height = IntervalSizes.valuePillSmall,
-            style = IntervalTheme.type.value,
+        // With large text the value goes under the words rather than leave them a word a line.
+        BesideOrUnder(
+            main = {
+                Column {
+                    Text(title, style = IntervalTheme.type.label, color = palette.text)
+                    if (hint != null) Text(hint, style = IntervalTheme.type.meta, color = palette.textDim)
+                }
+            },
+            trailing = {
+                ValuePill(
+                    value,
+                    color = if (dim) palette.textDim else palette.text,
+                    tint = palette.surfaceVariant,
+                    height = IntervalSizes.valuePillSmall,
+                    style = IntervalTheme.type.value,
+                )
+            },
+            gap = Spacing.space12,
+            modifier = Modifier.weight(1f).padding(vertical = Spacing.space8),
+            under = isLargeText(),
         )
         Icon(
             IntervalIcons.Chevron,

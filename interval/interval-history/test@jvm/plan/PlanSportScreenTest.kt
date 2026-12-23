@@ -108,7 +108,7 @@ class PlanSportScreenTest {
         )
         setThemedContent { Screen(classes) }
 
-        onNodeWithText("Every week · 1 interval · 2 sport days").assertExists()
+        onNodeWithText("Every week · 1 conditioning · 2 sport days").assertExists()
         onNodeWithContentDescription("Remove BJJ class from Tuesday").assertExists()
         onNodeWithContentDescription("Remove Judo from Saturday").performClick()
         onNodeWithContentDescription("Remove Climbing, Sat").performClick()

@@ -13,8 +13,8 @@
         <item quantity="one">%1$d day trained</item>
         <item quantity="other">%1$d days trained</item>
     </plurals>
-    <string name="history_lift_session">Lift session</string>
-    <string name="history_lift_any">Any session on Lift</string>
+    <string name="history_lift_session">Strength session</string>
+    <string name="history_lift_any">Any strength session</string>
     <string name="notice_undo">Undo</string>
     <string name="home_title">Today</string>
     <string name="home_empty_title">Nothing planned</string>

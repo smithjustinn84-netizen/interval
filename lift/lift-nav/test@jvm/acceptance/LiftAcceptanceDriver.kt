@@ -456,6 +456,24 @@ class LiftAcceptanceDriver(ui: DesktopComposeUiTest, val app: LiftAppFixture) : 
         see("Close")
     }
 
+    /** Finish with sets of the day still to do: it says how many are [done] ("1 of 12 sets done") before it ends. */
+    fun finishEarly(done: String) {
+        tap("Finish")
+        see("Finish early?")
+        see(hasText(done, substring = true))
+        tap("Finish day")
+        see("Close")
+    }
+
+    /** The × in the session's title bar, which asks what to do with the session rather than dropping it. */
+    fun closeSession() {
+        tapDescribed("Leave session")
+        see("Leave the session?")
+    }
+
+    /** On the Up next card: the reps of the set coming stepped down [times], for a set that came out short. */
+    fun fewerReps(times: Int) = repeat(times) { tapDescribed("Fewer reps") }
+
     /** Starts day 1 and logs its [sets] sets, then Finish. */
     fun doTheDay(sets: Int) {
         startProgramDay(1)

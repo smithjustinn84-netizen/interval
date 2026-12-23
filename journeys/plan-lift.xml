@@ -8,18 +8,18 @@
     <action>Tap the "Log" tab</action>
     <action>Tap "Plan your week"</action>
     <action>Tap the "+" on today's weekday row in "Routine"</action>
-    <action>In the "Add to plan" sheet, tap "Lift"</action>
-    <action>Verify that the sheet says "No program followed" and "Any lift session" is picked</action>
+    <action>In the "Add to plan" sheet, tap "Strength"</action>
+    <action>Verify that the sheet says "No program followed" and "Any strength session" is picked</action>
     <action>Tap "Add to plan"</action>
-    <action>Verify that today's row shows an "Any lift session" chip with a kettlebell beside it</action>
+    <action>Verify that today's row shows an "Any strength session" chip with a kettlebell beside it</action>
     <action>Tap "Back"</action>
-    <action>Verify that "Coming up" shows "Today" with "Lift session" with "Start"</action>
+    <action>Verify that "Coming up" shows "Today" with "Strength session" with "Start"</action>
     <action>Tap "Start"</action>
     <action>Tap "Log set"</action>
     <action>Tap "Finish"</action>
     <action>Tap "Close"</action>
     <action>Tap the "Log" tab</action>
     <action>Tap today on the week strip</action>
-    <action>Verify that the day sheet shows "Any lift session" reading "Done · Every" and today's weekday</action>
+    <action>Verify that the day sheet shows "Any strength session" reading "Done · Every" and today's weekday</action>
   </actions>
 </journey>

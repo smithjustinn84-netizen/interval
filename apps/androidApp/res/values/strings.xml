@@ -4,7 +4,7 @@
     <string name="shortcut_start_workout">Workout</string>
     <string name="shortcut_start_workout_long">Start a workout</string>
     <string name="shortcut_lift_session">Lift</string>
-    <string name="shortcut_lift_session_long">Start a Lift session</string>
+    <string name="shortcut_lift_session_long">Start a strength session</string>
     <!-- The home-screen widget (src/widget/): the week's ring, its words, and the picker's description. Its
          buttons say the shortcuts' labels. -->
     <string name="widget_week_label">This week</string>

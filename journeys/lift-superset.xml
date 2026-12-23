@@ -16,7 +16,7 @@
     <action>Verify that Up next reads "1 of 9 sets", the goblet squat, with "A1 · round 1 of 3 · straight on to Row"</action>
     <action>Tap "Log set" and verify that no rest counts down, that Up next is the row's left side ("2 of 9 sets", "A2 · round 1 of 3 · with Goblet squat · rest after the pair"), that the row's set-up ("Brace a hand on a bench or your knee with a flat back") is said at once, and that the set logged is headed "A1 · Goblet squat"</action>
     <action>Log the row's left side and verify that no rest counts down and that Up next is its right side, then log that and verify that a rest counts down, then that Up next is the goblet squat again ("4 of 9 sets")</action>
-    <action>Tap "Today's plan" and verify that both blocks are marked A1 and A2, then end the session and discard it</action>
+    <action>Tap "Today's plan" and verify that both blocks are marked A1 and A2, then tap the title bar's ×, "Discard session" and "Discard"</action>
     <action>Tap "All programs", open "Goblet squat and row (yours)" to change it, tap "Add block", then "Change", search for "Plank", pick it and tap "Done"</action>
     <action>Tap the "Goblet squat" block, tap "Add Plank to it", verify that the sheet reads "Triset with Row and Plank" and "Rest after the round", tap "0:15" under "Between lifts", then "Done"; verify that the plank reads "A3 · with Goblet squat and Row · rest after the round", and save</action>
     <action>Start day 1 and verify that Up next reads "1 of 14 sets" and "A1 · round 1 of 5 · 0:15, then Row"; log it and verify that a 0:15 rest counts down</action>

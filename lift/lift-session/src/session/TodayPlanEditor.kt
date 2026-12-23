@@ -26,18 +26,45 @@ import dev.justinsmith.lift.domain.standardBells
 import dev.justinsmith.lift.domain.stepped
 import dev.justinsmith.lift.domain.withLoad
 import dev.justinsmith.lift.domain.withSwitchRest
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Today's plan, on a program day: a block's load, rounds or reps changed, skipped or planned again, another lift
  * swapped in, the next set's load stepped. Each change is worked out in the write, from the session as stored
  * behind every write before it ([SetStore.changeSessionPlan]), so one made straight after another builds on it.
- * And a free session's plan to begin with: a day of a program taken ([pickDay]).
+ * And a free session's plan to begin with: a day of a program taken ([pickDay]). The next set's reps stepped
+ * ([stepNextCount]) are that set's alone: they change nothing planned, and are kept only until it is logged.
  */
 class TodayPlanEditor(
     private val setStore: SetStore,
     private val programStore: ProgramStore,
     private val gearStore: GearStore,
 ) {
+    private val stepped = MutableStateFlow<SteppedCount?>(null)
+
+    /** The next set's count, stepped off the plan's on its card; null as planned. */
+    val nextCount: StateFlow<SteppedCount?> = stepped.asStateFlow()
+
+    /**
+     * Steps the count of [next], the set up next, one [step] (−1 or +1): a rep, or five seconds of a hold. For that
+     * set alone, one that came out short or went over: the plan, and the sets after it, stay as they are.
+     */
+    fun stepNextCount(step: Int, next: UpNext) {
+        if (!next.countSteps) return
+        val held = next.set.held
+        val by = if (held) SetDraft.SECONDS_STEP else 1
+        val most = if (held) SetDraft.MAX_SECONDS else SetDraft.MAX_REPS
+        val count = (next.set.reps + step * by).coerceIn(by, most)
+        stepped.value = SteppedCount(next.number, next.set.exercise.key, next.planned, count)
+    }
+
+    /** The next set's count as planned again: a set was logged, or one taken back. */
+    fun clearNextCount() {
+        stepped.value = null
+    }
+
     /**
      * Makes the free session in progress day [index] (from 0) of [program]: its sets are up next from here, on
      * today's plan, and the session is logged as the day [pickedDayNumber] says, by where the program followed stands.
@@ -127,6 +154,7 @@ class TodayPlanEditor(
         val bands = offeredBands(gearStore.bands.value)
         val bells = gearStore.bells.value
         return upNext(day, session.sets, before, gearStore.bar.value, bands, draft, bells, gearStore.dumbbells.value)
+            ?.counted(stepped.value)
     }
 
     /**
