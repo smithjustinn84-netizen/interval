@@ -71,7 +71,7 @@ import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.SettingsAction
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
-import dev.justinsmith.interval.ui.StudioHeroPlate
+import dev.justinsmith.interval.ui.StudioTitlePlate
 import dev.justinsmith.interval.ui.TabGrid
 import dev.justinsmith.interval.ui.curvedAccentEdge
 import dev.justinsmith.interval.ui.isLargeText
@@ -402,60 +402,60 @@ private fun TimerCard(
             .animateContentSize()
             .then(if (largeText) Modifier.curvedAccentEdge(palette.accent) else Modifier),
     ) {
-        StudioHeroPlate(
-            drawable = Res.drawable.train_art_conditioning,
-            tone = palette.workMark,
-            height = IntervalSizes.trainArtHeight,
-        )
-        TimerRow(state, onOpenTimer)
+        TimerLead(state, onOpenTimer)
         if (state.canSaveCurrent) {
-            RowDivider(Modifier.padding(start = Spacing.space4))
+            RowDivider()
             LinkRow(
                 stringResource(Res.string.preset_save_title),
                 stringResource(Res.string.presets_save_current_hint),
                 onClick = onSaveCurrent,
-                modifier = Modifier.padding(start = Spacing.space4),
             )
         }
     }
 }
 
 /**
- * "Timer" over what is on it: the preset's name when a preset is (its shape is on its own row below), else the
- * shape, which can run to two lines with a warm-up or sets; its total at the end, then a chevron.
+ * The Timer on its plate: how long what is on it runs, large, over the preset's name when a preset is on it, else
+ * the shape; then that shape drawn, and a chevron. The whole of it opens the Timer.
  */
 @Composable
-private fun TimerRow(state: PresetsUiState, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+private fun TimerLead(state: PresetsUiState, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val palette = IntervalTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val onTimer = state.rows.firstOrNull { it.selected }?.preset?.name
-    Row(
+    Column(
         modifier
             .fillMaxWidth()
-            .heightIn(min = Sizes.listRow)
             .clickable(interaction, LocalIndication.current, role = Role.Button, onClick = onOpen)
-            .pressScale(interaction)
-            .padding(start = Spacing.space20, end = Spacing.space12, top = Spacing.space12, bottom = Spacing.space12),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
+            .pressScale(interaction),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(Res.string.presets_timer), style = IntervalTheme.type.label, color = palette.text)
-            Text(
-                onTimer ?: workoutDescription(state.current),
-                style = IntervalTheme.type.meta,
-                color = palette.textDim,
-                maxLines = if (isLargeText()) Int.MAX_VALUE else 2,
-                overflow = TextOverflow.Ellipsis,
+        StudioTitlePlate(
+            Res.drawable.train_art_conditioning,
+            formatClock(state.current.totalSeconds),
+            tone = palette.workMark,
+            height = IntervalSizes.trainArtHeight,
+            eyebrow = stringResource(Res.string.presets_timer),
+            detail = onTimer ?: workoutDescription(state.current),
+            style = IntervalTheme.type.stat,
+        )
+        Row(
+            Modifier.padding(
+                start = Spacing.space16,
+                end = Spacing.space12,
+                top = Spacing.space12,
+                bottom = Spacing.space12,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
+        ) {
+            MiniTimeline(state.current, Modifier.weight(1f), work = palette.workMark)
+            Icon(
+                IntervalIcons.Chevron,
+                contentDescription = null,
+                tint = palette.textDim,
+                modifier = Modifier.size(Sizes.icon),
             )
         }
-        Text(formatClock(state.current.totalSeconds), style = IntervalTheme.type.value, color = palette.text)
-        Icon(
-            IntervalIcons.Chevron,
-            contentDescription = null,
-            tint = palette.textDim,
-            modifier = Modifier.size(Sizes.icon),
-        )
     }
 }
 

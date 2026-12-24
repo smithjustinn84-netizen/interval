@@ -33,9 +33,19 @@ object LiftSizes {
     val bodyMap = 168.dp
     val bodyMapCompact = 148.dp
 
-    /** The symmetric barbell plate diagram and kettlebell rack silhouette. */
+    /** The symmetric barbell plate diagram. */
     val barbellDiagram = 56.dp
-    val kettlebellRack = 72.dp
+
+    /** The tallest bell on the rack over the sizes owned, and the widest place one is given. */
+    val kettlebellRack = 104.dp
+    val kettlebellSlot = 84.dp
+
+    /** The narrowest a choice of one digit gets: a thumb's target that still sets seven weights a row on a phone. */
+    val choiceWidth = 44.dp
+
+    /** The week's ring round Done on a session's summary, and the room the word keeps from its band. */
+    val summaryRing = 232.dp
+    val summaryRingInset = 52.dp
 
     /** The bar beside a cue a demo lights. */
     val cueBar = 6.dp
@@ -74,6 +84,10 @@ object LiftSizes {
     val programHeroAccentStrip = 2.dp
     val programHeroCornerTick = 8.dp
     val programHeroFigureWidth = 184.dp
+
+    /** The studio plates on Programs: over the program followed, and over each family's card. */
+    val programFollowingPlate = 112.dp
+    val programFamilyPlate = 88.dp
 
     /** Leading movement icon tile on program blocks and recap lift rows. */
     val liftTile = 34.dp

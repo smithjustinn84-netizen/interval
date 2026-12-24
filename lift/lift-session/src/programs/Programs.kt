@@ -1,17 +1,13 @@
 package dev.justinsmith.lift.programs
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,34 +18,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.BackAction
 import dev.justinsmith.interval.ui.ConfirmDialog
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.GroupLabel
-import dev.justinsmith.interval.ui.IconAction
-import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalSheet
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.LinkRow
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.LocalNotices
+import dev.justinsmith.interval.ui.PhaseColors
 import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.SheetColumns
-import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.StudioTitlePlate
 import dev.justinsmith.interval.ui.TabGrid
-import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.sheetIsSideways
 import dev.justinsmith.lift.domain.Block
 import dev.justinsmith.lift.domain.BuiltInExercise
@@ -60,7 +51,6 @@ import dev.justinsmith.lift.domain.ProgramId
 import dev.justinsmith.lift.domain.ProgramKey
 import dev.justinsmith.lift.domain.RestClock
 import dev.justinsmith.lift.domain.builtInPrograms
-import dev.justinsmith.lift.domain.dayMinutes
 import dev.justinsmith.lift.domain.estimatedMinutes
 import dev.justinsmith.lift.domain.family
 import dev.justinsmith.lift.domain.programCatalogue
@@ -92,7 +82,6 @@ import dev.justinsmith.lift.session.resources.programs_dan_john
 import dev.justinsmith.lift.session.resources.programs_dumbbell
 import dev.justinsmith.lift.session.resources.programs_dumbbell_hint
 import dev.justinsmith.lift.session.resources.programs_dumbbell_show
-import dev.justinsmith.lift.session.resources.programs_edit_cd
 import dev.justinsmith.lift.session.resources.programs_functional
 import dev.justinsmith.lift.session.resources.programs_grappling
 import dev.justinsmith.lift.session.resources.programs_mixed
@@ -102,11 +91,10 @@ import dev.justinsmith.lift.session.resources.programs_title
 import dev.justinsmith.lift.session.resources.programs_yours
 import dev.justinsmith.lift.session.supersetLine
 import dev.justinsmith.lift.ui.BalanceBars
+import dev.justinsmith.lift.ui.LiftSizes
 import dev.justinsmith.lift.ui.blockLine
 import dev.justinsmith.lift.ui.estimateLine
 import dev.justinsmith.lift.ui.liftName
-import dev.justinsmith.lift.ui.programAbout
-import dev.justinsmith.lift.ui.programFacts
 import dev.justinsmith.lift.ui.programFor
 import dev.justinsmith.lift.ui.programName
 import dev.justinsmith.lift.ui.programSummary
@@ -164,10 +152,10 @@ fun ProgramsRoute(
 }
 
 /**
- * The built-in programs by family, then the user's own, side by side on a wider window. A tap opens a
- * program's sheet, its days laid out, from which it is followed from its first day. Following one in place
- * of a program part done asks first: [followingDay] is the followed program's next day, null for none or
- * once it is over. Each program and each of its days says about how long it takes, resting [restSeconds]
+ * The program followed over the built-in ones by family, each family a card under its gear, then the user's own, side
+ * by side on a wider window. A tap opens a program's sheet, its days laid out, from which it is followed from its
+ * first day. Following one in place of a program part done asks first: [followingDay] is the followed
+ * program's next day, null for none or once it is over. Each program and each of its days says about how long it takes, resting [restSeconds]
  * between sets. It opens on the sheet of the program stored as [open], when one is. With no [bar] owned the barbell
  * programs stand folded behind a row that shows them, unless one of them is followed.
  */
@@ -187,6 +175,8 @@ fun ProgramsScreen(
     var shown by rememberSaveable { mutableStateOf("") }
     val folded = foldedFamilies(bar, dumbbells, shown)
     val families = programCatalogue(following, ProgramFamily.Barbell !in folded, ProgramFamily.Dumbbell !in folded)
+        // The one followed leads the page instead.
+        .filter { it.key != following }
         .groupBy { it.family }
     // Saved by their stored keys: a program is not saveable.
     var previewing by rememberSaveable { mutableStateOf(open) }
@@ -197,11 +187,18 @@ fun ProgramsScreen(
     val gutter = Modifier.padding(horizontal = Spacing.space16)
     // One column on a phone; wider windows lay the families out side by side.
     TabGrid(stringResource(Res.string.programs_title), modifier, navigation = { BackAction(actions.onBack) }) {
-        familyItems(families, folded, onShow = { shown += it.name + SHOWN_SEPARATOR }) { family, programs ->
-            ProgramGroup(familyName(family), programs, following, restSeconds, onOpen, actions, gutter)
-        }
-        item(key = "yours") { YoursGroup(custom, following, restSeconds, onOpen, actions, gutter) }
         val followed = programOf(following?.stored)
+        if (followed != null) {
+            item(key = "following") {
+                FollowingCard(followed, followingDay, onOpen, actions, gutter.padding(vertical = Spacing.space8))
+            }
+        }
+        familyItems(families, folded, onShow = { shown += it.name + SHOWN_SEPARATOR }) { family, programs ->
+            ProgramGroup(family, programs, restSeconds, onOpen, actions, gutter.padding(vertical = Spacing.space8))
+        }
+        item(key = "yours") {
+            YoursGroup(custom.filter { it.key != following }, restSeconds, onOpen, actions, gutter)
+        }
         if (followed != null) {
             item(key = "stop", span = StaggeredGridItemSpan.FullLine) {
                 val stopped = stringResource(Res.string.notice_program_stopped, programName(followed))
@@ -248,23 +245,29 @@ fun ProgramsScreen(
         )
     }
     val switchTo = programOf(switching)
-    val replaced = followingDay
-    if (switchTo != null && replaced != null) {
-        val name = programName(switchTo)
-        val followedText = stringResource(Res.string.notice_program_followed, name)
-        ConfirmDialog(
-            title = stringResource(Res.string.program_switch_title, name),
-            text = stringResource(Res.string.program_switch_text, replaced.number, programName(replaced.program), name),
-            confirm = stringResource(Res.string.program_switch),
-            dismiss = stringResource(Res.string.program_keep),
-            onConfirm = {
-                switching = null
-                notices.show(followedText)
-                actions.onFollow(switchTo.key)
-            },
-            onDismiss = { switching = null },
-        )
+    if (switchTo != null && followingDay != null) {
+        SwitchDialog(switchTo, followingDay, actions.onFollow, onDismiss = { switching = null })
     }
+}
+
+/** Asks before [to] takes the place of the program whose next day is [replaced], part done. */
+@Composable
+private fun SwitchDialog(to: Program, replaced: ProgramDay, onFollow: (ProgramKey) -> Unit, onDismiss: () -> Unit) {
+    val notices = LocalNotices.current
+    val name = programName(to)
+    val followedText = stringResource(Res.string.notice_program_followed, name)
+    ConfirmDialog(
+        title = stringResource(Res.string.program_switch_title, name),
+        text = stringResource(Res.string.program_switch_text, replaced.number, programName(replaced.program), name),
+        confirm = stringResource(Res.string.program_switch),
+        dismiss = stringResource(Res.string.program_keep),
+        onConfirm = {
+            onDismiss()
+            notices.show(followedText)
+            onFollow(to.key)
+        },
+        onDismiss = onDismiss,
+    )
 }
 
 /**
@@ -282,7 +285,7 @@ private const val SHOWN_SEPARATOR = ","
 
 /** The heading over a family of built-in programs. */
 @Composable
-private fun familyName(family: ProgramFamily): String = stringResource(
+internal fun familyName(family: ProgramFamily): String = stringResource(
     when (family) {
         ProgramFamily.Beginner -> Res.string.programs_beginner
         ProgramFamily.Classic -> Res.string.programs_classics
@@ -298,8 +301,8 @@ private fun familyName(family: ProgramFamily): String = stringResource(
 /**
  * A program before it is followed: what it is, what a week of it works, each of its days block by block, and
  * Follow this program, over a line naming the program and day it replaces when one is followed. The program
- * followed shows Following instead, and the way to its days done and left. A built-in offers Make it yours under
- * them ([onCopy]), to open a copy in the editor.
+ * followed shows Following instead, and the way to its days done and left. Either stays in view under the days. A
+ * built-in offers Make it yours after them ([onCopy]), to open a copy in the editor.
  */
 @Composable
 private fun ProgramSheet(
@@ -315,28 +318,43 @@ private fun ProgramSheet(
     val palette = IntervalTheme.palette
     val name = programName(program)
     val sideways = sheetIsSideways()
-    IntervalSheet(title = name, onDismiss = onDismiss) {
-        // What the program is, its days, then Follow; on a phone on its side Follow stays by the name, the
-        // days beside.
+    IntervalSheet(
+        title = name,
+        onDismiss = onDismiss,
+        // In view from the name to the last day; on a phone on its side there is no room under them for it.
+        foot = if (sideways) null else ({ FollowButtons(current, replacing, onFollow, onOpenProgress) }),
+    ) {
+        // What the program is, then its days; on a phone on its side Follow stays by the name, the days beside.
         SheetColumns(
             sideways,
             first = {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
-                    Text(name, style = IntervalTheme.type.value, color = palette.text)
+                    if (sideways) {
+                        Text(name, style = IntervalTheme.type.value, color = palette.text)
+                    } else {
+                        // The plate it had on the page, carried on to its sheet.
+                        StudioTitlePlate(
+                            program.plate,
+                            name,
+                            tone = PhaseColors.done,
+                            height = LiftSizes.programFollowingPlate,
+                            modifier = Modifier.padding(bottom = Spacing.space8).clip(Corners.radius18),
+                            dissolveBottom = false,
+                        )
+                    }
                     programFor(program)?.let { Text(it, style = IntervalTheme.type.label, color = palette.text) }
-                    Text(programSummary(program), style = IntervalTheme.type.body, color = palette.textDim)
+                    JoinedText(programSummary(program), style = IntervalTheme.type.body, color = palette.textDim)
                 }
-                if (sideways) FollowFooter(current, replacing, onFollow, onOpenProgress, onCopy)
+                if (sideways) {
+                    FollowButtons(current, replacing, onFollow, onOpenProgress)
+                    onCopy?.let { MakeItYours(it) }
+                }
             },
             second = {
                 // On its side the days come first, beside the name, and the balance under them.
                 if (!sideways) WeekBalance(program)
                 ProgramDays(program, restSeconds)
-                if (sideways) {
-                    WeekBalance(program)
-                } else {
-                    FollowFooter(current, replacing, onFollow, onOpenProgress, onCopy)
-                }
+                if (sideways) WeekBalance(program) else onCopy?.let { MakeItYours(it) }
             },
             spacing = Spacing.space20,
         )
@@ -401,27 +419,16 @@ private fun ProgramDays(program: Program, restSeconds: Int) {
     }
 }
 
-/**
- * Following and the way to its days done, for the program followed; otherwise Follow, under the day it takes
- * the place of. Make it yours under either, for a built-in.
- */
+/** A built-in's way to the editor, a copy of it to change. */
 @Composable
-private fun FollowFooter(
-    current: Boolean,
-    replacing: ProgramDay?,
-    onFollow: () -> Unit,
-    onOpenProgress: () -> Unit,
-    onCopy: (() -> Unit)?,
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.space8),
-    ) {
-        FollowButtons(current, replacing, onFollow, onOpenProgress)
-        onCopy?.let { QuietTextButton(stringResource(Res.string.program_make_yours), it) }
-    }
+private fun MakeItYours(onCopy: () -> Unit) {
+    QuietTextButton(stringResource(Res.string.program_make_yours), onCopy, Modifier.fillMaxWidth())
 }
 
+/**
+ * Following and the way to its days done, for the program followed; otherwise Follow, under the day it takes the
+ * place of.
+ */
 @Composable
 private fun FollowButtons(current: Boolean, replacing: ProgramDay?, onFollow: () -> Unit, onOpenProgress: () -> Unit) {
     val palette = IntervalTheme.palette
@@ -453,27 +460,6 @@ private fun FollowButtons(current: Boolean, replacing: ProgramDay?, onFollow: ()
                 )
             }
             AccentButton(stringResource(Res.string.program_follow), onFollow, Modifier.fillMaxWidth())
-        }
-    }
-}
-
-@Composable
-private fun ProgramGroup(
-    title: String,
-    programs: List<Program>,
-    following: ProgramKey?,
-    restSeconds: Int,
-    onOpen: (ProgramKey) -> Unit,
-    actions: ProgramsActions,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier) {
-        GroupLabel(title)
-        ListCard {
-            programs.forEachIndexed { i, program ->
-                if (i > 0) RowDivider()
-                ProgramRow(program, program.key == following, restSeconds, onOpen, actions)
-            }
         }
     }
 }
@@ -534,7 +520,6 @@ private fun FoldedGroup(family: ProgramFamily, title: String?, onShow: () -> Uni
 @Composable
 private fun YoursGroup(
     custom: List<Program>,
-    following: ProgramKey?,
     restSeconds: Int,
     onOpen: (ProgramKey) -> Unit,
     actions: ProgramsActions,
@@ -544,82 +529,13 @@ private fun YoursGroup(
         GroupLabel(stringResource(Res.string.programs_yours))
         ListCard {
             custom.forEach { program ->
-                ProgramRow(program, program.key == following, restSeconds, onOpen, actions)
+                ProgramRow(program, restSeconds, onOpen, actions)
                 RowDivider()
             }
             LinkRow(
                 stringResource(Res.string.programs_new),
                 stringResource(Res.string.programs_new_hint),
                 onClick = actions.onNew,
-            )
-        }
-    }
-}
-
-/**
- * A program, opened on a tap, checked while it is followed: under its name how often, for how long and about how
- * long a day takes, then what it asks for; one the user made ends in a way to change it.
- */
-@Composable
-private fun ProgramRow(
-    program: Program,
-    current: Boolean,
-    restSeconds: Int,
-    onOpen: (ProgramKey) -> Unit,
-    actions: ProgramsActions,
-) {
-    val palette = IntervalTheme.palette
-    val name = programName(program)
-    val key = program.key
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = Sizes.listRow)
-            .clickable(role = Role.Button) { onOpen(program.key) }
-            .semantics { selected = current }
-            // The edit action brings its own room to the end.
-            .padding(
-                start = Spacing.space16,
-                top = Spacing.space16,
-                bottom = Spacing.space16,
-                end = if (key is ProgramKey.Custom) Spacing.space4 else Spacing.space12,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(name, style = IntervalTheme.type.label, color = palette.text)
-            // What it is chosen by first, in the text's ink: who it is for, else how often and how long; then the
-            // rest, a built-in's facts or what one made asks for, cut to two lines.
-            val facts = programFacts(program, remember(program, restSeconds) { program.dayMinutes(restSeconds) })
-            val forWhom = programFor(program)
-            Text(forWhom ?: facts, style = IntervalTheme.type.meta, color = palette.text)
-            Text(
-                if (forWhom != null) facts else programAbout(program),
-                style = IntervalTheme.type.meta,
-                color = palette.textDim,
-                maxLines = if (isLargeText()) Int.MAX_VALUE else 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (current) {
-            Icon(
-                IntervalIcons.Check,
-                stringResource(Res.string.program_following),
-                tint = palette.accent,
-                modifier = Modifier.size(Sizes.icon),
-            )
-        }
-        if (key is ProgramKey.Custom) {
-            IconAction(IntervalIcons.Describe, stringResource(Res.string.programs_edit_cd, name), {
-                actions.onEdit(key.uid)
-            })
-        } else {
-            Icon(
-                IntervalIcons.Chevron,
-                contentDescription = null,
-                tint = palette.textDim,
-                modifier = Modifier.size(Sizes.icon),
             )
         }
     }

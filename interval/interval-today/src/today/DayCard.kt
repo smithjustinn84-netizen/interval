@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import dev.justinsmith.interval.history.StartPill
@@ -88,7 +87,6 @@ import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.MiniTimeline
 import dev.justinsmith.interval.ui.QuietTextButton
-import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.StartButton
@@ -109,17 +107,19 @@ import org.jetbrains.compose.resources.stringResource
 // one raised Start, and what can wait behind a quiet button.
 
 /**
- * Today in order, a row a step with a hairline between: what is done, ticked, then each step still to do, numbered
- * where there is more than one thing to the day. The first step is the one to do now: what it is, opening a look
- * at it, over its Start (the tab's one raised button, in the day's colour, [TodayPlan.kind]'s tone, with how long
- * it runs), its Log it for a sport, and on a taxed day ([easier]) the easier plan to start the program's day
- * with. The steps after it are rows with a quiet button each, the buttons one width; the program's day stood back
- * behind a class says it is for spare time. Under them, past a hairline, the sparring timer on a BJJ day
- * ([sparring], opening its sheet through [onSparring]), then past a last hairline the one thing after today.
+ * Today in order, under the one thing worth saying of it ([note]), a row a step with a hairline between: what is
+ * done, ticked, then each step still to do, numbered where there is more than one thing to the day. The first step
+ * is the one to do now: what it is, opening a look at it, over its Start (the tab's one raised button, in the day's
+ * colour, [TodayPlan.kind]'s tone, with how long it runs), its Log it for a sport, and on a taxed day ([easier]) the
+ * easier plan to start the program's day with. The steps after it are rows with a quiet button each, the buttons one
+ * width; the program's day stood back behind a class says it is for spare time. Under them, past a hairline, the
+ * sparring timer on a BJJ day ([sparring], opening its sheet through [onSparring]), then past a last hairline the
+ * one thing after today.
  */
 @Composable
 internal fun DayCard(
     plan: TodayPlan,
+    note: CoachNote?,
     easier: Boolean,
     actions: HomeActions,
     onLook: () -> Unit,
@@ -132,7 +132,11 @@ internal fun DayCard(
     // One lane runs down the marks, in the day's tone up to the step to do now and a hairline after it.
     val line = IntervalTheme.palette.line
     fun lane(above: Color?, below: Color?) = Lane(above, below).takeIf { numbered }
-    DayColumn(modifier, header = { DayHeroBand(plan.kind.art, tone) }) {
+    val said = note?.let { coachText(it) }
+    // Why to ease off runs to two sentences, so it takes the smaller heading.
+    val style = if (note is CoachNote.Taxed) IntervalTheme.type.section else IntervalTheme.type.value
+    val header = @Composable { DayHeroBand(plan.kind.art, tone, said, style = style) }
+    DayColumn(modifier, header = header) {
         plan.done.forEachIndexed { index, step ->
             DoneRow(step, rail = numbered, last = false, lane = lane(tone.takeIf { index > 0 }, tone))
         }
@@ -163,45 +167,40 @@ private fun ThenLine(later: List<UpNextItem>) {
 }
 
 /**
- * Everything today asked for, done: the ticks under "Done for today", and on a BJJ day the sparring timer still
- * ([sparring]), for the open mat after class.
+ * Everything today asked for, done: "Done for today" and what the coach makes of it ([note]) over the ticks, and on
+ * a BJJ day the sparring timer still ([sparring]), for the open mat after class.
  */
 @Composable
 internal fun DoneCard(
     done: List<DoneStep>,
+    note: CoachNote?,
     modifier: Modifier = Modifier,
     sparring: SparringSetup? = null,
     onSparring: () -> Unit = {},
 ) {
-    DayColumn(modifier, header = { DayHeroBand(DayArt.Done, toneColor(DayKind.Done.tone)) }) {
-        Text(
-            stringResource(Res.string.home_done_today),
-            style = IntervalTheme.type.value,
-            color = IntervalTheme.palette.text,
-            modifier = Modifier.padding(top = Spacing.space12, bottom = Spacing.space4).semantics { heading() },
-        )
+    val title = stringResource(Res.string.home_done_today)
+    val said = note?.let { coachText(it) }
+    val tone = toneColor(DayKind.Done.tone)
+    DayColumn(modifier, header = { DayHeroBand(DayArt.Done, tone, title, detail = said) }) {
         done.forEachIndexed { index, step -> DoneRow(step, rail = true, last = index == done.lastIndex) }
         sparring?.let { SparringRow(it, onSparring) }
     }
 }
 
 /**
- * A day with nothing asked of it: until when, and the one flow worth doing on a day off behind a quiet Start. That
- * it is a rest day is said once, over the title ([DayCaption]) and in the coach's line, so the card names none.
+ * A day with nothing asked of it: until when, under it the coach's line ([note]), and the one flow worth doing on a
+ * day off behind a quiet Start.
  */
 @Composable
-internal fun RestCard(next: UpNextItem, actions: HomeActions, modifier: Modifier = Modifier) {
-    val palette = IntervalTheme.palette
+internal fun RestCard(next: UpNextItem, note: CoachNote?, actions: HomeActions, modifier: Modifier = Modifier) {
     val flow = restDayFlow
     ListCard(modifier) {
-        DayHeroBand(DayArt.Rest, toneColor(DayKind.Rest.tone))
-        Text(
+        DayHeroBand(
+            DayArt.Rest,
+            toneColor(DayKind.Rest.tone),
             stringResource(Res.string.home_rest_until, shortDay(next.day, next.epochDay, midSentence = true)),
-            style = IntervalTheme.type.value,
-            color = palette.text,
-            modifier = Modifier.padding(Spacing.space16).semantics { heading() },
+            detail = note?.let { coachText(it) },
         )
-        RowDivider()
         QuietRow(
             caption = stringResource(Res.string.home_rest_move),
             name = flow.name,

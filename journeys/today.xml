@@ -3,8 +3,8 @@
     The app opens on Today. With nothing planned it leads to Set up and to the plan; a session planned for today is up next
     there and starts from it; a preset that fits a few minutes starts from "Or pick by time", and so does the
     flow that fits; and a program followed puts its next day up next, saying about how long it takes, at the program's pace (a
-    program of three days a week leaves the day after its session for rest). A line under the title says what
-    kind of day it is; once today's steps are done the day says so, and a day with nothing planned is a rest day. Run on a fresh install
+    program of three days a week leaves the day after its session for rest). The picture over the day's
+    card says what kind of day it is; once today's steps are done the day says so, and a day with nothing planned is a rest day. Run on a fresh install
     (adb shell pm clear dev.justinsmith.interval).
   </description>
   <actions>
@@ -29,8 +29,8 @@
     <action>Tap "Edit plan", remove "Any strength session" from today's weekday row in "Routine" (its "Remove" button), then tap "Back"</action>
     <action>Tap the "Train" tab, which opens on "Strength", tap "Follow a program", scroll to "Your first 100 swings", tap it and tap "Follow this program"</action>
     <action>Tap the "Today" tab</action>
-    <action>Verify that Today shows the coach's line "One more today." (a session is done already; "One thing today." on a day with none), the session done over it, and "Up next · Strength" with "Your first 100 swings", a line starting "Day 1 of 12 · week 1", and a "Start day 1" button ending "~15 min"</action>
-    <action>Tap "Not today" under it and verify a notice "Your first 100 swings moved to tomorrow", a line ending "done" over "That is the day.", "Done for today" and the program under "Up next · Tomorrow" with "Do it today" (on a day with nothing done: a line ending "rest day" over "Rest is part of the week." and "Nothing due until tomorrow"); tap the notice's "Undo" while it shows and verify "Start day 1" is back</action>
+    <action>Verify that Today shows, on the plate over the day's card, the coach's line "One more today." (a session is done already; "One thing today." on a day with none), the session done over it, and "Up next · Strength" with "Your first 100 swings", a line starting "Day 1 of 12 · week 1", and a "Start day 1" button ending "~15 min"</action>
+    <action>Tap "Not today" under it and verify a notice "Your first 100 swings moved to tomorrow", a line ending "done", "Done for today" over "That is the day." on the card's plate, and the program under "Up next · Tomorrow" with "Do it today" (on a day with nothing done: a line ending "rest day", and "Nothing due until tomorrow" over "Rest is part of the week."); tap the notice's "Undo" while it shows and verify "Start day 1" is back</action>
     <action>Tap the "Your first 100 swings" title and verify that a sheet opens with "Strength · about 15 min", the day's lifts each with its sets, "Start day 1" and "Plan for later"; tap outside it to close it</action>
     <action>Verify that the picks are folded to a row "Something else" over "Pick by time" and the length picked; tap it, then tap "15 min" under "Or pick by time" and verify that "Your first 100 swings" leads the picks with "Strength · Day 1 of 12 · week 1" and "15 min"; tap "10 min" and verify that it is gone</action>
     <action>Tap the week card's goal chip to open the plan, add "Tabata" to tomorrow's weekday row, and unfollow the program ("Stop following" at the foot of Train's Strength pillar's "All programs"); back on Today (with nothing done today, on a fresh day) verify a line ending "rest day" over "Rest is part of the week.", a card "Nothing due until tomorrow" (no "Rest day" of its own) and "Daily five" under "If moving feels good" with a quiet "Start", and under it "Up next · Tomorrow" with "Tabata" and "Do it today", with no raised Start on the tab</action>

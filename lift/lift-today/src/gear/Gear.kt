@@ -190,13 +190,11 @@ private fun BellsSection(owned: Set<Double>, onToggle: (Double) -> Unit, modifie
     Column(modifier) {
         GroupLabel(stringResource(Res.string.bells_owned), icon = CoreRes.drawable.ic_equip_kettlebell)
         ListCard {
+            KettlebellRack(owned)
             Column(
                 Modifier.padding(Spacing.space16),
                 verticalArrangement = Arrangement.spacedBy(Spacing.space8),
             ) {
-                if (owned.isNotEmpty()) {
-                    KettlebellRack(owned, Modifier.padding(bottom = Spacing.space8))
-                }
                 SizeRows(standardBells) { kg, cell ->
                     Choice(
                         weightValue(kg, Equipment.Kettlebell),

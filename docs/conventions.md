@@ -148,23 +148,23 @@ rather than taking it, and with no workout the user planned themself the lead is
 flow to do before the sport (`UpNextItem.Flow`, which `upNext` adds until mobility is done that day and History
 leaves out), then the sport. Today lays that out as a coach would (`today/TodayPlan.kt`, pure: `todayPlan` of the
 agenda and what is done today, `DoneStep`s from the log's day): over the title the day and its kind (`DayCaption`,
-`TabGrid`'s `eyebrow`), under it the one thing worth saying of it (`CoachLine`, led by an icon in a tinted disc, `CoachBadge`, from `TodayPlan.note`: a taxed day
-and why, a sport's day, done, a rest day; on a plain training day where today takes the week while the goal is
-short, else how much the day holds, so the cards under it never move up a line), the week as a block a day
+`TabGrid`'s `eyebrow`), the week as a block a day
 (`WeekDots`, today's ticked only once its steps are done; each state its own shape: a check, a dashed ring, a
 slash, and a rest day no block at all; the goal as a ring of a segment a day beside "This week", `WeekMiniGoalRing`),
 then the day in order on one card (`today/DayCard.kt`, a row a step with a hairline between, under a plate of the
-day's kind, `DayHeroBand` of `DayKind.art`, a `DayArt` each for strength, conditioning, mobility, BJJ, climbing,
+day's kind that says the one thing worth saying of it, `coachText` of `TodayPlan.note`: a taxed day and why, a
+sport's day, done, a rest day; on a plain training day where today takes the week while the goal is short, else how
+much the day holds. The plate is `DayHeroBand` of `DayKind.art`, a `DayArt` each for strength, conditioning, mobility, BJJ, climbing,
 running, another sport, rest, done and nothing planned, which `DoneCard`, `RestCard` and the empty cards wear too:
-in dark it dissolves into the card, in light it is a framed pine plate over a hairline, and under large text it
-is left out so Start stays in view; nothing in it is read, the words carry the day: what is
+in dark it dissolves into the card, in light it is a framed pine plate over a hairline, and under large text the
+photograph is left out, its words staying, so Start stays in view. On the card, what is
 done ticked, the first step numbered "01" over the tab's one raised Start, which says how long it runs, or Log it,
 the steps after it behind quiet buttons of one width, the program's day stood back behind a class under "If there
 is time"). The day goes by a colour, its kind's tone (`DayKind.tone`, pure: the accent for strength, a sport's day
 and a day done, the work mark for conditioning, the rest mark for mobility and rest; `toneColor`), which its
 Start and the number of the step to do now are drawn in. With no step left the day says so (`DoneCard`),
 a day with none and nothing done is a rest day (`RestCard`, until when, offering `restDayFlow`; "rest day" said
-only over the title and in the coach's line), and what comes after stands
+only over the title, the coach's line under the card's own heading), and what comes after stands
 back with "Do it today" (`NextCard`): never a raised Start for another day. Once a class is logged the program's
 unplanned day stands back still (`TodayPlan.waiting`), so the day is done. On a taxed day Today says why and
 offers the program's day eased ("Easier today", on unless switched off; "Start day 3, easier"): it reads Lift's
@@ -267,6 +267,19 @@ track etched in the zone's colour and each carried on outside the band from a ha
 the higher the zone, the arc left the time's alone; the workout's ring takes it (`WorkoutReadout.kt`), and Lift's
 EMOM and density pages' (`TimedBlockScaffold`'s `zone`, from `SessionRoute`'s `rememberTimerZone`). A card's sheen is one more (`SHEEN_SKSL`, `Tilt.kt`: `Modifier.tilting` leans a card under the
 finger and `sheen` slides a band of light over it, flat under reduced motion), Settings' icon cards'.
+
+## Studio plates and rendered gear
+
+A photograph over a card (core's `StudioPlate.kt`) is there to carry words: `StudioTitlePlate` sets the card's
+heading, and an `eyebrow` and `detail` where there is more, in `PhaseColors.onGround` over the plate's dark left side,
+the subject on its right. With large text the photograph goes and the words stay, in the palette's ink. Today's cards,
+Train's Timer and flow count, and Programs' families and Following wear one; `StudioHeroPlate`, the photograph alone,
+is for a caller that lays its own content over it.
+
+The gear on Programs' plates and the bell of the rack in Your equipment are rendered in Blender by
+`uv run --with pillow tools/render_gear_3d.py` (`--draft` is quick; name a scene to render it alone); edit the script,
+not its outputs. Three of the plates (`programs_art_grappling`, `_mixed` and `_functional` in lift-session) were
+generated in Recraft and graded onto the same ground (#0D1814), so no script here makes them again.
 
 ## Icons and launch
 

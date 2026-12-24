@@ -311,8 +311,9 @@
     <string name="trends_lifted_title">Lifted a week</string>
     <string name="trends_heart_title">Heart load a week</string>
     <string name="trends_heart_hint">Minutes in each heart-rate zone times the zone, from a sensor’s readings</string>
-    <string name="trends_this_week">This week %1$s</string>
-    <string name="trends_this_week_usual">This week %1$s · usual %2$s</string>
+    <string name="trends_this_week">This week</string>
+    <string name="trends_so_far">this week so far</string>
+    <string name="trends_usual">usual week %1$s</string>
     <string name="trends_bars_cd">%1$s over the last 12 weeks: %2$s</string>
     <string name="trends_recovery_title">Heart recovery</string>
     <string name="trends_recovery_hint">How far your heart falls in the first minute of a rest, in workouts run straight through</string>

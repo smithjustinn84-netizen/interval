@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -153,7 +153,7 @@ fun Choice(
     }
     Box(
         modifier
-            .heightIn(min = Sizes.pillHeight)
+            .sizeIn(minWidth = LiftSizes.choiceWidth, minHeight = Sizes.pillHeight)
             .surfaceButton(interaction, Corners.radius12, fill, onClick = onClick, role = role, haptic = haptic)
             .border(Sizes.border, edge, Corners.radius12)
             .semantics {
@@ -163,7 +163,7 @@ fun Choice(
                     this.selected = selected
                 }
             }
-            .padding(horizontal = Spacing.space16, vertical = Spacing.space4),
+            .padding(horizontal = Spacing.space12, vertical = Spacing.space4),
         contentAlignment = Alignment.Center,
     ) {
         if (icon == null) {
@@ -237,7 +237,8 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, rank: 
     Column(
         modifier
             .clip(Corners.radius18)
-            .background(palette.surface)
+            .background(palette.glass)
+            .border(Sizes.hairline, palette.edge, Corners.radius18)
             .padding(horizontal = Spacing.space16, vertical = Spacing.space12)
             .semantics(mergeDescendants = true) {},
     ) {

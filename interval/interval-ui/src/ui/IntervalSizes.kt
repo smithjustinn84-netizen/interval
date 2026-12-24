@@ -95,9 +95,6 @@ object IntervalSizes {
     val weekMiniRing = 36.dp
     val weekMiniRingStroke = 3.5.dp
 
-    /** The circular tinted status medallion at the start of Today's coach banner. */
-    val coachBadge = 28.dp
-
     /** The pill of phase colour at the start of a History row. */
     val historyMarkHeight = 40.dp
 

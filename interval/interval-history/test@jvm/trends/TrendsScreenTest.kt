@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -62,9 +63,8 @@ class TrendsScreenTest {
     @Test
     fun `each card with something to draw is shown and the rest left out`() = runUiTest {
         setThemedContent { TrendsScreen(full, {}) }
-        onNodeWithText("Since Aug 31").assertExists()
         onNodeWithText("Time a week").assertExists()
-        onNodeWithText("This week 30 min · usual 1h 0m").assertExists()
+        onNode(hasText("30 min") and hasText("this week so far") and hasText("usual week 1h 0m")).assertExists()
         onNodeWithText("Lifted a week").assertDoesNotExist()
         onNodeWithText("Heart load a week").assertDoesNotExist()
         onNodeWithText("22 → 27 bpm").assertExists()
@@ -81,7 +81,7 @@ class TrendsScreenTest {
         var state by mutableStateOf(full.copy(trends = full.trends.copy(weeks = rounds)))
         setThemedContent { TrendsScreen(state, {}) }
         onNodeWithText("Rounds a week").assertExists()
-        onNodeWithText("This week 4 · usual 3").assertExists()
+        onNode(hasText("4") and hasText("usual week 3")).assertExists()
         onNodeWithText("Against better").assertDoesNotExist()
         onNodeWithText("Stuck most in").assertDoesNotExist()
 

@@ -24,16 +24,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 
 /**
- * One bar of [Bars]: its [value] against the chart's top. [filled] bars are in the accent, the rest in the quiet
- * surface; an [outlined] bar is one still going (this week), drawn as its outline.
+ * One bar of [Bars]: its [value] against the chart's top. [filled] bars are in the chart's tone, the rest in the quiet
+ * surface; an [outlined] bar is one still going (this week), drawn as its outline over a wash of the tone.
  */
 data class Bar(val value: Float, val filled: Boolean = true, val outlined: Boolean = false)
 
 /**
  * Bars to scale, bottoms aligned: History's workouts a week, a test's attempts, the grip's weeks. [max] is the top
  * of the chart, [height] tall; a dashed [line] marks that value across it when given (a goal, a usual week). A
- * filled bar is lit from the top, and all of them stand on a hairline. The
- * row reads as one node, [description] its words for a screen reader, so the bars themselves say nothing.
+ * filled bar is in [tone], the accent unless what is counted has a colour of its own, lit from the top, and all of
+ * them stand on a hairline. The row reads as one node, [description] its words for a screen reader, so the bars
+ * themselves say nothing.
  */
 @Composable
 fun Bars(
@@ -43,6 +44,7 @@ fun Bars(
     modifier: Modifier = Modifier,
     line: Float? = null,
     height: Dp = Sizes.weeksChart,
+    tone: Color = IntervalTheme.palette.accent,
 ) {
     val palette = IntervalTheme.palette
     val top = max.coerceAtLeast(MIN_MAX)
@@ -72,27 +74,26 @@ fun Bars(
         horizontalArrangement = Arrangement.spacedBy(Spacing.space4),
         verticalAlignment = Alignment.Bottom,
     ) {
-        bars.forEach { bar -> BarBox(bar, top, height) }
+        bars.forEach { bar -> BarBox(bar, top, height, tone) }
     }
 }
 
 @Composable
-private fun RowScope.BarBox(bar: Bar, top: Float, chart: Dp) {
+private fun RowScope.BarBox(bar: Bar, top: Float, chart: Dp, tone: Color) {
     val palette = IntervalTheme.palette
     val height = (chart * (bar.value / top)).coerceAtLeast(Sizes.weekBarEmpty)
     val shape = Modifier.weight(1f).height(height).clip(Corners.radius12)
-    val accent = palette.accent
     // Lit from the top, as a [ProgressBar]'s fill is; a gradient with no ends of its own spans the bar it fills.
-    val litFill = remember(accent) {
+    val litFill = remember(tone) {
         Brush.verticalGradient(
-            0f to lerp(accent, Color.White, BAR_HIGHLIGHT),
-            BAR_LIT_STOP to accent,
-            1f to lerp(accent, Color.Black, BAR_SHADE),
+            0f to lerp(tone, Color.White, BAR_HIGHLIGHT),
+            BAR_LIT_STOP to tone,
+            1f to lerp(tone, Color.Black, BAR_SHADE),
         )
     }
     Box(
         when {
-            bar.outlined -> shape.border(Sizes.border, palette.accent, Corners.radius12)
+            bar.outlined -> shape.background(palette.tint(tone)).border(Sizes.border, tone, Corners.radius12)
             bar.filled && bar.value > 0f -> shape.background(litFill)
             else -> shape.background(palette.surfaceVariant)
         },

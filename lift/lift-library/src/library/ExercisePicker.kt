@@ -5,6 +5,7 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
@@ -386,6 +388,32 @@ internal fun ExerciseList(
 }
 
 /**
+ * What leads an exercise's row: the lift itself, or for one with no figure (the user's own) its equipment's glyph in
+ * the same place, as every row has with large text, where the words need the room.
+ */
+@Composable
+private fun RowLead(exercise: Exercise, selected: Boolean) {
+    val palette = IntervalTheme.palette
+    val largeText = isLargeText()
+    val figure = exercise.rep?.takeIf { !largeText }
+    if (figure != null) {
+        ExerciseThumb(figure)
+        return
+    }
+    Box(
+        Modifier.widthIn(min = if (largeText) Sizes.icon else Sizes.figureThumbWidth),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            vectorResource(exercise.iconRes()),
+            contentDescription = null,
+            tint = if (selected) palette.accent else palette.textDim,
+            modifier = Modifier.size(Sizes.icon),
+        )
+    }
+}
+
+/**
  * An exercise's name over its facts ([exerciseFacts], without what it is done with unless [equipment]), tagged
  * when the user added it (or archived it), ticked when [selected]. One that [opens] on [onPick] ends in a
  * chevron; one with no [onPick] takes no tap and shows none.
@@ -426,12 +454,7 @@ private fun ExerciseRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
     ) {
-        Icon(
-            vectorResource(exercise.iconRes()),
-            contentDescription = null,
-            tint = if (selected) palette.accent else palette.textDim,
-            modifier = Modifier.size(Sizes.icon),
-        )
+        RowLead(exercise, selected)
         Column(Modifier.weight(1f)) {
             Text(name, style = IntervalTheme.type.label, color = palette.text)
             Text(exerciseFacts(exercise, equipment), style = IntervalTheme.type.meta, color = palette.textDim)
@@ -442,9 +465,6 @@ private fun ExerciseRow(
                 style = IntervalTheme.type.caption,
                 color = if (exercise.archived) palette.textDim else palette.accent,
             )
-        }
-        if (!isLargeText()) {
-            exercise.rep?.let { ExerciseThumb(it) }
         }
         when {
             selected -> Icon(

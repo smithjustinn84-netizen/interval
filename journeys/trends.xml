@@ -8,8 +8,8 @@
   <actions>
     <action>Tap the "Log" tab, then "All time"</action>
     <action>Scroll to the foot of the All time card and tap "Trends"</action>
-    <action>Verify that the page is titled "Trends" and reads "Since" over a date twelve weeks back</action>
-    <action>Verify that "Time a week" draws a bar a week, this week outlined, a dashed line across at the usual week, and under it "This week" with the usual beside it</action>
+    <action>Verify that the page is titled "Trends", with this week's figure large at the top of each card</action>
+    <action>Verify that "Time a week" leads with this week's time, "this week so far" and "usual week …" beside it, over a bar a week, this week outlined and a dashed line across at the usual week, from a date twelve weeks back to "This week"</action>
     <action>Verify that "Lifted a week" is there with its weight in the unit Settings weighs in, and that "Heart load a week" and "Heart recovery" show only if a sensor read a workout</action>
     <action>Verify that "Rounds a week" draws the rounds found in the classes, and under it "Against better" (or the level the round was tagged with) with its rounds and how they went, and "Stuck most in" with the position tagged and its count ("Half guard × 1")</action>
     <action>Scroll down and verify that "Records" counts the records set in 12 weeks and lists the newest first, each with its lift, the record and its date</action>

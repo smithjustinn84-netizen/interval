@@ -351,6 +351,18 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   is finished and empties at Monday's midnight without the app.
 
 ### Changed
+- Programs leads with the one you follow, on a plate of its own with its next day, and gives each family a picture of
+  its gear. A program's row shows its first lift, who it is for and its days and weeks, with its minutes a day large
+  at the end, and a program's sheet keeps Follow in view under its days.
+- The pictures at the top of a page's first card now say something. Today's carries the line for the day ("Today makes
+  3 of 4 this week"), which had a banner of its own, and "Done for today", "Nothing due until tomorrow" and "Nothing
+  planned"; Conditioning's the Timer, with the length on it large; Mobility's how many flows there are and how long.
+- Trends reads at a glance: each card leads with this week's figure beside a usual week's, over bars in a colour of
+  its own (time, weight, heart load, rounds) from a dated start to this week.
+- A strength session ends as a workout does: Done stands in a ring of the week's days, closing as you reach your goal,
+  with the streak under it, and only Share and Close stay at the foot.
+- Your equipment shows the bells you own as cast iron, to scale, and "12.5 kg" keeps to one line. The exercise library
+  leads each row with the lift rather than showing a glyph and a figure of the same thing.
 - Log a set as it went, from its card. The next set's card in a session steps its reps (or a hold's time) as it does
   its load, for that set alone; before, a set short of its reps meant opening Add set, or changing the plan.
 - Leaving a session no longer throws it away. The × asks to leave, keeping the sets for Resume session on Today or

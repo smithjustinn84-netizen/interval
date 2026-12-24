@@ -56,7 +56,7 @@ class TrendsAcceptanceTest {
 
         openTrends()
         see("Rounds a week")
-        see("This week 3")
+        see(hasText("3") and hasText("this week so far"))
         see("Against better")
         see("1 round · 1 went well")
         see("Stuck most in")
@@ -67,7 +67,7 @@ class TrendsAcceptanceTest {
 private fun IntervalAcceptanceDriver.openTrends() {
     tap("All time")
     tap("Trends")
-    see(hasText("Since", substring = true))
+    see("this week so far")
 }
 
 /** A snatch test finished [daysAgo] days before the clock's start, [rounds] of ten snatches with a 16 kg bell. */

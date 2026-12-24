@@ -50,8 +50,8 @@ on Android and iOS.** Everything stays on your device: no account, no analytics,
 
     ---
 
-    The week against your goal, a coach's line on what kind of day it is, then the day in order on one card,
-    with one Start.
+    The week against your goal, then the day in order on one card, under a coach's line on what kind of day it
+    is, with one Start.
 
     [:octicons-arrow-right-24: Today](guide/today.md)
 

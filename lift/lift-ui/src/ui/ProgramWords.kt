@@ -276,7 +276,7 @@ fun programSummary(program: Program): String = when (val key = program.key) {
 }
 
 /**
- * What a program asks for alone, without its schedule, for a list that leads with [programFacts]: a built-in's
+ * What a program asks for alone, without its schedule, for a list that says it beside [programPace]: a built-in's
  * lifts in a sentence, the count of days of one the user made.
  */
 @Composable
@@ -286,13 +286,13 @@ fun programAbout(program: Program): String = when (val key = program.key) {
     is ProgramKey.Test -> testProtocol(key.id)
 }
 
-/** What a list is chosen from by: "3 days a week · 4 weeks · about 15–20 min", a day taking [minutes]. */
+/** How often a program is done and for how long: "3 days a week · 4 weeks". */
 @Composable
-fun programFacts(program: Program, minutes: IntRange): String = listOf(
+fun programPace(program: Program): String = stringResource(
+    Res.string.common_joined,
     pluralStringResource(Res.plurals.program_days_a_week, program.daysPerWeek, program.daysPerWeek),
     pluralStringResource(Res.plurals.program_weeks, program.weeks, program.weeks),
-    estimateLine(minutes),
-).reduce { joined, part -> stringResource(Res.string.common_joined, joined, part) }
+)
 
 @Composable
 private fun programAbout(id: ProgramId): String = stringResource(

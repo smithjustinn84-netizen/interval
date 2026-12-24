@@ -26,9 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -42,10 +39,9 @@ import dev.justinsmith.interval.ui.HowWasIt
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.Motion
 import dev.justinsmith.interval.ui.PreviewFormFactors
-import dev.justinsmith.interval.ui.QuietTextButton
+import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
-import dev.justinsmith.interval.ui.StreakBadge
 import dev.justinsmith.interval.ui.effortWord
 import dev.justinsmith.interval.ui.fadeWhenMoreBelow
 import dev.justinsmith.interval.ui.isLandscape
@@ -69,19 +65,11 @@ import dev.justinsmith.lift.session.resources.summary_heavy_grip
 import dev.justinsmith.lift.session.resources.summary_how_was_it
 import dev.justinsmith.lift.session.resources.summary_note_placeholder
 import dev.justinsmith.lift.session.resources.summary_pace
-import dev.justinsmith.lift.session.resources.summary_program_finished
 import dev.justinsmith.lift.session.resources.summary_see_recap
 import dev.justinsmith.lift.session.resources.summary_share
-import dev.justinsmith.lift.session.resources.summary_shared
-import dev.justinsmith.lift.session.resources.summary_streak
-import dev.justinsmith.lift.session.resources.summary_week_count
-import dev.justinsmith.lift.session.resources.summary_week_of_goal
-import dev.justinsmith.lift.session.resources.today_goal_met
 import dev.justinsmith.lift.ui.MusclesWorkedCard
 import dev.justinsmith.lift.ui.liftName
-import dev.justinsmith.lift.ui.programName
 import dev.justinsmith.lift.ui.weightValue
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -140,7 +128,7 @@ fun SummaryScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.space8),
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                        Arrival(entrance, HEADING_STEP) { SummaryHeading(session.title) }
+                        Arrival(entrance, HEADING_STEP) { SummaryHeading(finished, ring = false) }
                     }
                     Arrival(entrance, FOOTER_STEP) { SummaryFooter(finished, leave, onShare = { sharing = true }) }
                 }
@@ -186,8 +174,8 @@ private class SummaryParts(
 
 /**
  * Upright: one column, as wide as a session's on a tablet. The foot fades while more lies below: a heading cut off
- * above the footer says its card is under it. With large text the week and Share scroll at the end, and Close alone
- * stays at the foot.
+ * above the footer says its card is under it. With large text Share scrolls at the end, and Close alone stays at the
+ * foot.
  */
 @Composable
 private fun UprightSummary(
@@ -207,19 +195,16 @@ private fun UprightSummary(
             verticalArrangement = Arrangement.spacedBy(Spacing.space8),
         ) {
             Arrival(entrance, HEADING_STEP) {
-                SummaryHeading(
-                    finished.session.title,
-                    Modifier.padding(top = Spacing.space24, bottom = Spacing.space16),
-                )
+                SummaryHeading(finished, Modifier.padding(vertical = Spacing.space16), ring = pinned)
             }
             SummaryBody(finished, entrance, parts.choices, parts.onKeep, parts.reflection)
             if (!pinned) {
                 Arrival(entrance, FOOTER_STEP) {
-                    SummaryStanding(finished, parts.onShare, Modifier.padding(top = Spacing.space16))
+                    ShareButton(parts.onShare, Modifier.fillMaxWidth().padding(top = Spacing.space16))
                 }
             }
         }
-        Arrival(entrance, FOOTER_STEP) { SummaryFooter(finished, parts.onLeave, parts.onShare, standing = pinned) }
+        Arrival(entrance, FOOTER_STEP) { SummaryFooter(finished, parts.onLeave, parts.onShare, share = pinned) }
     }
 }
 
@@ -357,100 +342,26 @@ private fun healthNotes(finished: Finished): String? {
     }
 }
 
-/** Done in the done colour over the session's title. */
-@Composable
-private fun SummaryHeading(title: String, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth()) {
-        Text(
-            stringResource(Res.string.summary_done),
-            style = IntervalTheme.type.display,
-            color = IntervalTheme.workout.done,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            title,
-            style = IntervalTheme.type.section,
-            color = IntervalTheme.palette.text,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().semantics { heading() },
-        )
-    }
-}
-
 /**
- * The way out under the summary: the session's [SummaryStanding] over Close, or with [standing] off Close alone, the
- * standing then scrolling with the rest (large text, where it would leave the numbers a sliver). After a program's
- * last day it says See the recap, which [onDone] then opens.
+ * The way out under the summary: Share and Close side by side, or with [share] off Close alone, Share then scrolling
+ * with the rest (large text). After a program's last day Close says See the recap, which [onDone] then opens.
  */
 @Composable
-private fun SummaryFooter(finished: Finished, onDone: () -> Unit, onShare: () -> Unit, standing: Boolean = true) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-        if (standing) SummaryStanding(finished, onShare)
+private fun SummaryFooter(finished: Finished, onDone: () -> Unit, onShare: () -> Unit, share: Boolean = true) {
+    val lastDay = finished.lastDayOf != null
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space8), verticalAlignment = Alignment.CenterVertically) {
+        if (share) ShareButton(onShare, Modifier.weight(1f))
         AccentButton(
-            stringResource(if (finished.lastDayOf != null) Res.string.summary_see_recap else Res.string.summary_close),
+            stringResource(if (lastDay) Res.string.summary_see_recap else Res.string.summary_close),
             onDone,
-            Modifier.fillMaxWidth(),
+            Modifier.weight(2f),
         )
     }
 }
 
-/** Where the week stands with the session in it, the program it finished if it did, and Share. */
 @Composable
-private fun SummaryStanding(finished: Finished, onShare: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-        finished.week?.let { week ->
-            Text(
-                weekText(week),
-                style = IntervalTheme.type.label,
-                color = IntervalTheme.palette.text,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (week.streak > 1) {
-                StreakBadge(
-                    week.streak,
-                    label = { pluralStringResource(Res.plurals.summary_streak, it, it) },
-                    Modifier.align(Alignment.CenterHorizontally),
-                    grew = week.justMet,
-                )
-            }
-        }
-        finished.lastDayOf?.let { program ->
-            Text(
-                stringResource(Res.string.summary_program_finished, programName(program)),
-                style = IntervalTheme.type.label,
-                color = IntervalTheme.palette.accent,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        // Said only with no week to show: the week's line, the session in it, says it already.
-        if (finished.week == null) {
-            Text(
-                stringResource(Res.string.summary_shared),
-                style = IntervalTheme.type.meta,
-                color = IntervalTheme.palette.textDim,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        QuietTextButton(stringResource(Res.string.summary_share), onShare, Modifier.align(Alignment.CenterHorizontally))
-    }
-}
-
-/**
- * "3 of 4 days this week", "Goal met this week", or with no goal set, the count; the streak is a [StreakBadge]
- * under it.
- */
-@Composable
-private fun weekText(week: WeekStanding): String {
-    val goal = week.goal
-    return when {
-        goal == null -> pluralStringResource(Res.plurals.summary_week_count, week.count, week.count)
-        week.goalMet -> stringResource(Res.string.today_goal_met)
-        else -> stringResource(Res.string.summary_week_of_goal, week.count, goal)
-    }
+private fun ShareButton(onShare: () -> Unit, modifier: Modifier = Modifier) {
+    SecondaryButton(stringResource(Res.string.summary_share), onShare, modifier)
 }
 
 /** A session of swings then goblet squats, a set every two minutes, for the preview. */

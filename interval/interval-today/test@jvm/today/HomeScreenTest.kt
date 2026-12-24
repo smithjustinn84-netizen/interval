@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasStateDescription
@@ -425,6 +426,22 @@ class HomeScreenTest {
         val due = onNodeWithText("Nothing more due").fetchSemanticsNode().boundsInRoot
         val plate = with(density) { IntervalSizes.todayArtHeight.toPx() }
         assertTrue(due.top - ticked.bottom < plate, "A second plate stands between the two cards")
+    }
+
+    @Test
+    fun `what there is to say of the day heads its card and is said once`() = runUiTest {
+        val today = UpNextItem.Planned(1, THURSDAY, HistoryDay.Today, hiitPreset.name, hiitPreset.config)
+        val state = empty.copy(
+            upNext = listOf(today),
+            done = listOf(DoneStep.SportLogged(Sport.Climbing)),
+            hasPlans = true,
+        )
+        setThemedContent { HomeScreen(state, HomeActions()) }
+
+        onAllNodesWithText("One more today.").assertCountEquals(1)
+        val said = onNode(hasText("One more today.") and isHeading()).fetchSemanticsNode().boundsInRoot
+        val lead = onNodeWithText(hiitPreset.name).fetchSemanticsNode().boundsInRoot
+        assertTrue(said.bottom <= lead.top, "The day's line stands over what it holds")
     }
 
     @Test

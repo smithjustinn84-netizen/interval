@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import dev.justinsmith.interval.platform.prefersReducedMotion
 import dev.justinsmith.interval.ui.EnterEasing
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.Motion
 import dev.justinsmith.interval.ui.Opacity
@@ -105,7 +106,7 @@ fun MusclesWorkedCard(
                 val primary = map.primary
                 val assisted = map.assistedOnly
                 if (primary.isNotEmpty()) {
-                    Text(joinedMuscles(primary), style = IntervalTheme.type.label, color = palette.text)
+                    JoinedText(joinedMuscles(primary), style = IntervalTheme.type.label, color = palette.text)
                 }
                 if (assisted.isNotEmpty()) {
                     val text = if (primary.isEmpty()) {
@@ -113,7 +114,7 @@ fun MusclesWorkedCard(
                     } else {
                         stringResource(Res.string.muscles_worked_also, joinedMuscles(assisted))
                     }
-                    Text(text, style = IntervalTheme.type.meta, color = palette.textDim)
+                    JoinedText(text, style = IntervalTheme.type.meta, color = palette.textDim)
                 }
                 note?.let {
                     Text(it, style = IntervalTheme.type.caption, color = palette.textDim)

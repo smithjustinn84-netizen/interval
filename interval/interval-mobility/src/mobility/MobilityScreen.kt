@@ -23,6 +23,8 @@ import dev.justinsmith.interval.mobility.resources.Res
 import dev.justinsmith.interval.mobility.resources.mobility_after
 import dev.justinsmith.interval.mobility.resources.mobility_before
 import dev.justinsmith.interval.mobility.resources.mobility_build
+import dev.justinsmith.interval.mobility.resources.mobility_count
+import dev.justinsmith.interval.mobility.resources.mobility_minutes
 import dev.justinsmith.interval.mobility.resources.mobility_open_cd
 import dev.justinsmith.interval.mobility.resources.train_art_mobility
 import dev.justinsmith.interval.ui.Corners
@@ -37,13 +39,14 @@ import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.SettingsAction
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
-import dev.justinsmith.interval.ui.StudioHeroPlate
+import dev.justinsmith.interval.ui.StudioTitlePlate
 import dev.justinsmith.interval.ui.TabGrid
 import dev.justinsmith.interval.ui.curvedAccentEdge
 import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.joined
 import dev.justinsmith.interval.ui.movesText
 import dev.justinsmith.interval.ui.surfaceButton
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -102,13 +105,16 @@ fun MobilityScreen(
         },
         header = page.header,
     ) {
-        if (!largeText) {
+        // What there is to choose from; with large text the flows come first.
+        state.minutes?.takeIf { !largeText }?.let { minutes ->
             item(key = "hero", span = StaggeredGridItemSpan.FullLine) {
                 ListCard(Modifier.padding(horizontal = Spacing.space16, vertical = Spacing.space4)) {
-                    StudioHeroPlate(
-                        drawable = Res.drawable.train_art_mobility,
+                    StudioTitlePlate(
+                        Res.drawable.train_art_mobility,
+                        pluralStringResource(Res.plurals.mobility_count, state.count, state.count),
                         tone = IntervalTheme.palette.restMark,
                         height = IntervalSizes.trainArtHeight,
+                        detail = stringResource(Res.string.mobility_minutes, minutes.first, minutes.last),
                         dissolveBottom = false,
                     )
                 }

@@ -3,6 +3,7 @@ package dev.justinsmith.interval.today
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.today.resources.Res
 import dev.justinsmith.interval.today.resources.today_art_bjj
@@ -16,12 +17,14 @@ import dev.justinsmith.interval.today.resources.today_art_running
 import dev.justinsmith.interval.today.resources.today_art_sport
 import dev.justinsmith.interval.today.resources.today_art_strength
 import dev.justinsmith.interval.ui.IntervalSizes
+import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.StudioHeroPlate
+import dev.justinsmith.interval.ui.StudioTitlePlate
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * The studio editorial header plate shown at the top of Today's primary card, one per training mood or state.
- * Purely decorative: the day's caption and steps carry every word.
+ * The photograph is decoration; the words on it are the day's own.
  */
 internal enum class DayArt {
     Strength,
@@ -57,15 +60,32 @@ internal val DayKind.art: DayArt
         }
     }
 
-/** Compact studio artwork band at the top of Today's primary card. */
+/**
+ * The studio plate at the top of Today's primary card, saying what the day comes to: [title], over a [detail] where
+ * there is more to it. A plate with nothing to say is the photograph alone.
+ */
 @Composable
-internal fun DayHeroBand(art: DayArt, tone: Color, modifier: Modifier = Modifier) {
-    StudioHeroPlate(
-        drawable = art.drawable,
-        tone = tone,
-        height = IntervalSizes.todayArtHeight,
-        modifier = modifier,
-    )
+internal fun DayHeroBand(
+    art: DayArt,
+    tone: Color,
+    title: String?,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    style: TextStyle = IntervalTheme.type.value,
+) {
+    if (title == null) {
+        StudioHeroPlate(art.drawable, tone, IntervalSizes.todayArtHeight, modifier)
+    } else {
+        StudioTitlePlate(
+            art.drawable,
+            title,
+            tone,
+            IntervalSizes.todayArtHeight,
+            modifier,
+            detail = detail,
+            style = style,
+        )
+    }
 }
 
 private val DayArt.drawable: DrawableResource

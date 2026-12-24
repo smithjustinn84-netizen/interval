@@ -1,22 +1,10 @@
 package dev.justinsmith.interval.today
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.today.resources.Res
 import dev.justinsmith.interval.today.resources.home_coach_conditioning
@@ -46,13 +34,7 @@ import dev.justinsmith.interval.today.resources.home_day_rest
 import dev.justinsmith.interval.today.resources.home_day_run
 import dev.justinsmith.interval.today.resources.home_day_sport
 import dev.justinsmith.interval.today.resources.home_day_strength
-import dev.justinsmith.interval.ui.Corners
-import dev.justinsmith.interval.ui.IntervalIcons
-import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
-import dev.justinsmith.interval.ui.Opacity
-import dev.justinsmith.interval.ui.Sizes
-import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.weekdayText
 import dev.justinsmith.lift.domain.ReadinessReason
 import org.jetbrains.compose.resources.pluralStringResource
@@ -72,71 +54,6 @@ internal fun DayCaption(weekday: Int?, kind: DayKind, modifier: Modifier = Modif
         modifier = modifier.fillMaxWidth(),
     )
 }
-
-/**
- * The one thing worth saying of the day, as a tinted readiness banner under the week strip: that it is a day to
- * take easier and why, that it is the mat's and to loosen up first, that it is done, that rest is part of the week,
- * or on a plain training day where today takes the week, or how much it holds.
- */
-@Composable
-internal fun CoachLine(note: CoachNote, modifier: Modifier = Modifier) {
-    val palette = IntervalTheme.palette
-    // Warm for a day to take care with, the rest mark for rest and a day done, quiet for a plain training day's word.
-    val (fill, badge, border) = when (note) {
-        is CoachNote.Taxed, is CoachNote.ForSport ->
-            Triple(palette.accentTint, palette.accent, palette.accent.copy(alpha = Opacity.DISABLED))
-
-        is CoachNote.TowardGoal, is CoachNote.Steps -> Triple(palette.surfaceVariant, palette.accent, palette.line)
-
-        is CoachNote.DayDone, CoachNote.RestDay ->
-            Triple(palette.tint(palette.restMark), palette.restMark, palette.restMark.copy(alpha = Opacity.DISABLED))
-    }
-    Row(
-        modifier
-            .fillMaxWidth()
-            .clip(Corners.radius18)
-            .background(fill)
-            .border(Sizes.hairline, border, Corners.radius18)
-            .padding(horizontal = Spacing.space16, vertical = Spacing.space12),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
-    ) {
-        CoachBadge(note, badge)
-        Text(
-            coachText(note),
-            style = IntervalTheme.type.label,
-            color = palette.text,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-/** A circular tinted status medallion pairing [note]'s glyph with its banner colour. */
-@Composable
-private fun CoachBadge(note: CoachNote, tint: Color, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .size(IntervalSizes.coachBadge)
-            .clip(CircleShape)
-            .background(tint.copy(alpha = BADGE_FILL_ALPHA))
-            .border(Sizes.hairline, tint.copy(alpha = BADGE_BORDER_ALPHA), CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(coachIcon(note), contentDescription = null, tint = tint, modifier = Modifier.size(Sizes.chipIcon))
-    }
-}
-
-private fun coachIcon(note: CoachNote): ImageVector = when (note) {
-    is CoachNote.Taxed -> IntervalIcons.Ease
-    is CoachNote.ForSport -> IntervalIcons.Sport
-    is CoachNote.DayDone -> IntervalIcons.Check
-    CoachNote.RestDay -> IntervalIcons.Rest
-    is CoachNote.TowardGoal -> IntervalIcons.Streak
-    is CoachNote.Steps -> IntervalIcons.Today
-}
-
-private const val BADGE_FILL_ALPHA = 0.16f
-private const val BADGE_BORDER_ALPHA = 0.36f
 
 /** A day's tone as the theme draws it. */
 @Composable
@@ -169,8 +86,13 @@ private fun dayKindText(kind: DayKind): String = when (kind) {
     DayKind.Done -> stringResource(Res.string.home_day_done)
 }
 
+/**
+ * The one thing worth saying of the day, as the headline on its card's plate ([DayHeroBand]): that it is a day to
+ * take easier and why, that it is the mat's and to loosen up first, that it is done, that rest is part of the week,
+ * or on a plain training day where today takes the week, or how much it holds.
+ */
 @Composable
-private fun coachText(note: CoachNote): String = when (note) {
+internal fun coachText(note: CoachNote): String = when (note) {
     is CoachNote.Taxed -> stringResource(
         when (note.reason) {
             ReadinessReason.HardSession -> Res.string.home_coach_hard

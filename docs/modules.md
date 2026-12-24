@@ -208,8 +208,9 @@ lift/                Lift, the strength side (packages `dev.justinsmith.lift.*`)
                      test's last result, and its sheet, the bell and the attempts with it, which starts one through
                      `SessionStore.startTest`)
   lift-session       the session (log sheet, EMOM, hold, density and rest timers under `SessionTimers`, plan sheets,
-                     summary; a free one takes a day of any program from `ProgramDaySheet`), the programs
-                     and their editor and progress (they share the block editor; a finished program's recap,
+                     summary, its week's ring in `SummaryHeading.kt`; a free one takes a day of any program from
+                     `ProgramDaySheet`), the programs (`programs/ProgramCards.kt`: the one followed and a card a family,
+                     each under its gear's plate) and their editor and progress (they share the block editor; a finished program's recap,
                      `programs/ProgramRecap.kt` over lift-domain's `programRecap`: the next cycle, go again, ease in
                      or move on, and how each lift moved, which the last day's summary opens through "See the recap"),
                      a finished session's page

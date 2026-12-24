@@ -30,11 +30,13 @@ import kotlin.math.roundToInt
  * rounds against each partner's level went and where the BJJ rounds got stuck most.
  */
 @Composable
-internal fun RoundsTrend(trends: Trends) {
+internal fun RoundsTrend(trends: Trends, since: String) {
     WeekTrend(
         stringResource(Res.string.trends_rounds_title),
         trends.weeks,
         { it.rounds.toDouble() },
+        since,
+        tone = IntervalTheme.palette.textDim,
         footer = {
             if (trends.partners.isNotEmpty()) Partners(trends.partners)
             if (trends.stuck.isNotEmpty()) Stuck(trends.stuck)

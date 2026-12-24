@@ -2,12 +2,17 @@ package dev.justinsmith.interval.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +25,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -50,6 +58,87 @@ fun StudioHeroPlate(
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     if (isLargeText()) return
+    StudioPlateArt(drawable, tone, modifier.fillMaxWidth().height(height), anchor, dissolveBottom, overlay = overlay)
+}
+
+/**
+ * A studio plate that says something: [title], under an [eyebrow] and over a [detail] where there are any, in chalk on
+ * the photograph's dark half, its subject at the end. The words are the page's own, read aloud with [title] a
+ * heading, and the plate, at least [height] tall, grows with them. With large text the photograph goes and the words
+ * stay, in the card's own ink, so nothing is said by the plate alone.
+ */
+@Composable
+fun StudioTitlePlate(
+    drawable: DrawableResource,
+    title: String,
+    tone: Color,
+    height: Dp,
+    modifier: Modifier = Modifier,
+    eyebrow: String? = null,
+    detail: String? = null,
+    style: TextStyle = IntervalTheme.type.value,
+    dissolveBottom: Boolean = true,
+) {
+    if (isLargeText()) {
+        val palette = IntervalTheme.palette
+        PlateWords(
+            title,
+            eyebrow,
+            detail,
+            style,
+            palette.text,
+            palette.textDim,
+            modifier.fillMaxWidth().padding(start = Spacing.space16, end = Spacing.space16, top = Spacing.space16),
+        )
+        return
+    }
+    Box(modifier.fillMaxWidth().heightIn(min = height), contentAlignment = Alignment.CenterStart) {
+        StudioPlateArt(drawable, tone, Modifier.matchParentSize(), dissolveBottom = dissolveBottom, titled = true)
+        PlateWords(
+            title,
+            eyebrow,
+            detail,
+            style,
+            PhaseColors.onGround,
+            PhaseColors.onGroundDim,
+            Modifier.fillMaxWidth(
+                PLATE_WORDS_SHARE,
+            ).padding(start = Spacing.space16, top = Spacing.space12, bottom = Spacing.space12),
+        )
+    }
+}
+
+@Composable
+private fun PlateWords(
+    title: String,
+    eyebrow: String?,
+    detail: String?,
+    style: TextStyle,
+    ink: Color,
+    dimInk: Color,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
+        eyebrow?.let { Text(it, style = IntervalTheme.type.caption, color = dimInk) }
+        Text(title, style = style, color = ink, modifier = Modifier.semantics { heading() })
+        detail?.let { JoinedText(it, style = IntervalTheme.type.meta, color = dimInk) }
+    }
+}
+
+/**
+ * A studio plate's photograph and chrome, over whatever room [modifier] gives it, and [overlay] between the two. A
+ * [titled] one leaves the corner its words start in unmarked.
+ */
+@Composable
+private fun StudioPlateArt(
+    drawable: DrawableResource,
+    tone: Color,
+    modifier: Modifier = Modifier,
+    anchor: StudioPlateAnchor = StudioPlateAnchor.End,
+    dissolveBottom: Boolean = true,
+    titled: Boolean = false,
+    overlay: @Composable BoxScope.() -> Unit = {},
+) {
     val palette = IntervalTheme.palette
     val dark = palette.background.luminance() < DARK_LUMINANCE
     val surface = palette.surface
@@ -58,13 +147,7 @@ fun StudioHeroPlate(
         StudioPlateAnchor.Start -> Alignment.CenterStart
         StudioPlateAnchor.End -> Alignment.CenterEnd
     }
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(height)
-            .background(PhaseColors.ground)
-            .clearAndSetSemantics {},
-    ) {
+    Box(modifier.background(PhaseColors.ground).clearAndSetSemantics {}) {
         Image(
             painter = painterResource(drawable),
             contentDescription = null,
@@ -100,7 +183,7 @@ fun StudioHeroPlate(
                 onDrawBehind {
                     bottomFade?.let { drawRect(it) }
                     drawRect(topRibbon, topLeft = Offset.Zero, size = Size(size.width, stripHeight))
-                    drawUpperCornerTicks(inset, tick, hair, tickColor)
+                    drawUpperCornerTicks(inset, tick, hair, tickColor, atStart = !titled)
                     if (!dark && dissolveBottom) {
                         val y = size.height - hair / 2f
                         drawLine(line, Offset(0f, y), Offset(size.width, y), hair)
@@ -162,14 +245,18 @@ private fun studioBottomScrim(dark: Boolean, surface: Color, height: Float): Bru
 }
 
 /** Quiet printed corner registration ticks along the upper frame of [StudioHeroPlate]. */
-private fun DrawScope.drawUpperCornerTicks(inset: Float, tick: Float, stroke: Float, color: Color) {
+private fun DrawScope.drawUpperCornerTicks(inset: Float, tick: Float, stroke: Float, color: Color, atStart: Boolean) {
     val rightX = size.width - inset
-    drawLine(color, Offset(inset, inset), Offset(inset + tick, inset), stroke)
-    drawLine(color, Offset(inset, inset), Offset(inset, inset + tick), stroke)
+    if (atStart) {
+        drawLine(color, Offset(inset, inset), Offset(inset + tick, inset), stroke)
+        drawLine(color, Offset(inset, inset), Offset(inset, inset + tick), stroke)
+    }
     drawLine(color, Offset(rightX - tick, inset), Offset(rightX, inset), stroke)
     drawLine(color, Offset(rightX, inset), Offset(rightX, inset + tick), stroke)
 }
 
+/** How far across a [StudioTitlePlate] its words run, short of the photograph's subject. */
+private const val PLATE_WORDS_SHARE = 0.62f
 private const val DARK_LUMINANCE = 0.5f
 private const val CORNER_TICK_ALPHA = 0.24f
 private const val TOP_RIBBON_FADE = 0.12f

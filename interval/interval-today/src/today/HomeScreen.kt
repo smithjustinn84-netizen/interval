@@ -26,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.data.FlowStore
 import dev.justinsmith.interval.history.DayCell
@@ -301,9 +300,9 @@ class HomeActions(
 )
 
 /**
- * Today, laid out as a coach would: over the title what kind of day it is ([DayCaption]) and under it the one
- * thing worth saying of it ([CoachLine]), the week in a line and a block a day,
- * then the day in order ([DayCard]: what is done ticked off, the
+ * Today, laid out as a coach would: over the title what kind of day it is ([DayCaption]), the week in a line
+ * and a block a day, then the day in order ([DayCard]: the one thing worth saying of it ([coachText]) on its plate,
+ * what is done ticked off, the
  * step to do now under the tab's one raised Start, the steps after it behind quiet buttons). Once today's steps
  * are done it says so ([DoneCard]), a day with none is a rest day ([RestCard]), and what comes after stands back
  * with a quiet button ([NextCard]); with nothing to come, the ways to a plan, or a word that the plan is done for
@@ -361,8 +360,7 @@ fun HomeScreen(
                 WeekDots(state.week, onDay = actions.onOpenHistory)
             }
         }
-        note?.let { item(key = "coach") { CoachLine(it, card) } }
-        dayItems(state, plan, actions, card, onLook = { looking = LEAD }, onSparring = { sparring = true })
+        dayItems(state, plan, note, actions, card, onLook = { looking = LEAD }, onSparring = { sparring = true })
         plan.sensorCard(sensor.card)?.let { shown ->
             item(key = "sensor") {
                 ClassSensorCard(
@@ -422,6 +420,7 @@ private fun HomeSheets(state: HomeUiState, actions: HomeActions, sparring: Boole
 private fun LazyStaggeredGridScope.dayItems(
     state: HomeUiState,
     plan: TodayPlan,
+    note: CoachNote?,
     actions: HomeActions,
     card: Modifier,
     onLook: () -> Unit,
@@ -431,12 +430,12 @@ private fun LazyStaggeredGridScope.dayItems(
     val sparring = state.sparring.takeIf { plan.sparring }
     when {
         plan.steps.isNotEmpty() -> item(key = "day") {
-            DayCard(plan, state.easier, actions, onLook, card, sparring, onSparring)
+            DayCard(plan, note, state.easier, actions, onLook, card, sparring, onSparring)
         }
 
-        plan.done.isNotEmpty() -> item(key = "day") { DoneCard(plan.done, card, sparring, onSparring) }
+        plan.done.isNotEmpty() -> item(key = "day") { DoneCard(plan.done, note, card, sparring, onSparring) }
 
-        plan.resting && next != null -> item(key = "day") { RestCard(next, actions, card) }
+        plan.resting && next != null -> item(key = "day") { RestCard(next, note, actions, card) }
     }
     if (plan.steps.isNotEmpty()) return
     item(key = "next") {
@@ -539,25 +538,13 @@ internal fun upNextLength(next: UpNextItem): String? = when (next) {
 private fun NothingPlanned(actions: HomeActions, modifier: Modifier = Modifier) {
     val palette = IntervalTheme.palette
     ListCard(modifier) {
-        DayHeroBand(DayArt.Empty, palette.accent)
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = Spacing.space20, vertical = Spacing.space16),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.space4),
-        ) {
-            Text(
-                stringResource(Res.string.home_empty_title),
-                style = IntervalTheme.type.section,
-                color = palette.text,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                stringResource(Res.string.home_empty_text),
-                style = IntervalTheme.type.body,
-                color = palette.textDim,
-                textAlign = TextAlign.Center,
-            )
-        }
+        DayHeroBand(DayArt.Empty, palette.accent, stringResource(Res.string.home_empty_title))
+        Text(
+            stringResource(Res.string.home_empty_text),
+            style = IntervalTheme.type.body,
+            color = palette.textDim,
+            modifier = Modifier.padding(Spacing.space16),
+        )
         Column(
             Modifier.padding(start = Spacing.space16, end = Spacing.space16, bottom = Spacing.space16),
             verticalArrangement = Arrangement.spacedBy(Spacing.space8),
@@ -581,23 +568,17 @@ private fun NothingPlanned(actions: HomeActions, modifier: Modifier = Modifier) 
 private fun NothingDue(actions: HomeActions, modifier: Modifier = Modifier, plate: Boolean = true) {
     val palette = IntervalTheme.palette
     ListCard(modifier) {
-        if (plate) DayHeroBand(DayArt.Done, palette.accent)
+        val title = stringResource(Res.string.home_done_title)
+        if (plate) DayHeroBand(DayArt.Done, palette.accent, title)
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = Spacing.space20, vertical = Spacing.space16),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            Modifier.fillMaxWidth().padding(Spacing.space16),
             verticalArrangement = Arrangement.spacedBy(Spacing.space4),
         ) {
-            Text(
-                stringResource(Res.string.home_done_title),
-                style = IntervalTheme.type.section,
-                color = palette.text,
-                textAlign = TextAlign.Center,
-            )
+            if (!plate) Text(title, style = IntervalTheme.type.section, color = palette.text)
             Text(
                 stringResource(Res.string.home_done_text),
                 style = IntervalTheme.type.body,
                 color = palette.textDim,
-                textAlign = TextAlign.Center,
             )
         }
         SecondaryButton(

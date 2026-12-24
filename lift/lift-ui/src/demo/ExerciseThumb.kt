@@ -16,7 +16,7 @@ import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 
 /**
- * A static close-up still of [rep] at the end of a list row ([DemoDisplayMode.Thumb]): decoration beside the row's
+ * A static close-up still of [rep] in a list row ([DemoDisplayMode.Thumb]): decoration beside the row's
  * words, which name the exercise, so a screen reader hears nothing of it.
  */
 @Composable

@@ -2,19 +2,23 @@ package dev.justinsmith.interval.trends
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.history.SummaryCard
 import dev.justinsmith.interval.history.WentCounts
 import dev.justinsmith.interval.history.resources.Res
-import dev.justinsmith.interval.history.resources.history_since
 import dev.justinsmith.interval.history.resources.trends_bars_cd
 import dev.justinsmith.interval.history.resources.trends_close_cd
 import dev.justinsmith.interval.history.resources.trends_empty
@@ -31,13 +35,14 @@ import dev.justinsmith.interval.history.resources.trends_recovery_range
 import dev.justinsmith.interval.history.resources.trends_recovery_slower
 import dev.justinsmith.interval.history.resources.trends_recovery_steady
 import dev.justinsmith.interval.history.resources.trends_recovery_title
+import dev.justinsmith.interval.history.resources.trends_so_far
 import dev.justinsmith.interval.history.resources.trends_test_cd
 import dev.justinsmith.interval.history.resources.trends_test_change
 import dev.justinsmith.interval.history.resources.trends_tests_title
 import dev.justinsmith.interval.history.resources.trends_this_week
-import dev.justinsmith.interval.history.resources.trends_this_week_usual
 import dev.justinsmith.interval.history.resources.trends_time_title
 import dev.justinsmith.interval.history.resources.trends_title
+import dev.justinsmith.interval.history.resources.trends_usual
 import dev.justinsmith.interval.history.timeSpent
 import dev.justinsmith.interval.model.Partner
 import dev.justinsmith.interval.model.Position
@@ -105,13 +110,7 @@ fun TrendsScreen(state: TrendsUiState, onBack: () -> Unit, modifier: Modifier = 
                     modifier = Modifier.padding(horizontal = Spacing.space4),
                 )
             } else {
-                Text(
-                    stringResource(Res.string.history_since, state.since),
-                    style = IntervalTheme.type.label,
-                    color = palette.textDim,
-                    modifier = Modifier.padding(horizontal = Spacing.space4),
-                )
-                WeekTrends(state.trends, state.unit)
+                WeekTrends(state.trends, state.unit, state.since)
                 if (state.trends.recovery.isNotEmpty()) RecoveryTrend(state.trends)
                 if (state.records.isNotEmpty()) Records(state.records, state.trends.recordsInWeeks)
                 if (state.trends.tests.isNotEmpty()) Tests(state.trends.tests)
@@ -121,18 +120,32 @@ fun TrendsScreen(state: TrendsUiState, onBack: () -> Unit, modifier: Modifier = 
 }
 
 /**
- * The cards of a bar a week: the time, the weight lifted in [unit], the heart's load and a class's rounds, each only
- * with any.
+ * The cards of a bar a week from [since]: the time, the weight lifted in [unit], the heart's load and a class's
+ * rounds, each only with any and each in a colour of its own: time in ink, since it is every kind of training, the
+ * weight in the accent Lift wears, the heart in its hardest zone's, and rounds in a sport's quiet mark.
  */
 @Composable
-private fun WeekTrends(trends: Trends, unit: WeightUnit) {
+private fun WeekTrends(trends: Trends, unit: WeightUnit, since: String) {
+    val palette = IntervalTheme.palette
     if (trends.hasTime) {
-        WeekTrend(stringResource(Res.string.trends_time_title), trends.weeks, { it.minutes.toDouble() }) {
+        WeekTrend(
+            stringResource(Res.string.trends_time_title),
+            trends.weeks,
+            { it.minutes.toDouble() },
+            since,
+            tone = palette.text,
+        ) {
             timeSpent((it * SECONDS_PER_MINUTE).toInt())
         }
     }
     if (trends.hasLifted) {
-        WeekTrend(stringResource(Res.string.trends_lifted_title), trends.weeks, TrendWeek::lifted) {
+        WeekTrend(
+            stringResource(Res.string.trends_lifted_title),
+            trends.weeks,
+            TrendWeek::lifted,
+            since,
+            tone = palette.accent,
+        ) {
             tonnageValue(it.roundToInt().toDouble(), unit)
         }
     }
@@ -141,21 +154,25 @@ private fun WeekTrends(trends: Trends, unit: WeightUnit) {
             stringResource(Res.string.trends_heart_title),
             trends.weeks,
             { it.heartLoad.toDouble() },
+            since,
+            tone = palette.heartZones.zone5,
             hint = stringResource(Res.string.trends_heart_hint),
         ) { it.roundToInt().toString() }
     }
-    if (trends.hasRounds) RoundsTrend(trends)
+    if (trends.hasRounds) RoundsTrend(trends, since)
 }
 
 /**
- * A bar a week of [value], this week outlined and the usual week dashed across, over this week's figure set against
- * it, each worded by [words]; then the card's [footer], if it has one.
+ * This week's figure of [value], large, beside the usual week's, over a bar a week in [tone] from [since] to this one,
+ * which is outlined, the usual week dashed across; each worded by [words]. Then the card's [footer], if it has one.
  */
 @Composable
 internal fun WeekTrend(
     title: String,
     weeks: List<TrendWeek>,
     value: (TrendWeek) -> Double,
+    since: String,
+    tone: Color,
     hint: String? = null,
     footer: @Composable () -> Unit = {},
     words: @Composable (Double) -> String,
@@ -172,24 +189,48 @@ internal fun WeekTrend(
                 color = palette.text,
                 modifier = Modifier.semantics { heading() },
             )
-            hint?.let { Text(it, style = IntervalTheme.type.caption, color = palette.textDim) }
+            ThisWeek(words(now), usual?.let { words(it) })
         }
-        Bars(
-            bars = weeks.map { Bar(value(it).toFloat(), filled = !it.current, outlined = it.current) },
-            max = maxOf(weeks.maxOfOrNull(value) ?: 0.0, usual ?: 0.0).toFloat(),
-            description = stringResource(Res.string.trends_bars_cd, title, values.joinToString()),
-            line = usual?.toFloat(),
-        )
-        Text(
-            if (usual == null) {
-                stringResource(Res.string.trends_this_week, words(now))
-            } else {
-                stringResource(Res.string.trends_this_week_usual, words(now), words(usual))
-            },
-            style = IntervalTheme.type.meta,
-            color = palette.textDim,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
+            Bars(
+                bars = weeks.map { Bar(value(it).toFloat(), filled = !it.current, outlined = it.current) },
+                max = maxOf(weeks.maxOfOrNull(value) ?: 0.0, usual ?: 0.0).toFloat(),
+                description = stringResource(Res.string.trends_bars_cd, title, values.joinToString()),
+                line = usual?.toFloat(),
+                tone = tone,
+            )
+            // The chart's own ends; its description names every week, so a screen reader is spared these.
+            Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf(since, stringResource(Res.string.trends_this_week)).forEach {
+                    Text(it, style = IntervalTheme.type.caption, color = palette.textDim)
+                }
+            }
+        }
+        hint?.let { Text(it, style = IntervalTheme.type.caption, color = palette.textDim) }
         footer()
+    }
+}
+
+/** [now], this week's figure so far, and [usual], a usual week's, beside it; read out as one. */
+@Composable
+private fun ThisWeek(now: String, usual: String?) {
+    val palette = IntervalTheme.palette
+    FlowRow(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(now, style = IntervalTheme.type.stat, color = palette.text)
+        Column {
+            Text(stringResource(Res.string.trends_so_far), style = IntervalTheme.type.caption, color = palette.textDim)
+            usual?.let {
+                Text(
+                    stringResource(Res.string.trends_usual, it),
+                    style = IntervalTheme.type.caption,
+                    color = palette.textDim,
+                )
+            }
+        }
     }
 }
 

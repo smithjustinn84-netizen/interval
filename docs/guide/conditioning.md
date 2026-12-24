@@ -1,6 +1,6 @@
 # Conditioning & the Timer
 
-Train's **Conditioning** pillar lists the presets, shortest first, with a row at the top that opens **the Timer**
+Train's **Conditioning** pillar lists the presets, shortest first, with a card at the top that opens **the Timer**
 and says what's on it.
 
 <div class="shots" markdown>

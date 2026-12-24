@@ -4,11 +4,11 @@ package dev.justinsmith.lift.programs
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import dev.justinsmith.interval.ui.Window
 import dev.justinsmith.interval.ui.performClick
@@ -45,7 +45,7 @@ class ProgramsPageTest {
         onNodeWithText("Day 1").assertExists()
         // Nothing followed yet, so nothing is replaced and nothing asked.
         onNodeWithText("Replaces", substring = true).assertDoesNotExist()
-        onNodeWithText("Follow this program").performScrollTo().performClick()
+        onNodeWithText("Follow this program").performClick()
         waitForText("Day 1 of 8 · week 1")
         assertEquals(ProgramId.GobletSquatRow.name, app.storage.following.row.value?.programId)
     }
@@ -82,7 +82,7 @@ class ProgramsPageTest {
         scrollToText("Easy Strength")
         onNodeWithText("Easy Strength").performClick()
         waitForText("Replaces Goblet squat and row · day 2 of 8")
-        onNodeWithText("Follow this program").performScrollTo().performClick()
+        onNodeWithText("Follow this program").performClick()
         waitForText("Switch to Easy Strength?")
         onNodeWithText("Keep current").performClick()
         onNodeWithText("Switch to Easy Strength?").assertDoesNotExist()
@@ -90,7 +90,7 @@ class ProgramsPageTest {
 
         scrollToText("Easy Strength")
         onNodeWithText("Easy Strength").performClick()
-        onNodeWithText("Follow this program").performScrollTo().performClick()
+        onNodeWithText("Follow this program").performClick()
         waitForText("Switch")
         onNodeWithText("Switch").performClick()
         waitForText("Day 1 of 40 · week 1")
@@ -106,6 +106,26 @@ class ProgramsPageTest {
         onNodeWithText("Goblet squat and row").performClick()
         waitForText("Following")
         onNodeWithText("Follow this program").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the program followed leads the page with its day and is named once`() = liftAppTest(dayTwoOfGobletSquatRow()) {
+        scrollToText("All programs")
+        onNodeWithText("All programs").performClick()
+        waitForText("Getting started")
+        val top = { text: String -> onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top }
+        assertTrue(top("Goblet squat and row") < top("Getting started"))
+        onNodeWithText("Day 2 of 8 · week 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a program on the list says who it is for and how long a day takes`() = liftAppTest {
+        onNodeWithText("Follow a program").performClick()
+        scrollToText("Your first 100 swings")
+        onNode(
+            hasText("Your first 100 swings") and hasText("For learning the swing from the start") and
+                hasText("3 days a week · 4 weeks") and hasContentDescription("about 15 min"),
+        ).assertExists()
     }
 
     @Test
@@ -146,7 +166,7 @@ class ProgramsPageTest {
         scrollToText("Shoulder armor")
         onNodeWithText("Shoulder armor").performClick()
         waitForText("For shoulders that take frames and locks")
-        onNodeWithText("Follow this program").performScrollTo().performClick()
+        onNodeWithText("Follow this program").performClick()
         waitForText("Day 1 of 18 · week 1")
         assertEquals(ProgramId.ShoulderArmor.name, app.storage.following.row.value?.programId)
     }
@@ -160,7 +180,7 @@ class ProgramsPageTest {
         scrollToText("Kettlebell foundations")
         onNodeWithText("Kettlebell foundations").performClick()
         waitForText("Follow this program")
-        onNodeWithText("Follow this program").performScrollTo().performClick()
+        onNodeWithText("Follow this program").performClick()
         waitForText("Day 1 of 12 · week 1")
         assertEquals(ProgramId.KettlebellFoundations.name, app.storage.following.row.value?.programId)
     }
@@ -205,7 +225,7 @@ class ProgramsPageTest {
         scrollToText("Goblet squat and row")
         onNodeWithText("Goblet squat and row").performClick()
         waitForText("Days done and left")
-        onNodeWithText("Days done and left").performScrollTo().performClick()
+        onNodeWithText("Days done and left").performClick()
         waitForText("Days left")
         onNodeWithText("Day 2 of 8 · week 1").assertExists()
         onNodeWithText("Day 1").assertExists()

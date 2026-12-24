@@ -47,6 +47,7 @@ python3 tools/check_module_rules.py     # Every module dependency keeps the laye
                                         # diagram draws the modules as they are (run in CI); --write-diagram redraws it
 uv run --with pillow tools/generate_icons.py  # Regenerate app icons and launch screens from the vector mark
 uv run --with pillow tools/render_icon_3d.py  # Render iOS's app icon and Android's foreground in Blender; --draft is quick
+uv run --with pillow tools/render_gear_3d.py  # Render Programs' gear plates and the bell of Your equipment in Blender; --draft
 uv run --with pillow tools/compose_store_frames.py   # The store mockups: Blender's device renders
                                         # (tools/render_store_frames.py, to build/store_frames/) set on the studio
                                         # ground under a headline, to docs/assets/store/

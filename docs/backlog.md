@@ -76,7 +76,7 @@ After the class recorded on a heart-rate sensor (2026-11-18: record, sync, round
 - **A resting heart rate taken by the strap.** Settings takes the number typed; an H10 worn for a minute on
   waking could read it, and offer it as the weight sheet offers Health Connect's weight.
 - **A morning reading into readiness.** Two minutes seated against a week's baseline, as a fourth reason beside
-  `ReadinessReason`'s three (`readiness(...)` takes its inputs as parameters; `CoachLine` words each reason). An
+  `ReadinessReason`'s three (`readiness(...)` takes its inputs as parameters; `coachText` words each reason). An
   optical armband's beat-to-beat intervals are only good at rest and still; a chest strap's are the ones to trust.
 - **The class in Health Connect.** A class recorded on a sensor written as a martial-arts session with its heart
   rate (`HealthWorkoutKind.MartialArts` is there, the sparring timer's); the write would add a heart-rate

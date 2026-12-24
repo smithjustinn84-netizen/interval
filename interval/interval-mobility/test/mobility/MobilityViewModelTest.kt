@@ -43,6 +43,16 @@ class MobilityViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun `the page counts the flows and says the shortest and longest in minutes whatever the get-ready`() {
+        val state = mobilityState(prepSeconds = 10)
+
+        assertEquals(9, state.count)
+        assertEquals(5..25, state.minutes)
+        assertEquals(5..25, mobilityState(prepSeconds = 60).minutes)
+        assertNull(mobilityState(prepSeconds = 10, flows = emptyList()).minutes)
+    }
+
+    @Test
     fun `the totals follow the get-ready countdown as it is set`() {
         repository.settings.updateConfig { it.copy(prepSeconds = 0) }
         val viewModel = MobilityViewModel(repository.settings, repository.flows)

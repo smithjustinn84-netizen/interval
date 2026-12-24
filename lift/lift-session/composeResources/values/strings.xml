@@ -154,6 +154,10 @@
     <string name="programs_yours">Your programs</string>
     <string name="programs_new">New program</string>
     <string name="programs_new_hint">Lay out your own days of sets, EMOMs and ladders.</string>
+    <!-- How long a program's day takes, a large figure over its unit: "15–20" over "min a day" -->
+    <string name="programs_minutes">%1$d</string>
+    <string name="programs_minutes_range">%1$d–%2$d</string>
+    <string name="programs_minutes_unit">min a day</string>
     <string name="programs_edit_cd">Edit %1$s</string>
     <string name="program_finished">Finished</string>
     <string name="program_following">Following</string>
