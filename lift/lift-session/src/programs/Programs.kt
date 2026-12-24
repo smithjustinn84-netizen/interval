@@ -491,7 +491,7 @@ private fun LazyStaggeredGridScope.familyItems(
                                 programs.isEmpty()
                             },
                             { onShow(family) },
-                            gutter,
+                            gutter.padding(bottom = Spacing.space8),
                         )
                     }
                 }

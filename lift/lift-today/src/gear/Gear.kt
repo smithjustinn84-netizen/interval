@@ -187,10 +187,12 @@ fun GearScreen(
 /** Every standard bell size in even rows of [BELL_COLUMNS], the owned ones selected. */
 @Composable
 private fun BellsSection(owned: Set<Double>, onToggle: (Double) -> Unit, modifier: Modifier = Modifier) {
+    // On the rack's floor until there is a bell to stand on it, then under the card.
+    val hint = stringResource(Res.string.bells_owned_hint)
     Column(modifier) {
         GroupLabel(stringResource(Res.string.bells_owned), icon = CoreRes.drawable.ic_equip_kettlebell)
         ListCard {
-            KettlebellRack(owned)
+            KettlebellRack(owned, empty = hint)
             Column(
                 Modifier.padding(Spacing.space16),
                 verticalArrangement = Arrangement.spacedBy(Spacing.space8),
@@ -206,12 +208,14 @@ private fun BellsSection(owned: Set<Double>, onToggle: (Double) -> Unit, modifie
                 }
             }
         }
-        Text(
-            stringResource(Res.string.bells_owned_hint),
-            style = IntervalTheme.type.meta,
-            color = IntervalTheme.palette.textDim,
-            modifier = Modifier.padding(top = Spacing.space8),
-        )
+        if (owned.isNotEmpty()) {
+            Text(
+                hint,
+                style = IntervalTheme.type.meta,
+                color = IntervalTheme.palette.textDim,
+                modifier = Modifier.padding(top = Spacing.space8),
+            )
+        }
     }
 }
 
@@ -455,5 +459,14 @@ private fun GearScreenPreview() {
             onToggle = {},
             onBack = {},
         )
+    }
+}
+
+/** Before a size is picked: the rack's floor says what to do, and keeps the room the bells will take. */
+@PreviewFormFactors
+@Composable
+private fun GearScreenEmptyPreview() {
+    IntervalTheme {
+        GearScreen(GearUiState(), onToggle = {}, onBack = {})
     }
 }

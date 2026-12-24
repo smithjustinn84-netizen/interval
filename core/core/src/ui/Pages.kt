@@ -150,9 +150,13 @@ fun TabGrid(
                     bottom = if (under) Spacing.space24 + foot else Spacing.space24,
                 ),
             ) {
-                eyebrow?.let { item(key = "tab-eyebrow", span = StaggeredGridItemSpan.FullLine) { it() } }
                 item(key = "title", span = StaggeredGridItemSpan.FullLine) {
-                    TitleBar(title, navigation = navigation ?: {}, actions = actions)
+                    // One item with the title: an item of its own that came once the page had loaded would land
+                    // above what the grid already shows, scrolled up under the status bar.
+                    Column {
+                        eyebrow?.invoke()
+                        TitleBar(title, navigation = navigation ?: {}, actions = actions)
+                    }
                 }
                 header?.let { item(key = "tab-header", span = StaggeredGridItemSpan.FullLine) { it() } }
                 content()

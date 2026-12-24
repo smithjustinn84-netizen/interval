@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -41,6 +42,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
 import dev.justinsmith.interval.platform.prefersReducedMotion
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.ListCard
@@ -59,11 +61,11 @@ import org.jetbrains.compose.resources.painterResource
  * The user's [owned] bells in ascending order, each scaled by its weight and standing on one floor: the cast iron
  * bell of the studio plates (`tools/render_gear_3d.py`), lit from behind so it reads in either theme, with a soft
  * shadow where it meets the floor. A bell bought or sold springs up from the floor or sinks back into it
- * (at once under reduced motion). Decorative: the toggle grid beneath carries the interactive controls and labels.
+ * (at once under reduced motion). While none stands there the floor says [empty] and keeps its height, so the first
+ * bell moves nothing beneath it. The bells are decorative: the toggle grid beneath carries the controls and labels.
  */
 @Composable
-fun KettlebellRack(owned: Set<Double>, modifier: Modifier = Modifier) {
-    if (owned.isEmpty()) return
+fun KettlebellRack(owned: Set<Double>, empty: String, modifier: Modifier = Modifier) {
     val rack = remember {
         mutableStateMapOf<Double, MutableTransitionState<Boolean>>().apply {
             owned.forEach { put(it, MutableTransitionState(true)) }
@@ -75,22 +77,39 @@ fun KettlebellRack(owned: Set<Double>, modifier: Modifier = Modifier) {
     }
     val bell = painterResource(Res.drawable.kettlebell_iron)
     val reduced = prefersReducedMotion()
-    Row(
-        modifier
-            .fillMaxWidth()
-            .studioFloor()
-            .clearAndSetSemantics {}
-            .padding(horizontal = Spacing.space12, vertical = Spacing.space12),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        rack.keys.sorted().forEach { kg ->
-            key(kg) {
-                rack[kg]?.let { shown ->
-                    RackBell(kg, shown, bell, reduced, onLeave = { rack.remove(kg) })
+    Box(modifier.fillMaxWidth().studioFloor().padding(Spacing.space12), contentAlignment = Alignment.BottomCenter) {
+        RackRoom()
+        if (rack.isEmpty()) {
+            Text(
+                empty,
+                style = IntervalTheme.type.label,
+                color = PhaseColors.onGround,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.Center).padding(horizontal = Spacing.space16),
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth().clearAndSetSemantics {},
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            rack.keys.sorted().forEach { kg ->
+                key(kg) {
+                    rack[kg]?.let { shown ->
+                        RackBell(kg, shown, bell, reduced, onLeave = { rack.remove(kg) })
+                    }
                 }
             }
         }
+    }
+}
+
+/** The height of the tallest bell over its weight, held whether or not one stands there. */
+@Composable
+private fun RackRoom() {
+    Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
+        Spacer(Modifier.height(LiftSizes.kettlebellRack))
+        Text("", style = IntervalTheme.type.label)
     }
 }
 
@@ -206,7 +225,7 @@ private val previewBells = setOf(12.0, 16.0, 20.0, 24.0, 32.0)
 private fun KettlebellRackPreview() {
     IntervalTheme {
         ListCard(Modifier.padding(Spacing.space16)) {
-            KettlebellRack(previewBells)
+            KettlebellRack(previewBells, empty = "")
         }
     }
 }

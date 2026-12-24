@@ -361,8 +361,9 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   its own (time, weight, heart load, rounds) from a dated start to this week.
 - A strength session ends as a workout does: Done stands in a ring of the week's days, closing as you reach your goal,
   with the streak under it, and only Share and Close stay at the foot.
-- Your equipment shows the bells you own as cast iron, to scale, and "12.5 kg" keeps to one line. The exercise library
-  leads each row with the lift rather than showing a glyph and a figure of the same thing.
+- Your equipment shows the bells you own as cast iron, to scale, on a floor that is there from the start, so the sizes
+  stay put as you tick the first; "12.5 kg" keeps to one line. The exercise library leads each row with the lift rather
+  than showing a glyph and a figure of the same thing.
 - Log a set as it went, from its card. The next set's card in a session steps its reps (or a hold's time) as it does
   its load, for that set alone; before, a set short of its reps meant opening Add set, or changing the plan.
 - Leaving a session no longer throws it away. The × asks to leave, keeping the sets for Resume session on Today or
@@ -579,6 +580,8 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   program; the equipment is a row rather than a button, and Change program is All programs.
 
 ### Fixed
+- Today opens at its top. The day over the title ("Wednesday · strength day") came in once the page had loaded and
+  landed under the status bar, faded beside the Dynamic Island.
 - With large text, a Lift session keeps the next set's weight and reps, and their − and +, in view over a running rest.
   The figure gives up its room (How to still opens it) and the session's numbers move under the sets.
 - A program day's EMOM run through on its clock without Set done tapped can be logged after all. When its

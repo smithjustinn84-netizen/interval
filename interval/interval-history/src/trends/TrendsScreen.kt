@@ -302,10 +302,10 @@ private fun Records(records: List<RecordLine>, inWeeks: Int) {
                     color = palette.textDim,
                     modifier = Modifier.padding(horizontal = Spacing.space16, vertical = Spacing.space12),
                 )
-                RowDivider(Modifier.padding(start = Spacing.space16))
+                RowDivider()
             }
             records.forEachIndexed { index, line ->
-                if (index > 0) RowDivider(Modifier.padding(start = Spacing.space16))
+                if (index > 0) RowDivider()
                 RecordRow(line)
             }
         }
@@ -336,7 +336,7 @@ private fun Tests(tests: List<TestTrend>) {
         GroupLabel(stringResource(Res.string.trends_tests_title))
         ListCard {
             tests.forEachIndexed { index, trend ->
-                if (index > 0) RowDivider(Modifier.padding(start = Spacing.space16))
+                if (index > 0) RowDivider()
                 val test = strengthTest(trend.test)
                 val name = testName(trend.test)
                 val latest = testResultLine(test, trend.latest, trend.load)
