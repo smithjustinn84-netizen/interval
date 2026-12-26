@@ -14,9 +14,6 @@ object IntervalSizes {
     /** Start workout's height, and the Timer's square start button. */
     val start = 60.dp
 
-    /** Elevation of Start workout, the only raised element (`shadow-start`). */
-    val startElevation = 8.dp
-
     /** The play glyph inside Start workout. */
     val playIcon = 22.dp
 
@@ -69,10 +66,6 @@ object IntervalSizes {
     /** A day on History's month calendar: the cell that takes the tap, and the round mark of its state. */
     val calendarCell = 48.dp
     val calendarDay = 34.dp
-
-    /** The short bar under today on the calendar. */
-    val todayMarkWidth = 14.dp
-    val todayMarkHeight = 3.dp
 
     /** The name of a kind beside its bar on Log's week, and the room for its "1 of 2". */
     val kindLabel = 104.dp

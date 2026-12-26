@@ -7,11 +7,14 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -63,9 +66,9 @@ import dev.justinsmith.interval.timer.formatClock
 import dev.justinsmith.interval.timer.keyed
 import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.BackAction
-import dev.justinsmith.interval.ui.BesideOrUnder
 import dev.justinsmith.interval.ui.DragHandle
 import dev.justinsmith.interval.ui.GroupLabel
+import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.LocalNotices
@@ -81,8 +84,6 @@ import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.SegmentedPicker
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
-import dev.justinsmith.interval.ui.isLargeText
-import dev.justinsmith.interval.ui.longestWordWidth
 import dev.justinsmith.interval.ui.pressScale
 import dev.justinsmith.interval.ui.rememberReorderState
 import dev.justinsmith.interval.ui.reorderItem
@@ -149,7 +150,7 @@ fun FlowEditorScreen(state: FlowEditorUiState, actions: FlowEditorActions, modif
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
     val draft = state.draft
     val title = stringResource(if (state.edits) Res.string.flow_edit_title else Res.string.flow_new_title)
-    ScrollPage(title, modifier, navigation = { BackAction(actions.onBack) }) {
+    ScrollPage(title, modifier, navigation = { BackAction(actions.onBack) }, foot = { Foot(state, actions) }) {
         FlowWords(draft, actions.onChange)
         GroupLabel(stringResource(Res.string.flow_moves))
         MoveList(
@@ -163,7 +164,14 @@ fun FlowEditorScreen(state: FlowEditorUiState, actions: FlowEditorActions, modif
             Modifier.fillMaxWidth().padding(top = Spacing.space12),
             enabled = draft.roomForMore,
         )
-        Footer(state, actions)
+        if (state.edits) {
+            QuietTextButton(
+                stringResource(Res.string.flow_delete),
+                actions.onDelete,
+                Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.space12),
+                destructive = true,
+            )
+        }
     }
     if (adding) {
         AddMoveSheet(
@@ -234,7 +242,6 @@ private fun FlowWords(draft: FlowDraft, onChange: ((FlowDraft) -> FlowDraft) -> 
                 )
             },
             onSelect = { use -> change { it.copy(use = use) } },
-            check = false,
             maxLines = 2,
         )
         GroupLabel(stringResource(Res.string.flow_note))
@@ -322,61 +329,42 @@ private fun EditorMoveRowBody(number: Int, move: Move, onOpen: () -> Unit, modif
         MoveNumberBadge(number)
         Column(Modifier.weight(1f)) {
             val name = move.name.ifBlank { stringResource(Res.string.flow_move_unnamed) }
-            // The time at the name's end, or under it with large text, where "0:40 a side" leaves a name no room.
-            BesideOrUnder(
-                main = {
-                    Text(
-                        name,
-                        style = IntervalTheme.type.label,
-                        color = if (move.name.isBlank()) palette.danger else palette.text,
-                    )
-                },
-                trailing = {
-                    val time = formatClock(move.seconds)
-                    Text(
-                        if (move.sided) stringResource(Res.string.mobility_move_time_sides, time) else time,
-                        style = IntervalTheme.type.label,
-                        color = palette.textDim,
-                    )
-                },
-                gap = Spacing.space12,
-                mainMinWidth = longestWordWidth(name, IntervalTheme.type.label),
-                under = isLargeText(),
+            // The time under the name, which has the row's width: how the move is done is on its sheet.
+            Text(
+                name,
+                style = IntervalTheme.type.label,
+                color = if (move.name.isBlank()) palette.danger else palette.text,
             )
-            if (move.cue.isNotBlank()) Text(move.cue, style = IntervalTheme.type.meta, color = palette.textDim)
+            val time = formatClock(move.seconds)
+            Text(
+                if (move.sided) stringResource(Res.string.mobility_move_time_sides, time) else time,
+                style = IntervalTheme.type.meta,
+                color = palette.textDim,
+            )
         }
         move.rep?.let { MoveThumb(it) }
+        Icon(IntervalIcons.Chevron, null, tint = palette.textDim, modifier = Modifier.size(Sizes.chipIcon))
     }
 }
 
-/** How long it runs, what it clashes with, Save, and Delete for one already saved. */
+/** How long it runs, what it clashes with, and Save, in view under the moves however many there are. */
 @Composable
-private fun Footer(state: FlowEditorUiState, actions: FlowEditorActions) {
+private fun ColumnScope.Foot(state: FlowEditorUiState, actions: FlowEditorActions) {
     val palette = IntervalTheme.palette
-    Column(Modifier.padding(top = Spacing.space16), verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-        state.total?.let {
-            Text(stringResource(Res.string.flow_total, it), style = IntervalTheme.type.meta, color = palette.textDim)
-        }
-        state.clash?.let {
-            Text(
-                stringResource(Res.string.flow_clash, it.name),
-                style = IntervalTheme.type.meta,
-                color = palette.danger,
-            )
-        }
-        AccentButton(stringResource(Res.string.flow_save), actions.onSave, Modifier.fillMaxWidth(), state.canSave)
-        if (state.edits) {
-            QuietTextButton(
-                stringResource(Res.string.flow_delete),
-                actions.onDelete,
-                Modifier.align(Alignment.CenterHorizontally),
-                destructive = true,
-            )
-        }
+    state.clash?.let {
+        Text(stringResource(Res.string.flow_clash, it.name), style = IntervalTheme.type.meta, color = palette.danger)
     }
+    state.total?.let {
+        Text(
+            stringResource(Res.string.flow_total, it),
+            style = IntervalTheme.type.meta,
+            color = palette.textDim,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
+    }
+    AccentButton(stringResource(Res.string.flow_save), actions.onSave, Modifier.fillMaxWidth(), state.canSave)
 }
 
-/** A copy of the shipped flow whose moves are Lift's exercises, so its rows have their figures. */
 @PreviewFormFactors
 @Composable
 private fun FlowEditorScreenPreview() {

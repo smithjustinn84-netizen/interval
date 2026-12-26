@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.Arrival
 import dev.justinsmith.interval.ui.BackAction
 import dev.justinsmith.interval.ui.Corners
@@ -40,13 +41,15 @@ import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.LocalNotices
 import dev.justinsmith.interval.ui.LocalWeightUnit
 import dev.justinsmith.interval.ui.Motion
-import dev.justinsmith.interval.ui.Opacity
 import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.StandardEasing
+import dev.justinsmith.interval.ui.StatFigure
+import dev.justinsmith.interval.ui.StatTiles
 import dev.justinsmith.interval.ui.TabGrid
+import dev.justinsmith.interval.ui.TextScaleAtMost
 import dev.justinsmith.interval.ui.effortWord
 import dev.justinsmith.interval.ui.pressScale
 import dev.justinsmith.interval.ui.rememberEntrance
@@ -54,8 +57,10 @@ import dev.justinsmith.lift.domain.DayStanding
 import dev.justinsmith.lift.domain.Followed
 import dev.justinsmith.lift.domain.NextCycle
 import dev.justinsmith.lift.domain.Program
+import dev.justinsmith.lift.domain.ProgramDay
 import dev.justinsmith.lift.domain.ProgramProgress
 import dev.justinsmith.lift.domain.builtInPrograms
+import dev.justinsmith.lift.domain.formatGroupedNumber
 import dev.justinsmith.lift.domain.programProgress
 import dev.justinsmith.lift.session.resources.Res
 import dev.justinsmith.lift.session.resources.common_joined
@@ -72,28 +77,29 @@ import dev.justinsmith.lift.session.resources.program_days_done
 import dev.justinsmith.lift.session.resources.program_days_done_label
 import dev.justinsmith.lift.session.resources.program_days_left_label
 import dev.justinsmith.lift.session.resources.program_finished
-import dev.justinsmith.lift.session.resources.program_none_done
 import dev.justinsmith.lift.session.resources.program_open_session_cd
 import dev.justinsmith.lift.session.resources.program_preview_day
 import dev.justinsmith.lift.session.resources.program_records_set
+import dev.justinsmith.lift.session.resources.program_resume_session
 import dev.justinsmith.lift.session.resources.program_sets_done
+import dev.justinsmith.lift.session.resources.program_start_day
+import dev.justinsmith.lift.session.resources.program_up_next
 import dev.justinsmith.lift.session.resources.program_week
 import dev.justinsmith.lift.session.resources.session_moved
 import dev.justinsmith.lift.session.resources.summary_reps
 import dev.justinsmith.lift.ui.LiftSizes
 import dev.justinsmith.lift.ui.RecordRow
-import dev.justinsmith.lift.ui.StatTile
-import dev.justinsmith.lift.ui.programDayLine
 import dev.justinsmith.lift.ui.programName
-import dev.justinsmith.lift.ui.tonnageValue
+import dev.justinsmith.lift.ui.unitLabel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * What the Program page does: open a day's session, follow the program again, follow the next one its recap calls
- * for, or pick another, and go back.
+ * What the Program page does: start its next day (or go back to the session in progress), open a day's session, follow
+ * the program again, follow the next one its recap calls for, or pick another, and go back.
  */
 data class ProgramProgressActions(
+    val onStart: () -> Unit = {},
     val onOpenSession: (uid: String) -> Unit = {},
     val onFollowAgain: () -> Unit = {},
     val onFollow: (Program) -> Unit = {},
@@ -102,7 +108,12 @@ data class ProgramProgressActions(
 )
 
 @Composable
-fun ProgramProgressRoute(onOpenSession: (uid: String) -> Unit, onPickAnother: () -> Unit, onBack: () -> Unit) {
+fun ProgramProgressRoute(
+    onStartSession: () -> Unit,
+    onOpenSession: (uid: String) -> Unit,
+    onPickAnother: () -> Unit,
+    onBack: () -> Unit,
+) {
     val viewModel = koinViewModel<ProgramProgressViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val notices = LocalNotices.current
@@ -115,6 +126,10 @@ fun ProgramProgressRoute(onOpenSession: (uid: String) -> Unit, onPickAnother: ()
     ProgramProgressScreen(
         state,
         ProgramProgressActions(
+            onStart = {
+                viewModel.start()
+                onStartSession()
+            },
             onOpenSession = onOpenSession,
             onFollowAgain = {
                 notices.show(followedText)
@@ -131,10 +146,11 @@ fun ProgramProgressRoute(onOpenSession: (uid: String) -> Unit, onPickAnother: ()
 }
 
 /**
- * The program followed: where it stands, a map of its days by week and each day done (a tap opens its
- * session); once every day is done, its recap: what it came to, the next cycle as a coach would call it (with its
- * button, and a way to another program), how each lift moved and the records set, ahead of the days. On a wider
- * window the days done sit beside the map. Once nothing is followed the page goes back.
+ * The program followed: where it stands, a map of its days by week, what its next day holds and each day done (a tap
+ * opens its session), with the next day's Start pinned under them; once every day is done, its recap: what it came to,
+ * the next cycle as a coach would call it (with its button, and a way to another program), how each lift moved and the
+ * records set, ahead of the days. On a wider window the days done sit beside the map. Once nothing is followed the
+ * page goes back.
  */
 @Composable
 fun ProgramProgressScreen(
@@ -148,7 +164,13 @@ fun ProgramProgressScreen(
     if (progress == null) return
     val entrance = rememberEntrance()
     val card = Modifier.padding(horizontal = Spacing.space16, vertical = Spacing.space4)
-    TabGrid(programName(progress.program), modifier, navigation = { BackAction(actions.onBack) }) {
+    val next = progress.next
+    TabGrid(
+        programName(progress.program),
+        modifier,
+        navigation = { BackAction(actions.onBack) },
+        bottomBar = if (next == null) null else ({ StartNext(next, state.inProgress, actions.onStart) }),
+    ) {
         item(key = "standing") { Arrival(entrance, STANDING_STEP) { Standing(progress, card) } }
         state.recap?.let { recap ->
             item(key = "next", span = StaggeredGridItemSpan.FullLine) {
@@ -163,6 +185,7 @@ fun ProgramProgressScreen(
             }
         }
         item(key = "map") { Arrival(entrance, MAP_STEP) { ListCard(card) { DayMap(progress) } } }
+        next?.let { day -> item(key = "nextDay") { Arrival(entrance, MAP_STEP) { NextDay(day, card) } } }
         if (progress.finished && progress.records.isNotEmpty()) {
             item(key = "records") {
                 Arrival(entrance, DONE_STEP) {
@@ -178,7 +201,9 @@ fun ProgramProgressScreen(
                 }
             }
         }
-        item(key = "done") { Arrival(entrance, DONE_STEP) { DaysDone(state, actions.onOpenSession, card) } }
+        if (state.rows.isNotEmpty()) {
+            item(key = "done") { Arrival(entrance, DONE_STEP) { DaysDone(state, actions.onOpenSession, card) } }
+        }
     }
 }
 
@@ -186,50 +211,77 @@ private const val STANDING_STEP = 0
 private const val MAP_STEP = 1
 private const val DONE_STEP = 2
 
+/** The weight moved is the longest figure of the three, and takes the room to match. */
+private const val MOVED_SHARE = 1.35f
+
+/** The next day's Start, or the way back to a session left open, which has to end before another begins. */
+@Composable
+private fun StartNext(next: ProgramDay, inProgress: Boolean, onStart: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.space16, vertical = Spacing.space12),
+        contentAlignment = Alignment.Center,
+    ) {
+        AccentButton(
+            if (inProgress) {
+                stringResource(Res.string.program_resume_session)
+            } else {
+                stringResource(Res.string.program_start_day, next.number)
+            },
+            onStart,
+            Modifier.widthIn(max = Sizes.content).fillMaxWidth(),
+        )
+    }
+}
+
+/** What the next day holds: "Up next · Day 3" over its lifts and how much of each. */
+@Composable
+private fun NextDay(day: ProgramDay, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        GroupLabel(
+            stringResource(
+                Res.string.common_joined,
+                stringResource(Res.string.program_up_next),
+                stringResource(Res.string.program_preview_day, day.number),
+            ),
+        )
+        ListCard { DayBlocks(day.blocks) }
+    }
+}
+
 /** The day to do next and the days done and left; once finished, the days, reps and weight the program came to. */
 @Composable
 private fun Standing(progress: ProgramProgress, modifier: Modifier = Modifier) {
     val palette = IntervalTheme.palette
     val next = progress.next
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-        Text(
-            if (next == null) stringResource(Res.string.program_finished) else programDayLine(next),
-            style = IntervalTheme.type.caption,
-            color = palette.textDim,
-        )
+        // The day to do is said by its ring on the map, over what it holds and on Start.
         if (next == null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-                StatTile(
-                    stringResource(Res.string.program_days_done_label),
-                    progress.lastDay.toString(),
-                    Modifier.weight(1f),
-                )
-                StatTile(stringResource(Res.string.summary_reps), progress.reps.toString(), Modifier.weight(1f))
-            }
+            GroupLabel(stringResource(Res.string.program_finished))
             val unit = LocalWeightUnit.current
-            StatTile(
-                stringResource(Res.string.session_moved),
-                tonnageValue(progress.tonnage(unit), unit),
-                Modifier.fillMaxWidth(),
+            StatTiles(
+                listOf(
+                    StatFigure(stringResource(Res.string.program_days_done_label), progress.lastDay.toString()),
+                    StatFigure(stringResource(Res.string.summary_reps), formatGroupedNumber(progress.reps.toDouble())),
+                    StatFigure(
+                        stringResource(Res.string.session_moved),
+                        formatGroupedNumber(progress.tonnage(unit)),
+                        unit = unitLabel(unit),
+                        share = MOVED_SHARE,
+                    ),
+                ),
             )
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-                StatTile(
-                    stringResource(Res.string.program_days_done_label),
-                    progress.lastDay.toString(),
-                    Modifier.weight(1f),
-                )
-                StatTile(
-                    stringResource(Res.string.program_days_left_label),
-                    progress.daysLeft.toString(),
-                    Modifier.weight(1f),
-                )
-            }
+            StatTiles(
+                listOf(
+                    StatFigure(stringResource(Res.string.program_days_done_label), progress.lastDay.toString()),
+                    StatFigure(stringResource(Res.string.program_days_left_label), progress.daysLeft.toString()),
+                ),
+            )
         }
     }
 }
 
-/** Every day of the program, a row a week: done days filled, the next ringed, the rest to come. */
+/** Every day of the program, a row a week, each by its number: done days filled, the next ringed, the rest quiet. */
 @Composable
 private fun DayMap(progress: ProgramProgress) {
     val program = progress.program
@@ -242,7 +294,7 @@ private fun DayMap(progress: ProgramProgress) {
                     color = IntervalTheme.palette.textDim,
                     modifier = Modifier.weight(1f),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space8)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space4)) {
                     val first = (week - 1) * program.daysPerWeek + 1
                     for (day in first until first + program.daysPerWeek) DayMark(day, progress.standing(day))
                 }
@@ -251,19 +303,27 @@ private fun DayMap(progress: ProgramProgress) {
     }
 }
 
-/** A day on the map, read out as "Day 3: next". It fills in as the day is done, rather than switching. */
+/**
+ * A day on the map, read out as "Day 3: next": its number, or a check once it is done. It fills in as the day is done,
+ * rather than switching.
+ */
 @Composable
 private fun DayMark(number: Int, standing: DayStanding) {
     val palette = IntervalTheme.palette
     val fill = when (standing) {
-        DayStanding.Done -> palette.accent
-        DayStanding.DoneBefore -> palette.accent.copy(alpha = Opacity.DISABLED)
-        DayStanding.Missed, DayStanding.Next, DayStanding.ToCome -> palette.surfaceVariant
+        DayStanding.Done, DayStanding.DoneBefore -> palette.accentFill
+        DayStanding.Next -> palette.accentTint
+        DayStanding.Missed, DayStanding.ToCome -> palette.surfaceVariant
     }
     val ring = when (standing) {
-        DayStanding.Next -> palette.text
+        DayStanding.Next -> palette.accent
         DayStanding.Missed -> palette.textDim
         DayStanding.Done, DayStanding.DoneBefore, DayStanding.ToCome -> null
+    }
+    val ink = when (standing) {
+        DayStanding.Done, DayStanding.DoneBefore -> palette.onFill(palette.accentFill)
+        DayStanding.Next -> palette.text
+        DayStanding.Missed, DayStanding.ToCome -> palette.textDim
     }
     val word = stringResource(
         when (standing) {
@@ -283,7 +343,15 @@ private fun DayMark(number: Int, standing: DayStanding) {
             .drawBehind { drawRect(dot) }
             .then(if (ring != null) Modifier.border(Sizes.border, ring, Corners.full) else Modifier)
             .clearAndSetSemantics { contentDescription = description },
-    )
+        contentAlignment = Alignment.Center,
+    ) {
+        if (standing == DayStanding.Done || standing == DayStanding.DoneBefore) {
+            Icon(IntervalIcons.Check, null, tint = ink, modifier = Modifier.size(Sizes.chipIcon))
+        } else {
+            // The mark keeps its size, so its number does whatever the text's; the page says the day in words.
+            TextScaleAtMost(1f) { Text(number.toString(), style = IntervalTheme.type.caption, color = ink) }
+        }
+    }
 }
 
 /** Each day done, oldest first, with its date and the sets done of those planned; a tap opens its session. */
@@ -299,14 +367,6 @@ private fun DaysDone(
     Column(modifier) {
         GroupLabel(stringResource(Res.string.program_days_done))
         ListCard {
-            if (state.rows.isEmpty()) {
-                Text(
-                    stringResource(Res.string.program_none_done),
-                    style = IntervalTheme.type.body,
-                    color = palette.textDim,
-                    modifier = Modifier.padding(Spacing.space16),
-                )
-            }
             if (before > 0) {
                 Column(Modifier.padding(Spacing.space16)) {
                     Text(
@@ -383,7 +443,18 @@ private fun DoneRow(row: DoneRow, onOpenSession: (uid: String) -> Unit) {
 @PreviewFormFactors
 @Composable
 private fun ProgramProgressPreview() {
-    IntervalTheme(darkTheme = true) {
+    IntervalTheme {
+        ProgramProgressScreen(
+            ProgramProgressUiState(programProgress(Followed(builtInPrograms.first(), 0, daysBefore = 4), emptyList())),
+            ProgramProgressActions(),
+        )
+    }
+}
+
+@PreviewFormFactors
+@Composable
+private fun ProgramProgressNotBegunPreview() {
+    IntervalTheme {
         ProgramProgressScreen(
             ProgramProgressUiState(programProgress(Followed(builtInPrograms.first(), 0), emptyList())),
             ProgramProgressActions(),

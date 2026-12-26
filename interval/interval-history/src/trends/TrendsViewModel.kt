@@ -11,6 +11,7 @@ import dev.justinsmith.interval.platform.WallClock
 import dev.justinsmith.interval.platform.days
 import dev.justinsmith.interval.timer.WeightUnit
 import dev.justinsmith.lift.data.LiftActivity
+import dev.justinsmith.lift.domain.TestId
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,15 +23,21 @@ import kotlinx.coroutines.flow.stateIn
 /** A record on the timeline, dated as the Log dates a day. */
 data class RecordLine(val date: String, val moment: RecordMoment)
 
+/** The dates of a line's first and latest points, under its ends. */
+data class LineDates(val first: String, val latest: String)
+
 /**
- * Trends as the page shows it: [trends] with the weight in [unit], [since] the first week's Monday as a date, and
- * each of [records] dated. [loading] until the first is built.
+ * Trends as the page shows it: [trends] with the weight in [unit], [since] the first week's Monday as a date, each of
+ * [records] dated, and the dates of the heart's recovery ([recoveryDates]) and of each test's attempts ([testDates]),
+ * where there is a line of them. [loading] until the first is built.
  */
 data class TrendsUiState(
     val trends: Trends = Trends(),
     val unit: WeightUnit = WeightUnit.Kg,
     val since: String = "",
     val records: List<RecordLine> = emptyList(),
+    val recoveryDates: LineDates? = null,
+    val testDates: Map<TestId, LineDates> = emptyMap(),
     val loading: Boolean = true,
 )
 
@@ -70,9 +77,17 @@ class TrendsViewModel(
             unit = app.body.unit,
             since = trends.weeks.firstOrNull()?.let { timestamps.dateOfDay(it.weekStart) }.orEmpty(),
             records = trends.records.map { RecordLine(timestamps.dateOfDay(it.epochDay), it) },
+            recoveryDates = timestamps.ends(trends.recovery.map { it.epochDay }),
+            testDates = trends.tests.mapNotNull { trend ->
+                timestamps.ends(trend.days)?.let { trend.test to it }
+            }.toMap(),
             loading = false,
         )
     }
         .flowOn(computation)
         .stateIn(viewModelScope, SharingStarted.Eagerly, TrendsUiState())
 }
+
+/** The dates of the first and the latest of [days], null with fewer than two, which are no line. */
+private fun TimestampFormatter.ends(days: List<Long>): LineDates? =
+    if (days.size < 2) null else LineDates(dateOfDay(days.first()), dateOfDay(days.last()))

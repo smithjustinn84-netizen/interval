@@ -20,6 +20,7 @@ import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.lift.domain.EaseReason
 import dev.justinsmith.lift.domain.Followed
 import dev.justinsmith.lift.domain.Gear
@@ -51,6 +52,8 @@ import dev.justinsmith.lift.session.resources.recap_move_on
 import dev.justinsmith.lift.session.resources.recap_move_on_why
 import dev.justinsmith.lift.session.resources.recap_next_cycle
 import dev.justinsmith.lift.session.resources.recap_sets_done
+import dev.justinsmith.lift.ui.demo.ExerciseThumb
+import dev.justinsmith.lift.ui.demo.rep
 import dev.justinsmith.lift.ui.liftName
 import dev.justinsmith.lift.ui.programName
 import dev.justinsmith.lift.ui.setLine
@@ -69,29 +72,40 @@ internal fun NextCycleCard(recap: ProgramRecap, actions: ProgramProgressActions,
     Column(modifier) {
         GroupLabel(stringResource(Res.string.recap_next_cycle))
         ListCard {
-            RecapHeroBand(recap)
             Column(Modifier.padding(Spacing.space16), verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-                Text(
-                    stringResource(
-                        when (next) {
-                            is NextCycle.GoAgain ->
-                                if (next.fromLast) Res.string.recap_go_again_heavier else Res.string.recap_go_again
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.space16),
+                ) {
+                    // The words alone with large text, which say as much as the ring.
+                    if (!isLargeText()) CompletionDial(recap)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
+                        Text(
+                            stringResource(
+                                when (next) {
+                                    is NextCycle.GoAgain -> if (next.fromLast) {
+                                        Res.string.recap_go_again_heavier
+                                    } else {
+                                        Res.string.recap_go_again
+                                    }
 
-                            is NextCycle.EaseOff -> Res.string.recap_ease_off
+                                    is NextCycle.EaseOff -> Res.string.recap_ease_off
 
-                            is NextCycle.MoveOn -> Res.string.recap_move_on
-                        },
-                    ),
-                    style = IntervalTheme.type.section,
-                    color = palette.accent,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    stringResource(Res.string.recap_sets_done, recap.setsDone, recap.setsPlanned),
-                    style = IntervalTheme.type.body,
-                    color = palette.text,
-                )
-                Text(nextCycleWhy(next), style = IntervalTheme.type.meta, color = palette.textDim)
+                                    is NextCycle.MoveOn -> Res.string.recap_move_on
+                                },
+                            ),
+                            style = IntervalTheme.type.value,
+                            color = palette.text,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        Text(
+                            stringResource(Res.string.recap_sets_done, recap.setsDone, recap.setsPlanned),
+                            style = IntervalTheme.type.meta,
+                            color = palette.textDim,
+                        )
+                    }
+                }
+                Text(nextCycleWhy(next), style = IntervalTheme.type.body, color = palette.text)
                 NextCycleButtons(next, actions)
             }
         }
@@ -164,28 +178,39 @@ internal fun LiftChanges(lifts: List<LiftChange>, modifier: Modifier = Modifier)
         ListCard {
             lifts.forEachIndexed { i, lift ->
                 if (i > 0) RowDivider()
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = Spacing.space16, vertical = Spacing.space12),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
-                ) {
-                    RecapLiftTile(lift.exercise, lift.double)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
-                        Text(
-                            liftName(lift.exercise, lift.double),
-                            style = IntervalTheme.type.label,
-                            color = IntervalTheme.palette.text,
-                        )
-                        Text(
-                            stringResource(Res.string.recap_lift_change, setLine(lift.first), setLine(lift.last)),
-                            style = IntervalTheme.type.meta,
-                            color = IntervalTheme.palette.textDim,
-                        )
-                        LiftChangeTrack(lift, Modifier.padding(top = Spacing.space4))
-                    }
-                }
+                LiftChangeRow(lift)
             }
         }
+    }
+}
+
+/** A lift's figure, what it went from and to, and how far that is at the row's end; under it with large text. */
+@Composable
+private fun LiftChangeRow(lift: LiftChange) {
+    val large = isLargeText()
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.space16, vertical = Spacing.space12),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
+    ) {
+        if (!large) {
+            val figure = lift.exercise.rep
+            if (figure == null) RecapLiftTile(lift.exercise, lift.double) else ExerciseThumb(figure)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
+            Text(
+                liftName(lift.exercise, lift.double),
+                style = IntervalTheme.type.label,
+                color = IntervalTheme.palette.text,
+            )
+            Text(
+                stringResource(Res.string.recap_lift_change, setLine(lift.first), setLine(lift.last)),
+                style = IntervalTheme.type.meta,
+                color = IntervalTheme.palette.textDim,
+            )
+            if (large) LiftGainText(lift)
+        }
+        if (!large) LiftGainText(lift)
     }
 }
 

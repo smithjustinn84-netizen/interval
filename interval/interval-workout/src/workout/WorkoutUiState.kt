@@ -71,7 +71,7 @@ data class FlowNow(
     val step: FlowStep?,
     val next: FlowStep?,
     val figures: Boolean = false,
-    /** The flow's leading Lift figure, for its summary share card watermark; null when none has one. */
+    /** The flow's leading Lift figure, for its summary's share card; null when none has one. */
     val primaryRep: ExerciseRep? = null,
 )
 

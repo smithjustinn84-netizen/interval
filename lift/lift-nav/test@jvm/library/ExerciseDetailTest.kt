@@ -120,7 +120,7 @@ class ExerciseDetailTest {
         waitForText("Top knee on the bench")
         onNodeWithText("Edit").performScrollTo().performClick()
         waitForText("Equipment")
-        onNodeWithText("Save exercise").performScrollTo().assertExists()
+        onNodeWithText("Save exercise").assertExists()
     }
 
     @Test

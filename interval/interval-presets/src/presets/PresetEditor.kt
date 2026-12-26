@@ -61,6 +61,7 @@ import dev.justinsmith.interval.timer.Block
 import dev.justinsmith.interval.timer.ConfigField
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.Preset
+import dev.justinsmith.interval.timer.builtInPresets
 import dev.justinsmith.interval.timer.defaultPresetName
 import dev.justinsmith.interval.timer.formatClock
 import dev.justinsmith.interval.timer.sameShape
@@ -84,8 +85,10 @@ import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.LinkRow
 import dev.justinsmith.interval.ui.LocalNotices
 import dev.justinsmith.interval.ui.NameField
+import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.RowDivider
+import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.ToggleRow
@@ -138,11 +141,11 @@ data class PresetDraft(
 /**
  * Names and shapes a preset in a sheet: the name with its count, a card of rows for each block (Work, Rest and
  * Rounds, the ladder and the sets; one for a workout of one block), Add a block, then the rest between blocks, the
- * warm-up, cool-down and activity, each row opening its edit sheet; the total it comes to with the user's get-ready
- * countdown, and Save. A sequence's blocks each say their number, are dragged by their handle to another place, or
- * go. A blank name saves as the shape's own ("40/20 ×6"), which the empty field shows. Before Save it says what the
- * repository will do with a name another of [presets] has ("Saves as Tabata 2") and which one already has this
- * shape. Each change to the shape goes back through [onChangeShape], so the [draft] lives with its caller. In
+ * warm-up, cool-down and activity, each row opening its edit sheet; and in view under them the total it comes to with
+ * the user's get-ready countdown, and Save. A sequence's blocks each say their number, are dragged by their handle to
+ * another place, or go. A blank name saves as the shape's own ("40/20 ×6"), which the empty field shows. Before Save
+ * it says what the repository will do with a name another of [presets] has ("Saves as Tabata 2") and which one already
+ * has this shape. Each change to the shape goes back through [onChangeShape], so the [draft] lives with its caller. In
  * [EditorMode.Timer] there is no name: Done hands the shape to [onSave], and Save as preset goes to [onSaveAsPreset].
  */
 @Composable
@@ -174,15 +177,21 @@ internal fun PresetEditor(
     var choosingActivity by rememberSaveable { mutableStateOf(false) }
     val notices = LocalNotices.current
     val savedText = stringResource(Res.string.notice_preset_saved, storedName)
-    IntervalSheet(title = title, onDismiss = onDismiss) { hide ->
-        val save = {
-            onSave(Preset(wanted, draft.config, draft.id, alternateHands = draft.handsKept))
-            if (!timer) notices.show(savedText)
-            hide()
-        }
+    val save = { hide: () -> Unit ->
+        onSave(Preset(wanted, draft.config, draft.id, alternateHands = draft.handsKept))
+        if (!timer) notices.show(savedText)
+        hide()
+    }
+    IntervalSheet(
+        title = title,
+        onDismiss = onDismiss,
+        foot = { hide ->
+            EditorFoot(total, timer, onSave = { save(hide) }, onSaveAsPreset = onSaveAsPreset)
+        },
+    ) { hide ->
         EditorHeader(title, onCancel = hide)
         if (!timer) {
-            EditorName(name, placeholder, storedName, wanted, save)
+            EditorName(name, placeholder, storedName, wanted, onDone = { save(hide) })
         }
         EditorBlocks(draft.config, { block, field -> editingKey = "$block:${field.name}" }, onChangeShape)
         EditorWorkoutCard(
@@ -195,18 +204,8 @@ internal fun PresetEditor(
             },
             onHands = onAlternateHands,
         )
-        EditorTotal(total)
         if (!timer) sameShape?.let { EditorHint(stringResource(Res.string.preset_editor_same_shape, it.name)) }
-        if (timer) {
-            AccentButton(stringResource(Res.string.common_done), onClick = save, modifier = Modifier.fillMaxWidth())
-            QuietTextButton(
-                stringResource(Res.string.preset_editor_save_as_preset),
-                onClick = onSaveAsPreset,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
-        } else {
-            AccentButton(stringResource(Res.string.common_save), onClick = save, modifier = Modifier.fillMaxWidth())
-        }
+        EditorHint(stringResource(Res.string.preset_editor_prep_hint))
     }
     editing?.let { (block, field) ->
         ValueSheet(
@@ -299,7 +298,7 @@ private fun EditorBlocks(
                     .reorderItem(order, index)
                     .fillMaxWidth()
                     .clip(Corners.radius18)
-                    .background(IntervalTheme.palette.surfaceVariant)
+                    .background(IntervalTheme.palette.surface)
                     .border(Sizes.hairline, IntervalTheme.palette.line, Corners.radius18)
                     // Each block's rows read after its number, so "Edit work" says which block's.
                     .semantics { isTraversalGroup = true },
@@ -328,15 +327,22 @@ private fun EditorBlocks(
                 )
                 ConfigField.blockFields(block).forEach { field ->
                     RowDivider()
-                    FieldRow(field, block.valueOf(field), onClick = { onEditField(index, field) })
+                    FieldRow(
+                        field,
+                        block.valueOf(field),
+                        onClick = { onEditField(index, field) },
+                        // The three the Timer steps in place step here too; the rest open their sheet.
+                        onStep = { by: Int -> onChangeShape { it.stepped(field, by, index) } }
+                            .takeIf { field in ConfigField.shape || field == ConfigField.Cap },
+                    )
                 }
             }
         }
         if (config.blocks.size < IntervalConfig.MAX_BLOCKS) {
-            QuietTextButton(
+            SecondaryButton(
                 stringResource(Res.string.preset_editor_add_block),
                 onClick = { onChangeShape { it.withBlockAdded() } },
-                modifier = Modifier.align(Alignment.CenterHorizontally),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
@@ -382,7 +388,7 @@ private fun EditorWorkoutCard(
         modifier
             .fillMaxWidth()
             .clip(Corners.radius18)
-            .background(IntervalTheme.palette.surfaceVariant)
+            .background(IntervalTheme.palette.surface)
             .border(Sizes.hairline, IntervalTheme.palette.line, Corners.radius18),
     ) {
         val fields = listOfNotNull(ConfigField.BlockRest.takeIf { config.isSequence }) + ConfigField.bookends
@@ -439,25 +445,32 @@ private fun EditorHint(text: String) {
     )
 }
 
-/** The whole workout's length with the user's get-ready countdown, and where that countdown is set. */
+/**
+ * What the shape comes to with the user's get-ready countdown, and what finishes it, in view under a form longer than
+ * the screen: Save, or for the workout on the [timer] Done over the way to save it as a preset.
+ */
 @Composable
-private fun EditorTotal(total: String, modifier: Modifier = Modifier) {
+private fun EditorFoot(total: String, timer: Boolean, onSave: () -> Unit, onSaveAsPreset: () -> Unit) {
     val palette = IntervalTheme.palette
-    Column(modifier.padding(horizontal = Spacing.space4), verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.space4, vertical = Spacing.space8),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 stringResource(Res.string.preset_editor_total),
                 style = IntervalTheme.type.body,
                 color = palette.textDim,
                 modifier = Modifier.weight(1f),
             )
-            Text(total, style = IntervalTheme.type.section, color = palette.text)
+            Text(total, style = IntervalTheme.type.value, color = palette.text)
         }
-        Text(
-            stringResource(Res.string.preset_editor_prep_hint),
-            style = IntervalTheme.type.meta,
-            color = palette.textDim,
+        AccentButton(
+            stringResource(if (timer) Res.string.common_done else Res.string.common_save),
+            onClick = onSave,
+            modifier = Modifier.fillMaxWidth(),
         )
+        if (timer) QuietTextButton(stringResource(Res.string.preset_editor_save_as_preset), onClick = onSaveAsPreset)
     }
 }
 
@@ -595,3 +608,18 @@ private const val THEN = "then"
 private const val BLOCK_REST = "block_rest"
 private const val BLOCK_VALUES = 7
 private const val CAPPED = "capped"
+
+@PreviewFormFactors
+@Composable
+private fun PresetEditorPreview() {
+    IntervalTheme {
+        PresetEditor(
+            PresetDraft.saveCurrent(builtInPresets.first().config.copy(workSeconds = 40, restSeconds = 20, rounds = 6)),
+            prepSeconds = 10,
+            presets = builtInPresets,
+            onChangeShape = {},
+            onSave = {},
+            onDismiss = {},
+        )
+    }
+}

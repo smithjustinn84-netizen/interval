@@ -3,7 +3,6 @@ package dev.justinsmith.interval.today
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,7 +35,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -45,13 +43,15 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.sp
-import dev.justinsmith.interval.history.ChipButton
 import dev.justinsmith.interval.history.DayCell
 import dev.justinsmith.interval.history.DayState
 import dev.justinsmith.interval.history.StreakChip
 import dev.justinsmith.interval.history.WeekGoal
 import dev.justinsmith.interval.history.dayDescription
+import dev.justinsmith.interval.history.doneColor
+import dev.justinsmith.interval.history.doneShape
+import dev.justinsmith.interval.history.missedDay
+import dev.justinsmith.interval.history.plannedDay
 import dev.justinsmith.interval.plan.sportShort
 import dev.justinsmith.interval.platform.prefersReducedMotion
 import dev.justinsmith.interval.today.resources.Res
@@ -63,15 +63,18 @@ import dev.justinsmith.interval.today.resources.home_week_done
 import dev.justinsmith.interval.today.resources.home_week_goal_met
 import dev.justinsmith.interval.ui.Angles
 import dev.justinsmith.interval.ui.BesideOrUnder
+import dev.justinsmith.interval.ui.ChipButton
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.EnterEasing
 import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.LARGE_FONT_SCALE
 import dev.justinsmith.interval.ui.Motion
 import dev.justinsmith.interval.ui.Opacity
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.TextScaleAtMost
 import dev.justinsmith.interval.ui.WeekdayForm
 import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.pressSpring
@@ -84,17 +87,20 @@ import kotlin.math.hypot
 
 /**
  * This week in a line: "This week" over how it stands against the goal ("2 of 4 done", "Goal met"), with the
- * streak beside it as a chip; with no goal yet, the count ("3 workouts") and the way to set one. The ring and the
+ * streak beside it as a chip; with no goal yet, the count ("3 workouts") and the way to set one ([onSetGoal], null
+ * where there is nothing yet to set one for). The ring and the
  * week by kind are Log's: Today says it once and gets on to what is up next.
  */
 @Composable
-internal fun WeekHeader(week: WeekGoal, onSetGoal: () -> Unit, modifier: Modifier = Modifier) {
+internal fun WeekHeader(week: WeekGoal, onSetGoal: (() -> Unit)?, modifier: Modifier = Modifier) {
     val palette = IntervalTheme.palette
     val goal = week.goal
     // The chip drops under the count when beside it a word would break ("work / outs").
     BesideOrUnder(
         modifier = modifier.fillMaxWidth(),
         gap = Spacing.space12,
+        // With large text the count would wrap beside the chip, and take the same two lines.
+        under = isLargeText(),
         main = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -124,7 +130,7 @@ internal fun WeekHeader(week: WeekGoal, onSetGoal: () -> Unit, modifier: Modifie
         },
         trailing = {
             if (goal == null) {
-                ChipButton(stringResource(Res.string.history_goal_set), onSetGoal)
+                onSetGoal?.let { ChipButton(stringResource(Res.string.history_goal_set), it) }
             } else {
                 week.streak?.current?.takeIf { it > 0 }?.let { StreakChip(it) }
             }
@@ -134,8 +140,7 @@ internal fun WeekHeader(week: WeekGoal, onSetGoal: () -> Unit, modifier: Modifie
 
 /**
  * A compact segmented goal ring beside "This week": one lap a day of [goal] (up to seven), filled in the accent as
- * days are trained, holding a check once the goal is met or the count while short. Decorative only, since the
- * header right beside it already reads out how the week stands.
+ * days are trained, holding a check once the goal is met. It says no number: the header right beside it does.
  */
 @Composable
 private fun WeekMiniGoalRing(count: Int, goal: Int, modifier: Modifier = Modifier) {
@@ -182,35 +187,19 @@ private fun WeekMiniGoalRing(count: Int, goal: Int, modifier: Modifier = Modifie
                 }
             },
         )
-        if (met) {
-            Icon(IntervalIcons.Check, null, tint = accent, modifier = Modifier.size(Sizes.chipIcon))
-        } else if (!isLargeText()) {
-            Text(
-                "$count/$goal",
-                style = IntervalTheme.type.caption.copy(
-                    fontSize = MINI_RING_TEXT_SP.sp,
-                    lineHeight = MINI_RING_TEXT_SP.sp,
-                    fontFeatureSettings = MINI_TABULAR,
-                ),
-                color = palette.text,
-                maxLines = 1,
-            )
-        }
+        if (met) Icon(IntervalIcons.Check, null, tint = accent, modifier = Modifier.size(Sizes.chipIcon))
     }
 }
 
 private const val MAX_MINI_LAPS = 7
 private const val MINI_LAP_GAP_DEGREES = 14f
-private const val MINI_RING_TEXT_SP = 10f
-private const val MINI_TABULAR = "tnum"
 
 /**
- * Monday to Sunday as a block a day, as Log's week draws them: filled and checked in its kind's colour once done
- * (the accent for a session on Lift, the work mark for an interval workout, the rest mark for mobility, dim for a
- * sport day alone), a dashed ring in the accent while planned, a dim fill with a slash once missed, and no block at
- * all for a rest day, so each tells itself by its shape, not its colour alone; today's is filled in the gold. Each
- * day still ahead (today and after, planned or rest) carries its date, not with large text; a rest day gone by, or
- * with large text, keeps its dot.
+ * Monday to Sunday as a block a day, as the Log's month draws them: filled and checked in its kind's colour and shape
+ * once done ([doneColor], [doneShape]), a dashed ring in the accent while planned, a dim ring struck through once
+ * missed, and no block at all for a rest day, so each tells itself by its shape, not its colour alone; today's is
+ * filled in the gold. Each day still ahead (today and after, planned or rest) carries its date; a rest day gone by
+ * keeps its dot.
  * Under each is its short name ("Mon"), and its sport's short name ("BJJ", "Climb") where the week has any, kept
  * level across the days. Each day is a button that opens it, read as the strip on Log is:
  * "Today, done, BJJ logged". A day done since Today last drew the week (a workout finished and come back
@@ -294,8 +283,9 @@ private fun DaySportLabel(day: DayCell, modifier: Modifier = Modifier) {
 private val doneDaysSaver = listSaver<Set<Long>, Long>(save = { it.toList() }, restore = { it.toSet() })
 
 /**
- * One day's circle, by its state: today stands out filled, past done days wear a soft tinted circle and check,
- * planned days wear a dashed ring, missed days a dim slash, and rest days no circle, a quiet date or dot alone. A done day told to [drawOn]
+ * One day's circle, by its state: today is filled in the gold, past done days in their kind's colour with a check,
+ * planned days wear a dashed ring, missed days a dim one struck through, and rest days no circle, a quiet date or dot
+ * alone. A done day told to [drawOn]
  * sweeps its fill round from twelve over [Motion.ENTER_MILLIS], after [delayMillis], and lands its check on a
  * spring; at once under reduced motion.
  */
@@ -325,9 +315,9 @@ private fun DayDot(
             check.snapTo(1f)
         }
     }
-    val done = doneColor(day)
-    val fill = if (day.today) palette.fillOf(done) else palette.tint(done)
-    val checkInk = if (day.today) palette.onFill(fill) else done
+    // Filled in its kind's colour, as the Log's days are: a check on a wash of clay read as a day gone wrong.
+    val fill = doneColor(day)
+    val checkInk = palette.onFill(fill)
     val surface = when {
         day.state == DayState.Done ->
             Modifier
@@ -342,32 +332,32 @@ private fun DayDot(
                         size = Size(radius * 2, radius * 2),
                     )
                 }
-                .then(if (day.today) Modifier else Modifier.border(Sizes.hairline, palette.line, CircleShape))
 
         day.today -> Modifier.background(palette.accentFill)
 
-        day.state == DayState.Planned -> Modifier.dashedRing(palette.accent)
+        day.state == DayState.Planned -> Modifier.plannedDay(palette)
 
-        day.state == DayState.Missed -> Modifier.background(palette.surfaceVariant).missedSlash(palette.textDim)
+        day.state == DayState.Missed -> Modifier.missedDay(palette)
 
         // A rest day has no block at all, its date or dot alone: each state has a shape of its own, not a colour.
         else -> Modifier
     }
+    val shape = if (day.state == DayState.Done) doneShape(day) else CircleShape
     Box(
-        modifier.size(Sizes.weekDayDot).clip(CircleShape).then(surface),
+        modifier.size(Sizes.weekDayDot).clip(shape).then(surface),
         contentAlignment = Alignment.Center,
     ) {
         // Each day still ahead says its date: today's on the gold, a planned or rest day's dim. A missed day has its
-        // slash, a done one its check. With large text the date outgrows the block, and the strip shortens to
-        // initials there already.
-        val large = isLargeText()
-        if (day.dated(ahead) && !large) {
-            Text(
-                day.dayOfMonth.toString(),
-                style = IntervalTheme.type.label,
-                color = if (day.today) palette.onFill(palette.accentFill) else palette.textDim,
-                maxLines = 1,
-            )
+        // slash, a done one its check. The block is a seventh of the page, so the date grows only as far as it holds.
+        if (day.dated(ahead)) {
+            TextScaleAtMost(LARGE_FONT_SCALE) {
+                Text(
+                    day.dayOfMonth.toString(),
+                    style = IntervalTheme.type.label,
+                    color = if (day.today) palette.onFill(palette.accentFill) else palette.textDim,
+                    maxLines = 1,
+                )
+            }
         }
         if (day.state == DayState.Done) {
             Icon(
@@ -380,7 +370,7 @@ private fun DayDot(
                 },
             )
         }
-        if (day.restDot && (large || !ahead)) {
+        if (day.restDot && !ahead) {
             Box(
                 Modifier
                     .size(Sizes.restDot)
@@ -415,45 +405,6 @@ private fun Modifier.todayGlow(day: DayCell, gold: Color, dotY: FloatState): Mod
 /** How far today's glow reaches from the block's centre, in block widths, and where inside it starts to fade. */
 private const val TODAY_GLOW_REACH = 0.85f
 private const val TODAY_GLOW_FROM = 0.5f
-
-/** A dashed circular ring for a planned day still to come. */
-private fun Modifier.dashedRing(color: Color): Modifier = drawBehind {
-    val stroke = Sizes.border.toPx()
-    val dash = PathEffect.dashPathEffect(floatArrayOf(Sizes.dayDash.toPx(), Sizes.dayDashGap.toPx()))
-    drawCircle(
-        color = color,
-        radius = (size.minDimension - stroke) / 2,
-        style = Stroke(width = stroke, pathEffect = dash),
-    )
-}
-
-/**
- * A done day's colour: the kind most of its time went on; with nothing timed, a sport logged is dim and anything
- * else a Lift session that took no time, in the accent, as the strip on Log draws it.
- */
-@Composable
-private fun doneColor(day: DayCell): Color {
-    val palette = IntervalTheme.palette
-    val intervalSeconds = day.seconds - day.liftSeconds - day.mobilitySeconds
-    return when {
-        day.seconds == 0 -> if (day.sportLogged) palette.textDim else palette.accent
-        day.liftSeconds >= day.mobilitySeconds && day.liftSeconds >= intervalSeconds -> palette.accent
-        day.mobilitySeconds >= intervalSeconds -> palette.restMark
-        else -> palette.workMark
-    }
-}
-
-/** A slash from corner to corner, as the strip marks a missed day. */
-private fun Modifier.missedSlash(color: Color): Modifier = drawBehind {
-    val inset = size.minDimension / 4
-    drawLine(
-        color,
-        Offset(inset, size.height - inset),
-        Offset(size.width - inset, inset),
-        strokeWidth = Sizes.border.toPx(),
-        cap = StrokeCap.Round,
-    )
-}
 
 /**
  * Whether a day's block says its date: a day still [ahead] (today or after it), planned or rest, until it is done.

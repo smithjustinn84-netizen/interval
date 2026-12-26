@@ -1,7 +1,6 @@
 package dev.justinsmith.lift.today
 
 import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -20,16 +19,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.timer.formatElapsed
 import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.ConfirmDialog
-import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.EmptyState
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IconAction
@@ -56,7 +52,6 @@ import dev.justinsmith.lift.domain.Equipment
 import dev.justinsmith.lift.domain.Exercise
 import dev.justinsmith.lift.domain.LiftSession
 import dev.justinsmith.lift.domain.Program
-import dev.justinsmith.lift.domain.ProgramDay
 import dev.justinsmith.lift.domain.ProgramKey
 import dev.justinsmith.lift.domain.ReadinessReason
 import dev.justinsmith.lift.domain.TestId
@@ -66,10 +61,8 @@ import dev.justinsmith.lift.domain.tonnage
 import dev.justinsmith.lift.today.resources.Res
 import dev.justinsmith.lift.today.resources.common_cancel
 import dev.justinsmith.lift.today.resources.common_joined
-import dev.justinsmith.lift.today.resources.program_finished
 import dev.justinsmith.lift.today.resources.program_follow_cta
 import dev.justinsmith.lift.today.resources.program_follow_hint
-import dev.justinsmith.lift.today.resources.program_open_cd
 import dev.justinsmith.lift.today.resources.session_leave_title
 import dev.justinsmith.lift.today.resources.sets_count
 import dev.justinsmith.lift.today.resources.today_all_programs
@@ -102,10 +95,11 @@ import dev.justinsmith.lift.today.resources.today_start_day_over_text
 import dev.justinsmith.lift.today.resources.today_title
 import dev.justinsmith.lift.today.resources.today_weeks
 import dev.justinsmith.lift.ui.blockLine
+import dev.justinsmith.lift.ui.demo.ExerciseThumb
+import dev.justinsmith.lift.ui.demo.rep
 import dev.justinsmith.lift.ui.estimateLine
 import dev.justinsmith.lift.ui.liftName
 import dev.justinsmith.lift.ui.pairWeightValue
-import dev.justinsmith.lift.ui.programDayLine
 import dev.justinsmith.lift.ui.programName
 import dev.justinsmith.lift.ui.tonnageValue
 import dev.justinsmith.lift.ui.weightValue
@@ -369,8 +363,7 @@ private fun ProgramCard(
         return
     }
     ListCard(modifier) {
-        ProgramHeroBand(state.programDay)
-        ProgramHeader(following, state.programDay, state.dayMinutes, onOpenProgram)
+        ProgramPlate(following, state.programDay, state.dayMinutes, onOpenProgram)
         val done = state.programDay?.let { it.number - 1 } ?: following.totalDays
         val described = stringResource(Res.string.today_progress_cd, done, following.totalDays)
         LapBar(
@@ -378,7 +371,7 @@ private fun ProgramCard(
             done,
             IntervalTheme.palette.accent,
             Modifier
-                .padding(start = Spacing.space16, end = Spacing.space16, bottom = Spacing.space16)
+                .padding(Spacing.space16)
                 .semantics { contentDescription = described },
             current = state.programDay != null,
         )
@@ -440,10 +433,25 @@ private fun taxedText(reason: ReadinessReason): String = stringResource(
     },
 )
 
-/** A block of the day: its lift and shape, and beside them the bell or bar suggested for it. */
+/**
+ * A block of the day: its lift's figure, name and shape, and beside them the bell or bar suggested for it. With large
+ * text the words have the whole row and the load goes under them.
+ */
 @Composable
 private fun BlockRow(block: Block, state: TodayUiState, modifier: Modifier = Modifier) {
     val palette = IntervalTheme.palette
+    val large = isLargeText()
+    // Only a bell, a bar or a dumbbell has a weight to suggest ahead of the session.
+    val load = if (block.exercise.hasSuggestedLoad) {
+        val suggested = state.suggestedKg(block)
+        if (block.exercise.doubled(block.double)) {
+            pairWeightValue(suggested, equipment = block.exercise.equipment)
+        } else {
+            weightValue(suggested, block.exercise.equipment)
+        }
+    } else {
+        null
+    }
     Row(
         modifier
             .fillMaxWidth()
@@ -452,7 +460,10 @@ private fun BlockRow(block: Block, state: TodayUiState, modifier: Modifier = Mod
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
     ) {
-        LiftIconTile(block.exercise, block.double)
+        if (!large) {
+            val figure = block.exercise.rep
+            if (figure == null) LiftIconTile(block.exercise, block.double) else ExerciseThumb(figure)
+        }
         Column(Modifier.weight(1f)) {
             Text(liftName(block.exercise, block.double), style = IntervalTheme.type.label, color = palette.text)
             // A bell's, a bar's or a dumbbell's load shows beside it, as planned or as last used.
@@ -461,83 +472,9 @@ private fun BlockRow(block: Block, state: TodayUiState, modifier: Modifier = Mod
                 style = IntervalTheme.type.meta,
                 color = palette.textDim,
             )
+            if (large) load?.let { Text(it, style = IntervalTheme.type.value, color = palette.text) }
         }
-        // Only a bell, a bar or a dumbbell has a weight to suggest ahead of the session.
-        if (block.exercise.hasSuggestedLoad) {
-            val suggested = state.suggestedKg(block)
-            Text(
-                if (block.exercise.doubled(block.double)) {
-                    pairWeightValue(suggested, equipment = block.exercise.equipment)
-                } else {
-                    weightValue(suggested, block.exercise.equipment)
-                },
-                style = IntervalTheme.type.value,
-                color = palette.text,
-            )
-        }
-    }
-}
-
-/**
- * Where the program stands over its name, opened by a tap: its days done and left. Beside them, about how long
- * the day takes ([minutes]).
- */
-@Composable
-private fun ProgramHeader(following: Program, day: ProgramDay?, minutes: Int?, onOpenProgram: () -> Unit) {
-    val palette = IntervalTheme.palette
-    val interaction = remember { MutableInteractionSource() }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(
-                interaction,
-                LocalIndication.current,
-                onClickLabel = stringResource(Res.string.program_open_cd),
-                role = Role.Button,
-            ) { onOpenProgram() }
-            .pressScale(interaction)
-            .padding(
-                start = Spacing.space16,
-                top = Spacing.space16,
-                bottom = Spacing.space16,
-                end = Spacing.space12,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
-    ) {
-        // With large text the length goes under the name, which then has the row's width, and the badge's ends
-        // square off: a pill grown two lines tall is an oval that clips its words.
-        val large = isLargeText()
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-            val badge = Modifier
-                .clip(if (large) Corners.radius12 else Corners.full)
-                .background(palette.accentTint)
-                .padding(horizontal = Spacing.space8, vertical = Spacing.space4)
-            Text(
-                if (day == null) stringResource(Res.string.program_finished) else programDayLine(day),
-                style = IntervalTheme.type.caption,
-                color = palette.accent,
-                modifier = badge,
-            )
-            Text(
-                programName(following),
-                style = IntervalTheme.type.value,
-                color = palette.text,
-                modifier = Modifier.semantics { heading() },
-            )
-            if (large && minutes != null) {
-                Text(estimateLine(minutes), style = IntervalTheme.type.meta, color = palette.textDim)
-            }
-        }
-        if (!large && minutes != null) {
-            Text(estimateLine(minutes), style = IntervalTheme.type.meta, color = palette.textDim)
-        }
-        Icon(
-            IntervalIcons.Chevron,
-            contentDescription = null,
-            tint = palette.textDim,
-            modifier = Modifier.size(Sizes.icon),
-        )
+        if (!large) load?.let { Text(it, style = IntervalTheme.type.value, color = palette.text) }
     }
 }
 

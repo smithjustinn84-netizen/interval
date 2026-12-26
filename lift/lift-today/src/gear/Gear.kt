@@ -24,6 +24,8 @@ import dev.justinsmith.core.resources.ic_equip_dumbbell
 import dev.justinsmith.core.resources.ic_equip_kettlebell
 import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.BackAction
+import dev.justinsmith.interval.ui.Choice
+import dev.justinsmith.interval.ui.ChoiceRow
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalSheet
 import dev.justinsmith.interval.ui.IntervalTheme
@@ -71,13 +73,12 @@ import dev.justinsmith.lift.today.resources.bar_owned
 import dev.justinsmith.lift.today.resources.bar_owned_hint
 import dev.justinsmith.lift.today.resources.bells_owned
 import dev.justinsmith.lift.today.resources.bells_owned_hint
+import dev.justinsmith.lift.today.resources.bells_owned_none
 import dev.justinsmith.lift.today.resources.bells_records
 import dev.justinsmith.lift.today.resources.bells_records_empty
 import dev.justinsmith.lift.today.resources.bells_title
 import dev.justinsmith.lift.today.resources.dumbbells_owned
 import dev.justinsmith.lift.today.resources.dumbbells_owned_hint
-import dev.justinsmith.lift.ui.Choice
-import dev.justinsmith.lift.ui.ChoiceRow
 import dev.justinsmith.lift.ui.KettlebellRack
 import dev.justinsmith.lift.ui.RecordRow
 import dev.justinsmith.lift.ui.bandColourName
@@ -184,15 +185,25 @@ fun GearScreen(
     }
 }
 
+/** What a group's sizes are for, over them: read before the first tap rather than found under the last. */
+@Composable
+private fun Hint(text: String) {
+    Text(
+        text,
+        style = IntervalTheme.type.meta,
+        color = IntervalTheme.palette.textDim,
+        modifier = Modifier.padding(start = Spacing.space4, bottom = Spacing.space12),
+    )
+}
+
 /** Every standard bell size in even rows of [BELL_COLUMNS], the owned ones selected. */
 @Composable
 private fun BellsSection(owned: Set<Double>, onToggle: (Double) -> Unit, modifier: Modifier = Modifier) {
-    // On the rack's floor until there is a bell to stand on it, then under the card.
-    val hint = stringResource(Res.string.bells_owned_hint)
     Column(modifier) {
         GroupLabel(stringResource(Res.string.bells_owned), icon = CoreRes.drawable.ic_equip_kettlebell)
+        Hint(stringResource(Res.string.bells_owned_hint))
         ListCard {
-            KettlebellRack(owned, empty = hint)
+            KettlebellRack(owned, empty = stringResource(Res.string.bells_owned_none))
             Column(
                 Modifier.padding(Spacing.space16),
                 verticalArrangement = Arrangement.spacedBy(Spacing.space8),
@@ -208,14 +219,6 @@ private fun BellsSection(owned: Set<Double>, onToggle: (Double) -> Unit, modifie
                 }
             }
         }
-        if (owned.isNotEmpty()) {
-            Text(
-                hint,
-                style = IntervalTheme.type.meta,
-                color = IntervalTheme.palette.textDim,
-                modifier = Modifier.padding(top = Spacing.space8),
-            )
-        }
     }
 }
 
@@ -229,6 +232,7 @@ private fun DumbbellsSection(owned: Set<Double>, onToggle: (Double) -> Unit, mod
     val sizes = remember(unit, owned) { (dumbbellSizes(unit) + owned).distinct().sorted() }
     Column(modifier) {
         GroupLabel(stringResource(Res.string.dumbbells_owned), icon = CoreRes.drawable.ic_equip_dumbbell)
+        Hint(stringResource(Res.string.dumbbells_owned_hint))
         ListCard {
             Column(
                 Modifier.padding(Spacing.space16),
@@ -245,12 +249,6 @@ private fun DumbbellsSection(owned: Set<Double>, onToggle: (Double) -> Unit, mod
                 }
             }
         }
-        Text(
-            stringResource(Res.string.dumbbells_owned_hint),
-            style = IntervalTheme.type.meta,
-            color = IntervalTheme.palette.textDim,
-            modifier = Modifier.padding(top = Spacing.space8),
-        )
     }
 }
 
@@ -274,6 +272,7 @@ private fun <T> SizeRows(sizes: List<T>, choice: @Composable (size: T, cell: Mod
 private fun BarSection(bar: Double?, onBar: (Double?) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier) {
         GroupLabel(stringResource(Res.string.bar_owned))
+        Hint(stringResource(Res.string.bar_owned_hint))
         val none = stringResource(Res.string.bar_none)
         ListCard {
             Column(
@@ -290,12 +289,6 @@ private fun BarSection(bar: Double?, onBar: (Double?) -> Unit, modifier: Modifie
                 }
             }
         }
-        Text(
-            stringResource(Res.string.bar_owned_hint),
-            style = IntervalTheme.type.meta,
-            color = IntervalTheme.palette.textDim,
-            modifier = Modifier.padding(top = Spacing.space8),
-        )
     }
 }
 
@@ -304,13 +297,8 @@ private fun BarSection(bar: Double?, onBar: (Double?) -> Unit, modifier: Modifie
 private fun BandsSection(bands: List<Band>, onOpen: (Band) -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier) {
         GroupLabel(stringResource(Res.string.bands_owned), icon = CoreRes.drawable.ic_equip_bands)
+        Hint(stringResource(Res.string.bands_owned_hint))
         BandList(offeredBands(bands), onOpen)
-        Text(
-            stringResource(Res.string.bands_owned_hint),
-            style = IntervalTheme.type.meta,
-            color = IntervalTheme.palette.textDim,
-            modifier = Modifier.padding(top = Spacing.space8),
-        )
         SecondaryButton(
             stringResource(Res.string.band_add),
             onAdd,

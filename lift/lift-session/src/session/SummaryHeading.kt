@@ -25,9 +25,9 @@ import dev.justinsmith.interval.ui.FigureText
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.Motion
 import dev.justinsmith.interval.ui.ProgressRing
-import dev.justinsmith.interval.ui.RingLaps
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.StreakBadge
+import dev.justinsmith.interval.ui.weekLaps
 import dev.justinsmith.lift.session.resources.Res
 import dev.justinsmith.lift.session.resources.summary_done
 import dev.justinsmith.lift.session.resources.summary_program_finished
@@ -42,16 +42,15 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Done in the done colour, in the week's own ring where there is a goal and room for one ([ring]): a segment a day of
- * the goal, closing as the days are trained. Under it the session's title and where the week stands.
+ * Done in the done colour, in a ring that sweeps closed where there is room for one ([ring]), as a workout's is; round
+ * it, with a goal, the week's own lane, a segment a day of it. Under it the session's title and where the week stands.
  */
 @Composable
 internal fun SummaryHeading(finished: Finished, modifier: Modifier = Modifier, ring: Boolean = true) {
     val week = finished.week
-    val goal = week?.goal?.takeIf { ring && it > 0 }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (goal != null) {
-            WeekRing(week.count, goal, Modifier.padding(bottom = Spacing.space12))
+        if (ring) {
+            DoneRing(week, Modifier.padding(bottom = Spacing.space12))
         } else {
             Text(
                 stringResource(Res.string.summary_done),
@@ -71,23 +70,20 @@ internal fun SummaryHeading(finished: Finished, modifier: Modifier = Modifier, r
     }
 }
 
-/** The week round Done: [count] of the [goal]'s days, filling as the page arrives. The line under it says the same. */
+/** The ring round Done, closing as the page arrives, in the [week]'s lane; the line under it says the week too. */
 @Composable
-private fun WeekRing(count: Int, goal: Int, modifier: Modifier = Modifier) {
+private fun DoneRing(week: WeekStanding?, modifier: Modifier = Modifier) {
     val done = IntervalTheme.workout.done
-    val target = (count.toFloat() / goal).coerceAtMost(1f)
     val reduced = prefersReducedMotion()
-    val sweep = remember { Animatable(if (reduced) target else 0f) }
-    LaunchedEffect(target, reduced) {
+    val sweep = remember { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(reduced) {
         if (reduced) {
-            sweep.snapTo(
-                target,
-            )
+            sweep.snapTo(1f)
         } else {
-            sweep.animateTo(target, tween(Motion.SUMMARY_RING_MILLIS, easing = EnterEasing))
+            sweep.animateTo(1f, tween(Motion.SUMMARY_RING_MILLIS, easing = EnterEasing))
         }
     }
-    val laps = remember(count, goal) { RingLaps(goal, count.coerceAtMost(goal), active = null) }
+    val laps = remember(week) { weekLaps(week) }
     Box(modifier.size(LiftSizes.summaryRing), contentAlignment = Alignment.Center) {
         ProgressRing({ sweep.value }, { done }, Modifier.fillMaxSize(), glide = false, laps = { laps })
         FigureText(

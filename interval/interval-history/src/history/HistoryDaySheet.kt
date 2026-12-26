@@ -122,7 +122,7 @@ private fun DayPlans(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.space16)) {
         ListCard {
             sheet.plans.forEachIndexed { index, plan ->
-                if (index > 0) RowDivider(Modifier.padding(start = Spacing.space20))
+                if (index > 0) RowDivider()
                 PlanRow(plan, sheet, programDay, actions, hide)
             }
         }
@@ -143,12 +143,12 @@ private fun DayDone(sheet: DaySheet, actions: HistoryActions, modifier: Modifier
     if (sheet.workouts.isEmpty() && sports.isEmpty()) return
     ListCard(modifier) {
         sheet.workouts.forEachIndexed { index, item ->
-            if (index > 0) RowDivider(Modifier.padding(start = Spacing.space20))
+            if (index > 0) RowDivider()
             HistoryRow(item, actions.onOpenWorkout, onOpenLift = actions.onOpenLift)
         }
         sports.forEachIndexed { index, line ->
             val first = index == 0 && sheet.workouts.isEmpty()
-            if (!first) RowDivider(Modifier.padding(start = Spacing.space20))
+            if (!first) RowDivider()
             SportRow(line.sport, sheet.epochDay, actions, recorded = line.recorded, logged = line.logged)
         }
     }

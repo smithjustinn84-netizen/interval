@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
@@ -147,8 +148,8 @@ class NextSetFlowTest {
         waitForText("18 kg")
         onNodeWithContentDescription("Add set or EMOM").performClick()
         waitForText("Reps")
-        // The sheet's stepper reads what the card set.
-        onAllNodesWithText("18 kg").assertCountEquals(2)
+        // The sheet's sizes have the one the card set picked.
+        onNode(hasText("18") and isSelected()).assertExists()
         onAllNodesWithContentDescription("More reps").onLast().performScrollTo().performClick()
         app.back()
         waitForText("× 11")

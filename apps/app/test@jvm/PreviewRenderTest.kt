@@ -34,11 +34,13 @@ import kotlin.test.Test
  * ./kotlin test -m app -p jvm --include-classes '*PreviewRenderTest' --jvm-args='-Dpreviews=HistoryScreen'
  * ```
  *
- * - `-Dpreviews=<part of a name>` or `all`: which previews, by the function's name, case ignored
+ * - `-Dpreviews=<part of a name>` or `all`: which previews, by the function's name, case ignored; several parts
+ *   with commas between them (`HistoryScreen,TestSheet`)
  * - `-Dpreviews.window=Phone` (the default), or any other [Window], or `all`
  * - `-Dpreviews.dark=true`: the dark theme (a preview that names its own theme keeps it)
  * - `-Dpreviews.fontScale=2`: the system's text that much larger, as Android's font size setting makes it
  * - `-Dpreviews.height=2600`: a window that tall, to see at once what the page scrolls to
+ * - `-Dpreviews.scale=2`: that many pixels to a dp, for a picture sharp enough to judge the detail in
  * - `-Dpreviews.out=<dir>`: where the PNGs go; `build/previews` at the project's root otherwise
  *
  * A preview is any top-level composable of no parameters whose name ends in `Preview`, in any module `app`
@@ -49,7 +51,9 @@ class PreviewRenderTest {
     @Test
     fun `draws the previews asked for`() {
         val asked = System.getProperty("previews") ?: return
-        val previews = previewFunctions().filter { asked == ALL || it.name.contains(asked, ignoreCase = true) }
+        val previews = previewFunctions().filter { preview ->
+            asked == ALL || asked.split(',').any { preview.name.contains(it.trim(), ignoreCase = true) }
+        }
         check(previews.isNotEmpty()) { "No preview's name has \"$asked\" in it" }
         val windows = System.getProperty("previews.window", Window.Phone.name).let { name ->
             Window.entries.filter { name == ALL || it.name.equals(name, ignoreCase = true) }
@@ -58,6 +62,7 @@ class PreviewRenderTest {
         val dark = System.getProperty("previews.dark").toBoolean()
         val fontScale = System.getProperty("previews.fontScale")?.toFloat()
         val height = System.getProperty("previews.height")?.toInt()
+        val scale = System.getProperty("previews.scale")?.toInt() ?: 1
         val out = System.getProperty("previews.out")?.let(::File) ?: File(projectRoot(), "build/previews")
         out.mkdirs()
         for (preview in previews) {
@@ -69,7 +74,7 @@ class PreviewRenderTest {
                     fontScale?.let { "font$it" },
                 )
                 val file = File(out, name.joinToString("-") + ".png")
-                runUiTest(window, height = height ?: window.height) {
+                runUiTest(window, height = height ?: window.height, scale = scale) {
                     setContent {
                         // Deprecated as public by mistake, with nothing yet in its place: it is the one way
                         // to say which theme `isSystemInDarkTheme` reads here, rather than the machine's.
@@ -79,13 +84,13 @@ class PreviewRenderTest {
                         @Suppress("DEPRECATION")
                         CompositionLocalProvider(
                             LocalSystemTheme provides theme,
-                            LocalDensity provides Density(density.density, fontScale ?: density.fontScale),
+                            LocalDensity provides Density(density.density * scale, fontScale ?: density.fontScale),
                         ) {
                             preview.invoke(null, currentComposer, 0)
                         }
                     }
                     waitForIdle()
-                    ImageIO.write(capture(window, height ?: window.height), "png", file)
+                    ImageIO.write(capture(window.width * scale, (height ?: window.height) * scale), "png", file)
                 }
                 println("Preview drawn: ${file.absolutePath}")
             }
@@ -97,12 +102,15 @@ private const val ALL = "all"
 private const val PACKAGES = "dev/justinsmith/"
 
 /** Every root there is (the page, then each sheet or dialog over it), drawn in order onto one image. */
-private fun DesktopComposeUiTest.capture(window: Window, height: Int): BufferedImage {
-    val image = BufferedImage(window.width, height, BufferedImage.TYPE_INT_ARGB)
+private fun DesktopComposeUiTest.capture(width: Int, height: Int): BufferedImage {
+    val image = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
     val graphics = image.createGraphics()
     val roots = onAllNodes(isRoot())
     for (index in roots.fetchSemanticsNodes().indices) {
-        val position = roots[index].fetchSemanticsNode().positionInWindow
+        val node = roots[index].fetchSemanticsNode()
+        // A sheet's preview may put no page under it, which leaves a root with nothing in it to capture.
+        if (node.size.width == 0 || node.size.height == 0) continue
+        val position = node.positionInWindow
         graphics.drawImage(
             roots[index].captureToImage().toAwtImage(),
             position.x.roundToInt(),

@@ -12,15 +12,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.ui.AccentButton
+import dev.justinsmith.interval.ui.ChoiceRow
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalSheet
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.LocalNotices
 import dev.justinsmith.interval.ui.NameField
+import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.ToggleRow
@@ -52,7 +56,6 @@ import dev.justinsmith.lift.library.resources.exercise_save
 import dev.justinsmith.lift.library.resources.library_focus
 import dev.justinsmith.lift.library.resources.library_measured
 import dev.justinsmith.lift.library.resources.notice_exercise_saved
-import dev.justinsmith.lift.ui.ChoiceRow
 import dev.justinsmith.lift.ui.equipmentName
 import dev.justinsmith.lift.ui.focusName
 import dev.justinsmith.lift.ui.iconRes
@@ -88,25 +91,45 @@ fun rememberExerciseEditor(uid: String?, name: String): ExerciseEditorViewModel 
 fun ExerciseEditorSheet(name: String, onDismiss: () -> Unit) {
     val editor = rememberExerciseEditor(uid = null, name = name)
     val state by editor.state.collectAsStateWithLifecycle()
-    IntervalSheet(stringResource(Res.string.exercise_editor_new), onDismiss = onDismiss) { hide ->
-        ExerciseEditorForm(
-            state,
-            onChange = editor::change,
-            onSave = { typed, cues -> if (editor.save(typed, cues)) hide() },
-            modifier = Modifier.padding(vertical = Spacing.space8),
-        )
+    NewExerciseSheet(state, editor::change, editor::save, onDismiss)
+}
+
+/** The new exercise's sheet: what is being made, its form, and Save in view under it however long the form is. */
+@Composable
+private fun NewExerciseSheet(
+    state: ExerciseEditorUiState,
+    onChange: ((ExerciseDraft) -> ExerciseDraft) -> Unit,
+    onSave: (name: String, cues: String) -> Boolean,
+    onDismiss: () -> Unit,
+) {
+    val title = stringResource(Res.string.exercise_editor_new)
+    IntervalSheet(
+        title,
+        onDismiss = onDismiss,
+        foot = { hide -> SaveAction(state, onSave = { name, cues -> if (onSave(name, cues)) hide() }) },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
+            Text(
+                title,
+                style = IntervalTheme.type.title,
+                color = IntervalTheme.palette.text,
+                modifier = Modifier.semantics { heading() },
+            )
+            ExerciseEditorForm(state, onChange, onSave = null)
+        }
     }
 }
 
 /**
  * An exercise of the user's, as a sheet's form: its name, what it is done with, how it is counted and sided,
  * its focus, cues and the built-in's figure it is shown by. One saved can be archived, or restored, with [onArchive].
+ * A sheet that keeps Save at its foot ([SaveAction]) passes no [onSave], and the form ends with its last field.
  */
 @Composable
 fun ExerciseEditorForm(
     state: ExerciseEditorUiState,
     onChange: ((ExerciseDraft) -> ExerciseDraft) -> Unit,
-    onSave: (name: String, cues: String) -> Unit,
+    onSave: ((name: String, cues: String) -> Unit)?,
     modifier: Modifier = Modifier,
     onArchive: () -> Unit = {},
 ) {
@@ -178,12 +201,7 @@ fun ExerciseEditorForm(
             multiLine = true,
         )
         FigureChoice(draft.figure, draft.figures, onChoose = { f -> onChange { it.copy(figure = f) } })
-        SaveAction(
-            canSave = draft.canSave(typed, state.taken),
-            needsName = typed.isBlank(),
-            name = typed.trim(),
-            onSave = { onSave(it, typedCues) },
-        )
+        onSave?.let { SaveAction(state, it, Modifier.padding(top = Spacing.space16)) }
         if (state.saved) ArchiveControls(state.archived, onArchive)
     }
 }
@@ -207,35 +225,43 @@ private fun ArchiveControls(archived: Boolean, onArchive: () -> Unit, modifier: 
 }
 
 /**
- * Save, enabled once there is a unique name to save under, with an inline hint while blank; it says what it
- * saved as it goes.
+ * Save for what the form has so far, enabled once there is a unique name to save under, with a hint over it while
+ * blank; it says what it saved as it goes.
  */
 @Composable
-private fun SaveAction(
-    canSave: Boolean,
-    needsName: Boolean,
-    name: String,
-    onSave: (name: String) -> Unit,
+internal fun SaveAction(
+    state: ExerciseEditorUiState,
+    onSave: (name: String, cues: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val draft = state.draft
+    val name = draft.name.trim()
     val notices = LocalNotices.current
     val saved = stringResource(Res.string.notice_exercise_saved, name)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-        AccentButton(
-            stringResource(Res.string.exercise_save),
-            {
-                notices.show(saved)
-                onSave(name)
-            },
-            Modifier.fillMaxWidth().padding(top = Spacing.space16),
-            enabled = canSave,
-        )
-        if (needsName) {
+        if (name.isEmpty()) {
             Text(
                 stringResource(Res.string.exercise_name_needed),
                 style = IntervalTheme.type.meta,
                 color = IntervalTheme.palette.textDim,
             )
         }
+        AccentButton(
+            stringResource(Res.string.exercise_save),
+            {
+                notices.show(saved)
+                onSave(name, draft.cues)
+            },
+            Modifier.fillMaxWidth(),
+            enabled = draft.canSave(draft.name, state.taken),
+        )
+    }
+}
+
+@PreviewFormFactors
+@Composable
+private fun ExerciseEditorSheetPreview() {
+    IntervalTheme {
+        NewExerciseSheet(ExerciseEditorUiState(), onChange = {}, onSave = { _, _ -> true }, onDismiss = {})
     }
 }

@@ -14,7 +14,7 @@
     <action>Verify that the row reads "Looking for it…", then the sensor's name ("Polar Sense" and its id) over "Paired. Record a class from Today on its day." with "Forget" beside it</action>
     <action>Go back to "Today", tap "Plan your week", add "BJJ" from "Sport" on today's weekday row, and tap "Back"</action>
     <action>With the sensor worn: verify that beside the gear on "Today" a dot beats in a pill with the heart rate and "BPM", and that "Train" (each of its three pillars) and "Log" show the same</action>
-    <action>Tap the heart and verify that a sheet shows the sensor's name, a dot, the heart rate, "BPM" and "Zone" with its number and name, five coloured bars with one lit, "Battery" with a percentage, and "Sensor settings"; close it</action>
+    <action>Tap the heart and verify that a sheet shows the sensor's name with its serial under it, a dot, the heart rate, "BPM" and "Zone" with its number and name, five coloured bars with one lit, "Battery" with a percentage, and "Sensor settings"; close it</action>
     <action>Take the sensor off and verify that within a minute the pill becomes a dim, still heart with no number; put it back on and verify that the number returns</action>
     <action>Verify that under the day's card a card reads "Record the class" with the sensor's name and a "Record class" button</action>
     <action>Tap "Record class"</action>
@@ -27,14 +27,14 @@
     <action>Verify that each round's row ends in "Tag"; tap round 2's row</action>
     <action>Verify that a sheet titled "Round 2" shows "Partner" (Newer, Even, Better), "How it went" (Rough, Even, Well) and "Stuck in" (Standing to Passing), none marked; tap "Better", "Well" and "Half guard", then tap "Half guard" again</action>
     <action>Verify that "Better" and "Well" are marked and "Half guard" is not; tap "Done"</action>
-    <action>Verify that round 2's row reads "Better · Went well" under its heart rate, with no "Tag" at its end</action>
+    <action>Verify that round 2's row reads "Better partner · Went well" under its heart rate, with no "Tag" at its end</action>
     <action>Verify that under "Average · … peak" a line reads "… rounds · 1 went well"</action>
     <action>Tap "Back"</action>
     <action>Verify that the log's "BJJ class" row reads "… rounds · 1 went well" and the length</action>
     <action>Verify that the log lists "BJJ class" under today reading its rounds and length ("2 rounds · 21:40"), and the week card's "Sport days" row reads "1 of 1"</action>
     <action>Tap the "Today" tab</action>
     <action>Verify that the card says "Done for today" with "BJJ class" ticked and no sensor card shows</action>
-    <action>Tap the "Log" tab, open the "BJJ class" row, verify that round 2 still reads "Better · Went well", tap "More options", "Delete recording", then "Delete"</action>
+    <action>Tap the "Log" tab, open the "BJJ class" row, verify that round 2 still reads "Better partner · Went well", tap "More options", "Delete recording", then "Delete"</action>
     <action>Verify that a notice says "Recording deleted" and the "BJJ class" row reads "Logged" with an "×"</action>
     <action>Switch the sensor off, plan nothing more, and on a day with a class still to log tap "Record class"</action>
     <action>Verify that after a while a notice says "Couldn’t find the sensor. Wear it and keep it close." and the card still offers "Record class"</action>

@@ -63,6 +63,10 @@ fun testCount(test: StrengthTest, result: Int): String = when {
     else -> pluralStringResource(Res.plurals.test_result_reps, result, result)
 }
 
+/** An attempt's result with its unit left to what is round it, as over a bar: "97", a hold "1:35". */
+fun testFigure(test: StrengthTest, result: Int): String =
+    if (test.measure == TestMeasure.LongestHold) formatClock(result) else result.toString()
+
 /**
  * An attempt's result with the load it was done at, which is what it compares by: "97 reps with 24 kg"; the count
  * alone with none to name (bodyweight with nothing added, the mat).

@@ -58,7 +58,7 @@ internal fun SummaryShareSheet(
 
 /**
  * The finished workout as a printed telemetry card: Done (or Ended), its name and shape, its week standing
- * badge, optional movement silhouette watermark, timeline waveform, heart-rate zone-banding chart, and clean
+ * badge, optional movement figure, timeline waveform, heart-rate zone-banding chart, and clean
  * tabular Barlow Condensed stats.
  */
 @Composable

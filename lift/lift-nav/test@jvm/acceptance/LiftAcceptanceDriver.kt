@@ -207,8 +207,11 @@ class LiftAcceptanceDriver(ui: DesktopComposeUiTest, val app: LiftAppFixture) : 
         see(left)
     }
 
-    /** On the rest's band, under its clock: the set the rest leads to, [set] ("Two-hand swing · 16 kg × 10"). */
-    fun seeRestLeadsTo(set: String) = see("Next: $set")
+    /** The rest stands under the next set's card, the lift it leads to in view with its figure. */
+    fun seeRestLeadsTo(exercise: String) {
+        see("Next set")
+        seeNextLiftShown(exercise)
+    }
 
     fun skipRest() = tap("Skip")
 

@@ -227,7 +227,7 @@ class ProgramsPageTest {
         waitForText("Days done and left")
         onNodeWithText("Days done and left").performClick()
         waitForText("Days left")
-        onNodeWithText("Day 2 of 8 · week 1").assertExists()
+        onNodeWithText("Up next · Day 2").assertExists()
         onNodeWithText("Day 1").assertExists()
     }
 

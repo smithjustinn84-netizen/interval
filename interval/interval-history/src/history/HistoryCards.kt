@@ -1,11 +1,9 @@
 package dev.justinsmith.interval.history
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,8 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import dev.justinsmith.interval.history.resources.Res
@@ -38,6 +34,7 @@ import dev.justinsmith.interval.history.resources.sport_log_it
 import dev.justinsmith.interval.plan.sportTitle
 import dev.justinsmith.interval.timer.weekdayOf
 import dev.justinsmith.interval.ui.BesideOrUnder
+import dev.justinsmith.interval.ui.ChipButton
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalIcons
@@ -45,7 +42,6 @@ import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.ListCard
-import dev.justinsmith.interval.ui.Opacity
 import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
@@ -99,13 +95,13 @@ internal fun ComingUp(
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             GroupLabel(stringResource(Res.string.history_coming_up), Modifier.weight(1f))
-            EditPlan(actions.onPlan)
+            EditPlan(actions.onPlan, Modifier.padding(bottom = Spacing.space8))
         }
         // One raised Start a card, as Today has one: the first of today's that starts; the rest are quiet.
         val lead = upNext.indexOfFirst { it.day == HistoryDay.Today && it !is UpNextItem.SportDay }
         ListCard {
             upNext.forEachIndexed { index, item ->
-                if (index > 0) RowDivider(Modifier.padding(start = Spacing.space20))
+                if (index > 0) RowDivider()
                 ComingUpRow(item, actions, onLook = { onLook(index) }, raised = index == lead)
             }
         }
@@ -160,10 +156,9 @@ private fun ComingUpRow(
             ) {
                 DayLabel(dayColumn(item.day, item.epochDay), today)
                 StripeMark(kindColor(upNextKind(item)), height = IntervalSizes.historyMarkHeight)
-                // Today's row has the pill where the figure would stand, so its length goes into the line. The line
-                // is never cut, so a program's lifts are named in full, broken after a dot.
-                val meta = if (today && figure != null) joined(listOf(upNextMeta(item), figure)) else upNextMeta(item)
-                UpNextText(name, meta, Modifier.weight(1f))
+                // Today's row has the pill where the figure would stand, so its length goes into the line.
+                val meta = joined(listOfNotNull(upNextGlance(item), figure.takeIf { today }))
+                UpNextText(name, listOf(meta), Modifier.weight(1f))
             }
         },
         trailing = {
@@ -189,28 +184,10 @@ private fun ComingUpRow(
     )
 }
 
-/** The quiet action to the plan, beside Up next's heading and Coming up's: a tinted accent pill in a 48dp target. */
+/** The quiet action to the plan, beside Up next's heading and Coming up's. */
 @Composable
 private fun EditPlan(onPlan: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = IntervalTheme.palette
-    val interaction = remember { MutableInteractionSource() }
-    Box(
-        modifier
-            .heightIn(min = Sizes.pillHeight)
-            .surfaceButton(interaction, Corners.full, Color.Transparent, onPlan),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            stringResource(Res.string.history_edit_plan),
-            style = IntervalTheme.type.caption,
-            color = palette.accent,
-            modifier = Modifier
-                .clip(Corners.full)
-                .background(palette.accentTint)
-                .border(Sizes.hairline, palette.accent.copy(alpha = Opacity.DISABLED), Corners.full)
-                .padding(horizontal = Spacing.space12, vertical = Spacing.space4),
-        )
-    }
+    ChipButton(stringResource(Res.string.history_edit_plan), onPlan, modifier)
 }
 
 /**
@@ -250,7 +227,7 @@ private fun UpNextLead(next: UpNextItem, actions: HistoryActions, modifier: Modi
                 horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
             ) {
                 StripeMark(kindColor(upNextKind(next)), height = IntervalSizes.historyMarkHeight)
-                UpNextText(name, joined(listOfNotNull(upNextMeta(next), upNextFigure(next))), Modifier.weight(1f))
+                UpNextText(name, upNextLines(next), Modifier.weight(1f))
             }
         },
         trailing = { UpNextAction(next, actions) },
@@ -290,16 +267,12 @@ private fun UpNextAction(item: UpNextItem, actions: HistoryActions, raised: Bool
     }
 }
 
-/** Up next's headline: its name over a line of what it is, which wraps after a dot, never before one. */
+/** Up next's headline: its name over [lines] of what it is, each of which wraps after a dot, never before one. */
 @Composable
-private fun UpNextText(name: String, detail: String, modifier: Modifier = Modifier) {
+private fun UpNextText(name: String, lines: List<String>, modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(name, style = IntervalTheme.type.label, color = IntervalTheme.palette.text)
-        JoinedText(
-            detail,
-            style = IntervalTheme.type.meta,
-            color = IntervalTheme.palette.textDim,
-        )
+        lines.forEach { JoinedText(it, style = IntervalTheme.type.meta, color = IntervalTheme.palette.textDim) }
     }
 }
 
@@ -349,7 +322,7 @@ internal fun MostDone(rows: List<ShapeRow>, modifier: Modifier = Modifier) {
         GroupLabel(stringResource(Res.string.history_most_done))
         ListCard {
             rows.forEachIndexed { index, row ->
-                if (index > 0) RowDivider(Modifier.padding(start = Spacing.space20))
+                if (index > 0) RowDivider()
                 Row(
                     Modifier
                         .fillMaxWidth()

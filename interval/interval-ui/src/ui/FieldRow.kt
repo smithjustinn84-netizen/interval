@@ -33,11 +33,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import dev.justinsmith.interval.timer.ConfigField
 import dev.justinsmith.interval.timer.format
+import dev.justinsmith.interval.ui.isLargeText
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * One value of the workout: its phase stripe, name and hint, and the value in a pill of its colour with
- * a chevron; tapping opens its edit sheet. [compact] is the shorter row of a settings list.
+ * One value of the workout, as the Timer's cards show it: its phase stripe, its name in the phase's colour over a
+ * hint, and the value, large, with a chevron; tapping opens its edit sheet. [compact] is the shorter row of a settings
+ * list, its value in a pill as the rows beside it have theirs. With [onStep] the value has − and + after it in the
+ * chevron's place, and gives up its hint for the room.
  */
 @Composable
 fun FieldRow(
@@ -46,12 +49,16 @@ fun FieldRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    onStep: ((Int) -> Unit)? = null,
 ) {
     val palette = IntervalTheme.palette
-    val text = field.format(value)
+    // With large text the value and its two buttons leave the name no room for a word: its sheet steps it there.
+    val steps = onStep.takeUnless { isLargeText() }
     val editLabel = stringResource(field.editRes)
     val stripe = field.stripe()
     val gap = if (compact) Spacing.space12 else Spacing.space16
+    // Off is no value of its phase: quiet, so the rows that say something lead.
+    val off = field.isOff(value)
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier
@@ -71,24 +78,22 @@ fun FieldRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
-        Column(Modifier.weight(1f).padding(vertical = if (compact) Spacing.space8 else Spacing.space12)) {
-            Text(stringResource(field.labelRes), style = IntervalTheme.type.label, color = palette.text)
-            Text(stringResource(field.hintRes), style = IntervalTheme.type.meta, color = palette.textDim)
-        }
-        if (compact) {
-            ValuePill(
-                text,
-                color = field.valueColor(),
-                tint = field.tint(),
-                height = IntervalSizes.valuePillSmall,
-                style = IntervalTheme.type.value,
-            )
-        } else {
-            ValuePill(
-                field.displayText(value),
-                color = field.valueColor(),
-                tint = field.tint(),
-            )
+        FieldWords(
+            field,
+            color = if (compact || off) palette.text else field.valueColor(),
+            hint = steps == null,
+            Modifier.weight(1f).padding(vertical = if (compact) Spacing.space8 else Spacing.space12),
+        )
+        FieldValue(field, value, off, compact)
+        if (steps != null) {
+            Row(
+                Modifier.padding(end = Spacing.space12),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+            ) {
+                FieldStepButton(field, value, more = false, onStep = steps)
+                FieldStepButton(field, value, more = true, onStep = steps)
+            }
+            return@Row
         }
         Icon(
             IntervalIcons.Chevron,
@@ -96,6 +101,38 @@ fun FieldRow(
             tint = palette.textDim,
             modifier = Modifier.padding(end = Spacing.space12).size(Sizes.icon),
         )
+    }
+}
+
+/** A field's [value], large, or in a pill of its phase's colour in a [compact] row; quiet while [off]. */
+@Composable
+private fun FieldValue(field: ConfigField, value: Int, off: Boolean, compact: Boolean) {
+    val palette = IntervalTheme.palette
+    if (compact) {
+        ValuePill(
+            field.format(value),
+            color = if (off) palette.textDim else field.valueColor(),
+            tint = if (off) palette.surfaceVariant else field.tint(),
+            height = IntervalSizes.valuePillSmall,
+            style = IntervalTheme.type.value,
+        )
+    } else {
+        Text(
+            field.displayText(value),
+            style = IntervalTheme.type.stat,
+            color = if (off) palette.textDim else palette.text,
+        )
+    }
+}
+
+/** A field's name in [color], over its [hint] where there is room for one. */
+@Composable
+private fun FieldWords(field: ConfigField, color: Color, hint: Boolean, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(stringResource(field.labelRes), style = IntervalTheme.type.label, color = color)
+        if (hint) {
+            Text(stringResource(field.hintRes), style = IntervalTheme.type.meta, color = IntervalTheme.palette.textDim)
+        }
     }
 }
 

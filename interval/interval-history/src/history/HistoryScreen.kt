@@ -38,8 +38,6 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.data.FlowStore
 import dev.justinsmith.interval.history.resources.Res
-import dev.justinsmith.interval.history.resources.history_done_week
-import dev.justinsmith.interval.history.resources.history_earlier
 import dev.justinsmith.interval.history.resources.history_empty
 import dev.justinsmith.interval.history.resources.history_empty_plan
 import dev.justinsmith.interval.history.resources.history_empty_start
@@ -53,10 +51,10 @@ import dev.justinsmith.interval.history.resources.notice_undo
 import dev.justinsmith.interval.model.PlanWorkout
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.plan.MovePlanSheet
+import dev.justinsmith.interval.timer.DAYS_PER_WEEK
 import dev.justinsmith.interval.timer.IntervalConfig
 import dev.justinsmith.interval.timer.builtInPresets
 import dev.justinsmith.interval.ui.AccentButton
-import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.LocalNotices
 import dev.justinsmith.interval.ui.NoticeAction
@@ -622,36 +620,6 @@ private val HistoryUiState.showsComingUp: Boolean
 private val HistoryUiState.showsUpNext: Boolean
     get() = upNext.isNotEmpty() && range == TrainingRange.Month
 
-/**
- * The log's days in their groups: on the week, this week's under "Done this week" and the rest under "Earlier";
- * on the month and all time, every day under no heading, as the summary above already says which.
- */
-private fun HistoryUiState.logGroups(): List<Pair<LogGroup?, List<HistorySection>>> {
-    if (range != TrainingRange.Week) return listOf(null to sections)
-    val (week, earlier) = sections.partition { it.dayNumber >= weekStart }
-    return listOfNotNull(
-        week.takeIf { it.isNotEmpty() }?.let { LogGroup.ThisWeek to it },
-        earlier.takeIf { it.isNotEmpty() }?.let { LogGroup.Earlier to it },
-    )
-}
-
-/** A group of the log's days on the week. */
-private enum class LogGroup { ThisWeek, Earlier }
-
-/** A heading over a group of the log's days. */
-@Composable
-private fun LogHeading(group: LogGroup, modifier: Modifier = Modifier) {
-    GroupLabel(
-        stringResource(
-            when (group) {
-                LogGroup.ThisWeek -> Res.string.history_done_week
-                LogGroup.Earlier -> Res.string.history_earlier
-            },
-        ),
-        modifier = modifier,
-    )
-}
-
 /** All time lists the shapes done most, once there are any. */
 private val HistoryUiState.showsMostDone: Boolean
     get() = range == TrainingRange.AllTime && mostDone.isNotEmpty()
@@ -707,71 +675,131 @@ private val PreviewWeek = listOf(
     DayCell(20_738L + index, index + 1, 12 + index, state, seconds, today = index == 3)
 }
 
+private const val PREVIEW_FIRST_WEEK = 20_661L
+
+/** The preview's days trained a week, a digit a week. */
+private const val PREVIEW_WEEKS = "231430343423"
+
+/** The week in progress for the previews, with a log under it, as [range] shows it. */
+private fun previewState(range: TrainingRange = TrainingRange.Week): HistoryUiState {
+    val (tabata, hiit) = builtInPresets
+    return HistoryUiState(
+        sections = listOf(
+            HistorySection(
+                HistoryDay.On("Wednesday, Oct 14"),
+                dayNumber = 20_740,
+                listOf(
+                    HistoryItem(
+                        hiit.name,
+                        hiit.config,
+                        endedEarly = false,
+                        "7:05 AM",
+                        "9:40",
+                        id = 2,
+                        planned = true,
+                    ),
+                    HistoryItem(
+                        null,
+                        tabata.config.copy(workSeconds = 30),
+                        endedEarly = false,
+                        "6:15 PM",
+                        "2:55",
+                        id = 3,
+                    ),
+                ),
+                sports = listOf(Sport.Bjj),
+                classes = listOf(
+                    ClassRow(
+                        PREVIEW_CLASS_STARTED,
+                        Sport.Bjj,
+                        rounds = 5,
+                        "1:02:10",
+                        WentCounts(well = 2, rough = 1),
+                    ),
+                ),
+            ),
+        ),
+        summary = RangeSummary(
+            days = 3,
+            totalSeconds = 995,
+            calories = 149,
+            plannedDone = 2,
+            plannedDue = 3,
+        ),
+        weekCount = 3,
+        goal = 4,
+        streak = Streak(current = 5, best = 7),
+        week = PreviewWeek,
+        upNext = listOfNotNull(
+            program(ProgramId.EasyStrength).dayAfter(PREVIEW_DAYS_DONE)?.let {
+                UpNextItem.Lift(epochDay = 20_741, HistoryDay.Today, it)
+            },
+            UpNextItem.Planned(planId = 1, epochDay = 20_741, HistoryDay.Today, tabata.name, tabata.config),
+            UpNextItem.Planned(planId = 2, epochDay = 20_742, HistoryDay.Tomorrow, hiit.name, hiit.config),
+        ),
+        hasPlans = true,
+        range = range,
+        month = MonthView("October 2026", previewMonth, current = true),
+        weeks = PREVIEW_WEEKS.mapIndexed { i, count ->
+            WeekCount(
+                PREVIEW_FIRST_WEEK + i * DAYS_PER_WEEK,
+                count.digitToInt(),
+                current = i == PREVIEW_WEEKS.lastIndex,
+            )
+        },
+        heatmap = previewHeatmap,
+        mostDone = listOf(
+            ShapeRow(hiit.name, hiit.config, count = 9, totalSeconds = 5_220),
+            ShapeRow(tabata.name, tabata.config, count = 6, totalSeconds = 1_440),
+        ),
+    )
+}
+
+/** October 2026, a Thursday first, today the 15th: strength, conditioning and a rest day in turn. */
+private val previewMonth = List(5 * DAYS_PER_WEEK) { i ->
+    val day = i - 2
+    val state = when {
+        day < 1 || day > 31 -> DayState.Rest
+        day > 15 -> if (day % 3 == 0) DayState.Planned else DayState.Rest
+        day == 15 -> DayState.Planned
+        day % 5 == 0 -> DayState.Missed
+        day % 2 == 0 -> DayState.Done
+        else -> DayState.Rest
+    }
+    DayCell(
+        20_724L + i,
+        i % DAYS_PER_WEEK + 1,
+        dayOfMonth = if (day < 1) {
+            30 + day
+        } else if (day > 31) {
+            day - 31
+        } else {
+            day
+        },
+        state,
+        seconds = if (state == DayState.Done) 1_200 else 0,
+        today = day == 15,
+        inMonth = day in 1..31,
+        liftSeconds = if (state == DayState.Done && day % 4 == 0) 1_200 else 0,
+    )
+}
+
 @PreviewFormFactors
 @Composable
 private fun HistoryScreenPreview() {
-    val (tabata, hiit) = builtInPresets
-    IntervalTheme {
-        HistoryScreen(
-            state = HistoryUiState(
-                sections = listOf(
-                    HistorySection(
-                        HistoryDay.On("Wednesday, Oct 14"),
-                        dayNumber = 20_740,
-                        listOf(
-                            HistoryItem(
-                                hiit.name,
-                                hiit.config,
-                                endedEarly = false,
-                                "7:05 AM",
-                                "9:40",
-                                id = 2,
-                                planned = true,
-                            ),
-                            HistoryItem(
-                                null,
-                                tabata.config.copy(workSeconds = 30),
-                                endedEarly = false,
-                                "6:15 PM",
-                                "2:55",
-                                id = 3,
-                            ),
-                        ),
-                        sports = listOf(Sport.Bjj),
-                        classes = listOf(
-                            ClassRow(
-                                PREVIEW_CLASS_STARTED,
-                                Sport.Bjj,
-                                rounds = 5,
-                                "1:02:10",
-                                WentCounts(well = 2, rough = 1),
-                            ),
-                        ),
-                    ),
-                ),
-                summary = RangeSummary(
-                    days = 3,
-                    totalSeconds = 995,
-                    calories = 149,
-                    plannedDone = 2,
-                    plannedDue = 3,
-                ),
-                weekCount = 3,
-                goal = 4,
-                streak = Streak(current = 5, best = 7),
-                week = PreviewWeek,
-                upNext = listOfNotNull(
-                    program(ProgramId.EasyStrength).dayAfter(PREVIEW_DAYS_DONE)?.let {
-                        UpNextItem.Lift(epochDay = 20_741, HistoryDay.Today, it)
-                    },
-                    UpNextItem.Planned(planId = 1, epochDay = 20_741, HistoryDay.Today, tabata.name, tabata.config),
-                    UpNextItem.Planned(planId = 2, epochDay = 20_742, HistoryDay.Tomorrow, hiit.name, hiit.config),
-                ),
-                hasPlans = true,
-            ),
-            actions = HistoryActions(),
-        )
-    }
+    IntervalTheme { HistoryScreen(previewState(), HistoryActions()) }
+}
+
+@PreviewFormFactors
+@Composable
+private fun HistoryScreenMonthPreview() {
+    IntervalTheme { HistoryScreen(previewState(TrainingRange.Month), HistoryActions()) }
+}
+
+@PreviewFormFactors
+@Composable
+private fun HistoryScreenAllTimePreview() {
+    IntervalTheme { HistoryScreen(previewState(TrainingRange.AllTime), HistoryActions()) }
 }
 
 private const val PREVIEW_CLASS_STARTED = 1_760_000_000_000L

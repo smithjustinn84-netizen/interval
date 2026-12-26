@@ -2,12 +2,16 @@ package dev.justinsmith.interval.welcome
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,15 +32,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import dev.justinsmith.interval.resources.Res
 import dev.justinsmith.interval.resources.app_name
 import dev.justinsmith.interval.resources.welcome_about
-import dev.justinsmith.interval.resources.welcome_ahead
+import dev.justinsmith.interval.resources.welcome_art
 import dev.justinsmith.interval.resources.welcome_next
 import dev.justinsmith.interval.resources.welcome_page_cd
 import dev.justinsmith.interval.resources.welcome_set_up
@@ -49,14 +54,18 @@ import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.AppSizes
 import dev.justinsmith.interval.ui.BackAction
 import dev.justinsmith.interval.ui.Corners
+import dev.justinsmith.interval.ui.FigureText
 import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.ModalBackHandler
+import dev.justinsmith.interval.ui.PhaseColors
 import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.SetupLanes
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.isLargeText
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The pages after the opening one: Today, Train and Log, a tab each. */
@@ -153,43 +162,69 @@ private fun PageBar(page: Int, actions: WelcomeActions, modifier: Modifier = Mod
     }
 }
 
-/** The opening page: the mark at rest, the name as the intro sets it, and what the app is in two lines. */
+/**
+ * The opening page: the mark at rest on a studio picture of the gear, the name as the intro sets it, and what the app
+ * is in two lines, all from one edge, the action's under them. With large text, or on a window too short for both, the
+ * picture gives its room to the words and the mark stands alone.
+ */
 @Composable
 private fun Opening(modifier: Modifier = Modifier) {
     val palette = IntervalTheme.palette
-    Column(
-        modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.space8, vertical = Spacing.space24),
-        verticalArrangement = Arrangement.spacedBy(Spacing.space16, Alignment.Bottom),
-    ) {
-        Canvas(Modifier.size(AppSizes.welcomeMark)) {
-            drawIntervalMark(center, unit = size.minDimension / MARK_VISIBLE_UNITS, handColor = palette.text)
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val pictured = maxHeight >= AppSizes.welcomeArtRoom && !isLargeText()
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = Spacing.space24),
+            verticalArrangement = Arrangement.spacedBy(Spacing.space16, Alignment.Bottom),
+        ) {
+            if (pictured) WelcomeArt() else WelcomeMark(palette.text, Modifier.size(AppSizes.welcomeMark))
+            // On one line whatever the text's size: a name broken in its middle is another word.
+            FigureText(
+                stringResource(Res.string.app_name),
+                style = IntervalTheme.type.display,
+                color = palette.text,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(stringResource(Res.string.welcome_tagline), style = IntervalTheme.type.value, color = palette.text)
+            Text(stringResource(Res.string.welcome_about), style = IntervalTheme.type.body, color = palette.textDim)
         }
-        Text(
-            stringResource(Res.string.app_name),
-            style = IntervalTheme.type.display,
-            color = palette.text,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(stringResource(Res.string.welcome_tagline), style = IntervalTheme.type.value, color = palette.text)
-        Text(stringResource(Res.string.welcome_about), style = IntervalTheme.type.body, color = palette.textDim)
     }
 }
 
-/** The page's one action, and on the opening page how much is ahead and the way past it. */
+/** A pair of bells on the studio's floor (`tools/render_gear_3d.py`), the mark in chalk in the corner over them. */
+@Composable
+private fun WelcomeArt(modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .aspectRatio(WELCOME_ART_ASPECT)
+            .clip(Corners.radius18)
+            .border(Sizes.hairline, IntervalTheme.palette.line, Corners.radius18)
+            .clearAndSetSemantics {},
+    ) {
+        Image(
+            painterResource(Res.drawable.welcome_art),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        WelcomeMark(PhaseColors.onGround, Modifier.padding(Spacing.space16).size(AppSizes.welcomeMarkOnArt))
+    }
+}
+
+/** The app's mark, its hand in [hand]. */
+@Composable
+private fun WelcomeMark(hand: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        drawIntervalMark(center, unit = size.minDimension / MARK_VISIBLE_UNITS, handColor = hand)
+    }
+}
+
+/** The page's one action, and on the opening page the way past it. */
 @Composable
 private fun ColumnScope.Foot(page: Int, actions: WelcomeActions) {
-    if (page == 0) {
-        Text(
-            stringResource(Res.string.welcome_ahead),
-            style = IntervalTheme.type.meta,
-            color = IntervalTheme.palette.textDim,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.space8),
-        )
-    }
     val next = when (page) {
         0 -> Res.string.welcome_start
         WELCOME_TABS -> Res.string.welcome_set_up
@@ -207,6 +242,9 @@ private fun ColumnScope.Foot(page: Int, actions: WelcomeActions) {
 
 /** The mark's ring and a little air, in the units `drawIntervalMark` measures in: no coin round it here. */
 private const val MARK_VISIBLE_UNITS = 64f
+
+/** The picture's shape, as it is rendered. */
+private const val WELCOME_ART_ASPECT = 1080f / 780f
 
 @PreviewFormFactors
 @Composable

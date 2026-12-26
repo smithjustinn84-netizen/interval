@@ -35,9 +35,14 @@ fun strengthPick(day: ProgramDay?, restSeconds: Int, minutes: Int, inProgress: B
 /**
  * A preset that fits the time picked, and how long it runs from the Timer as it stands: [totalSeconds]. A flow is
  * one too, under its own name and shape, though it starts as itself rather than from the Timer: its [flow] is that,
- * for its moves.
+ * for its moves. Its row says [offeredSeconds], which is a time cap's minutes alone.
  */
-data class QuickPick(val preset: Preset, val totalSeconds: Int, val flow: Flow? = null) {
+data class QuickPick(
+    val preset: Preset,
+    val totalSeconds: Int,
+    val flow: Flow? = null,
+    val offeredSeconds: Int = totalSeconds,
+) {
     /** Mobility rather than conditioning, which its row is marked as. */
     val mobility: Boolean get() = preset.config.activity == Activity.Mobility
 }
@@ -56,7 +61,10 @@ fun List<Preset>.fitting(
     shown: Int = PICKS_SHOWN,
 ): List<QuickPick> {
     fun QuickPick.fits() = totalSeconds / SECONDS_PER_MINUTE <= minutes
-    val presets = map { QuickPick(it, onTimer.withPreset(it).totalSeconds) }
+    val presets = map {
+        val run = onTimer.withPreset(it)
+        QuickPick(it, run.totalSeconds, offeredSeconds = run.offeredSeconds)
+    }
         .filter { it.fits() }
         .sortedWith(compareByDescending<QuickPick> { it.totalSeconds }.thenByDescending { it.preset.custom })
         .take(shown)

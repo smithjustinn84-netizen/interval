@@ -3,7 +3,7 @@ package dev.justinsmith.interval.mobility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -30,6 +30,7 @@ import dev.justinsmith.interval.ui.FlowMoves
 import dev.justinsmith.interval.ui.IntervalSheet
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.MoveDetail
+import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.StartButton
@@ -79,7 +80,8 @@ internal fun FlowSheet(
                 modifier = Modifier.semantics { heading() },
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space12)) {
+        // The lead-in goes under the clock where large text leaves it no room beside.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.space12)) {
             Text(
                 item.total,
                 style = IntervalTheme.type.display,
@@ -103,6 +105,20 @@ internal fun FlowSheet(
             stringResource(if (flow.custom) Res.string.mobility_edit else Res.string.mobility_make_yours),
             onChange,
             Modifier.align(Alignment.CenterHorizontally),
+        )
+    }
+}
+
+@PreviewFormFactors
+@Composable
+private fun FlowSheetPreview() {
+    IntervalTheme {
+        FlowSheet(
+            mobilityState(prepSeconds = 10).before.first(),
+            prepSeconds = 10,
+            onStart = {},
+            onChange = {},
+            onDismiss = {},
         )
     }
 }

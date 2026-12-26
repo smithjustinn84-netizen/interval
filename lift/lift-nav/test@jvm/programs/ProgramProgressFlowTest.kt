@@ -48,7 +48,7 @@ class ProgramProgressFlowTest {
         waitForText("Days done")
         scrollToText("Follow again")
         onNodeWithText("Follow again").performClick()
-        waitForText("Day 1 of 8 · week 1")
+        waitForText("Start day 1")
         assertEquals(9 * DAY_MILLIS, app.storage.following.row.value?.startedAtEpochMillis)
         assertEquals(8, app.storage.sessions.sessions.value.size)
     }

@@ -4,8 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,8 +12,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,7 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Brush
@@ -48,7 +45,6 @@ import dev.justinsmith.interval.model.PerceivedEffort
 import dev.justinsmith.interval.model.SnatchCount
 import dev.justinsmith.interval.platform.HeartRate
 import dev.justinsmith.interval.platform.Recovery
-import dev.justinsmith.interval.platform.heartRateZone
 import dev.justinsmith.interval.platform.prefersReducedMotion
 import dev.justinsmith.interval.presets.PresetDraft
 import dev.justinsmith.interval.presets.PresetEditorHost
@@ -56,26 +52,25 @@ import dev.justinsmith.interval.presets.rememberPresetDraft
 import dev.justinsmith.interval.timer.Preset
 import dev.justinsmith.interval.timer.WeekStanding
 import dev.justinsmith.interval.timer.formatClock
+import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.Burst
-import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.EnterEasing
 import dev.justinsmith.interval.ui.FinishHaptic
-import dev.justinsmith.interval.ui.HeartRateChart
-import dev.justinsmith.interval.ui.HeartReading
+import dev.justinsmith.interval.ui.HeartSummary
 import dev.justinsmith.interval.ui.HowWasIt
 import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
-import dev.justinsmith.interval.ui.JoinedText
-import dev.justinsmith.interval.ui.LocalRestingHeartRate
+import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.Motion
 import dev.justinsmith.interval.ui.ProgressRing
-import dev.justinsmith.interval.ui.QuietTextButton
+import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.StandardEasing
+import dev.justinsmith.interval.ui.StatFigure
+import dev.justinsmith.interval.ui.StatTiles
 import dev.justinsmith.interval.ui.StreakBadge
 import dev.justinsmith.interval.ui.TextScaleAtMost
-import dev.justinsmith.interval.ui.ZoneBreakdown
 import dev.justinsmith.interval.ui.countUp
 import dev.justinsmith.interval.ui.effortWord
 import dev.justinsmith.interval.ui.fadeWhenMoreBelow
@@ -83,6 +78,7 @@ import dev.justinsmith.interval.ui.presetNameOrCustom
 import dev.justinsmith.interval.ui.rememberEntrance
 import dev.justinsmith.interval.ui.risingEnter
 import dev.justinsmith.interval.ui.sheenSweep
+import dev.justinsmith.interval.ui.weekLaps
 import dev.justinsmith.interval.ui.workoutDescription
 import dev.justinsmith.interval.workout.resources.Res
 import dev.justinsmith.interval.workout.resources.common_joined
@@ -106,10 +102,6 @@ import dev.justinsmith.interval.workout.resources.workout_stat_moves
 import dev.justinsmith.interval.workout.resources.workout_stat_rounds
 import dev.justinsmith.interval.workout.resources.workout_stat_rounds_value
 import dev.justinsmith.interval.workout.resources.workout_stat_time
-import dev.justinsmith.interval.workout.resources.workout_summary_ended
-import dev.justinsmith.interval.workout.resources.workout_summary_finished
-import dev.justinsmith.interval.workout.resources.workout_summary_moves
-import dev.justinsmith.interval.workout.resources.workout_summary_moves_ended
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -136,8 +128,9 @@ internal fun SummaryLayout(
     SideEffect(healthNotes) { reflection.onDescribeForHealth(healthNotes) }
     val onSave = { draft = PresetDraft.saveCurrent(state.config) }
     val shareText = workoutShareText(state)
-    val share = { sharing = true }
     val entrance = rememberEntrance()
+    val again = @Composable { AgainActions(entrance, onRepeat, onSave.takeIf { state.canSavePreset }) }
+    val foot = @Composable { SummaryFoot(entrance, onShare = { sharing = true }, onExit = onExit) }
     FinishHaptic(firm = state.week?.justMet == true)
     val padding = Modifier
         .fillMaxSize()
@@ -176,29 +169,20 @@ internal fun SummaryLayout(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SummaryReadout(state, entrance, ring = false, reflection, Modifier.weight(1f))
-                SummaryActions(
-                    state,
-                    entrance,
-                    onRepeat,
-                    onSave = onSave,
-                    onExit = onExit,
-                    modifier = Modifier.width(Sizes.setupColumnLandscape),
-                )
+                Column(
+                    Modifier.width(Sizes.setupColumnLandscape),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.space12),
+                ) {
+                    again()
+                    foot()
+                }
             }
         } else {
             Column(padding) {
-                SummaryReadout(state, entrance, ring = true, reflection, Modifier.weight(1f).fillMaxWidth())
-                SummaryActions(
-                    state,
-                    entrance,
-                    onRepeat,
-                    onSave = onSave,
-                    onExit = onExit,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                SummaryReadout(state, entrance, ring = true, reflection, Modifier.weight(1f).fillMaxWidth(), again)
+                foot()
             }
         }
-        SummaryShareAction(entrance, share, Modifier.align(Alignment.TopEnd))
     }
     PresetEditorHost(
         draft = draft,
@@ -210,56 +194,30 @@ internal fun SummaryLayout(
     if (sharing) SummaryShareSheet(state, shareText, onShare, onSharePicture) { sharing = false }
 }
 
+/** What to do with the workout itself: Repeat it, and Save as preset ([onSave]) for a shape no preset has. */
 @Composable
-private fun SummaryShareAction(
-    entrance: MutableTransitionState<Boolean>,
-    onShare: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    AnimatedVisibility(
-        entrance,
-        modifier.safeDrawingPadding().padding(top = Sizes.phaseBand + Spacing.space8, end = Spacing.space12),
-        enter = risingEnter(Motion.STAGGER_MILLIS * ACTIONS_STEP),
-    ) {
-        QuietTextButton(stringResource(Res.string.workout_share), onShare)
+private fun AgainActions(entrance: MutableTransitionState<Boolean>, onRepeat: () -> Unit, onSave: (() -> Unit)?) {
+    AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * AGAIN_STEP)) {
+        Row(
+            Modifier.widthIn(max = Sizes.content).padding(top = Spacing.space8),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+        ) {
+            SecondaryButton(stringResource(Res.string.workout_repeat), onRepeat, Modifier.weight(1f))
+            onSave?.let { SecondaryButton(stringResource(Res.string.workout_save_preset), it, Modifier.weight(1f)) }
+        }
     }
 }
 
+/** The way out under the summary, as a strength session's has it: Share beside Close. */
 @Composable
-private fun SummaryActions(
-    state: WorkoutUiState,
-    entrance: MutableTransitionState<Boolean>,
-    onRepeat: () -> Unit,
-    onSave: () -> Unit,
-    onExit: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    AnimatedVisibility(entrance, modifier, enter = risingEnter(Motion.STAGGER_MILLIS * ACTIONS_STEP)) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.space12)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space12)) {
-                BigButton(
-                    stringResource(Res.string.workout_repeat),
-                    onRepeat,
-                    Modifier.weight(1f).heightIn(min = Sizes.save),
-                )
-                if (state.canSavePreset) {
-                    BigButton(
-                        stringResource(Res.string.workout_save_preset),
-                        onSave,
-                        Modifier.weight(1f).heightIn(min = Sizes.save),
-                    )
-                }
-            }
-            BigButton(
-                stringResource(Res.string.workout_close),
-                onExit,
-                Modifier.fillMaxWidth().heightIn(min = Sizes.control),
-                // The ring and its word take the done colour as marks; the button fills with the accent's fill.
-                background = IntervalTheme.palette.fillOf(IntervalTheme.workout.done),
-                content = IntervalTheme.palette.onFill(IntervalTheme.palette.fillOf(IntervalTheme.workout.done)),
-                style = IntervalTheme.type.value,
-                shape = Corners.full,
-            )
+private fun SummaryFoot(entrance: MutableTransitionState<Boolean>, onShare: () -> Unit, onExit: () -> Unit) {
+    AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * FOOT_STEP)) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = Spacing.space8),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+        ) {
+            SecondaryButton(stringResource(Res.string.workout_share), onShare)
+            AccentButton(stringResource(Res.string.workout_close), onExit, Modifier.weight(1f))
         }
     }
 }
@@ -276,6 +234,7 @@ private fun SummaryReadout(
     ring: Boolean,
     reflection: SummaryReflection,
     modifier: Modifier = Modifier,
+    again: @Composable () -> Unit = {},
 ) {
     BoxWithConstraints(modifier) {
         val viewport = constraints.maxHeight
@@ -289,7 +248,7 @@ private fun SummaryReadout(
                 RingOverDetails(
                     viewport,
                     ring = { Column { SummaryTitle(state, entrance, ring = true) } },
-                    details = { SummaryDetails(state, entrance, reflection) },
+                    details = { SummaryDetails(state, entrance, reflection, again) },
                 )
             } else {
                 SummaryTitle(state, entrance, ring = false)
@@ -310,79 +269,67 @@ private fun RingOverDetails(viewport: Int, ring: @Composable () -> Unit, details
     Layout(contents = listOf(ring, details)) { (ringMeasurables, detailMeasurables), constraints ->
         val below = detailMeasurables.single().measure(constraints.copy(minHeight = 0))
         val full = IntervalSizes.summaryRing.roundToPx()
-        // The actions' own gap stays clear under the details, so the note field never meets Repeat.
+        // The foot's own gap stays clear under the details, so they never meet Close.
         val room = viewport - below.height - Spacing.space12.roundToPx()
-        val size = room.coerceIn(IntervalSizes.summaryRingLeast.roundToPx(), full)
+        // Its halo reaches past it, so it stands that far from the top, which would cut the glow off in a line.
+        val size = (room / (1f + HALO_OVER)).toInt().coerceIn(IntervalSizes.summaryRingLeast.roundToPx(), full)
         val drawn = ringMeasurables.single().measure(Constraints.fixed(full, full))
         val width = maxOf(below.width, size)
-        layout(width, size + below.height) {
-            drawn.placeWithLayer((width - full) / 2, 0) {
+        val over = (size * HALO_OVER).toInt()
+        layout(width, over + size + below.height) {
+            drawn.placeWithLayer((width - full) / 2, over) {
                 scaleX = size.toFloat() / full
                 scaleY = size.toFloat() / full
                 transformOrigin = TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = 0f)
             }
-            below.place((width - below.width) / 2, size)
+            below.place((width - below.width) / 2, over + size)
         }
     }
 }
 
 /**
- * Under the title: the shape, the stats, that it was saved, the week, how many snatches a set for a workout of them,
- * and "How was it?", rising in turn.
+ * Under the title: the shape, the stats, how many snatches a set for a workout of them and "How was it?", then its
+ * heart rate, that it was saved and the week, rising in turn, then what to do with the workout again ([again]).
  */
 @Composable
 private fun SummaryDetails(
     state: WorkoutUiState,
     entrance: MutableTransitionState<Boolean>,
     reflection: SummaryReflection,
+    again: @Composable () -> Unit = {},
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * LINES_STEP)) {
             SummaryLines(state)
         }
         AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * STATS_STEP)) {
-            Row(
-                Modifier.padding(top = Spacing.space32).widthIn(max = Sizes.content),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
-            ) {
-                Stat(
-                    formatClock(countUp(state.elapsedSeconds)),
-                    stringResource(Res.string.workout_stat_time),
-                    Modifier.weight(1f),
-                )
-                val counted = if (state.flow != null) Res.string.workout_stat_moves else Res.string.workout_stat_rounds
-                Stat(
-                    if (state.caps.isNotEmpty()) {
-                        countUp(state.capRounds).toString()
-                    } else {
-                        stringResource(Res.string.workout_stat_rounds_value, countUp(state.countDone), state.countOf)
+            val counted = if (state.flow != null) Res.string.workout_stat_moves else Res.string.workout_stat_rounds
+            StatTiles(
+                listOfNotNull(
+                    StatFigure(
+                        stringResource(Res.string.workout_stat_time),
+                        formatClock(countUp(state.elapsedSeconds)),
+                    ),
+                    StatFigure(
+                        stringResource(counted),
+                        if (state.caps.isNotEmpty()) {
+                            countUp(state.capRounds).toString()
+                        } else {
+                            stringResource(
+                                Res.string.workout_stat_rounds_value,
+                                countUp(state.countDone),
+                                state.countOf,
+                            )
+                        },
+                    ),
+                    state.calories?.let { calories ->
+                        StatFigure(stringResource(Res.string.workout_stat_calories), countUp(calories).toString())
                     },
-                    stringResource(counted),
-                    Modifier.weight(1f),
-                )
-                state.calories?.let { calories ->
-                    Stat(
-                        countUp(calories).toString(),
-                        stringResource(Res.string.workout_stat_calories),
-                        Modifier.weight(1f),
-                    )
-                }
-            }
+                ),
+                Modifier.padding(top = Spacing.space24).widthIn(max = Sizes.content),
+            )
         }
-        HeartRateLine(state.heartRate, state.heartRateSamples, state.maxHeartRate, state.recovery, state.heartLoad)
-        AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * SAVED_STEP)) {
-            SavedLine()
-        }
-        state.week?.let { week ->
-            AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * WEEK_STEP)) {
-                WeekLine(week, Modifier.padding(top = Spacing.space8))
-            }
-        }
-        if (state.classLogged) {
-            AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * WEEK_STEP)) {
-                ClassLoggedLine(reflection.onUnlogClass)
-            }
-        }
+        // What it asks comes before what there is to read: under the heart rate it lay below the fold, behind Close.
         state.snatches?.let { ask ->
             AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * SNATCH_STEP)) {
                 SummarySnatches(ask, state.handCare, reflection.onCountSnatches)
@@ -399,17 +346,34 @@ private fun SummaryDetails(
                 onNoteChange = reflection.onNoteChange,
                 notePlaceholder = stringResource(Res.string.summary_note_placeholder),
                 noteMaxLength = PerceivedEffort.NOTE_MAX_LENGTH,
-                modifier = Modifier.padding(top = Spacing.space24).widthIn(max = Sizes.content),
+                modifier = Modifier.padding(
+                    top = Spacing.space24,
+                    bottom = Spacing.space12,
+                ).widthIn(max = Sizes.content),
             )
         }
+        HeartRateLine(state.heartRate, state.heartRateSamples, state.maxHeartRate, state.recovery, state.heartLoad)
+        AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * SAVED_STEP)) {
+            SavedLine()
+        }
+        state.week?.let { week ->
+            AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * WEEK_STEP)) {
+                WeekLine(week, Modifier.padding(top = Spacing.space8))
+            }
+        }
+        if (state.classLogged) {
+            AnimatedVisibility(entrance, enter = risingEnter(Motion.STAGGER_MILLIS * WEEK_STEP)) {
+                ClassLoggedLine(reflection.onUnlogClass)
+            }
+        }
+        again()
     }
 }
 
 /**
  * The workout's heart rate once read from the health store, if a watch recorded it (it arrives after the rest),
- * on the card the live heart rate takes: the average read out as the workout's card reads it, held still, with
- * its zone, then the heart rate over the workout and its time in each zone, and under the card the peak, how far
- * it fell after work and the load.
+ * read out as a session's page in the Log reads it ([HeartSummary]), with the peak, the load and how far it fell after
+ * work under the average.
  */
 @Composable
 private fun ColumnScope.HeartRateLine(
@@ -421,43 +385,19 @@ private fun ColumnScope.HeartRateLine(
 ) {
     AnimatedVisibility(heartRate != null, enter = risingEnter()) {
         val shown = heartRate ?: return@AnimatedVisibility
-        val workout = IntervalTheme.workout
-        Column(
-            Modifier.padding(top = Spacing.space12).widthIn(max = Sizes.content),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.space8),
-        ) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(Corners.radius18)
-                    .background(workout.control)
-                    .border(Sizes.hairline, workout.upcoming, Corners.radius18)
-                    // Tighter than the live card's: How was it? still fits above the actions on a phone.
-                    .padding(horizontal = Spacing.space16, vertical = Spacing.space8),
-                verticalArrangement = Arrangement.spacedBy(Spacing.space12),
-            ) {
-                HeartReading(
-                    shown.averageBpm,
-                    heartRateZone(shown.averageBpm, maxBpm, LocalRestingHeartRate.current),
-                    onWorkoutGround = true,
-                    beating = false,
-                    keepsHeight = false,
-                )
-                if (!samples.isNullOrEmpty()) {
-                    HeartRateChart(samples, maxBpm = maxBpm, onWorkoutGround = true)
-                    ZoneBreakdown(samples, maxBpm = maxBpm, onWorkoutGround = true)
-                }
-            }
-            val read = listOfNotNull(
-                stringResource(Res.string.workout_heart_average_peak, shown.peakBpm),
-                recovery?.let { stringResource(Res.string.workout_heart_recovery, it.average, it.seconds) },
-                load?.let { stringResource(Res.string.workout_heart_load, it) },
-            )
-            JoinedText(
-                read.joinToString(JOINED),
-                style = IntervalTheme.type.meta,
-                color = workout.onGroundDim,
+        val caption = listOfNotNull(
+            stringResource(Res.string.workout_heart_average_peak, shown.peakBpm),
+            load?.let { stringResource(Res.string.workout_heart_load, it) },
+            recovery?.let { stringResource(Res.string.workout_heart_recovery, it.average, it.seconds) },
+        )
+        ListCard(Modifier.padding(top = Spacing.space8).widthIn(max = Sizes.content)) {
+            HeartSummary(
+                shown.averageBpm,
+                samples,
+                maxBpm,
+                caption.joinToString(JOINED),
+                // Tighter than the live card's: How was it? still fits above the actions on a phone.
+                Modifier.padding(horizontal = Spacing.space16, vertical = Spacing.space12),
             )
         }
     }
@@ -555,10 +495,16 @@ private fun ColumnScope.SummaryTitle(state: WorkoutUiState, entrance: MutableTra
                 if (!state.ended) shine.animateTo(1f, tween(Motion.SHEEN_SWEEP_MILLIS, easing = StandardEasing))
             }
         }
+        val laps = remember(state.week) { weekLaps(state.week) }
         val glow = if (state.ended) Modifier else Modifier.ringHalo(done) { sweep.value }
         Box(Modifier.size(IntervalSizes.summaryRing).then(glow), contentAlignment = Alignment.Center) {
-            val ring = if (state.ended || reduced) Modifier else Modifier.sheenSweep({ shine.value })
-            ProgressRing({ sweep.value }, { done }, Modifier.fillMaxSize().then(ring), glide = false)
+            val sheen = if (state.ended || reduced) Modifier else Modifier.sheenSweep({ shine.value })
+            // The sheen draws on a layer of its own, which crops: as wide as the halo, it leaves the band's glow whole.
+            val ring = Modifier
+                .requiredSize(IntervalSizes.summaryRing * HALO_REACH)
+                .then(sheen)
+                .padding(IntervalSizes.summaryRing * HALO_OVER)
+            ProgressRing({ sweep.value }, { done }, ring, glide = false, laps = { laps })
             // The word is the ring's to frame, at the size it is drawn for: larger it runs over the ring ("Do"),
             // and it is read aloud whole all the same.
             Column { AnimatedVisibility(entrance, enter = risingEnter()) { TextScaleAtMost(1f) { title() } } }
@@ -590,88 +536,38 @@ private fun Modifier.ringHalo(color: Color, closed: () -> Float): Modifier = dra
 }
 
 private const val HALO_REACH = 1.25f
+
+/** How far the halo passes the ring's edge, as a share of the ring's size. */
+private const val HALO_OVER = (HALO_REACH - 1f) / 2f
 private const val HALO_ALPHA = 0.20f
 private const val HALO_MID_STOP = 0.7f
 private const val HALO_MID_SHARE = 0.55f
 
-/**
- * "8 rounds · 5:55 total" (or how far an ended workout got) over the workout's name and shape; a flow counts its
- * moves.
- */
+/** The workout's name and shape; its time and rounds are the tiles' to say. One done to a time cap says its rounds. */
 @Composable
 private fun SummaryLines(state: WorkoutUiState, modifier: Modifier = Modifier) {
     if (state.caps.isNotEmpty()) {
         CapSummaryLines(state, modifier)
         return
     }
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        val flow = state.flow
-        Text(
-            when {
-                flow != null && state.ended -> pluralStringResource(
-                    Res.plurals.workout_summary_moves_ended,
-                    flow.of,
-                    flow.done,
-                    flow.of,
-                    state.elapsed,
-                )
-
-                flow != null -> pluralStringResource(Res.plurals.workout_summary_moves, flow.of, flow.of, state.total)
-
-                state.ended -> pluralStringResource(
-                    Res.plurals.workout_summary_ended,
-                    state.rounds,
-                    state.completedRounds,
-                    state.rounds,
-                    state.elapsed,
-                )
-
-                else ->
-                    pluralStringResource(Res.plurals.workout_summary_finished, state.rounds, state.rounds, state.total)
-            },
-            style = IntervalTheme.type.section,
-            color = IntervalTheme.workout.onGround,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = Spacing.space8),
-        )
-        Text(
-            shapeText(state),
-            style = IntervalTheme.type.meta,
-            color = IntervalTheme.workout.onGroundDim,
-            textAlign = TextAlign.Center,
-        )
-    }
+    Text(
+        shapeText(state),
+        style = IntervalTheme.type.label,
+        color = IntervalTheme.workout.onGround,
+        textAlign = TextAlign.Center,
+        modifier = modifier.padding(top = Spacing.space8),
+    )
 }
 
 /** The summary's lines arrive in this order, each [Motion.STAGGER_MILLIS] steps after the title. */
 private const val LINES_STEP = 2
 private const val STATS_STEP = 4
-private const val SAVED_STEP = 6
-private const val WEEK_STEP = 7
-private const val SNATCH_STEP = 8
-private const val HOW_STEP = 9
-private const val ACTIONS_STEP = 10
-
-@Composable
-private fun Stat(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .semantics(mergeDescendants = true) {}
-            .clip(Corners.radius18)
-            .background(IntervalTheme.workout.control)
-            .border(Sizes.hairline, IntervalTheme.workout.upcoming, Corners.radius18)
-            .padding(start = Spacing.space8, end = Spacing.space8, top = Spacing.space16, bottom = Spacing.space12),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(value, style = IntervalTheme.type.stat, color = IntervalTheme.workout.onGround)
-        Text(
-            label,
-            style = IntervalTheme.type.caption,
-            color = IntervalTheme.workout.onGroundDim,
-            modifier = Modifier.padding(top = Spacing.space4),
-        )
-    }
-}
+private const val SNATCH_STEP = 5
+private const val HOW_STEP = 6
+private const val SAVED_STEP = 8
+private const val WEEK_STEP = 9
+private const val AGAIN_STEP = 10
+private const val FOOT_STEP = 11
 
 /** The workout's name and shape: "Tabata · 20s on · 10s off · ×8", or "Custom · …" for one no preset has. */
 @Composable

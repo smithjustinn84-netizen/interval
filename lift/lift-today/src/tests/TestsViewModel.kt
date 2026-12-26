@@ -47,10 +47,15 @@ data class TestRow(
     val attempts: List<Attempt> = emptyList(),
     val retest: Retest = Retest.Never,
     val daysSince: Int? = null,
+    /** Each attempt's date, by its session. */
+    val dates: Map<String, String> = emptyMap(),
     val bells: List<Double> = emptyList(),
     val bellKg: Double? = null,
 ) {
     val last: Attempt? get() = attempts.lastOrNull()
+
+    /** The day of [attempt], as its bar is dated. */
+    fun dateOf(attempt: Attempt): String = dates[attempt.sessionUid].orEmpty()
 
     /** The load an attempt at [kg] is done with: a bell or the test's pair of them; null for a test with no bell. */
     fun loadAt(kg: Double?): Load? =
@@ -135,6 +140,7 @@ class TestsViewModel(
                     done.lastOrNull()?.let {
                         (today - timestamps.dayNumber(it.atEpochMillis)).toInt().coerceAtLeast(0)
                     },
+                    done.associate { it.sessionUid to timestamps.date(it.atEpochMillis) },
                     bells,
                     bells.takeIf { it.isNotEmpty() }?.let { sizes ->
                         val wanted = done.lastOrNull()?.load?.kg ?: startingBellKg(test.exercise, owned)

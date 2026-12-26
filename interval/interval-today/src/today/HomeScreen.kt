@@ -74,12 +74,14 @@ import dev.justinsmith.interval.today.resources.home_done_text
 import dev.justinsmith.interval.today.resources.home_done_title
 import dev.justinsmith.interval.today.resources.home_empty_text
 import dev.justinsmith.interval.today.resources.home_empty_title
+import dev.justinsmith.interval.today.resources.home_follow_hint
 import dev.justinsmith.interval.today.resources.home_follow_program
 import dev.justinsmith.interval.today.resources.home_minutes
 import dev.justinsmith.interval.today.resources.home_no_pick
 import dev.justinsmith.interval.today.resources.home_no_pick_hint
 import dev.justinsmith.interval.today.resources.home_pick_by_time
 import dev.justinsmith.interval.today.resources.home_pick_time
+import dev.justinsmith.interval.today.resources.home_plan_yourself
 import dev.justinsmith.interval.today.resources.home_setup
 import dev.justinsmith.interval.today.resources.home_something_else
 import dev.justinsmith.interval.today.resources.home_title
@@ -98,7 +100,6 @@ import dev.justinsmith.interval.ui.LocalNotices
 import dev.justinsmith.interval.ui.MiniTimeline
 import dev.justinsmith.interval.ui.NoticeAction
 import dev.justinsmith.interval.ui.PreviewFormFactors
-import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.SegmentedPicker
@@ -355,7 +356,9 @@ fun HomeScreen(
                 Modifier.padding(horizontal = Spacing.space16, vertical = Spacing.space8),
                 verticalArrangement = Arrangement.spacedBy(Spacing.space12),
             ) {
-                WeekHeader(state.weekGoal, actions.onPlan)
+                // A goal is offered once there is a week to count toward it: until then Set up asks.
+                val offersGoal = state.hasPlans || state.weekGoal.count > 0
+                WeekHeader(state.weekGoal, actions.onPlan.takeIf { offersGoal })
                 // A day leads to the log, where its sheet opens.
                 WeekDots(state.week, onDay = actions.onOpenHistory)
             }
@@ -505,13 +508,15 @@ internal fun upNextTitle(next: UpNextItem): String = when (next) {
 
 /**
  * The line under it: the workout's shape, or about how long the program's day takes, its day and lifts. A
- * workout's length is on its Start ([upNextLength]). Without [withLifts] a day's lifts are left to its look.
+ * workout's length is on its Start ([upNextLength]). Without [withLifts] a day's lifts are left to its look, and
+ * without [withNote] what a flow is for ("before BJJ") to the caption over it.
  */
 @Composable
 internal fun upNextDetail(
     next: UpNextItem,
     withLength: Boolean = true,
     withLifts: Boolean = true,
+    withNote: Boolean = true,
 ): String = when (next) {
     is UpNextItem.Planned -> workoutDescription(next.config)
 
@@ -523,7 +528,8 @@ internal fun upNextDetail(
 
     is UpNextItem.SportDay -> stringResource(Res.string.sport_counts)
 
-    is UpNextItem.Flow -> joined(listOfNotNull(workoutDescription(next.flow.config), next.flow.note))
+    is UpNextItem.Flow ->
+        joined(listOfNotNull(workoutDescription(next.flow.config), next.flow.note.takeIf { withNote }))
 }
 
 /** How long what leads runs, for its Start to say: a workout's or a flow's clock; a session's is only about. */
@@ -545,18 +551,25 @@ private fun NothingPlanned(actions: HomeActions, modifier: Modifier = Modifier) 
             color = palette.textDim,
             modifier = Modifier.padding(Spacing.space16),
         )
-        Column(
-            Modifier.padding(start = Spacing.space16, end = Spacing.space16, bottom = Spacing.space16),
-            verticalArrangement = Arrangement.spacedBy(Spacing.space8),
-        ) {
-            AccentButton(stringResource(Res.string.home_setup), actions.onSetup, Modifier.fillMaxWidth())
-            SecondaryButton(stringResource(Res.string.history_empty_plan), actions.onPlan, Modifier.fillMaxWidth())
-            QuietTextButton(
-                stringResource(Res.string.home_follow_program),
-                actions.onPrograms,
-                Modifier.align(Alignment.CenterHorizontally),
-            )
-        }
+        AccentButton(
+            stringResource(Res.string.home_setup),
+            actions.onSetup,
+            Modifier
+                .fillMaxWidth()
+                .padding(start = Spacing.space16, end = Spacing.space16, bottom = Spacing.space16),
+        )
+        RowDivider()
+        LinkRow(
+            stringResource(Res.string.history_empty_plan),
+            stringResource(Res.string.home_plan_yourself),
+            actions.onPlan,
+        )
+        RowDivider()
+        LinkRow(
+            stringResource(Res.string.home_follow_program),
+            stringResource(Res.string.home_follow_hint),
+            actions.onPrograms,
+        )
     }
 }
 
@@ -622,7 +635,6 @@ private fun Picks(
             selected = minutes,
             label = { stringResource(Res.string.home_minutes, it) },
             onSelect = actions.onMinutes,
-            check = false,
             maxLines = 2,
         )
         ListCard(Modifier.padding(top = Spacing.space8)) {
@@ -714,7 +726,7 @@ private fun PickRow(pick: QuickPick, onLook: () -> Unit, modifier: Modifier = Mo
                 MiniTimeline(pick.preset.config, Modifier.padding(top = Spacing.space8), work = palette.workMark)
             }
         }
-        Text(formatClock(pick.totalSeconds), style = IntervalTheme.type.value, color = palette.text)
+        Text(formatClock(pick.offeredSeconds), style = IntervalTheme.type.value, color = palette.text)
         Icon(IntervalIcons.Chevron, null, tint = palette.textDim, modifier = Modifier.size(Sizes.chipIcon))
     }
 }
@@ -757,7 +769,8 @@ private fun HomeScreenPreview() {
     IntervalTheme {
         HomeScreen(
             previewState(
-                today = DayState.Done,
+                // Ticked only once its steps are done, as the ViewModel has it.
+                today = DayState.Planned,
                 upNext = listOfNotNull(
                     program(ProgramId.EasyStrength).dayAfter(PREVIEW_DAYS_DONE)?.let {
                         UpNextItem.Lift(PREVIEW_TODAY, HistoryDay.Today, it, planId = 1, minutes = 35)

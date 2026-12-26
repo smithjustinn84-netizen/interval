@@ -105,7 +105,7 @@ interval/            the interval timer
                      marks the last backup that Today's backup card asks after, `backupDue`), import and clearing the log
                      (`DataImporter`, the review sheet); opened by every tab's gear
   interval-history   History (titled "Log" on screen; the code keeps History) (log, calendar, summaries, a finished
-                     workout), Trends (`trends/`: `trends` pure, the last 12 weeks of both logs, recovery, records by
+                     workout; how a day done, planned or missed is marked, here and on Today, `DayMarks.kt`), Trends (`trends/`: `trends` pure, the last 12 weeks of both logs, recovery, records by
                      `recordMoments`, which the Log's Records filter takes too, the tests, and a class's rounds a
                      week and their tags, `TrendsRounds.kt`; the `Trends` key, opened
                      from All time beside the log, nothing stored) and Plan: one module, each needs
@@ -199,7 +199,7 @@ lift/                Lift, the strength side (packages `dev.justinsmith.lift.*`)
                      `RecordingKeepAlive`, `LiftTestClock` (the wall clock and the timers' time, moved together),
                      `liftTestKoin`
   lift-today         Train's Strength pillar, Lift's tab (`TodayRoute`, in groups: Following, the program's day
-                     and how far through it, on a taxed day why and its Easier today switch (`LiftReadiness`, as
+                     and how far through it, on its plate (`ProgramPlate.kt`), on a taxed day why and its Easier today switch (`LiftReadiness`, as
                      Today has it); Beside the mat and the wall, `suggestedPrograms`, only for someone on the mat or
                      the wall (`IntervalActivity.matOrWall`), else Programs with All programs alone, each opening the
                      `ProgramSheet` key; On your own, a free session and the tests; Exercises and equipment;

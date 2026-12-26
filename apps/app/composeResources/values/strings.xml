@@ -67,7 +67,6 @@
     <!-- The welcome: what a new install opens on, before Set up. An opening page, then one for each tab. -->
     <string name="welcome_tagline">Strength, conditioning and mobility, in one week.</string>
     <string name="welcome_about">Kettlebell programs, an interval timer and mobility flows, planned around whatever else you train.</string>
-    <string name="welcome_ahead">Three pages, then four questions.</string>
     <string name="welcome_start">Get started</string>
     <string name="welcome_skip_to_set_up">Skip to Set up</string>
     <string name="welcome_skip">Skip</string>
@@ -158,7 +157,8 @@
     <string name="sensor_sheet_no_bluetooth">Not connected. Bluetooth is off, or the app may not use it.</string>
     <string name="sensor_sheet_recording">Recording a class, so nothing shows live. Sync it from Today when the class is over.</string>
     <string name="sensor_sheet_battery">Battery %1$d%</string>
-    <string name="sensor_sheet_battery_low">Battery low, %1$d%: charge it before a class</string>
+    <string name="sensor_sheet_battery_low">Battery %1$d%, charge it</string>
+    <string name="sensor_sheet_look_again">Look again</string>
     <string name="sensor_sheet_settings">Sensor settings</string>
     <string name="sensor_sheet_settings_hint">Pair another, or forget this one</string>
     <string name="sheet_date">Date</string>

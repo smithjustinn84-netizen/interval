@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -107,7 +108,8 @@ data class ShareHeartRate(
 data class ShareCardConfig(
     val showHeartRate: Boolean = true,
     val showWeekBadge: Boolean = true,
-    val showWatermark: Boolean = true,
+    /** The movement's figure, in the room the heart rate leaves when it is off or was never read. */
+    val showFigure: Boolean = true,
     /** Normalized kinematic phase in `[0, 1]`, or null to freeze at the movement's iconic [ExerciseRep.still]. */
     val movementProgress: Float? = null,
     /**
@@ -120,8 +122,8 @@ data class ShareCardConfig(
 /**
  * A finished workout or session as an industrial telemetry readout picture to send: [eyebrow] (what it was and
  * when) over its [title] and [subtitle], an optional [week] standing badge (`WeekRing` / `ProgressRing` dial
- * shader), a subtle watermark silhouette of [movement] rendered via `DemoPainter`, [art] (timeline waveform,
- * records, or lift summary), a [heartRate] telemetry module with [HeartRateChart] and its zone-banding shader,
+ * shader), [art] (timeline waveform, records, or lift summary) with the figure of [movement] beside it, or under it a
+ * [heartRate] telemetry module with [HeartRateChart] and its zone-banding shader, which takes the figure's room;
  * tabular Barlow Condensed [stats], and the app's colophon at its foot.
  *
  * Always dark and always laid out at [Sizes.shareCardWidth] by [Sizes.shareCardHeight] at a fixed density with
@@ -147,20 +149,8 @@ fun ShareCard(
         IntervalTheme(darkTheme = true) {
             val showHeart = heartRate != null && heartRate.hasChart && config.showHeartRate
             val showWeek = week != null && config.showWeekBadge
-            val showWatermark = movement != null && config.showWatermark
             Box(modifier.size(Sizes.shareCardWidth, Sizes.shareCardHeight)) {
                 ShareTelemetryBackdrop(studio = config.studioBackdrop)
-                if (showWatermark) {
-                    val watermarkAlign = if (showHeart) Alignment.TopEnd else Alignment.CenterEnd
-                    val watermarkTop = if (showHeart) Spacing.space32 + Spacing.space24 else Spacing.space4
-                    ShareMovementWatermark(
-                        rep = movement,
-                        progress = config.movementProgress,
-                        modifier = Modifier
-                            .align(watermarkAlign)
-                            .padding(top = watermarkTop, end = Spacing.space8),
-                    )
-                }
                 ShareCardBody(
                     eyebrow = eyebrow,
                     title = title,
@@ -168,6 +158,9 @@ fun ShareCard(
                     week = week.takeIf { showWeek },
                     heartRate = heartRate.takeIf { showHeart },
                     stats = stats,
+                    figure = movement?.takeIf { config.showFigure && !showHeart }?.let { rep ->
+                        { ShareMovementFigure(rep, config.movementProgress, Modifier.fillMaxHeight()) }
+                    },
                     art = art,
                 )
             }
@@ -183,6 +176,7 @@ private fun ShareCardBody(
     week: WeekStanding?,
     heartRate: ShareHeartRate?,
     stats: List<ShareStat>,
+    figure: (@Composable () -> Unit)?,
     art: @Composable BoxScope.() -> Unit,
 ) {
     Column(
@@ -203,13 +197,14 @@ private fun ShareCardBody(
                 .padding(vertical = Spacing.space8),
             verticalArrangement = Arrangement.spacedBy(Spacing.space8, Alignment.CenterVertically),
         ) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .weight(1f, fill = heartRate == null),
-                contentAlignment = Alignment.Center,
-                content = art,
-            )
+            Row(
+                Modifier.fillMaxWidth().weight(1f, fill = heartRate == null),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center, content = art)
+                figure?.invoke()
+            }
             heartRate?.let { ShareHeartRatePanel(it) }
         }
         if (stats.isNotEmpty()) ShareStats(stats)
@@ -399,7 +394,8 @@ fun ShareCardSheet(
     var config by remember { mutableStateOf(ShareCardConfig()) }
     IntervalSheet(stringResource(Res.string.share_sheet_title), onDismiss) { hide ->
         val description = stringResource(Res.string.share_card_cd)
-        val scrubModifier = if (hasMovement && config.showWatermark) {
+        val showsFigure = hasMovement && config.showFigure && !(hasHeartRate && config.showHeartRate)
+        val scrubModifier = if (showsFigure) {
             Modifier.pointerInput(Unit) {
                 detectHorizontalDragGestures { _, dragAmount ->
                     val current = config.movementProgress ?: DEFAULT_SCRUB_START
@@ -489,13 +485,14 @@ private fun ShareLayerControls(
             active = config.studioBackdrop,
             onClick = { onConfigChange(config.copy(studioBackdrop = !config.studioBackdrop)) },
         )
-        if (hasMovement) {
+        // The figure stands where the heart rate does, so it is offered once that is off.
+        if (hasMovement && !(hasHeartRate && config.showHeartRate)) {
             ShareToggleChip(
                 label = stringResource(Res.string.share_card_toggle_figure),
-                active = config.showWatermark,
-                onClick = { onConfigChange(config.copy(showWatermark = !config.showWatermark)) },
+                active = config.showFigure,
+                onClick = { onConfigChange(config.copy(showFigure = !config.showFigure)) },
             )
-            if (config.showWatermark) {
+            if (config.showFigure) {
                 ShareToggleChip(
                     label = stringResource(Res.string.share_card_cycle_pose),
                     active = config.movementProgress != null,

@@ -582,7 +582,6 @@ private fun AppearanceCard(
 /**
  * A setting picked from a few, as a card's row: its [title] and [hint] over a [SegmentedPicker] of the [options].
  * The picker's group takes the title as its name, so a screen reader says what the options are options of.
- * [check] off where the options are too many for the card's row to keep both their words and the check.
  */
 @Composable
 private fun <T> ChoiceRow(
@@ -593,7 +592,6 @@ private fun <T> ChoiceRow(
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
-    check: Boolean = true,
 ) {
     Column(
         modifier.padding(horizontal = Spacing.space16, vertical = Spacing.space12),
@@ -609,7 +607,6 @@ private fun <T> ChoiceRow(
             label,
             onSelect,
             Modifier.semantics { contentDescription = title },
-            check = check,
         )
     }
 }
@@ -691,7 +688,6 @@ private fun BodyCard(
             label = { stringResource(it.labelRes) },
             onSelect = onSetEffort,
             // Four options inside the card: the chosen one's card says which, and "Hard" keeps its letters.
-            check = false,
         )
     }
 }

@@ -13,6 +13,11 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
+import androidx.compose.ui.unit.offset
 
 /**
  * Fades the foot of a column scrolled by [scroll] while more of it lies below, so what is cut off reads as there:
@@ -35,6 +40,16 @@ fun Modifier.fadeWhenMoreBelow(grid: LazyStaggeredGridState): Modifier = fadeAtF
     canFade = { grid.canScrollForward },
     fadeHeight = { full -> if (grid.canScrollForward) full else 0f },
 )
+
+/** Lays the content out [by] past either side and the foot, the room it takes in its parent as it was. */
+internal fun Modifier.bleed(by: Dp): Modifier = layout { measurable, constraints ->
+    val past = by.roundToPx()
+    val placeable = measurable.measure(constraints.offset(horizontal = past * 2, vertical = past))
+    layout(
+        constraints.constrainWidth(placeable.width - past * 2),
+        constraints.constrainHeight(placeable.height - past),
+    ) { placeable.place(-past, 0) }
+}
 
 private fun Modifier.fadeAtFoot(canFade: () -> Boolean, fadeHeight: (full: Float) -> Float): Modifier = this
     .graphicsLayer {

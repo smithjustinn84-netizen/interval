@@ -56,7 +56,7 @@ internal fun LeadHeading(item: UpNextItem, tone: Color, onLook: (() -> Unit)?) {
         // A session's about-how-long is on its Start, so its line leads with the day. With large text a day's lifts
         // would push its Start off the first screen: its look lists them.
         JoinedText(
-            upNextDetail(item, withLength = false, withLifts = !isLargeText()),
+            upNextDetail(item, withLength = false, withLifts = !isLargeText(), withNote = false),
             style = IntervalTheme.type.meta,
             color = palette.textDim,
         )

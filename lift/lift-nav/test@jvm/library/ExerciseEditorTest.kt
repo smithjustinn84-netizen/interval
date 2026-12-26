@@ -50,7 +50,7 @@ class ExerciseEditorTest {
         onNodeWithText("Time").performClick()
         onNodeWithText("One side at a time").performClick()
         onNodeWithText("Core").performScrollTo().performClick()
-        onNodeWithText("Save exercise").performScrollTo().performClick()
+        onNodeWithText("Save exercise").performClick()
         // The sheet gone, the library lists it among the user's own.
         waitForText("Yours · 1")
         onNodeWithText("Copenhagen plank").assertExists()
@@ -69,7 +69,7 @@ class ExerciseEditorTest {
         waitForText("Add “Turkish sit-up” as an exercise")
         onNodeWithText("Add “Turkish sit-up” as an exercise").performClick()
         waitForText("Equipment")
-        onNodeWithText("Save exercise").performScrollTo().performClick()
+        onNodeWithText("Save exercise").performClick()
         // Back on the library, the search kept, it now finds the exercise just added.
         waitForText("1 exercise")
         onNodeWithText("Yours · 1").assertExists()
@@ -86,7 +86,7 @@ class ExerciseEditorTest {
         waitForText("Equipment")
         onNode(hasSetTextAction() and hasContentDescription("Name")).performTextInput("copenhagen PLANK")
         waitForText("One of yours already has this name.")
-        onNodeWithText("Save exercise").performScrollTo().assertIsNotEnabled()
+        onNodeWithText("Save exercise").assertIsNotEnabled()
     }
 
     @Test
@@ -133,7 +133,7 @@ class ExerciseEditorTest {
         val name = onNode(hasSetTextAction() and hasContentDescription("Name"))
         name.performTextClearance()
         name.performTextInput("Side plank on a bench")
-        onNodeWithText("Save exercise").performScrollTo().performClick()
+        onNodeWithText("Save exercise").performClick()
         waitForText("Side plank on a bench")
         val row = app.storage.exercises.rows.value.single()
         assertEquals(listOf("e1", "Side plank on a bench", "Time"), listOf(row.uid, row.name, row.measure))

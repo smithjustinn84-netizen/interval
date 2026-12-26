@@ -7,6 +7,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -93,7 +94,7 @@ class PlanScreenTest {
     fun `on a tablet the routine sits beside the goal and the one-offs`() = runUiTest(Window.TabletPortrait) {
         setThemedContent { Screen(state) }
         val goal = onNodeWithText(
-            "Days a week you train: strength, conditioning, mobility or a sport · 5-week streak",
+            "Days a week you train: strength, conditioning, mobility or a sport",
         ).fetchSemanticsNode().boundsInRoot
         val routine = onNodeWithText("Routine").fetchSemanticsNode().boundsInRoot
         val oneOffs = onNodeWithText("One-offs").fetchSemanticsNode().boundsInRoot
@@ -112,8 +113,7 @@ class PlanScreenTest {
     @Test
     fun `the goal steps either way and shows the streak`() = runUiTest {
         setThemedContent { Screen(state) }
-        onNodeWithText("Days a week you train: strength, conditioning, mobility or a sport · 5-week streak")
-            .assertExists()
+        onNodeWithText("5-week streak").assertExists()
         onNodeWithContentDescription("Raise the goal").performClick()
         onNodeWithContentDescription("Lower the goal").performClick()
         assertEquals(listOf("goal 1", "goal -1"), events)
@@ -180,7 +180,7 @@ class PlanScreenTest {
         )
         setThemedContent { Screen(lifting) }
         onNodeWithText("Press ladders 1-2-3").assertExists()
-        onNodeWithText("1 of 3 days on the week").assertExists()
+        onNodeWithText("2 of its 3 days have no place in your week").assertExists()
         onNodeWithContentDescription("Remove Next program day from Monday").assertExists()
         onNodeWithText("day 3", useUnmergedTree = true).assertExists()
 
@@ -190,6 +190,19 @@ class PlanScreenTest {
         onNodeWithText("Use Wed · Fri · Sun").performClick()
         clickAdd()
         assertEquals(listOf("weekly ProgramDay [3, 5, 7]"), events)
+    }
+
+    @Test
+    fun `days of the program with no place are placed from its card`() = runUiTest {
+        val ladders = builtInPrograms.first { it.key == ProgramKey.BuiltIn(ProgramId.PressLadders) }
+        setThemedContent { Screen(state.copy(programDay = ladders.day(1), programWeekdays = 1)) }
+        // It leads the page while it is short of them.
+        val top = { text: String -> onNodeWithText(text).fetchSemanticsNode().positionInRoot.y }
+        assertTrue(top("Place 2 days") < top("Weekly goal"))
+        onNodeWithText("Place 2 days").performClick()
+        // The sheet opens on Strength, with the program's day picked.
+        onNode(hasText("Strength") and isSelectable()).assertIsSelected()
+        onNodeWithText("The program asks for 3 days a week").assertExists()
     }
 
     @Test

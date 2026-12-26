@@ -251,6 +251,9 @@ class WorkoutScreenTest {
         onNodeWithText("Share").performClick()
         onNodeWithText("HR").assertIsDisplayed()
         onNodeWithText("Week").assertIsDisplayed()
+        // The figure stands where the heart rate does, and is offered once that is off.
+        onNodeWithText("Figure").assertDoesNotExist()
+        onNodeWithText("HR").performClick()
         onNodeWithText("Figure").assertIsDisplayed()
         onNodeWithText("Pose").assertIsDisplayed()
         onNodeWithText("Share picture").assertIsDisplayed()
@@ -267,8 +270,8 @@ class WorkoutScreenTest {
         )
         setThemedContent { Screen(rich) }
         onNodeWithText("Share").performClick()
-        onNodeWithText("Pose").performClick()
         onNodeWithText("HR").performClick()
+        onNodeWithText("Pose").performClick()
         onNodeWithText("Week").performClick()
         onNodeWithText("Figure").performClick()
         onNodeWithText("Pose").assertDoesNotExist()
@@ -410,14 +413,14 @@ class WorkoutScreenTest {
     fun `a finished workout shows its summary`() = runUiTest {
         setThemedContent { Screen(done.toUiState(running = false)) }
         onNodeWithText("Saved to your log").assertExists()
-        onNodeWithText("8 rounds · 5:55 total").assertExists()
+        onNodeWithText("8/8").assertExists()
         onNodeWithText("Custom · 30s on · 15s off · ×8").assertExists()
         onNodeWithText("Repeat").performClick()
         onNodeWithText("Close").performClick()
         onNodeWithText("Save as preset").performClick()
         // The editor's name field, over the summary's note.
         onAllNodes(hasSetTextAction()).onLast().performTextInput("Classic")
-        onNodeWithText("Save").performScrollTo().performClick()
+        onNodeWithText("Save").performClick()
         assertEquals(listOf("restart", "exit", "save Classic"), calls)
     }
 
@@ -476,7 +479,7 @@ class WorkoutScreenTest {
     fun `a workout ended early says how far it got`() = runUiTest {
         setThemedContent { Screen(firstRest.toUiState(running = false, ended = true, elapsedSeconds = 50)) }
         onNodeWithText("Ended").assertExists()
-        onNodeWithText("1 of 8 rounds · 0:50").assertExists()
+        onNodeWithText("0:50").assertExists()
         onNodeWithText("1/8").assertExists()
     }
 

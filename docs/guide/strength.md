@@ -113,7 +113,7 @@ too, and pick any built-in figure to show them by.
 - **Challenges** under the program: 10,000 swings, the snatch test, the Armor Building Complex's best twenty
   minutes, a get-up at your body weight.
 - **Tests** are attempts done on purpose (the snatch test, the complex, the press, push-ups, pull-ups, the
-  plank), each compared with your last at the same bell.
+  plank), each compared with your last at the same bell. The ones due again come first.
 
 ## Coaching
 

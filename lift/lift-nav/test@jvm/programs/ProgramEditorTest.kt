@@ -29,23 +29,23 @@ class ProgramEditorTest {
         onNodeWithText("New program").performClick()
         waitForText("Day 1")
         // Disabled with a hint until it has a name and a block on every day.
-        onNodeWithText("Save program").performScrollTo().assertIsNotEnabled()
+        onNodeWithText("Save program").assertIsNotEnabled()
         onNodeWithText("Name your program and add at least one block to each day.").assertExists()
 
         onNodeWithText("Add block").performScrollTo().performClick()
         onNodeWithText("Ladder").performClick()
         onNodeWithText("Add rung").performScrollTo().performClick()
-        onNodeWithText("Done").performScrollTo().performClick()
+        onNodeWithText("Done").performClick()
         waitForText("5 ladders of 1-2-3-4")
 
         onNodeWithText("Add day").performScrollTo().performClick()
         waitForText("Day 2")
         onAllNodesWithText("Add block").onLast().performScrollTo().performClick()
-        onNodeWithText("Done").performScrollTo().performClick()
+        onNodeWithText("Done").performClick()
         waitForText("5 × 10")
 
         onNode(hasSetTextAction()).performTextInput("Hill day")
-        onNodeWithText("Save program").performScrollTo().performClick()
+        onNodeWithText("Save program").performClick()
         waitForText("Hill day")
         // Its row leads with what it is chosen by, then its days.
         onNodeWithText("3 days a week · 4 weeks", substring = true).assertExists()
@@ -70,11 +70,11 @@ class ProgramEditorTest {
         onNodeWithText("Change").performClick()
         onNodeWithText("Press").performScrollTo().performClick()
         onNodeWithText("Two bells").performScrollTo().performClick()
-        onNodeWithText("Done").performScrollTo().performClick()
+        onNodeWithText("Done").performClick()
         waitForText("Press · Two bells")
         onNodeWithText("5 × 10").assertExists()
         onNode(hasSetTextAction()).performTextInput("Doubles")
-        onNodeWithText("Save program").performScrollTo().performClick()
+        onNodeWithText("Save program").performClick()
         waitForText("Doubles")
         assertTrue(app.storage.programs.rows.value.single().days.contains("\"double\":true"))
     }
@@ -89,7 +89,7 @@ class ProgramEditorTest {
         // A kettlebell lift's bell is left to last time until one is picked.
         onNodeWithText("Last time").assertExists()
         onNodeWithText("24").performScrollTo().performClick()
-        onNodeWithText("Done").performScrollTo().performClick()
+        onNodeWithText("Done").performClick()
         waitForText("5 × 10 · 24 kg")
 
         onNodeWithText("Two-hand swing").performClick()
@@ -99,10 +99,10 @@ class ProgramEditorTest {
         onNodeWithText("Band pull-apart").performClick()
         // A band exercise takes a band, not the bell it had.
         onNodeWithText("Medium").performScrollTo().performClick()
-        onNodeWithText("Done").performScrollTo().performClick()
+        onNodeWithText("Done").performClick()
         waitForText("5 × 10 · Medium")
         onNode(hasSetTextAction()).performTextInput("Pulls")
-        onNodeWithText("Save program").performScrollTo().performClick()
+        onNodeWithText("Save program").performClick()
         waitForText("Pulls")
         val days = app.storage.programs.rows.value.single().days
         assertTrue(days.contains("\"band\":\"Medium\"") && !days.contains("\"kg\""), days)
@@ -115,9 +115,9 @@ class ProgramEditorTest {
         onNodeWithText("New program").performClick()
         waitForText("Day 1")
         onNodeWithText("Add block").performScrollTo().performClick()
-        onNodeWithText("Done").performScrollTo().performClick()
+        onNodeWithText("Done").performClick()
         onNode(hasSetTextAction()).performTextInput("Swings")
-        onNodeWithText("Save program").performScrollTo().performClick()
+        onNodeWithText("Save program").performClick()
         waitForText("Swings")
 
         onNodeWithContentDescription("Edit Swings").performScrollTo().performClick()
@@ -137,7 +137,7 @@ class ProgramEditorTest {
         waitForText("Day 1")
 
         onNodeWithText("Add block").performScrollTo().performClick()
-        onNodeWithText("Done").performScrollTo().performClick()
+        onNodeWithText("Done").performClick()
         waitForText("5 × 10")
 
         onNodeWithText("Two-hand swing").performClick()

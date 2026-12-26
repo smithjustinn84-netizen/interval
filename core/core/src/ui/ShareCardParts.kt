@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -124,12 +125,12 @@ private fun DrawScope.drawCornerBrackets(inset: Float, tick: Float, stroke: Floa
 }
 
 /**
- * Subtle watermark silhouette of [rep] rendered directly via [DemoStage] and [drawCanvasScene] (`DemoPainter.kt`),
- * composited into an offscreen layer at [Opacity.SHARE_WATERMARK] so cutaway halos stay crisp over the card's
- * dark telemetry stock. Freezes at [progress] (or [ExerciseRep.still] when null).
+ * The figure doing [rep], drawn directly via [DemoStage] and [drawCanvasScene] (`DemoPainter.kt`) in room of its own
+ * on the card, composited into an offscreen layer so cutaway halos stay crisp over its dark telemetry stock. Freezes
+ * at [progress] (or [ExerciseRep.still] when null).
  */
 @Composable
-internal fun ShareMovementWatermark(
+internal fun ShareMovementFigure(
     rep: ExerciseRep,
     progress: Float?,
     modifier: Modifier = Modifier,
@@ -151,11 +152,8 @@ internal fun ShareMovementWatermark(
     val at = (progress ?: rep.still).coerceIn(rep.earliest, 1f)
     Spacer(
         modifier
-            .size(Sizes.shareWatermarkWidth, Sizes.shareWatermarkHeight)
-            .graphicsLayer {
-                alpha = Opacity.SHARE_WATERMARK
-                compositingStrategy = CompositingStrategy.Offscreen
-            }
+            .width(Sizes.shareFigureWidth)
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithCache {
                 if (size.minDimension <= 0f) return@drawWithCache onDrawBehind {}
                 val stage = DemoStage(rep, size, DemoDisplayMode.Detail, colors.reference, this)
@@ -197,7 +195,7 @@ internal fun ShareMovementWatermark(
 /**
  * Compact circular week standing badge combining `WeekRing`'s standing readout with [ProgressRing]'s
  * [RING_SKSL] dial shader: etched goal ticks round the band, graded gold sweep from 12 o'clock, outer
- * dashed track lane, tabular Barlow Condensed standing count, and a subtle streak or week caption.
+ * dashed track lane, tabular Barlow Condensed standing count, and under it what it counts and the streak.
  */
 @Composable
 internal fun ShareWeekBadge(standing: WeekStanding, modifier: Modifier = Modifier) {
@@ -209,11 +207,15 @@ internal fun ShareWeekBadge(standing: WeekStanding, modifier: Modifier = Modifie
     } else {
         standing.count.toString()
     }
-    val caption = when {
-        standing.streak > 0 -> stringResource(Res.string.share_card_week_streak, standing.streak)
-        standing.goalMet -> stringResource(Res.string.share_card_week_goal_met)
-        else -> stringResource(Res.string.share_card_week)
-    }
+    // What the ring counts, then what it comes to: whoever the card is sent to has never seen the app's.
+    val captions = listOfNotNull(
+        stringResource(Res.string.share_card_week) to palette.textDim,
+        when {
+            standing.streak > 0 -> stringResource(Res.string.share_card_week_streak, standing.streak) to palette.accent
+            standing.goalMet -> stringResource(Res.string.share_card_week_goal_met) to palette.accent
+            else -> null
+        },
+    )
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(Sizes.shareWeekRing), contentAlignment = Alignment.Center) {
             ShareWeekRingDial(sweep = sweep, goal = goal, goalMet = standing.goalMet)
@@ -228,18 +230,20 @@ internal fun ShareWeekBadge(standing: WeekStanding, modifier: Modifier = Modifie
                 maxLines = 1,
             )
         }
-        Text(
-            caption.uppercase(),
-            Modifier.padding(top = Spacing.space4),
-            style = IntervalTheme.type.caption.copy(
-                fontSize = MICRO_LABEL_SP.sp,
-                lineHeight = MICRO_LABEL_LINE_SP.sp,
-                letterSpacing = TRACKING_WIDE_SP.sp,
-                fontFeatureSettings = TABULAR_NUMERALS,
-            ),
-            color = if (standing.goalMet || standing.streak > 0) palette.accent else palette.textDim,
-            maxLines = 1,
-        )
+        Spacer(Modifier.height(Spacing.space4))
+        captions.forEach { (caption, ink) ->
+            Text(
+                caption.uppercase(),
+                style = IntervalTheme.type.caption.copy(
+                    fontSize = MICRO_LABEL_SP.sp,
+                    lineHeight = MICRO_LABEL_LINE_SP.sp,
+                    letterSpacing = TRACKING_WIDE_SP.sp,
+                    fontFeatureSettings = TABULAR_NUMERALS,
+                ),
+                color = ink,
+                maxLines = 1,
+            )
+        }
     }
 }
 

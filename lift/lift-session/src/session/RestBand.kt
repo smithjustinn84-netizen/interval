@@ -34,13 +34,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import dev.justinsmith.interval.platform.HeartRateZone
 import dev.justinsmith.interval.timer.formatClock
 import dev.justinsmith.interval.ui.BadgeBpm
+import dev.justinsmith.interval.ui.ChipButton
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.CountdownClock
 import dev.justinsmith.interval.ui.ExerciseRep
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.Motion
 import dev.justinsmith.interval.ui.PreviewFormFactors
-import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.RepeatButton
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
@@ -73,9 +73,10 @@ import org.jetbrains.compose.resources.stringResource
  * to make it and every rest after shorter or longer, Skip, and a bar running out along its foot. It opens as a
  * rest starts and closes as it ends, the last frame it drew shrinking away (`CapturedAnimatedVisibility`). Its
  * last seconds pop in the rest colour with a tick under the thumb, in step with the beeps, as the workout's clock
- * does. Under the clock a row says what the rest leads to ([next]): a ghost doing the lift beside "Next" and the
- * set, so the movement is in view while its card is scrolled away. No row with nothing coming, nor on a phone
- * held sideways or with large text, where the foot has no height to give.
+ * does. It stands on a tint of that colour, the one thing on the page that is running. While the next set's card is
+ * scrolled away a row under the clock says what the rest leads to ([next]): a ghost doing the lift beside "Next" and
+ * the set. No row with nothing coming, nor on a phone held sideways or with large text, where the foot has no height to
+ * give.
  */
 @Composable
 internal fun RestBand(
@@ -181,6 +182,24 @@ private fun RestHeartLine(heart: RestHeart) {
     }
 }
 
+/** How much of the rest is left, running out from the end edge: drawn rather than laid out, as it moves every tick. */
+@Composable
+private fun RestBar(progress: () -> Float) {
+    val palette = IntervalTheme.palette
+    val mark = palette.restMark
+    Spacer(
+        Modifier
+            .fillMaxWidth()
+            .height(Sizes.timelineMini)
+            .background(palette.surfaceVariant)
+            .drawBehind {
+                val left = size.width * (1f - progress())
+                val start = if (layoutDirection == LayoutDirection.Rtl) size.width - left else 0f
+                drawRect(mark, topLeft = Offset(start, 0f), size = Size(left, size.height))
+            },
+    )
+}
+
 @Composable
 private fun RestBandContent(
     rest: RestState,
@@ -201,74 +220,93 @@ private fun RestBandContent(
         Modifier
             .fillMaxWidth()
             .clip(Corners.radius18)
-            .background(palette.surface),
+            .background(palette.tint(palette.restMark)),
     ) {
-        Row(
-            Modifier.padding(
-                start = Spacing.space16,
-                end = Spacing.space4,
-                top = Spacing.space8,
-                bottom = Spacing.space8,
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
-        ) {
-            Column(Modifier.weight(1f)) {
+        val padding = Modifier.padding(
+            start = Spacing.space16,
+            end = if (large) Spacing.space16 else Spacing.space12,
+            top = Spacing.space8,
+            bottom = Spacing.space8,
+        )
+        val clock = @Composable {
+            CountdownClock(
+                formatClock(rest.secondsLeft),
+                intervalKey = Unit,
+                countingDown = countingDown,
+                accent = palette.restMark,
+                style = IntervalTheme.type.stat,
+                ink = palette.text,
+            )
+        }
+        if (large) {
+            // Skip stands over − and +, at the same edge, so the clock beside them keeps its last digit ("0:4"); the
+            // heart has a line of its own, which the number and BPM would break in beside the rest's name.
+            Column(padding) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RestLabel(Modifier.weight(1f))
+                    ChipButton(stringResource(Res.string.session_rest_skip), onSkip)
+                }
+                heart?.let { RestHeartLine(it) }
                 Row(
-                    Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
                 ) {
-                    Text(
-                        stringResource(Res.string.session_rest),
-                        style = IntervalTheme.type.caption,
-                        color = palette.textDim,
-                    )
-                    // The heart's line takes what is left, cut short before it pushes anything out; with large text it
-                    // has a line of its own under this one, which the number and BPM would break in.
-                    Box(Modifier.weight(1f)) { if (!large) heart?.let { RestHeartLine(it) } }
-                    // With large text Skip stands up here, so the clock beside − and + keeps its last digit ("0:4").
-                    if (large) QuietTextButton(stringResource(Res.string.session_rest_skip), onSkip)
+                    Box(Modifier.weight(1f)) { clock() }
+                    RestSteps(rest, onStep)
                 }
-                if (large) heart?.let { RestHeartLine(it) }
-                CountdownClock(
-                    formatClock(rest.secondsLeft),
-                    intervalKey = Unit,
-                    countingDown = countingDown,
-                    accent = palette.restMark,
-                    style = IntervalTheme.type.stat,
-                    ink = palette.text,
-                )
             }
-            RepeatButton(
-                "−",
-                stringResource(Res.string.session_rest_less_cd),
-                enabled = rest.seconds > RestClock.MIN_SECONDS,
-                onStep = { onStep(-1) },
-            )
-            RepeatButton(
-                "+",
-                stringResource(Res.string.session_rest_more_cd),
-                enabled = rest.seconds < RestClock.MAX_SECONDS,
-                onStep = { onStep(1) },
-            )
-            if (!large) QuietTextButton(stringResource(Res.string.session_rest_skip), onSkip)
+        } else {
+            Row(
+                padding,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+                    ) {
+                        RestLabel()
+                        // The heart's line takes what is left, cut short before it pushes anything out.
+                        Box(Modifier.weight(1f)) { heart?.let { RestHeartLine(it) } }
+                    }
+                    clock()
+                }
+                RestSteps(rest, onStep)
+                ChipButton(stringResource(Res.string.session_rest_skip), onSkip)
+            }
         }
-        NextRow(next)
-        // The bar runs out from the end edge, drawn rather than laid out: it moves every tick.
-        val mark = palette.restMark
-        Spacer(
-            Modifier
-                .fillMaxWidth()
-                .height(Sizes.timelineMini)
-                .background(palette.surfaceVariant)
-                .drawBehind {
-                    val left = size.width * (1f - progress())
-                    val start = if (layoutDirection == LayoutDirection.Rtl) size.width - left else 0f
-                    drawRect(mark, topLeft = Offset(start, 0f), size = Size(left, size.height))
-                },
-        )
+        CapturedAnimatedVisibility(next != null, enter = enterExpanding(), exit = exitShrinking()) { NextRow(next) }
+        RestBar(progress)
     }
+}
+
+@Composable
+private fun RestLabel(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(Res.string.session_rest),
+        style = IntervalTheme.type.caption,
+        color = IntervalTheme.palette.textDim,
+        modifier = modifier,
+    )
+}
+
+/** − and + on the rest's length, this one's and every one's after. */
+@Composable
+private fun RestSteps(rest: RestState, onStep: (Int) -> Unit) {
+    RepeatButton(
+        "−",
+        stringResource(Res.string.session_rest_less_cd),
+        enabled = rest.seconds > RestClock.MIN_SECONDS,
+        onStep = { onStep(-1) },
+    )
+    RepeatButton(
+        "+",
+        stringResource(Res.string.session_rest_more_cd),
+        enabled = rest.seconds < RestClock.MAX_SECONDS,
+        onStep = { onStep(1) },
+    )
 }
 
 @PreviewFormFactors

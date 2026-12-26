@@ -18,7 +18,7 @@
     <action>Tap "Day 2"</action>
     <action>Verify that the session shows "Up next · 1 of 12 sets" with a figure doing the deadlift over "Deadlift", "Today's plan", and neither "Next set" nor "Do a program day"</action>
     <action>Tap "Fewer reps" beside the reps twice and verify that the card reads two reps fewer; tap "Log set" and verify that the set is logged with those reps, and that Up next is back at the plan's</action>
-    <action>Tap the title bar's × ("Leave session") and verify that "Leave the session?" says its sets are kept, with "Stay", "Leave" and "Discard session"; tap "Leave", then "Resume session" on Strength, and verify that the set logged is still there</action>
+    <action>Tap the title bar's × ("Leave session") and verify that "Leave the session?" says "Your sets are saved. Resume from Today or Train.", with "Stay", "Leave" and "Discard session"; tap "Leave", then "Resume session" on Strength, and verify that the set logged is still there</action>
     <action>Tap "Finish" and verify that "Finish early?" says "1 of 12 sets done. What you did is saved, and the day counts as done."; tap "Keep going" and verify that the session is still up, then tap "Finish", "Finish day" and "Close"</action>
     <action>Verify that Strength still shows "Follow a program": the day done was of no program followed</action>
     <action>Tap "Follow a program", scroll to "Your first 100 swings", tap it, then tap "Follow this program"</action>

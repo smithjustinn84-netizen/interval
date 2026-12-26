@@ -54,19 +54,19 @@ class ClassRecordingAcceptanceTest {
         seeStuckOffered()
         tagRound(partner = "Better", went = "Well", stuck = "Half guard")
         closeRoundSheet()
-        seeRoundTagged(2, "Better · Went well · Half guard")
+        seeRoundTagged(2, "Better partner · Went well · Stuck in half guard")
         roundTagsKept(round = 2)
 
         openRound(2)
         tagRound(stuck = "Half guard")
         closeRoundSheet()
-        seeRoundTagged(2, "Better · Went well")
+        seeRoundTagged(2, "Better partner · Went well")
 
         seeRoundsWent("3 rounds · 1 went well")
         goBack()
         seeClassLineInLog("3 rounds · 1 went well · 38:00")
         openClassFromLog()
-        seeRoundTagged(2, "Better · Went well")
+        seeRoundTagged(2, "Better partner · Went well")
         seeRoundUntagged(1)
     }
 

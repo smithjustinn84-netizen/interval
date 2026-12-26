@@ -1,7 +1,7 @@
 package dev.justinsmith.lift.programs
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,12 +29,12 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import dev.justinsmith.interval.ui.AccentButton
+import dev.justinsmith.interval.ui.AddRow
 import dev.justinsmith.interval.ui.BackAction
 import dev.justinsmith.interval.ui.ConfirmDialog
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalSheet
 import dev.justinsmith.interval.ui.IntervalTheme
-import dev.justinsmith.interval.ui.LinkRow
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.LocalNotices
 import dev.justinsmith.interval.ui.NameField
@@ -230,6 +231,7 @@ private fun ProgramEditorBody(
         title,
         modifier,
         navigation = { BackAction(actions.onBack) },
+        foot = { EditorFoot(currentDraft.canSave, typedName, actions.onSave) },
     ) {
         GroupLabel(stringResource(Res.string.editor_name))
         NameField(
@@ -278,54 +280,39 @@ private fun ProgramEditorBody(
                 Modifier.fillMaxWidth().padding(top = Spacing.space16),
             )
         }
-        EditorFooter(
-            saved = state.saved,
-            canSave = currentDraft.canSave,
-            programName = typedName,
-            onSave = actions.onSave,
-            onDelete = actions.onDelete,
-        )
-    }
-}
-
-@Composable
-private fun EditorFooter(
-    saved: Boolean,
-    canSave: Boolean,
-    programName: String,
-    onSave: (String) -> Unit,
-    onDelete: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val notices = LocalNotices.current
-    val savedText = stringResource(Res.string.notice_program_saved, programName.trim())
-    Column(modifier.fillMaxWidth()) {
-        AccentButton(
-            stringResource(Res.string.editor_save),
-            {
-                notices.show(savedText)
-                onSave(programName)
-            },
-            Modifier.fillMaxWidth().padding(top = Spacing.space8),
-            enabled = canSave,
-        )
-        if (!canSave) {
-            Text(
-                stringResource(Res.string.editor_save_hint),
-                style = IntervalTheme.type.meta,
-                color = IntervalTheme.palette.textDim,
-                modifier = Modifier.padding(horizontal = Spacing.space4, vertical = Spacing.space4),
-            )
-        }
-        if (saved) {
+        if (state.saved) {
             QuietTextButton(
                 stringResource(Res.string.editor_delete),
-                onDelete,
-                Modifier.padding(top = Spacing.space12),
+                actions.onDelete,
+                Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.space12),
                 destructive = true,
             )
         }
     }
+}
+
+/** Save, in view under the program however long it is, with what is still missing over it while it can't. */
+@Composable
+private fun ColumnScope.EditorFoot(canSave: Boolean, programName: String, onSave: (String) -> Unit) {
+    val notices = LocalNotices.current
+    val savedText = stringResource(Res.string.notice_program_saved, programName.trim())
+    if (!canSave) {
+        Text(
+            stringResource(Res.string.editor_save_hint),
+            style = IntervalTheme.type.meta,
+            color = IntervalTheme.palette.textDim,
+            modifier = Modifier.padding(horizontal = Spacing.space4),
+        )
+    }
+    AccentButton(
+        stringResource(Res.string.editor_save),
+        {
+            notices.show(savedText)
+            onSave(programName)
+        },
+        Modifier.fillMaxWidth(),
+        enabled = canSave,
+    )
 }
 
 /** Block [index] of day [day], open in its sheet while there is one. */
@@ -414,7 +401,7 @@ private fun DayCard(
     }
     ListCard {
         DayBlockRows(blocks, bands, onOpen, onMove)
-        LinkRow(stringResource(Res.string.editor_add_block), null, onClick = onAdd)
+        AddRow(stringResource(Res.string.editor_add_block), onAdd)
     }
 }
 
@@ -455,10 +442,19 @@ private fun BlockSheet(
             onDismiss()
         },
         list = list,
+        foot = { hide -> AccentButton(stringResource(Res.string.block_done), hide, Modifier.fillMaxWidth()) },
     ) { hide ->
         SheetColumns(
             sideways,
-            first = { BlockLoad(block, choices, onChange, onPickExercise = { picking = true }) },
+            first = {
+                Text(
+                    stringResource(Res.string.block_title),
+                    style = IntervalTheme.type.title,
+                    color = IntervalTheme.palette.text,
+                    modifier = Modifier.semantics { heading() },
+                )
+                BlockLoad(block, choices, onChange, onPickExercise = { picking = true })
+            },
             second = {
                 BlockCounts(block, onChange)
                 superset?.let { offer ->
@@ -469,11 +465,6 @@ private fun BlockSheet(
                         { onSwitch(offer.first, it) },
                     )
                 }
-                AccentButton(
-                    stringResource(Res.string.block_done),
-                    onClick = hide,
-                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.space16),
-                )
                 QuietTextButton(
                     stringResource(Res.string.block_remove),
                     {
@@ -508,5 +499,24 @@ private fun ProgramEditorScreenSupersetPreview() {
         .joinWithNext(0, 0)
     IntervalTheme {
         ProgramEditorScreen(ProgramEditorUiState(draft = draft, initialDraft = draft), ProgramEditorActions())
+    }
+}
+
+@PreviewFormFactors
+@Composable
+private fun BlockSheetPreview() {
+    IntervalTheme {
+        BlockSheet(
+            Block(BuiltInExercise.Press, rounds = 3, reps = 5),
+            ProgramEditorUiState().choices,
+            onFilters = {},
+            onChange = {},
+            superset = null,
+            onPair = { _, _ -> },
+            onJoin = {},
+            onSwitch = { _, _ -> },
+            onRemove = {},
+            onDismiss = {},
+        )
     }
 }

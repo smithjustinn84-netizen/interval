@@ -105,6 +105,13 @@ data class IntervalConfig(
     val totalSeconds: Int
         get() = Course.of(this).sumOf { it.seconds }
 
+    /**
+     * How long it is offered as: all of it, but for one time cap alone, which is known by its minutes, so a twenty
+     * minute cap says 20:00 and not the get-ready before it as well.
+     */
+    val offeredSeconds: Int
+        get() = if (capped && then.isEmpty()) totalSeconds - prepSeconds else totalSeconds
+
     companion object {
         val PREP_RANGE = 0..600
         val WORK_RANGE = 5..3600

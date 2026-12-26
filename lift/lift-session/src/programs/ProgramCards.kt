@@ -51,10 +51,18 @@ import dev.justinsmith.lift.session.resources.programs_art_functional
 import dev.justinsmith.lift.session.resources.programs_art_grappling
 import dev.justinsmith.lift.session.resources.programs_art_mixed
 import dev.justinsmith.lift.session.resources.programs_art_pair
+import dev.justinsmith.lift.session.resources.programs_barbell
+import dev.justinsmith.lift.session.resources.programs_beginner
+import dev.justinsmith.lift.session.resources.programs_classics
+import dev.justinsmith.lift.session.resources.programs_dan_john
+import dev.justinsmith.lift.session.resources.programs_dumbbell
 import dev.justinsmith.lift.session.resources.programs_edit_cd
+import dev.justinsmith.lift.session.resources.programs_functional
+import dev.justinsmith.lift.session.resources.programs_grappling
 import dev.justinsmith.lift.session.resources.programs_minutes
 import dev.justinsmith.lift.session.resources.programs_minutes_range
 import dev.justinsmith.lift.session.resources.programs_minutes_unit
+import dev.justinsmith.lift.session.resources.programs_mixed
 import dev.justinsmith.lift.ui.LiftSizes
 import dev.justinsmith.lift.ui.demo.ExerciseThumb
 import dev.justinsmith.lift.ui.demo.rep
@@ -264,3 +272,18 @@ private fun RowEnd(program: Program, actions: ProgramsActions) {
         )
     }
 }
+
+/** The heading over a family of built-in programs. */
+@Composable
+internal fun familyName(family: ProgramFamily): String = stringResource(
+    when (family) {
+        ProgramFamily.Beginner -> Res.string.programs_beginner
+        ProgramFamily.Classic -> Res.string.programs_classics
+        ProgramFamily.DanJohn -> Res.string.programs_dan_john
+        ProgramFamily.Grappling -> Res.string.programs_grappling
+        ProgramFamily.Mixed -> Res.string.programs_mixed
+        ProgramFamily.Barbell -> Res.string.programs_barbell
+        ProgramFamily.Dumbbell -> Res.string.programs_dumbbell
+        ProgramFamily.Functional -> Res.string.programs_functional
+    },
+)

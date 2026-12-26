@@ -35,6 +35,8 @@ data class ProgramProgressUiState(
     val progress: ProgramProgress? = null,
     val rows: List<DoneRow> = emptyList(),
     val recap: ProgramRecap? = null,
+    /** A session is open already: Start goes back to it. */
+    val inProgress: Boolean = false,
 )
 
 /** The program followed: its days done and left, and once it is over what it came to. */
@@ -51,7 +53,7 @@ class ProgramProgressViewModel(
         }
 
     val state: StateFlow<ProgramProgressUiState> =
-        combine(programStore.followed, sessionStore.sessions, gear, setStore.restSeconds, ::build)
+        combine(programStore.followed, sessionStore.sessions, gear, setStore.restSeconds, sessionStore.active, ::build)
             .stateIn(
                 viewModelScope,
                 SharingStarted.Eagerly,
@@ -65,8 +67,14 @@ class ProgramProgressViewModel(
                         dumbbells = gearStore.dumbbells.value,
                     ),
                     setStore.restSeconds.value,
+                    sessionStore.active.value,
                 ),
             )
+
+    /** Starts the session about to open, the program's next day; with one in progress the page opens that. */
+    fun start() {
+        programStore.followed.value?.let { sessionStore.startSession(it.program.key) }
+    }
 
     /**
      * Follows the program again from its first day. The run just done stays in History, and a session of it
@@ -86,11 +94,12 @@ class ProgramProgressViewModel(
         sessions: List<LiftSession>,
         gear: Gear,
         restSeconds: Int,
+        active: LiftSession?,
     ): ProgramProgressUiState {
         val progress = followed?.let { programProgress(it, sessions) } ?: return ProgramProgressUiState()
         val rows = progress.done.map { day ->
             DoneRow(day, day.session?.let { timestamps.date(it.startedAtEpochMillis) }.orEmpty())
         }
-        return ProgramProgressUiState(progress, rows, programRecap(progress, gear, restSeconds))
+        return ProgramProgressUiState(progress, rows, programRecap(progress, gear, restSeconds), active != null)
     }
 }

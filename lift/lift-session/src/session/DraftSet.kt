@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import dev.justinsmith.interval.timer.formatClock
+import dev.justinsmith.interval.ui.Choice
 import dev.justinsmith.interval.ui.IntervalSheet
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.ListCard
@@ -33,7 +34,6 @@ import dev.justinsmith.lift.session.resources.log_more_reps
 import dev.justinsmith.lift.session.resources.log_more_time
 import dev.justinsmith.lift.session.resources.log_warm_up
 import dev.justinsmith.lift.session.resources.next_free_title
-import dev.justinsmith.lift.ui.Choice
 import dev.justinsmith.lift.ui.Stepper
 import dev.justinsmith.lift.ui.countLine
 import dev.justinsmith.lift.ui.doubleLabel
@@ -53,12 +53,12 @@ internal fun DraftSetCard(
     actions: SessionActions,
     onChange: () -> Unit,
     onTimeIt: () -> Unit,
+    modifier: Modifier = Modifier,
     celebrating: Long? = null,
 ) {
     val draft = state.draft
-    ListCard(Modifier.padding(top = Spacing.space8)) {
+    ListCard(modifier.padding(top = Spacing.space8)) {
         NextFigure(draft.exercise, draft.doubled, actions.onOpenExercise, celebrating)
-        FaultsNote(draft.exercise)
         Column(Modifier.padding(Spacing.space16), verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
             // A warm-up switched on in the sheet is what Log set here logs too: said over the lift, in the accent.
             val title = stringResource(Res.string.next_free_title)
@@ -72,6 +72,7 @@ internal fun DraftSetCard(
                 color = if (draft.warmUp) IntervalTheme.palette.accent else IntervalTheme.palette.textDim,
             )
             LiftHeading(draft.exercise, draft.doubled, actions.onOpenExercise, onChange = onChange)
+            FaultsNote(draft.exercise)
             LoadStep(draft.load, state, actions.onStepDraftLoad)
             DraftCount(draft, actions, onTimeIt)
             DraftOptions(draft, actions)
@@ -128,6 +129,7 @@ private fun DraftCount(draft: SetDraft, actions: SessionActions, onTimeIt: () ->
     } else {
         Stepper(
             countLine(draft.reps, side = null),
+            modifier = Modifier.padding(top = Spacing.space8),
             fewer = stringResource(Res.string.log_fewer_reps),
             more = stringResource(Res.string.log_more_reps),
             canLower = draft.reps > 1,

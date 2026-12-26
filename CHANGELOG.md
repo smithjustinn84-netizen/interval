@@ -37,7 +37,7 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
 - The lift in view while a timer runs in Lift. An EMOM's and a time cap's page show a small figure doing the lift,
   drawn as a quiet outline under the ring (beside the rounds on a time cap), through the count-in, the work and the
   rest. The rest after a set says what it leads to under its clock: the same figure doing the next lift, beside
-  "Next" and the set ("Goblet squat · 24 kg × 5"), so the movement is in sight while its card is scrolled away. No
+  "Next" and the set ("Goblet squat · 24 kg × 5"), once its card is scrolled away. No
   row on a phone held sideways, and no figure for an exercise of your own that names none.
 - Supersets in Lift: two to four sets blocks side by side, A1 to A4, done in turn, a set of each round by round.
   Pair them from a block's sheet in the program editor or in today's plan ("Superset with Row"), and add the next
@@ -351,12 +351,38 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   is finished and empties at Monday's midnight without the app.
 
 ### Changed
+- Every screen looked at again, for what could go and what was hard to read. What repeated itself is gone (a caption
+  under its own title, a second clock counting the same rest, a total said twice), figures lead their rows, and the
+  quiet actions (Edit plan, Not today, Change, How to, Tag) look like buttons you can press.
+- One set of marks for your days, told apart by shape as well as colour. Today's week, the Log's month and its twelve
+  weeks draw strength as a circle, conditioning as a square, mobility as a leaf and a sport as a shield; a day planned
+  is a dashed ring, one missed a ring struck through, and in the Log today is a solid ring that its keys name. The
+  month's key names only the kinds it shows, and the twelve weeks name every weekday and date where they start.
+- Strength opens on the program you follow, on a plate as Programs has it, with the day's lifts and their loads as
+  rows. An EMOM is said in words ("10 every minute for 10 minutes").
+- Mobility opens on the flow for any day, with its Start, a tap from Train.
+- Plan says when a program asks for more days than your week holds ("3 of its 5 days have no place in your week") and
+  offers to place them, ahead of everything else on the page.
+- A finished program's recap says how far each lift came ("+12 kg", "+5 reps") in place of a line with no scale.
+- Tests puts the ones due again first.
+- In the preset editor, work, rest and rounds step in place with − and +, without opening a sheet for each. On the set
+  sheet each number is one row. The editor's rows look as the Timer's do.
+- In a block's bells, More sizes stands among the sizes, and Last time explains itself only while it is picked.
+- In a session, How to and Change stand clear of the steppers under them, and an EMOM's "Done it? Log all 10 sets" is
+  a line of its own at the foot of its card. A program's sheet leads with its days and how long each takes.
+- A program's Balance says its sets a week in figures beside the bars, and the charts in the Log, Trends and a test's
+  attempts carry their figures and dates.
+- A finished workout asks how it was, and about its snatches, before it shows the heart rate.
+- A class's round says its tags in full ("Better partner · Went well · Stuck in half guard").
+- The welcome opens on a picture of two bells.
+- Large text again: "Interval" on the welcome, the month's dates, the clock on a preset's and a flow's sheet, and
+  Work, Rest and Rounds in the preset editor no longer break or run off, and Today's week keeps its dates.
 - Programs leads with the one you follow, on a plate of its own with its next day, and gives each family a picture of
   its gear. A program's row shows its first lift, who it is for and its days and weeks, with its minutes a day large
   at the end, and a program's sheet keeps Follow in view under its days.
 - The pictures at the top of a page's first card now say something. Today's carries the line for the day ("Today makes
   3 of 4 this week"), which had a banner of its own, and "Done for today", "Nothing due until tomorrow" and "Nothing
-  planned"; Conditioning's the Timer, with the length on it large; Mobility's how many flows there are and how long.
+  planned"; Conditioning's the Timer, with the length on it large; Mobility's the flow for any day.
 - Trends reads at a glance: each card leads with this week's figure beside a usual week's, over bars in a colour of
   its own (time, weight, heart load, rounds) from a dated start to this week.
 - A strength session ends as a workout does: Done stands in a ring of the week's days, closing as you reach your goal,
@@ -580,6 +606,7 @@ The version is `versionName` in `androidApp/module.yaml`; the iOS marketing vers
   program; the equipment is a row rather than a button, and Change program is All programs.
 
 ### Fixed
+- The glow round Done at a workout's end is whole; it was cut to a square, plainest in dark theme.
 - Today opens at its top. The day over the title ("Wednesday · strength day") came in once the page had loaded and
   landed under the status bar, faded beside the Dynamic Island.
 - With large text, a Lift session keeps the next set's weight and reps, and their − and +, in view over a running rest.

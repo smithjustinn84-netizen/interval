@@ -67,6 +67,7 @@
     <string name="history_heatmap_title">Activity · 12 weeks</string>
     <string name="history_heatmap_cd">%1$d active days over the last %2$d weeks</string>
     <string name="history_heatmap_day_cd">Open %1$s</string>
+    <string name="history_bar_minutes">%1$dm</string>
     <plurals name="history_goal_line">
         <item quantity="one">Goal: %1$d day a week</item>
         <item quantity="other">Goal: %1$d days a week</item>
@@ -156,6 +157,15 @@
     <plurals name="plan_program_pace">
         <item quantity="one">%1$d day a week</item>
         <item quantity="other">%1$d days a week</item>
+    </plurals>
+    <!-- Of the days a week the program asks for, the ones the routine gives no day of the week, and the way to. -->
+    <plurals name="plan_program_unplaced">
+        <item quantity="one">%1$d of its %2$d days has no place in your week</item>
+        <item quantity="other">%1$d of its %2$d days have no place in your week</item>
+    </plurals>
+    <plurals name="plan_program_place">
+        <item quantity="one">Place %1$d day</item>
+        <item quantity="other">Place %1$d days</item>
     </plurals>
     <string name="plan_program_cover">%1$d of %2$d days on the week</string>
     <string name="plan_program_cover_none">No days set, so the app spaces them out. Add Strength to a day below to set one.</string>
@@ -262,6 +272,17 @@
     <string name="class_stuck_under_mount">Under mount</string>
     <string name="class_stuck_back_taken">Back taken</string>
     <string name="class_stuck_passing">Passing</string>
+    <!-- The same, on a round's row in the class, where nothing over them says what they are of. -->
+    <string name="class_partner_newer_row">Newer partner</string>
+    <string name="class_partner_even_row">Even partner</string>
+    <string name="class_partner_better_row">Better partner</string>
+    <string name="class_stuck_standing_row">Stuck standing</string>
+    <string name="class_stuck_closed_guard_row">Stuck in closed guard</string>
+    <string name="class_stuck_half_guard_row">Stuck in half guard</string>
+    <string name="class_stuck_under_side_control_row">Stuck under side control</string>
+    <string name="class_stuck_under_mount_row">Stuck under mount</string>
+    <string name="class_stuck_back_taken_row">Back taken</string>
+    <string name="class_stuck_passing_row">Stuck passing</string>
     <string name="class_detail_delete_menu">Delete recording</string>
     <string name="class_detail_close_cd">Close class</string>
     <string name="class_detail_delete_title">Delete this recording?</string>
@@ -286,6 +307,7 @@
     <string name="history_kind_sport_day">Sport day</string>
     <string name="history_kind_tally">%1$d of %2$d</string>
     <string name="history_kind_cd">%1$s: %2$d of %3$d</string>
+    <string name="history_program_day">Day %1$d of %2$d</string>
     <string name="history_coming_up">Coming up</string>
     <string name="history_done_week">Done this week</string>
     <string name="history_earlier">Earlier</string>

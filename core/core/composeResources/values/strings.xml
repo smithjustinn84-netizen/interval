@@ -130,7 +130,7 @@
     <string name="share_card_heart_rate">Heart rate</string>
     <string name="share_card_hr_peak">Peak %1$d</string>
     <string name="share_card_hr_avg_peak">Avg %1$d · Peak %2$d</string>
-    <string name="share_card_week">Week</string>
+    <string name="share_card_week">Days this week</string>
     <string name="share_card_week_standing">%1$d/%2$d</string>
     <string name="share_card_week_streak">%1$dw streak</string>
     <string name="share_card_week_goal_met">Goal met</string>

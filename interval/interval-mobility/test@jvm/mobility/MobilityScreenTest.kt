@@ -5,10 +5,12 @@ package dev.justinsmith.interval.mobility
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -57,13 +59,14 @@ class MobilityScreenTest {
         waitForIdle()
 
         onNodeWithText("Mobility · 5 moves · before the wall").assertExists()
-        onNodeWithText("after 0:10 to get ready").assertExists()
+        onNodeWithText("with 0:10 to get ready").assertExists()
         onNodeWithText("Wrist circles").assertExists()
         onNodeWithText("Fists loose, slow circles, one way then the other.").assertExists()
         onNodeWithText("Finger pulls").assertExists()
         // The two holds, each 0:45.
         onAllNodesWithText("0:45").assertCountEquals(2)
-        onNode(hasText("Start") and hasClickAction()).performScrollTo().performClick()
+        // The sheet's own: the page behind it has the daily flow's.
+        onNode(hasText("Start") and hasClickAction() and hasAnyAncestor(isDialog())).performScrollTo().performClick()
         waitForIdle()
 
         assertEquals(listOf("start wrists-fingers"), calls)
@@ -96,11 +99,11 @@ class MobilityScreenTest {
         onNodeWithText("Head and shoulders up, knees bent over the hips.", substring = true).assertExists()
         onNodeWithContentDescription("The hundred, shown by a figure").assertExists()
         onNodeWithContentDescription("Where in the rep").assertExists()
-        onNodeWithText("Start").assertDoesNotExist()
+        onNode(hasText("Start") and hasAnyAncestor(isDialog())).assertDoesNotExist()
         onNode(hasText("Back to the moves") and hasClickAction()).performScrollTo().performClick()
         waitForIdle()
 
-        onNodeWithText("Start").assertExists()
+        onNode(hasText("Start") and hasAnyAncestor(isDialog())).assertExists()
         onNodeWithText("Roll-up").assertExists()
     }
 

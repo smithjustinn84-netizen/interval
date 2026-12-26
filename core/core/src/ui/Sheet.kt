@@ -314,7 +314,7 @@ private fun ModalBottomSheetState.shownShare(): Float =
 
 /**
  * A sheet's content under its handle or close button: it scrolls, its blocks spaced alike in every sheet, over the
- * [foot] when there is one, fading into it while there is more below.
+ * [foot] when there is one, and fades out while there is more below.
  */
 @Composable
 private fun SheetBody(
@@ -334,8 +334,12 @@ private fun SheetBody(
             Modifier
                 .weight(1f, fill = false)
                 .fillMaxWidth()
-                .then(if (foot != null) Modifier.fadeWhenMoreBelow(scroll) else Modifier)
-                .verticalScroll(scroll),
+                // Out to the sheet's edges and back in: the fade and the scroll cut what they hold to their own bounds,
+                // which took a raised button's light off square at its sides and under it.
+                .bleed(Spacing.space16)
+                .fadeWhenMoreBelow(scroll)
+                .verticalScroll(scroll)
+                .padding(start = Spacing.space16, end = Spacing.space16, bottom = Spacing.space16),
             verticalArrangement = Arrangement.spacedBy(Spacing.space20),
         ) {
             content(hide)

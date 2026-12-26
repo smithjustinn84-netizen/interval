@@ -67,6 +67,8 @@ import dev.justinsmith.interval.resources.setup_week_no_room
 import dev.justinsmith.interval.resources.setup_week_no_room_conditioning
 import dev.justinsmith.interval.resources.setup_week_pick_days
 import dev.justinsmith.interval.timer.WeightUnit
+import dev.justinsmith.interval.ui.Choice
+import dev.justinsmith.interval.ui.ChoiceRow
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.ListCard
@@ -83,8 +85,6 @@ import dev.justinsmith.lift.domain.Equipment
 import dev.justinsmith.lift.domain.bars
 import dev.justinsmith.lift.domain.dumbbellWeight
 import dev.justinsmith.lift.domain.formatWeightNumber
-import dev.justinsmith.lift.ui.Choice
-import dev.justinsmith.lift.ui.ChoiceRow
 import dev.justinsmith.lift.ui.bellNumber
 import dev.justinsmith.lift.ui.estimateLine
 import dev.justinsmith.lift.ui.programName
@@ -315,7 +315,6 @@ internal fun MinutesQuestion(minutes: Int, onPick: (Int) -> Unit) {
             minutes,
             label = { stringResource(Res.string.setup_minutes_value, it) },
             onSelect = onPick,
-            check = false,
         )
     }
 }

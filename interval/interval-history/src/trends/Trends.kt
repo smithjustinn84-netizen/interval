@@ -81,7 +81,7 @@ data class RecordMoment(val epochDay: Long, val sessionUid: String, val record: 
  * A test's attempts at one [load], the latest attempt's, oldest first: a result is only set against another at the
  * same load, so an attempt at another bell is left off the line.
  */
-data class TestTrend(val test: TestId, val load: Load, val results: List<Int>) {
+data class TestTrend(val test: TestId, val load: Load, val results: List<Int>, val days: List<Long> = emptyList()) {
     val first: Int get() = results.first()
     val latest: Int get() = results.last()
 }
@@ -192,7 +192,7 @@ fun trends(
         recovery = recoveryPoints(history, dayOf),
         records = records.asReversed().take(RECORDS_LISTED),
         recordsInWeeks = records.count { weekStartOf(it.epochDay) >= firstWeek },
-        tests = testTrends(finished),
+        tests = testTrends(finished, dayOf),
         partners = partnerRounds(recentClasses),
         stuck = stuckRounds(recentClasses),
     )
@@ -252,10 +252,14 @@ private fun recoveryPoints(history: List<HistoryEntry>, dayOf: (Long) -> Long): 
     .takeLast(RECOVERY_POINTS)
 
 /** Each test attempted, in the tests' order, with its attempts at the latest one's load. */
-private fun testTrends(sessions: List<LiftSession>): List<TestTrend> = strengthTests.mapNotNull { test ->
+private fun testTrends(
+    sessions: List<LiftSession>,
+    dayOf: (Long) -> Long,
+): List<TestTrend> = strengthTests.mapNotNull { test ->
     val done = attempts(test, sessions)
     val latest = done.lastOrNull() ?: return@mapNotNull null
-    TestTrend(test.id, latest.load, done.at(latest.load).map { it.result })
+    val there = done.at(latest.load)
+    TestTrend(test.id, latest.load, there.map { it.result }, there.map { dayOf(it.atEpochMillis) })
 }
 
 /** Adds [amount] to [key]'s count, from 0: common code has no `merge`. */

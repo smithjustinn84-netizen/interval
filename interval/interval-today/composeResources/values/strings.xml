@@ -18,9 +18,11 @@
     <string name="notice_undo">Undo</string>
     <string name="home_title">Today</string>
     <string name="home_empty_title">Nothing planned</string>
-    <string name="home_empty_text">Answer four questions and Today picks for you, or plan the week yourself.</string>
+    <string name="home_empty_text">Answer four questions and Today has your training ready each day.</string>
     <string name="home_setup">Set up your week</string>
+    <string name="home_plan_yourself">Put each workout on its day yourself</string>
     <string name="home_follow_program">Follow a program</string>
+    <string name="home_follow_hint">Weeks of kettlebell or barbell days, in order</string>
     <!-- The First week card, on Today from a new install's first open until it is hidden.
          "First week · 1 of 4": how many of its steps are done. -->
     <string name="first_week_title">First week · %1$d of %2$d</string>

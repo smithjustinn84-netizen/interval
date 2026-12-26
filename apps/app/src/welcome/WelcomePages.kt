@@ -69,6 +69,7 @@ import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.StripeMark
 import dev.justinsmith.interval.ui.WeekdayForm
+import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.weekdayText
 import org.jetbrains.compose.resources.stringResource
 
@@ -161,7 +162,8 @@ private fun ColumnScope.TrainPage(active: Boolean) {
     val strength = stringResource(Res.string.train_strength)
     val conditioning = stringResource(Res.string.train_conditioning)
     val mobility = stringResource(Res.string.train_mobility)
-    Segments(listOf(strength, conditioning, mobility), selected = 0)
+    // The cards under it name the three as well, so with large text they do it alone.
+    if (!isLargeText()) Segments(listOf(strength, conditioning, mobility), selected = 0)
     ListCard {
         // Each in the colour its work is marked with everywhere: the accent, the work mark, the rest mark.
         Pillar(palette.accent, strength, stringResource(Res.string.welcome_train_strength))

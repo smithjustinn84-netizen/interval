@@ -1,6 +1,7 @@
 package dev.justinsmith.interval.mobility
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,15 +19,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.mobility.resources.Res
 import dev.justinsmith.interval.mobility.resources.mobility_after
 import dev.justinsmith.interval.mobility.resources.mobility_before
 import dev.justinsmith.interval.mobility.resources.mobility_build
-import dev.justinsmith.interval.mobility.resources.mobility_count
-import dev.justinsmith.interval.mobility.resources.mobility_minutes
 import dev.justinsmith.interval.mobility.resources.mobility_open_cd
+import dev.justinsmith.interval.mobility.resources.mobility_start
 import dev.justinsmith.interval.mobility.resources.train_art_mobility
+import dev.justinsmith.interval.timer.Flow
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IconAction
@@ -39,6 +41,7 @@ import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.SettingsAction
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.StartButton
 import dev.justinsmith.interval.ui.StudioTitlePlate
 import dev.justinsmith.interval.ui.TabGrid
 import dev.justinsmith.interval.ui.curvedAccentEdge
@@ -46,7 +49,6 @@ import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.joined
 import dev.justinsmith.interval.ui.movesText
 import dev.justinsmith.interval.ui.surfaceButton
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -105,26 +107,21 @@ fun MobilityScreen(
         },
         header = page.header,
     ) {
-        // What there is to choose from; with large text the flows come first.
-        state.minutes?.takeIf { !largeText }?.let { minutes ->
+        // The one for any day leads, a tap from starting; with large text it is a row among the others.
+        val daily = state.daily.takeIf { !largeText }
+        daily?.let { flow ->
             item(key = "hero", span = StaggeredGridItemSpan.FullLine) {
-                ListCard(Modifier.padding(horizontal = Spacing.space16, vertical = Spacing.space4)) {
-                    StudioTitlePlate(
-                        Res.drawable.train_art_mobility,
-                        pluralStringResource(Res.plurals.mobility_count, state.count, state.count),
-                        tone = IntervalTheme.palette.restMark,
-                        height = IntervalSizes.trainArtHeight,
-                        detail = stringResource(Res.string.mobility_minutes, minutes.first, minutes.last),
-                        dissolveBottom = false,
-                    )
-                }
+                DailyFlow(flow, onOpen = { openKey = flow.flow.key }, onStart = { actions.onStart(flow.flow.key) })
             }
         }
         item(key = "before") {
             FlowGroup(stringResource(Res.string.mobility_before), state.before, onOpen = { openKey = it })
         }
         item(key = "after") {
-            FlowGroup(stringResource(Res.string.mobility_after), state.after, onOpen = { openKey = it })
+            FlowGroup(stringResource(Res.string.mobility_after), state.after - setOfNotNull(daily), onOpen = {
+                openKey =
+                    it
+            })
         }
     }
     state.item(openKey)?.let { open ->
@@ -145,6 +142,32 @@ fun MobilityScreen(
     }
 }
 
+/** The flow for any day, on the page's plate: its name, moves and note, a tap from a look, and its Start under them. */
+@Composable
+private fun DailyFlow(item: FlowItem, onOpen: () -> Unit, onStart: () -> Unit, modifier: Modifier = Modifier) {
+    ListCard(modifier.padding(horizontal = Spacing.space16, vertical = Spacing.space4)) {
+        StudioTitlePlate(
+            Res.drawable.train_art_mobility,
+            item.flow.name,
+            tone = IntervalTheme.palette.restMark,
+            height = IntervalSizes.trainArtHeight,
+            detail = flowLine(item.flow),
+            dissolveBottom = false,
+            modifier = Modifier.clickable(
+                onClickLabel = stringResource(Res.string.mobility_open_cd),
+                role = Role.Button,
+                onClick = onOpen,
+            ),
+        )
+        StartButton(
+            onStart,
+            Modifier.fillMaxWidth().padding(Spacing.space16),
+            label = stringResource(Res.string.mobility_start),
+            trailing = item.total,
+        )
+    }
+}
+
 @Composable
 private fun FlowGroup(label: String, flows: List<FlowItem>, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
     Column(
@@ -157,6 +180,10 @@ private fun FlowGroup(label: String, flows: List<FlowItem>, onOpen: (String) -> 
         }
     }
 }
+
+/** What a flow is in a line: its moves and when or where it is for, "6 moves · before lifting". */
+@Composable
+private fun flowLine(flow: Flow): String = joined(listOfNotNull(movesText(flow), flow.note))
 
 /** One flow as its own Track & Chalk card: a curved infield-green edge, name, moves, waveform, and length. */
 @Composable
@@ -183,7 +210,7 @@ private fun FlowRow(item: FlowItem, onOpen: () -> Unit, modifier: Modifier = Mod
         Column(Modifier.weight(1f)) {
             Text(item.flow.name, style = IntervalTheme.type.label, color = palette.text)
             Text(
-                joined(listOfNotNull(movesText(item.flow), item.flow.note)),
+                flowLine(item.flow),
                 style = IntervalTheme.type.meta,
                 color = palette.textDim,
             )

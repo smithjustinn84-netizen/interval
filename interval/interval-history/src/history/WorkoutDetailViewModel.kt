@@ -89,7 +89,7 @@ data class FinishedWorkout(
     val caps: List<CapScore> = emptyList(),
     /** Where the workout's week stood with it in, for its share card's standing badge. */
     val week: WeekStanding? = null,
-    /** Primary movement silhouette for its share card watermark; null when none applies. */
+    /** The primary movement's figure for its share card; null when none applies. */
     val movement: ExerciseRep? = null,
 ) {
     /** What it is planned or repeated as: its preset's name, or its shape's. */

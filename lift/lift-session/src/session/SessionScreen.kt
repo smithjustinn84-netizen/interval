@@ -1,5 +1,6 @@
 package dev.justinsmith.lift.session
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -14,12 +15,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import dev.justinsmith.interval.platform.AskToShowNotifications
 import dev.justinsmith.interval.platform.KeepScreenOn
 import dev.justinsmith.interval.platform.LiveHeartRateState
 import dev.justinsmith.interval.ui.Celebration
-import dev.justinsmith.interval.ui.HeartBeatBadge
 import dev.justinsmith.interval.ui.IconAction
 import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalTheme
@@ -148,6 +149,8 @@ fun SessionScreen(
     KeepScreenOn()
     // The rest's notification off screen needs the platform's leave, asked as the first rest starts.
     if (state.asksToShowNotifications) AskToShowNotifications()
+    // The next set's card on show: the rest then has no need to say the set again.
+    var nextInView by remember { mutableStateOf(true) }
     val notices = LocalNotices.current
     val undo = stringResource(Res.string.session_undo)
     // The record set whose moment is on, for the next lift's figure to mark; null between moments.
@@ -169,7 +172,7 @@ fun SessionScreen(
         },
     )
     val parts = SessionParts(
-        bar = { SessionBar(clocks, onLeave = { leaving = true }, onAdd = openSheet) },
+        bar = { SessionBar(onLeave = { leaving = true }, onAdd = openSheet) },
         tiles = { form -> SessionTiles(state, clocks, form) },
         plan = {
             SessionPlanContent(
@@ -182,6 +185,7 @@ fun SessionScreen(
                 onChange = { changing = it },
                 onPlan = { planning = true },
                 onLog = { logging = true },
+                onNextInView = { nextInView = it },
                 celebrating = celebrating,
             )
         },
@@ -198,6 +202,7 @@ fun SessionScreen(
                     }
                 },
                 onOpenSheet = openSheet,
+                nextInView = nextInView,
             )
         },
     )
@@ -213,22 +218,18 @@ fun SessionScreen(
     }
 }
 
-/** × to leave, the live heart rate, and + for the Log sheet. */
+/** × to leave, and + for the Log sheet. */
 @Composable
-private fun SessionBar(clocks: () -> SessionClocks, onLeave: () -> Unit, onAdd: () -> Unit) {
+private fun SessionBar(onLeave: () -> Unit, onAdd: () -> Unit) {
     TitleBar(
         stringResource(Res.string.session_title),
         navigation = { IconAction(IntervalIcons.Close, stringResource(Res.string.session_leave_cd), onLeave) },
-        actions = {
-            val (live, max) = rememberLiveHeart(clocks)
-            HeartBeatBadge(live, maxBpm = max, onWorkoutGround = false)
-            IconAction(IntervalIcons.Add, stringResource(Res.string.session_add_cd), onAdd)
-        },
+        actions = { IconAction(IntervalIcons.Add, stringResource(Res.string.session_add_cd), onAdd) },
     )
 }
 
 @Composable
-private fun SessionPlanContent(
+private fun ColumnScope.SessionPlanContent(
     state: SessionUiState,
     actions: SessionActions,
     sets: SetActions,
@@ -238,6 +239,7 @@ private fun SessionPlanContent(
     onChange: (Int) -> Unit,
     onPlan: () -> Unit,
     onLog: () -> Unit,
+    onNextInView: (Boolean) -> Unit,
     celebrating: Long?,
 ) {
     val opening = actions.copy(
@@ -246,8 +248,11 @@ private fun SessionPlanContent(
             onRead()
         },
     )
+    // Half of the card says the set: its figure, its name and its load.
+    val seen = Modifier.onVisibilityChanged(minFractionVisible = 0.5f, callback = onNextInView)
     // Not while a set logged is being changed: the draft is that set until it is saved or left.
-    if (state.free && state.editing == null) {
+    val composing = state.free && state.editing == null
+    if (composing) {
         DraftSetCard(
             state,
             opening,
@@ -256,16 +261,9 @@ private fun SessionPlanContent(
                 actions.onTimeHold()
                 onLog()
             },
+            modifier = seen,
             celebrating = celebrating,
         )
-        // A day of any program, to do as this session instead of composing each set.
-        ListCard(Modifier.padding(top = Spacing.space8)) {
-            LinkRow(
-                stringResource(Res.string.next_program_day),
-                stringResource(Res.string.next_program_day_hint),
-                onClick = onPickDay,
-            )
-        }
     } else if (!state.free) {
         state.easier?.let { EasierCard(it, actions.onUseEasier) }
         UpNextCard(
@@ -273,6 +271,7 @@ private fun SessionPlanContent(
             opening,
             onChange = onChange,
             onPlan = onPlan,
+            modifier = seen,
             onTimeIt = {
                 actions.onTimePlannedHold()
                 onLog()
@@ -281,6 +280,17 @@ private fun SessionPlanContent(
         )
     }
     LoggedSets(state.session?.sets.orEmpty(), state.recordSetIds, sets, state.ladderTopIds, state.supersetMarks)
+    if (composing) {
+        // A day of any program, to do as this session instead of composing each set: last, so it never comes between
+        // the set to do and the sets done.
+        ListCard(Modifier.padding(top = Spacing.space8)) {
+            LinkRow(
+                stringResource(Res.string.next_program_day),
+                stringResource(Res.string.next_program_day_hint),
+                onClick = onPickDay,
+            )
+        }
+    }
 }
 
 /**

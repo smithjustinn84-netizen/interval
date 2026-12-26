@@ -37,6 +37,9 @@ object Corners {
     /** Progress ring caps, timelines, dots. */
     val full = RoundedCornerShape(50)
 
+    /** The one track under a segmented picker's several rows, whose own segments are pills. */
+    val segments = RoundedCornerShape(Radius.radius24)
+
     /** A bottom sheet: rounded on top only. */
     val sheet = RoundedCornerShape(topStart = Radius.radius24, topEnd = Radius.radius24)
 
@@ -64,8 +67,9 @@ object Sizes {
     /** The line between the content and the bottom navigation bar. */
     val hairline = 1.dp
 
-    /** The glow under a raised accent button. */
-    val raisedGlow = 8.dp
+    /** The glow round a raised accent button ([accentGlow]): how far it spreads, and how far it falls. */
+    val raisedGlow = 14.dp
+    val raisedGlowFall = 4.dp
 
     /**
      * Width of the fixed column on a screen laid out sideways: the Timer's total and Start, a session's clock
@@ -82,7 +86,13 @@ object Sizes {
 
     /** A pill-shaped button: its narrowest, and its height (a touch target's). */
     val pillWidth = 72.dp
+
+    /** A small number set by − and + after it, held at this width so it never moves them. */
+    val goalWidth = 28.dp
     val pillHeight = 48.dp
+
+    /** The narrowest a [Choice] of one digit gets: a thumb's target that still sets seven weights a row on a phone. */
+    val choiceWidth = 44.dp
 
     /** A progress bar's height: a program's days done, a kind's share of the week. */
     val progressBar = 6.dp
@@ -98,8 +108,12 @@ object Sizes {
     /** A day with no workout in the week chart. */
     val weekBarEmpty = 6.dp
 
-    /** A planned or missed day in the week chart: an outlined or filled block this tall. */
-    val weekBarMark = 32.dp
+    /** A day in the week chart with no time to draw: planned, missed or of a sport, a block no taller than this. */
+    val weekBarMark = 20.dp
+
+    /** The widest a bar of a chart of a few grows, and the length of dashed line in its [DashedKey]. */
+    val barMaxWidth = 40.dp
+    val dashedKey = 20.dp
 
     /** A day circle on Today's week strip, its dashed planned ring, and the quiet dot for a rest day. */
     val weekDayDot = 36.dp
@@ -119,7 +133,7 @@ object Sizes {
     /**
      * A summary shared as a picture (`ShareCard`): laid out at this size in a density of its own, so it is
      * 1080 by 1350 pixels wherever it is drawn, with its telemetry header strip, corner registration marks,
-     * standing badge ring, heart-rate chart module, movement silhouette watermark, and interactive layer pills.
+     * standing badge ring, heart-rate chart module, movement figure, and interactive layer pills.
      */
     val shareCardWidth = 360.dp
     val shareCardHeight = 450.dp
@@ -131,8 +145,7 @@ object Sizes {
     val shareHeartChart = 68.dp
     val shareZoneStrip = 3.dp
     val shareStatDividerHeight = 36.dp
-    val shareWatermarkWidth = 236.dp
-    val shareWatermarkHeight = 256.dp
+    val shareFigureWidth = 168.dp
     val shareToggleHeight = 32.dp
 
     /** The workout/session heart-rate line chart height and stroke, and each zone bar's height. */
@@ -140,6 +153,9 @@ object Sizes {
     val heartChartStroke = 2.5.dp
     val zoneBarHeight = 8.dp
     val zoneLabelWidth = 88.dp
+
+    /** The time at the end of a heart zone's bar, wide enough for "12:34". */
+    val zoneTimeWidth = 36.dp
 
     /**
      * The live zone scale under the workout's ring: the widest it grows, a zone's bar and the lit one's, the
@@ -350,16 +366,13 @@ object Opacity {
     /** The lighter share of a bar: on the Lift tab's balance, the sets that only assisted a muscle. */
     const val LIGHT_SHARE = 0.4f
 
-    /** The subtle movement silhouette watermark on a printed telemetry `ShareCard`. */
-    const val SHARE_WATERMARK = 0.17f
-
     /** Fine printed registration marks and grid lines on a `ShareCard`. */
     const val SHARE_GRID = 0.22f
 
     /** A [sheen]'s band of light at its brightest: seen, and never a glare over what it lies on. */
     const val SHEEN = 0.34f
 
-    /** Translucent dark pine telemetry module surface on a `ShareCard`, letting the watermark breathe beneath. */
+    /** Translucent dark pine telemetry module surface on a `ShareCard`, letting its backdrop show beneath. */
     const val SHARE_TELEMETRY_PANEL = 0.78f
 }
 

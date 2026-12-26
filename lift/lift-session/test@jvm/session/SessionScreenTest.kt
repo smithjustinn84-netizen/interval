@@ -15,8 +15,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import dev.justinsmith.interval.ui.Celebration
@@ -42,10 +45,17 @@ class SessionScreenTest {
     private val free = SessionUiState(free = true)
 
     @Test
-    fun `a rest counts down in a band just over Log set while the tiles keep their shape`() = runUiTest {
-        val clocks = SessionClocks(elapsed = "1:40", sinceLast = "0:10", rest = RestState(90, 80, 0.11f))
+    fun `a rest counts down in a band just over Log set while the numbers stay where they are`() = runUiTest {
+        var clocks by mutableStateOf(SessionClocks(elapsed = "1:40", sinceLast = "0:10"))
         setThemedContent(dark = true) { SessionScreen(free, { clocks }, SessionActions()) }
         onNodeWithText("Since last set").assertIsDisplayed()
+        val moved = onNodeWithText("Moved").getUnclippedBoundsInRoot()
+
+        clocks = clocks.copy(rest = RestState(90, 80, 0.11f))
+        waitForIdle()
+        // One clock for a rest, the band's: the count since the set gives way, and its place is kept.
+        onNodeWithText("Since last set").assertDoesNotExist()
+        assertEquals(moved, onNodeWithText("Moved").getUnclippedBoundsInRoot())
         val rest = onNodeWithText("Rest").assertIsDisplayed().getUnclippedBoundsInRoot()
         onNodeWithText("1:20").assertIsDisplayed()
         onNodeWithText("Skip").assertIsDisplayed()
@@ -55,9 +65,15 @@ class SessionScreenTest {
     }
 
     @Test
-    fun `a rest says the set it leads to under its clock`() = runUiTest {
+    fun `a rest says the set it leads to under its clock once the set's card is scrolled away`() = runUiTest {
         val clocks = SessionClocks(elapsed = "1:40", sinceLast = "0:10", rest = RestState(90, 80, 0.11f))
-        setThemedContent(dark = true) { SessionScreen(free, { clocks }, SessionActions()) }
+        val sets = (1L..20L).map { SetLog.of(it, BuiltInExercise.GobletSquat, 16.0, 10, null, 0) }
+        val long = free.copy(session = LiftSession("s", 0, null, "Squats", sets))
+        setThemedContent(dark = true) { SessionScreen(long, { clocks }, SessionActions()) }
+        onNodeWithText("Next set").assertIsDisplayed()
+        onNodeWithText("Next:", substring = true).assertDoesNotExist()
+        onNode(hasScrollAction()).performTouchInput { swipeUp() }
+        waitForIdle()
         val next = onNodeWithText("Next: Two-hand swing · 16 kg × 10").assertIsDisplayed().getUnclippedBoundsInRoot()
         val clock = onNodeWithText("1:20").getUnclippedBoundsInRoot()
         val log = onNodeWithText("Log set").getUnclippedBoundsInRoot()
@@ -168,9 +184,8 @@ class SessionScreenTest {
                 SessionScreen(state, { clocks }, SessionActions())
             }
         }
-        // "Finis / h", "Two-ha / nd swing" and "Since" cut from "Since last set" were each a word squeezed narrower
-        // than itself.
-        listOf("Finish", "Two-hand swing", "Since last set", "How to", "Change").forEach { words ->
+        // "Finis / h" and "Two-ha / nd swing" were each a word squeezed narrower than itself.
+        listOf("Finish", "Two-hand swing", "How to", "Change").forEach { words ->
             val layout = textLayout(words)
             val shown = layout.getLineEnd(layout.lineCount - 1, visibleEnd = true)
             assertEquals(words.length, shown, "\"$words\" is shown whole, not cut after ${words.take(shown)}")

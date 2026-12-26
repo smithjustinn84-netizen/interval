@@ -31,8 +31,10 @@ import dev.justinsmith.interval.history.resources.plan_sport_which
 import dev.justinsmith.interval.history.resources.plan_workout
 import dev.justinsmith.interval.history.resources.sport_other
 import dev.justinsmith.interval.model.Sport
+import dev.justinsmith.interval.timer.formatClock
 import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.NameField
 import dev.justinsmith.interval.ui.RowDivider
@@ -67,6 +69,7 @@ private fun ChoiceRow(choice: PlanChoice, selected: Boolean, onPick: () -> Unit)
         detail = if (choice.onTimer) stringResource(Res.string.common_joined, choice.preset.name, shape) else shape,
         selected = selected,
         onPick = onPick,
+        figure = formatClock(choice.preset.config.offeredSeconds),
     )
 }
 
@@ -113,9 +116,12 @@ internal fun Caption(text: String) {
     Text(text, style = IntervalTheme.type.caption, color = IntervalTheme.palette.textDim)
 }
 
-/** One choice of a group: its [name] over a line of [detail], if it has one, checked when [selected]. */
+/**
+ * One choice of a group: its [name] over a line of [detail], if it has one, and at the row's end its [figure], how
+ * long it takes; checked when [selected].
+ */
 @Composable
-internal fun PickRow(name: String, detail: String?, selected: Boolean, onPick: () -> Unit) {
+internal fun PickRow(name: String, detail: String?, selected: Boolean, onPick: () -> Unit, figure: String? = null) {
     val palette = IntervalTheme.palette
     val interaction = remember { MutableInteractionSource() }
     Row(
@@ -133,7 +139,8 @@ internal fun PickRow(name: String, detail: String?, selected: Boolean, onPick: (
         }
         Column(Modifier.weight(1f)) {
             Text(name, style = IntervalTheme.type.label, color = palette.text)
-            if (detail != null) Text(detail, style = IntervalTheme.type.meta, color = palette.textDim)
+            if (detail != null) JoinedText(detail, style = IntervalTheme.type.meta, color = palette.textDim)
         }
+        figure?.let { Text(it, style = IntervalTheme.type.value, color = palette.text) }
     }
 }

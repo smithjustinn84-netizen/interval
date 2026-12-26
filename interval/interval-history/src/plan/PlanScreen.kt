@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +38,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.history.HistoryDay
 import dev.justinsmith.interval.history.dayHeading
 import dev.justinsmith.interval.history.resources.Res
-import dev.justinsmith.interval.history.resources.common_joined
 import dev.justinsmith.interval.history.resources.history_kind_strength
 import dev.justinsmith.interval.history.resources.history_streak
 import dev.justinsmith.interval.history.resources.history_week_conditioning
@@ -58,10 +58,6 @@ import dev.justinsmith.interval.history.resources.plan_goal_text
 import dev.justinsmith.interval.history.resources.plan_lift_day
 import dev.justinsmith.interval.history.resources.plan_one_offs
 import dev.justinsmith.interval.history.resources.plan_one_offs_empty
-import dev.justinsmith.interval.history.resources.plan_program_caption
-import dev.justinsmith.interval.history.resources.plan_program_cover
-import dev.justinsmith.interval.history.resources.plan_program_cover_none
-import dev.justinsmith.interval.history.resources.plan_program_pace
 import dev.justinsmith.interval.history.resources.plan_reminder
 import dev.justinsmith.interval.history.resources.plan_reminder_off
 import dev.justinsmith.interval.history.resources.plan_reminder_on
@@ -79,6 +75,7 @@ import dev.justinsmith.interval.timer.DAYS_PER_WEEK
 import dev.justinsmith.interval.timer.builtInPresets
 import dev.justinsmith.interval.timer.weekdayOf
 import dev.justinsmith.interval.ui.BackAction
+import dev.justinsmith.interval.ui.BesideOrUnder
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IconAction
@@ -98,6 +95,7 @@ import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.StripeMark
 import dev.justinsmith.interval.ui.TabGrid
 import dev.justinsmith.interval.ui.WeekdayForm
+import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.joined
 import dev.justinsmith.interval.ui.longestWordWidth
 import dev.justinsmith.interval.ui.rememberRising
@@ -107,8 +105,6 @@ import dev.justinsmith.interval.ui.workoutDescription
 import dev.justinsmith.lift.domain.ProgramDay
 import dev.justinsmith.lift.domain.ProgramId
 import dev.justinsmith.lift.domain.program
-import dev.justinsmith.lift.ui.programDayLine
-import dev.justinsmith.lift.ui.programName
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -163,6 +159,8 @@ fun PlanScreen(
     modifier: Modifier = Modifier,
 ) {
     var adding by rememberSaveable { mutableIntStateOf(ADD_CLOSED) }
+    // Whether that sheet opens on the program's days, from the program's own card.
+    var placing by rememberSaveable { mutableStateOf(false) }
     var describing by rememberSaveable { mutableStateOf(false) }
     var editingReminder by rememberSaveable { mutableStateOf(false) }
     // One column on a phone; wider, the routine beside the goal and the one-offs.
@@ -176,39 +174,27 @@ fun PlanScreen(
     ) {
         // Nothing until the first state is built, rather than an empty plan for a moment.
         if (state.loading) return@TabGrid
-        item(key = "goal") { GoalCard(state, onStepGoal, Modifier.padding(horizontal = Spacing.space16)) }
+        // Short of days for the program followed, that leads: it is the one thing here to put right.
+        val place = {
+            placing = true
+            adding = state.routine.firstOrNull { it.plans.isEmpty() }?.weekday ?: state.todayWeekday
+        }
+        val top = Modifier.padding(horizontal = Spacing.space16)
+        if (state.unplaced) programItem(state, place, top)
+        item(key = "goal") {
+            GoalCard(state, onStepGoal, if (state.unplaced) CardBelow else top)
+        }
         item(key = "reminder") {
             ReminderCard(state.reminder, { editingReminder = true }, CardBelow)
         }
-        state.programDay?.let { programDay ->
-            item(key = "program") {
-                ProgramCard(programDay, state.programWeekdays, CardBelow)
-            }
-        }
+        if (!state.unplaced) programItem(state, place, CardBelow)
         item(key = "routine") {
-            Column(Modifier.padding(horizontal = Spacing.space16)) {
-                // What it holds at the label's end, or under it where the two don't fit across.
-                FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    itemVerticalAlignment = Alignment.Bottom,
-                ) {
-                    GroupLabel(stringResource(Res.string.plan_routine))
-                    Text(
-                        routineCaption(state),
-                        style = IntervalTheme.type.caption,
-                        color = IntervalTheme.palette.textDim,
-                        modifier = Modifier.padding(horizontal = Spacing.space4).padding(bottom = Spacing.space8),
-                    )
-                }
-                val dayWidth = weekdayColumn()
-                ListCard {
-                    state.routine.forEachIndexed { index, day ->
-                        if (index > 0) RowDivider()
-                        RoutineRow(day, dayWidth, onAdd = { adding = day.weekday }, onRemove = onRemove)
-                    }
-                }
-            }
+            Routine(
+                state,
+                onAdd = { adding = it },
+                onRemove = onRemove,
+                modifier = Modifier.padding(horizontal = Spacing.space16),
+            )
         }
         item(key = "oneOffs") {
             OneOffsSection(
@@ -225,15 +211,52 @@ fun PlanScreen(
             days = state.days,
             onPlanWeekly = onPlanWeekly,
             onPlanOnce = onPlanOnce,
-            onDismiss = { adding = ADD_CLOSED },
+            onDismiss = {
+                adding = ADD_CLOSED
+                placing = false
+            },
             repeat = if (adding == ADD_ON_DATE) PlanRepeat.Once else PlanRepeat.Weekly,
             weekday = if (adding == ADD_ON_DATE) state.todayWeekday else adding,
             lift = LiftChoices(state.programDay),
             sports = true,
+            startOnLift = placing,
         )
     }
     if (describing) DescribeRoutineSheet(state, onPlanRoutine, onDismiss = { describing = false })
     if (editingReminder) ReminderSheet(state.reminder, onSetReminder, onDismiss = { editingReminder = false })
+}
+
+/** The week as it repeats: what it holds, then a row a day with its workouts and a + to add one ([onAdd]). */
+@Composable
+private fun Routine(
+    state: PlanUiState,
+    onAdd: (Int) -> Unit,
+    onRemove: (planId: Long, removedText: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        // What it holds at the label's end, or under it where the two don't fit across.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.Bottom,
+        ) {
+            GroupLabel(stringResource(Res.string.plan_routine))
+            Text(
+                routineCaption(state),
+                style = IntervalTheme.type.caption,
+                color = IntervalTheme.palette.textDim,
+                modifier = Modifier.padding(horizontal = Spacing.space4).padding(bottom = Spacing.space8),
+            )
+        }
+        val dayWidth = weekdayColumn()
+        ListCard {
+            state.routine.forEachIndexed { index, day ->
+                if (index > 0) RowDivider()
+                RoutineRow(day, dayWidth, onAdd = { onAdd(day.weekday) }, onRemove = onRemove)
+            }
+        }
+    }
 }
 
 /** A card under another, with no label of its own to part them. */
@@ -282,51 +305,6 @@ private fun OneOffsSection(
     }
 }
 
-/**
- * The program followed on Lift: its name, where it stands and how many days a week it asks for, and how many of
- * those the routine holds a day of it on.
- */
-@Composable
-private fun ProgramCard(programDay: ProgramDay, weekdays: Int, modifier: Modifier = Modifier) {
-    val palette = IntervalTheme.palette
-    val pace = programDay.program.daysPerWeek
-    ListCard(modifier) {
-        Row(
-            Modifier.padding(Spacing.space16),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
-        ) {
-            Icon(IntervalIcons.Bell, null, tint = palette.accent, modifier = Modifier.size(Sizes.icon))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(Res.string.plan_program_caption),
-                    style = IntervalTheme.type.caption,
-                    color = palette.textDim,
-                )
-                Text(programName(programDay.program), style = IntervalTheme.type.label, color = palette.text)
-                Text(
-                    stringResource(
-                        Res.string.common_joined,
-                        programDayLine(programDay),
-                        pluralStringResource(Res.plurals.plan_program_pace, pace, pace),
-                    ),
-                    style = IntervalTheme.type.meta,
-                    color = palette.textDim,
-                )
-                Text(
-                    if (weekdays == 0) {
-                        stringResource(Res.string.plan_program_cover_none)
-                    } else {
-                        stringResource(Res.string.plan_program_cover, weekdays, pace)
-                    },
-                    style = IntervalTheme.type.meta,
-                    color = if (weekdays >= pace) palette.text else palette.textDim,
-                )
-            }
-        }
-    }
-}
-
 /** The reminder: its time on days with a workout planned, or how to set one; tapping opens its sheet. */
 @Composable
 private fun ReminderCard(reminder: ReminderUi, onEdit: () -> Unit, modifier: Modifier = Modifier) {
@@ -344,56 +322,48 @@ private fun ReminderCard(reminder: ReminderUi, onEdit: () -> Unit, modifier: Mod
 }
 
 /**
- * The weekly goal: its name over what counts, the streak beside that while there is one, and under them the goal
- * between − and +, "Off" below one. The stepper has a line of its own so the words take the card's width.
+ * The weekly goal: its name and at the row's end the goal with − and + after it, "Off" below one, as a program's days
+ * a week are set; under them what counts, and the streak while there is one.
  */
 @Composable
 private fun GoalCard(state: PlanUiState, onStepGoal: (Int) -> Unit, modifier: Modifier = Modifier) {
     val palette = IntervalTheme.palette
     val goal = state.goal
     ListCard(modifier) {
-        Column(
-            Modifier.padding(
-                start = Spacing.space20,
-                end = Spacing.space12,
-                top = Spacing.space12,
-                bottom = Spacing.space12,
-            ),
-            verticalArrangement = Arrangement.spacedBy(Spacing.space8),
-        ) {
-            Column(Modifier.padding(end = Spacing.space8)) {
-                Text(stringResource(Res.string.plan_goal), style = IntervalTheme.type.label, color = palette.text)
-                val detail = if (goal != null && state.streak > 0) {
-                    stringResource(
-                        Res.string.common_joined,
-                        stringResource(Res.string.plan_goal_text),
-                        pluralStringResource(Res.plurals.history_streak, state.streak, state.streak),
-                    )
-                } else {
-                    stringResource(Res.string.plan_goal_text)
-                }
-                Text(detail, style = IntervalTheme.type.meta, color = palette.textDim)
+        Column(Modifier.padding(horizontal = Spacing.space16, vertical = Spacing.space12)) {
+            BesideOrUnder(
+                main = {
+                    Text(stringResource(Res.string.plan_goal), style = IntervalTheme.type.label, color = palette.text)
+                },
+                trailing = { GoalStepper(goal, onStepGoal) },
+                gap = Spacing.space12,
+                under = isLargeText(),
+            )
+            Text(
+                stringResource(Res.string.plan_goal_text),
+                style = IntervalTheme.type.meta,
+                color = palette.textDim,
+            )
+            if (goal != null && state.streak > 0) {
+                Text(
+                    pluralStringResource(Res.plurals.history_streak, state.streak, state.streak),
+                    style = IntervalTheme.type.label,
+                    color = palette.accent,
+                    modifier = Modifier.padding(top = Spacing.space4),
+                )
             }
-            GoalStepper(goal, onStepGoal)
         }
     }
 }
 
-/** The goal between − and +, "Off" below one. */
+/** The goal, "Off" below one, then − and +. */
 @Composable
 private fun GoalStepper(goal: Int?, onStepGoal: (Int) -> Unit) {
     val palette = IntervalTheme.palette
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-        RepeatButton(
-            "−",
-            stringResource(Res.string.plan_goal_less_cd),
-            enabled = goal != null,
-            onStep = { onStepGoal(-1) },
-            modifier = Modifier.size(Sizes.segment),
-        )
         Box(
-            Modifier.width(Sizes.pillWidth).semantics { liveRegion = LiveRegionMode.Polite },
-            contentAlignment = Alignment.Center,
+            Modifier.widthIn(min = Sizes.goalWidth).semantics { liveRegion = LiveRegionMode.Polite },
+            contentAlignment = Alignment.CenterEnd,
         ) {
             RollingText(
                 goal?.toString() ?: stringResource(Res.string.plan_goal_off),
@@ -402,6 +372,13 @@ private fun GoalStepper(goal: Int?, onStepGoal: (Int) -> Unit) {
                 color = if (goal == null) palette.textDim else palette.text,
             )
         }
+        RepeatButton(
+            "−",
+            stringResource(Res.string.plan_goal_less_cd),
+            enabled = goal != null,
+            onStep = { onStepGoal(-1) },
+            modifier = Modifier.size(Sizes.segment),
+        )
         RepeatButton(
             "+",
             stringResource(Res.string.plan_goal_more_cd),

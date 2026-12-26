@@ -83,6 +83,8 @@ data class IntervalPalette(
     val prepMark: Color,
     val workMark: Color,
     val restMark: Color,
+    /** A day of a sport, wherever a kind of training is marked by its colour: a blue no phase and no accent is near. */
+    val sportMark: Color,
     /**
      * The Get ready value on its tint. Amber is too light to read on a pale tint, so light mode
      * darkens it; dark mode uses [prepMark] itself.
@@ -163,6 +165,9 @@ data class IntervalPalette(
 
     /** Raised pill of the selected option in a [SegmentedPicker]: lighter than [segmentTrack] in both themes. */
     val segmentSelected: Color get() = if (background.luminance() < DARK_LUMINANCE) surfaceVariant else surface
+
+    /** The edge of that pill: the accent in the dark, where the pill is only a shade off its track. */
+    val segmentEdge: Color get() = if (background.luminance() < DARK_LUMINANCE) accent else line
 
     private companion object {
         const val TINT_STRENGTH = 0.1f
@@ -312,6 +317,7 @@ internal val lightPalette = IntervalPalette(
     prepMark = PhaseColors.prep,
     workMark = Chalk.clay,
     restMark = Chalk.infield,
+    sportMark = Color(0xFF35658C),
     onPrepTint = Chalk.amber,
     heartZones = lightHeartZones,
 )
@@ -332,6 +338,7 @@ internal val darkPalette = IntervalPalette(
     prepMark = PhaseColors.prep,
     workMark = PhaseColors.work,
     restMark = PhaseColors.rest,
+    sportMark = Color(0xFF7DB4E0),
     onPrepTint = PhaseColors.prep,
     glass = Obsidian.raised.copy(alpha = GLASS_ALPHA),
     edge = Color.White.copy(alpha = GLASS_EDGE_ALPHA),

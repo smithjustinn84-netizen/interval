@@ -294,6 +294,7 @@ class TrendsTest {
         assertEquals(TestId.SnatchTest, trend.test)
         assertEquals(Load.Bell(24.0), trend.load)
         assertEquals(listOf(70, 90), trend.results)
+        assertEquals(listOf(TODAY - 80, TODAY), trend.days)
     }
 
     @Test

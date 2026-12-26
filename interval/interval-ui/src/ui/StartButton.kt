@@ -23,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -51,7 +50,6 @@ fun StartButton(
     val palette = IntervalTheme.palette
     // Round at its ends, but for large text, where it grows lines tall and a pill would be an oval clipping them.
     val shape = if (isLargeText()) Corners.radius18 else Corners.full
-    val glow = color.copy(alpha = Opacity.START_SHADOW)
     val ink = palette.onFill(color)
     val interaction = remember { MutableInteractionSource() }
     val haptics = LocalHapticFeedback.current
@@ -73,7 +71,7 @@ fun StartButton(
                 .fillMaxWidth()
                 .heightIn(min = IntervalSizes.start)
                 .pressScale(interaction)
-                .shadow(elevation = IntervalSizes.startElevation, shape = shape, ambientColor = glow, spotColor = glow)
+                .accentGlow(shape, color)
                 .clip(shape)
                 .glossyFill(color, shape)
                 .clickable(interactionSource = interaction, indication = LocalIndication.current, role = Role.Button) {
@@ -94,11 +92,11 @@ fun StartButton(
                 )
             }
             if (trailing != null && isLargeText()) {
-                // Too wide to stand beside the label with large text: the length goes under it.
-                playIcon()
-                Column(Modifier.weight(1f)) {
-                    Text(label, style = IntervalTheme.type.value, color = ink)
-                    Text(trailing, style = IntervalTheme.type.value, color = ink)
+                // Too wide to stand beside the label with large text: the length goes under it, both on one line each
+                // and with no icon, which would take a word's room ("Start day / 4").
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    FigureText(label, IntervalTheme.type.value, color = ink)
+                    FigureText(trailing, IntervalTheme.type.value, color = ink)
                 }
             } else if (trailing != null) {
                 // The icon leads, as it does with no length: between the words and the length it read as a dot.

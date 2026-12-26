@@ -467,7 +467,7 @@ private fun TimerLead(state: PresetsUiState, onOpen: () -> Unit, modifier: Modif
 private fun PresetsScreenPreview() {
     val current = builtInPresets.first().config.copy(workSeconds = 25)
     fun row(preset: Preset, selected: Boolean = false) =
-        PresetRowItem(preset, formatClock(preset.config.totalSeconds), selected)
+        PresetRowItem(preset, formatClock(preset.config.offeredSeconds), selected)
     IntervalTheme {
         PresetsScreen(
             state = PresetsUiState(

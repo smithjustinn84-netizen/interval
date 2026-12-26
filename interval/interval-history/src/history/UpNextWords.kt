@@ -13,6 +13,7 @@ import dev.justinsmith.interval.history.resources.history_kind_sport_day
 import dev.justinsmith.interval.history.resources.history_kind_strength
 import dev.justinsmith.interval.history.resources.history_lift_any
 import dev.justinsmith.interval.history.resources.history_lift_session
+import dev.justinsmith.interval.history.resources.history_program_day
 import dev.justinsmith.interval.history.resources.home_minutes
 import dev.justinsmith.interval.history.resources.sport_counts
 import dev.justinsmith.interval.plan.sportTitle
@@ -111,6 +112,48 @@ fun upNextMeta(item: UpNextItem): String = when (item) {
 
     is UpNextItem.SportDay ->
         joined(listOf(stringResource(Res.string.history_kind_sport_day), stringResource(Res.string.sport_counts)))
+}
+
+/**
+ * [upNextMeta] and [upNextFigure] on two lines, so that neither breaks in its middle: the kind, with a program's day
+ * or how long it takes, over what it holds.
+ */
+@Composable
+fun upNextLines(item: UpNextItem): List<String> {
+    val figure = upNextFigure(item)
+    val glance = joined(listOfNotNull(upNextGlance(item), figure))
+    val holds = when (item) {
+        is UpNextItem.Planned -> workoutDescription(item.config).takeUnless { item.config.isFlowShaped }
+        is UpNextItem.Lift -> item.programDay?.let { programDayLiftsShort(it) }?.takeIf { it.isNotEmpty() }
+        is UpNextItem.Flow -> null
+        is UpNextItem.SportDay -> stringResource(Res.string.sport_counts)
+    }
+    return listOfNotNull(glance, holds)
+}
+
+/** What is up next in a few words, for a row of several: its kind, and a program's day or a flow's moves. */
+@Composable
+internal fun upNextGlance(item: UpNextItem): String = when (item) {
+    is UpNextItem.Planned -> when {
+        item.config.isFlowShaped -> workoutDescription(item.config)
+        item.config.activity == Activity.Mobility -> stringResource(Res.string.history_kind_mobility)
+        item.config.isSparring -> stringResource(Res.string.history_kind_sparring)
+        else -> stringResource(Res.string.history_kind_conditioning)
+    }
+
+    // A free one is named "Strength session" over this: its kind again would say nothing.
+    is UpNextItem.Lift -> item.programDay?.let {
+        joined(
+            listOf(
+                stringResource(Res.string.history_kind_strength),
+                stringResource(Res.string.history_program_day, it.number, it.program.totalDays),
+            ),
+        )
+    } ?: stringResource(Res.string.history_lift_any)
+
+    is UpNextItem.Flow -> workoutDescription(item.flow.config)
+
+    is UpNextItem.SportDay -> stringResource(Res.string.history_kind_sport_day)
 }
 
 /** How long what is up next takes, as a figure: a workout's clock, a program day's "15 min"; a sport has none. */

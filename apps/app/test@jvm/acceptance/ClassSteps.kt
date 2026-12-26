@@ -114,7 +114,9 @@ fun IntervalAcceptanceDriver.seeNoPulse() = seeNo(hasContentDescription("Heart-r
 /** Taps the pulse: the sensor's sheet, by its name. */
 fun IntervalAcceptanceDriver.openSensorSheet() {
     tap(hasContentDescription(SENSOR_NAME, substring = true) and hasClickAction())
-    see(SENSOR_NAME)
+    // Its model over its serial.
+    see(SENSOR_NAME.substringBeforeLast(' '))
+    see(SENSOR_NAME.substringAfterLast(' '))
 }
 
 /** The sheet's heart rate, read as one line: the number, and its zone by number and name. */

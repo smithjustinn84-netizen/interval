@@ -46,7 +46,7 @@ internal fun DetailShareSheet(
 
 /**
  * A workout in the Log as a printed telemetry card: when it was, its name and shape, its week standing badge,
- * optional movement watermark silhouette, timeline waveform, heart-rate zone-banding chart, and tabular
+ * optional movement figure, timeline waveform, heart-rate zone-banding chart, and tabular
  * Barlow Condensed stats (total, work, peak BPM, calories).
  */
 @Composable

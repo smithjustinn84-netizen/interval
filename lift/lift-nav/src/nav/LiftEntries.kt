@@ -73,6 +73,11 @@ fun EntryProviderScope<NavKey>.liftEntries(
     }
     entry<ProgramProgress> {
         ProgramProgressRoute(
+            // In place of the page, so leaving the session lands on Lift, as a session started there does.
+            onStartSession = {
+                backStack.removeLastOrNull()
+                backStack.push(Lifting)
+            },
             onOpenSession = { backStack.push(LiftDetail(it)) },
             // In place of the page, so Back from Programs lands on Lift, whichever page opened it.
             onPickAnother = {

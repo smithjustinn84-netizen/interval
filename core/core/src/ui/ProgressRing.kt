@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import dev.justinsmith.interval.platform.LiveHeartRateState
 import dev.justinsmith.interval.platform.prefersReducedMotion
+import dev.justinsmith.interval.timer.WeekStanding
 import dev.justinsmith.interval.timer.formatClock
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.PI
@@ -49,6 +50,12 @@ class RingLaps(val count: Int, val done: Int, val active: Int?) {
         other is RingLaps && other.count == count && other.done == done && other.active == active
 
     override fun hashCode(): Int = (count * 31 + done) * 31 + (active ?: 0)
+}
+
+/** A summary's lane: the week's goal, a segment a day of it, the days trained so far done; none without a goal. */
+fun weekLaps(week: WeekStanding?): RingLaps? {
+    val goal = week?.goal?.takeIf { it > 0 } ?: return null
+    return RingLaps(goal, week.count.coerceAtMost(goal), active = null)
 }
 
 /**

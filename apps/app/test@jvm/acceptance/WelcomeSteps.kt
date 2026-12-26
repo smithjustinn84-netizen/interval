@@ -5,7 +5,7 @@ import androidx.compose.ui.test.hasText
 // The welcome's steps and the First week card's, apart from the driver they extend: it is as large as a class may be.
 
 /** The opening page, which a new install opens on. */
-fun IntervalAcceptanceDriver.seeWelcome() = see("Three pages, then four questions.")
+fun IntervalAcceptanceDriver.seeWelcome() = see("Strength, conditioning and mobility, in one week.")
 
 /** A tab's page of the welcome, by its title. */
 fun IntervalAcceptanceDriver.seeWelcomePage(title: String) = see(title)

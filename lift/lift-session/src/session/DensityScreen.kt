@@ -11,10 +11,12 @@ import androidx.compose.ui.semantics.semantics
 import dev.justinsmith.interval.platform.LiveHeartRateState
 import dev.justinsmith.interval.ui.HeartBeatBadge
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.LARGE_FONT_SCALE
 import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.RingDial
 import dev.justinsmith.interval.ui.RingZone
 import dev.justinsmith.interval.ui.RollingText
+import dev.justinsmith.interval.ui.TextScaleAtMost
 import dev.justinsmith.interval.ui.rememberRingZone
 import dev.justinsmith.lift.domain.BuiltInExercise
 import dev.justinsmith.lift.domain.DensityPhase
@@ -26,6 +28,7 @@ import dev.justinsmith.lift.session.resources.Res
 import dev.justinsmith.lift.session.resources.density_best
 import dev.justinsmith.lift.session.resources.density_cap
 import dev.justinsmith.lift.session.resources.density_go
+import dev.justinsmith.lift.session.resources.density_left
 import dev.justinsmith.lift.session.resources.density_round_done
 import dev.justinsmith.lift.session.resources.density_rounds
 import dev.justinsmith.lift.session.resources.density_stop_text
@@ -79,6 +82,7 @@ fun DensityScreen(
         stopTitle = stringResource(Res.string.density_stop_title),
         stopText = stringResource(Res.string.density_stop_text),
         secondsLeft = state.secondsLeft,
+        clockNote = stringResource(Res.string.density_left, state.minutes).takeIf { state.phase == DensityPhase.Work },
         clockKey = state.phase,
         beat = state.phase to state.rounds,
         dial = densityDial(state),
@@ -104,13 +108,16 @@ fun DensityScreen(
 private fun Rounds(run: DensityRun, state: DensityState, modifier: Modifier = Modifier) {
     val colors = IntervalTheme.workout
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        RollingText(
-            pluralStringResource(Res.plurals.density_rounds, state.rounds, state.rounds),
-            rising = true,
-            style = IntervalTheme.type.stat,
-            color = colors.onGround,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
+        // The largest thing under the ring already: it grows as far as large text begins, then stays on its line.
+        TextScaleAtMost(LARGE_FONT_SCALE) {
+            RollingText(
+                pluralStringResource(Res.plurals.density_rounds, state.rounds, state.rounds),
+                rising = true,
+                style = IntervalTheme.type.stat,
+                color = colors.onGround,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
         run.best?.let {
             Text(
                 stringResource(Res.string.density_best, it),

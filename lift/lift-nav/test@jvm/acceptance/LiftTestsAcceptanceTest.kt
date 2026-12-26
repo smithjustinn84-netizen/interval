@@ -1,5 +1,6 @@
 package dev.justinsmith.lift.acceptance
 
+import androidx.compose.ui.test.hasContentDescription
 import kotlin.test.Test
 
 /**
@@ -29,10 +30,10 @@ class LiftTestsAcceptanceTest {
         closeSummary()
 
         openTests()
-        see("97 reps with 24 kg · today")
+        see("97 reps")
+        see("24 kg · today")
         openTest("Snatch test")
         see("Tested today. Another now measures how tired you are: give it a few weeks.")
-        see("Best 97 reps · last 97 reps")
         startTheTest()
         startTheClock()
         see("Best: 9")
@@ -59,6 +60,6 @@ class LiftTestsAcceptanceTest {
         see("Snatch test: 100 in 5 minutes")
         tap("Snatch test: 100 in 5 minutes")
         see("Start the test")
-        see("Best 50 reps · last 50 reps")
+        see(hasContentDescription("1 attempt, the best 50 reps"))
     }
 }

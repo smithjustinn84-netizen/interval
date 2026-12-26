@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -97,6 +98,20 @@ class PresetEditorTest {
     }
 
     @Test
+    fun `work rest and rounds step in place with no sheet between`() = runUiTest {
+        setThemedContent { Screen() }
+        onNodeWithContentDescription("New preset").performClick()
+        onNodeWithContentDescription("More work time").performClick()
+        onNodeWithContentDescription("Less rest time").performClick()
+        onNodeWithContentDescription("More rounds").performClick()
+        onNodeWithText("0:45").assertExists()
+        onNodeWithText("0:15").assertExists()
+        onNodeWithText("×7").assertExists()
+        saveInEditor()
+        assertEquals(listOf(current.copy(workSeconds = 45, restSeconds = 15, rounds = 7)), saved.map { it.config })
+    }
+
+    @Test
     fun `the Timer card's Save as preset opens the editor on the Timer's settings`() = runUiTest {
         setThemedContent { Screen(tab = PresetsTab("Train", onOpenSettings = {}, onOpenTimer = {}) {}) }
         onNodeWithText("40s on · 20s off · ×6").assertExists()
@@ -150,10 +165,10 @@ class PresetEditorTest {
     }
 
     @Test
-    fun `sideways, the editor is taller than the window and scrolls to Save`() = runUiTest(Window.PhoneSideways) {
+    fun `sideways, Save stays in view under the editor`() = runUiTest(Window.PhoneSideways) {
         setThemedContent { Screen() }
         onNodeWithContentDescription("New preset").performClick()
-        onAllNodesWithText("Save").onLast().performScrollTo().performClick()
+        onAllNodesWithText("Save").onLast().performClick()
         assertEquals(listOf(Preset("40/20 ×6", current)), saved)
         onNodeWithText("New preset").assertDoesNotExist()
     }
@@ -163,10 +178,11 @@ class PresetEditorTest {
         setThemedContent { Screen() }
         onNodeWithContentDescription("New preset").performClick()
         onNodeWithText("×6").performClick()
-        onNodeWithContentDescription("More rounds").performClick()
+        // The sheet's own, over the row's.
+        onAllNodesWithContentDescription("More rounds").onLast().performClick()
         onNodeWithText("Done").performClick()
         onNodeWithText("×7").assertExists()
-        onAllNodesWithText("Save").onLast().performScrollTo().performClick()
+        onAllNodesWithText("Save").onLast().performClick()
         assertEquals(listOf(Preset("40/20 ×7", current.copy(rounds = 7))), saved)
         onNodeWithText("New preset").assertDoesNotExist()
     }
@@ -178,7 +194,8 @@ class PresetEditorTest {
         onNodeWithContentDescription("New preset").performClick()
         onNode(hasSetTextAction()).performTextInput("Sprints")
         onNodeWithText("×6").performClick()
-        onNodeWithContentDescription("More rounds").performClick()
+        // The sheet's own, over the row's.
+        onAllNodesWithContentDescription("More rounds").onLast().performClick()
         onNodeWithText("Done").performClick()
         onNodeWithText("Warm-up").performScrollTo().performClick()
         onNodeWithText("5:00").performClick()
@@ -213,18 +230,18 @@ class PresetEditorTest {
         onNodeWithText("Block 1").assertExists()
         onNodeWithText("Block 2").assertExists()
         // Twice the block, with the first's 10s rest between them.
-        onNodeWithText("9:20").performScrollTo().assertExists()
+        onNodeWithText("9:20").assertExists()
         // The second block's rounds, then that block first.
         onAllNodesWithText("×8").onLast().performScrollTo().performClick()
         onNodeWithText("4").performClick()
         onNodeWithText("Done").performClick()
-        onNodeWithText("7:00").performScrollTo().assertExists()
+        onNodeWithText("7:00").assertExists()
         onNodeWithContentDescription("Drag to reorder block 2").performScrollTo()
             .performCustomAccessibilityActionWithLabel("Move up")
-        onNodeWithText("7:00").performScrollTo().assertExists()
+        onNodeWithText("7:00").assertExists()
         onNodeWithContentDescription("Remove block 2").performScrollTo().performClick()
         onNodeWithText("Block 1").assertDoesNotExist()
-        onNodeWithText("2:20").performScrollTo().assertExists()
+        onNodeWithText("2:20").assertExists()
         saveInEditor()
         assertEquals(listOf(Preset("Morning", morning.config.copy(rounds = 4), id = 7)), saved)
     }
@@ -274,7 +291,7 @@ class PresetEditorTest {
         onNodeWithText("Kettlebell").performScrollTo().performClick()
         onNodeWithText("Switch hands").performScrollTo().assertExists()
         onNodeWithText("As many rounds as you can, tapped as each is done").performScrollTo().performClick()
-        onNodeWithText("20:00").performScrollTo().assertExists()
+        onNodeWithText("20:00").assertExists()
         onNodeWithText("Rounds").assertDoesNotExist()
         onNodeWithText("Switch hands").assertDoesNotExist()
         saveInEditor()

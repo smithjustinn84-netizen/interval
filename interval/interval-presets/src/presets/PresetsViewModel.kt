@@ -99,7 +99,7 @@ class PresetsViewModel(private val presetStore: PresetStore, private val setting
         // Every total and estimate is the preset as it would run from the Timer: with the user's own
         // get-ready countdown, and the Timer's activity unless the preset names one.
         fun asRun(preset: Preset) = config.withPreset(preset)
-        fun totalOf(preset: Preset) = asRun(preset).totalSeconds
+        fun totalOf(preset: Preset) = asRun(preset).offeredSeconds
         val onTimer = presets.matching(config)
         // The Timer's own settings, as a new install has them, are nothing to keep: saved, or lost to a preset.
         val canSaveCurrent = onTimer == null && !config.sameShape(IntervalConfig())

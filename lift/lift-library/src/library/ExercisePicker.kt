@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
+import dev.justinsmith.interval.ui.Choice
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalTheme
@@ -84,7 +85,6 @@ import dev.justinsmith.lift.library.resources.library_search
 import dev.justinsmith.lift.library.resources.library_show_archived
 import dev.justinsmith.lift.library.resources.library_yours
 import dev.justinsmith.lift.library.resources.library_yours_only
-import dev.justinsmith.lift.ui.Choice
 import dev.justinsmith.lift.ui.demo.ExerciseThumb
 import dev.justinsmith.lift.ui.demo.rep
 import dev.justinsmith.lift.ui.equipmentName

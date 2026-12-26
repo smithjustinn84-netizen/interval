@@ -50,11 +50,11 @@ const val MAX_ROUND_MARKS = 12
 private const val MAX_WAVEFORM_ROUNDS = 40
 
 /**
- * The workout's intensity profile as a stepped waveform: work intervals rise to full height in the accent, warm-up
- * and cool-down sit at mid-height in a medium wash, rests sit low in [IntervalPalette.timelineRest], and get-ready
- * leads in subtly in [IntervalPalette.surfaceVariant]. Each bar's width is proportional to its duration, each is lit
- * from the top, and all stand on a hairline. Decorative:
- * the text beside it says the same thing.
+ * The workout's intensity profile as a stepped waveform: work intervals rise to full height in conditioning's red
+ * ([work]), warm-up and cool-down sit at mid-height in a medium wash, rests sit low in
+ * [IntervalPalette.timelineRest], and get-ready leads in subtly in [IntervalPalette.surfaceVariant]. Each bar's width
+ * is proportional to its duration, each is lit from the top, and all stand on a hairline. Decorative: the text beside
+ * it says the same thing.
  */
 @Composable
 fun Timeline(
@@ -63,7 +63,7 @@ fun Timeline(
     height: Dp = IntervalSizes.timeline,
     gap: Dp = IntervalSizes.timelineGap,
     showPrep: Boolean = true,
-    work: Color = IntervalTheme.palette.accent,
+    work: Color = IntervalTheme.palette.workMark,
 ) {
     val palette = IntervalTheme.palette
     val segments = remember(config, showPrep) { timelineSegments(config, showPrep) }
@@ -215,7 +215,7 @@ fun ValuePill(
  * marked by its kind passes that mark as [work], so the shape and the stripe beside it are one colour.
  */
 @Composable
-fun MiniTimeline(config: IntervalConfig, modifier: Modifier = Modifier, work: Color = IntervalTheme.palette.accent) {
+fun MiniTimeline(config: IntervalConfig, modifier: Modifier = Modifier, work: Color = IntervalTheme.palette.workMark) {
     Timeline(
         config,
         modifier = modifier,

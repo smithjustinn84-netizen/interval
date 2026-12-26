@@ -4,6 +4,9 @@ package dev.justinsmith.lift.tests
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.justinsmith.interval.ui.runUiTest
@@ -16,6 +19,7 @@ import dev.justinsmith.lift.domain.TestId
 import dev.justinsmith.lift.domain.strengthTests
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The Tests page over fixed state. What it does over the real stores is in lift-nav's `LiftTestsAcceptanceTest`. */
 class TestsScreenTest {
@@ -49,16 +53,37 @@ class TestsScreenTest {
         setThemedContent(dark = true) {
             TestsScreen(state(taxed = true), onStart = { id, kg -> started += id to kg }, onBack = {})
         }
-        onNodeWithText("88 reps with 24 kg · 3 weeks ago").assertExists()
+        onNodeWithText("88 reps").assertExists()
+        onNodeWithText("24 kg · 3 weeks ago").assertExists()
         onNodeWithText("Snatch test").performClick()
-        waitForText("Best 88 reps · last 88 reps")
+        waitUntil {
+            onAllNodesWithContentDescription("2 attempts, the best 88 reps").fetchSemanticsNodes().isNotEmpty()
+        }
         onNodeWithText("Last tested 3 weeks ago.").assertExists()
         onNodeWithText("You are carrying a hard day. A test today will not show your best.").assertExists()
         onNodeWithText("16 kg").performClick()
-        waitForText("Best 120 reps · last 120 reps")
+        onNodeWithContentDescription("1 attempt, the best 120 reps").assertExists()
         onNodeWithText("Start the test").performClick()
         assertEquals(listOf<Pair<TestId, Double?>>(TestId.SnatchTest to 16.0), started)
     }
+
+    @Test
+    fun `with no test due again they are one list`() = runUiTest {
+        setThemedContent(dark = true) { TestsScreen(state(), onStart = { _, _ -> }, onBack = {}) }
+        onNodeWithText("Due again").assertDoesNotExist()
+        onNodeWithText("The other tests").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a test due again stands over the others`() = runUiTest {
+        val due = state().let { all -> all.copy(tests = all.tests.reversed().map { it.due() }) }
+        setThemedContent(dark = true) { TestsScreen(due, onStart = { _, _ -> }, onBack = {}) }
+        val snatch = onNodeWithText("Snatch test").getUnclippedBoundsInRoot()
+        assertTrue(onNodeWithText("Due again").getUnclippedBoundsInRoot().bottom <= snatch.top)
+        assertTrue(onNodeWithText("The other tests").getUnclippedBoundsInRoot().top >= snatch.bottom)
+    }
+
+    private fun TestRow.due() = if (test.id == TestId.SnatchTest) copy(retest = Retest.Due) else this
 
     @Test
     fun `a test with no bell asks for none and one can't start over a session in progress`() = runUiTest {

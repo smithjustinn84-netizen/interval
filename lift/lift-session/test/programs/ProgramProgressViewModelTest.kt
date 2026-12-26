@@ -21,6 +21,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ProgramProgressViewModelTest {
@@ -70,6 +71,16 @@ class ProgramProgressViewModelTest {
         assertEquals(1, row.day.number)
         assertEquals(3 to 9, row.day.setsDone to row.day.setsPlanned)
         assertEquals(2, state.progress?.next?.number)
+    }
+
+    @Test
+    fun `Start opens the program's next day and then says a session is in progress`() {
+        val viewModel = viewModel()
+        assertFalse(viewModel.state.value.inProgress)
+        viewModel.start()
+        val open = repository.sessions.active.value
+        assertEquals(2, open?.day)
+        assertTrue(viewModel.state.value.inProgress)
     }
 
     @Test

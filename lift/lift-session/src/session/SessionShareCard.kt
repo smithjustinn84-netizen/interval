@@ -30,7 +30,7 @@ import dev.justinsmith.lift.domain.BuiltInExercise
 import dev.justinsmith.lift.domain.LiftSession
 import dev.justinsmith.lift.domain.PersonalRecord
 import dev.justinsmith.lift.domain.SetLog
-import dev.justinsmith.lift.domain.formatWeightNumber
+import dev.justinsmith.lift.domain.formatGroupedNumber
 import dev.justinsmith.lift.domain.newRecords
 import dev.justinsmith.lift.domain.primaryExercise
 import dev.justinsmith.lift.domain.timeUnderTensionSeconds
@@ -56,7 +56,7 @@ import dev.justinsmith.core.resources.Res as CoreRes
 
 /**
  * A finished session as a printed telemetry card: [eyebrow] over its title, its [week] standing dial badge, a
- * subtle `DemoPainter` watermark silhouette of its primary movement, the records it set (or lifts performed),
+ * `DemoPainter` figure of its primary movement, the records it set (or lifts performed),
  * its `HeartRateChart` with zone-banding shader, and tabular Barlow Condensed stats (total volume, peak BPM,
  * time under tension, and duration).
  */
@@ -75,7 +75,7 @@ internal fun SessionShareCard(
     val tonnage = session.tonnage(unit)
     val volumeStat = if (tonnage > 0.0) {
         ShareStat(
-            value = formatTabularWeight(tonnage),
+            value = formatGroupedNumber(tonnage),
             label = stringResource(Res.string.share_card_volume),
             unit = unitLabel(unit),
         )
@@ -199,20 +199,24 @@ private fun ShareRow(name: String, detail: String, compact: Boolean = false) {
     } else {
         IntervalTheme.type.meta
     }
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        Text(
-            name,
-            Modifier.weight(1f),
-            style = nameStyle,
-            color = palette.text,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(detail, style = detailStyle, color = palette.textDim, maxLines = 1)
+    val named: @Composable (Modifier) -> Unit = {
+        Text(name, it, style = nameStyle, color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    if (compact) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            named(Modifier.weight(1f))
+            Text(detail, style = detailStyle, color = palette.textDim, maxLines = 1)
+        }
+    } else {
+        // Beside the figure a row has half the card: its detail under its name.
+        Column(Modifier.fillMaxWidth()) {
+            named(Modifier)
+            Text(detail, style = detailStyle, color = palette.textDim, maxLines = 1)
+        }
     }
 }
 
@@ -226,29 +230,12 @@ private fun MoreLine(text: String, compact: Boolean = false) {
     Text(text, style = style, color = IntervalTheme.palette.textDim)
 }
 
-/** Formats total session volume with thousands grouping ("1,440") for crisp tabular display on the card. */
-internal fun formatTabularWeight(value: Double): String {
-    val raw = formatWeightNumber(value)
-    val dot = raw.indexOf('.')
-    val whole = if (dot < 0) raw else raw.substring(0, dot)
-    if (whole.length <= THOUSANDS_GROUP) return raw
-    val grouped = buildString {
-        whole.forEachIndexed { index, ch ->
-            if (index > 0 && (whole.length - index) % THOUSANDS_GROUP == 0) append(',')
-            append(ch)
-        }
-        if (dot >= 0) append(raw.substring(dot))
-    }
-    return grouped
-}
-
 /** The name a session shared as a picture goes by, from its summary or its page in the Log. */
 internal const val SHARED_PICTURE = "session.png"
 
 /** The rows a card has room for when no heart-rate chart sits below them, and when one does. */
 private const val ROWS_SHOWN = 3
 private const val RECORD_ROWS_WITH_HEART = 2
-private const val THOUSANDS_GROUP = 3
 private const val COMPACT_TAG_SP = 10f
 private const val COMPACT_TAG_LINE_SP = 12f
 private const val COMPACT_ROW_SP = 14f

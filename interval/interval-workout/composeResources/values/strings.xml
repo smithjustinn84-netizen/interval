@@ -94,22 +94,6 @@
     <string name="workout_keep_paused">Keep paused</string>
     <string name="workout_done">Done</string>
     <string name="workout_ended">Ended</string>
-    <plurals name="workout_summary_finished">
-        <item quantity="one">%1$d round · %2$s total</item>
-        <item quantity="other">%1$d rounds · %2$s total</item>
-    </plurals>
-    <plurals name="workout_summary_ended">
-        <item quantity="one">%1$d of %2$d round · %3$s</item>
-        <item quantity="other">%1$d of %2$d rounds · %3$s</item>
-    </plurals>
-    <plurals name="workout_summary_moves">
-        <item quantity="one">%1$d move · %2$s total</item>
-        <item quantity="other">%1$d moves · %2$s total</item>
-    </plurals>
-    <plurals name="workout_summary_moves_ended">
-        <item quantity="one">%1$d of %2$d move · %3$s</item>
-        <item quantity="other">%1$d of %2$d moves · %3$s</item>
-    </plurals>
     <string name="workout_stat_moves">Moves</string>
     <string name="workout_stat_time">Time</string>
     <string name="workout_stat_work">Work</string>

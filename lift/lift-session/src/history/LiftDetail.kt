@@ -1,5 +1,6 @@
 package dev.justinsmith.lift.history
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -24,7 +25,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.platform.Sharer
@@ -62,6 +66,9 @@ import dev.justinsmith.lift.session.resources.common_cancel
 import dev.justinsmith.lift.session.resources.common_joined
 import dev.justinsmith.lift.session.resources.detail_how_it_went
 import dev.justinsmith.lift.session.resources.detail_muscles_worked
+import dev.justinsmith.lift.session.resources.detail_set_number
+import dev.justinsmith.lift.session.resources.detail_sets_open
+import dev.justinsmith.lift.session.resources.detail_sets_shut
 import dev.justinsmith.lift.session.resources.history_close_cd
 import dev.justinsmith.lift.session.resources.history_delete
 import dev.justinsmith.lift.session.resources.history_delete_text
@@ -73,11 +80,13 @@ import dev.justinsmith.lift.session.resources.notice_session_deleted
 import dev.justinsmith.lift.session.resources.session_edit_set_cd
 import dev.justinsmith.lift.session.resources.session_set_removed
 import dev.justinsmith.lift.session.resources.session_undo
+import dev.justinsmith.lift.session.resources.share_card_sets
 import dev.justinsmith.lift.session.resources.summary_note_placeholder
 import dev.justinsmith.lift.session.sessionShareText
 import dev.justinsmith.lift.ui.MusclesWorkedCard
 import dev.justinsmith.lift.ui.programName
 import dev.justinsmith.lift.ui.setLine
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -292,7 +301,10 @@ private fun Numbers(session: LiftSession, state: LiftDetailUiState, modifier: Mo
     SessionStats(session, state.records, modifier, maxBpm = state.maxHeartRate)
 }
 
-/** One lift's logged sets in a card under its name; tapping a set opens it for editing. */
+/**
+ * One lift's logged sets in a card under its name. Sets the same one after the other are one row, the set and how
+ * many of it, which opens onto each; a set by itself, or one of them, opens for editing.
+ */
 @Composable
 private fun LiftSets(
     name: String,
@@ -300,41 +312,106 @@ private fun LiftSets(
     onEditSet: (SetLog) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = IntervalTheme.palette
     Column(modifier) {
         GroupLabel(name)
-        ListCard {
-            sets.forEachIndexed { j, set ->
-                if (j > 0) RowDivider()
-                val line = setLine(set)
-                val editCd = stringResource(Res.string.session_edit_set_cd, line)
-                val interaction = remember { MutableInteractionSource() }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = Sizes.listRow)
-                        .clickable(
-                            interaction,
-                            LocalIndication.current,
-                            onClickLabel = editCd,
-                            role = Role.Button,
-                            onClick = { onEditSet(set) },
-                        )
-                        .pressScale(interaction)
-                        .padding(horizontal = Spacing.space16, vertical = Spacing.space12),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
-                ) {
-                    Text(
-                        line,
-                        style = IntervalTheme.type.body,
-                        color = palette.text,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Icon(IntervalIcons.Chevron, null, tint = palette.textDim, modifier = Modifier.size(Sizes.icon))
+        ListCard(Modifier.animateContentSize()) {
+            remember(sets) { sets.runs() }.forEachIndexed { i, run ->
+                if (i > 0) RowDivider()
+                val first = run.first()
+                if (run.size == 1) {
+                    DetailSetRow(setLine(first), stringResource(Res.string.session_edit_set_cd, setLine(first))) {
+                        onEditSet(first)
+                    }
+                } else {
+                    var open by rememberSaveable(first.id) { mutableStateOf(false) }
+                    SetRunRow(first, run.size, open) { open = !open }
+                    if (open) {
+                        run.forEachIndexed { j, set ->
+                            RowDivider()
+                            val number = stringResource(Res.string.detail_set_number, j + 1)
+                            DetailSetRow(
+                                number,
+                                stringResource(
+                                    Res.string.session_edit_set_cd,
+                                    stringResource(Res.string.common_joined, number, setLine(set)),
+                                ),
+                            ) { onEditSet(set) }
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+/** The sets in their order, those the same one after the other together. */
+private fun List<SetLog>.runs(): List<List<SetLog>> = fold(emptyList()) { runs, set ->
+    val last = runs.lastOrNull()
+    if (last != null && last.first().sameAs(set)) runs.dropLast(1) + listOf(last + set) else runs + listOf(listOf(set))
+}
+
+/** Whether [other] is this set done again: its load, how much of it, its side, and whether it was a warm-up. */
+private fun SetLog.sameAs(other: SetLog): Boolean =
+    copy(id = other.id, loggedAtEpochMillis = other.loggedAtEpochMillis) == other
+
+/** [count] sets like [set] as one row, "24 kg × 10" and at its end "4 sets"; a tap opens or shuts the list of them. */
+@Composable
+private fun SetRunRow(set: SetLog, count: Int, open: Boolean, onToggle: () -> Unit) {
+    val palette = IntervalTheme.palette
+    val interaction = remember { MutableInteractionSource() }
+    val expanded = stringResource(if (open) Res.string.detail_sets_open else Res.string.detail_sets_shut)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.listRow)
+            .clickable(interaction, LocalIndication.current, role = Role.Button, onClick = onToggle)
+            .semantics { stateDescription = expanded }
+            .pressScale(interaction)
+            .padding(horizontal = Spacing.space16, vertical = Spacing.space12),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
+    ) {
+        Text(setLine(set), Modifier.weight(1f), style = IntervalTheme.type.label, color = palette.text)
+        Text(
+            pluralStringResource(Res.plurals.share_card_sets, count, count),
+            style = IntervalTheme.type.section,
+            color = palette.text,
+        )
+        Icon(
+            IntervalIcons.Chevron,
+            null,
+            tint = palette.textDim,
+            modifier = Modifier.size(Sizes.icon).rotate(if (open) CHEVRON_UP else CHEVRON_DOWN),
+        )
+    }
+}
+
+private const val CHEVRON_DOWN = 90f
+private const val CHEVRON_UP = -90f
+
+/** One set, [line]; a tap, read out as [editLabel], opens it to change. */
+@Composable
+private fun DetailSetRow(line: String, editLabel: String, onClick: () -> Unit) {
+    val palette = IntervalTheme.palette
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.listRow)
+            .clickable(
+                interaction,
+                LocalIndication.current,
+                onClickLabel = editLabel,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .pressScale(interaction)
+            .padding(horizontal = Spacing.space16, vertical = Spacing.space12),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
+    ) {
+        Text(line, style = IntervalTheme.type.label, color = palette.text, modifier = Modifier.weight(1f))
+        Icon(IntervalIcons.Chevron, null, tint = palette.textDim, modifier = Modifier.size(Sizes.icon))
     }
 }
 

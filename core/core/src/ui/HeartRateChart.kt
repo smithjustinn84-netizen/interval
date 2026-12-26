@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -18,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -28,8 +30,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.justinsmith.core.resources.Res
@@ -43,6 +50,7 @@ import dev.justinsmith.interval.platform.heartRateZone
 import dev.justinsmith.interval.platform.zoneSeconds
 import dev.justinsmith.interval.timer.formatClock
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 /**
  * Heart-rate line chart over a workout's [samples] (0 marks a gap where the sensor read nothing), with a
@@ -101,6 +109,54 @@ fun HeartRateChart(
                 onDrawBehind { drawHeartChartScene(scene) }
             },
     )
+}
+
+/**
+ * [HeartRateChart] over something finished, with its scale: the beats each zone starts at beside it, level with the
+ * line that marks it, and the time from its start to its end under it.
+ */
+@Composable
+internal fun ScaledHeartRateChart(
+    samples: List<Int>,
+    maxBpm: Int,
+    marks: List<ClosedFloatingPointRange<Float>>,
+    modifier: Modifier = Modifier,
+) {
+    val palette = IntervalTheme.palette
+    val style = IntervalTheme.type.caption.copy(color = palette.textDim)
+    val measurer = rememberTextMeasurer()
+    val range = remember(samples) { ChartRange.of(samples) } ?: return
+    val resting = LocalRestingHeartRate.current
+    val labels = remember(range, maxBpm, resting, style, measurer) {
+        val starts = heartZoneThresholds(maxBpm, resting)
+        listOf(starts.zone5, starts.zone4, starts.zone3, starts.zone2)
+            .filter { it > range.minY && it < range.maxY }
+            .map { it to measurer.measure(it.roundToInt().toString(), style, maxLines = 1, softWrap = false) }
+    }
+    val gutter = with(LocalDensity.current) { (labels.maxOfOrNull { it.second.size.width } ?: 0).toDp() }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space8)) {
+            HeartRateChart(samples, Modifier.weight(1f), maxBpm = maxBpm, marks = marks)
+            Spacer(
+                Modifier.width(gutter).height(Sizes.heartChart).drawBehind {
+                    // From the top down, one that would stand on the last left out.
+                    var free = 0f
+                    labels.forEach { (bpm, text) ->
+                        val y =
+                            clampedHeartChartY(bpm, range.minY, range.maxY, size.height, Sizes.heartChartStroke.toPx())
+                        val top = (y - text.size.height / 2f).coerceIn(0f, size.height - text.size.height)
+                        if (top < free) return@forEach
+                        drawText(text, topLeft = Offset(size.width - text.size.width, top))
+                        free = top + text.size.height
+                    }
+                },
+            )
+        }
+        Row(Modifier.clearAndSetSemantics {}.padding(end = gutter + Spacing.space8)) {
+            Text(formatClock(0), Modifier.weight(1f), style = style)
+            Text(formatClock(samples.size * HR_SAMPLE_SECONDS), style = style)
+        }
+    }
 }
 
 /** The beats a chart is drawn between: its readings' lowest and highest, padded; null under two readings. */
@@ -424,7 +480,14 @@ private fun ZoneRow(zone: HeartRateZone, seconds: Int, share: Float, ink: ZoneIn
                 )
             }
         }
-        Text(formatClock(seconds), style = IntervalTheme.type.caption, color = textColor)
+        // A width of its own, so the bars all end level whatever the time beside them.
+        Text(
+            formatClock(seconds),
+            Modifier.widthIn(min = Sizes.zoneTimeWidth),
+            style = IntervalTheme.type.caption,
+            color = textColor,
+            textAlign = TextAlign.End,
+        )
     }
 }
 

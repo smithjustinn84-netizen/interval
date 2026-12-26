@@ -70,9 +70,9 @@ class ProgramProgressScreenTest {
     @Test
     fun `in progress the page maps the days done and next and lists each day done`() = runUiTest {
         setThemedContent(dark = true) { ProgramProgressScreen(state(1, 2), ProgramProgressActions()) }
-        onNodeWithText("Day 3 of 8 · week 2").assertIsDisplayed()
         onNodeWithText("2").assertIsDisplayed()
         onNodeWithText("6").assertIsDisplayed()
+        onNodeWithText("Start day 3").assertIsDisplayed()
         onNodeWithContentDescription("Day 1: done").assertIsDisplayed()
         onNodeWithContentDescription("Day 3: next").assertIsDisplayed()
         onNodeWithContentDescription("Day 8: to come").assertIsDisplayed()
@@ -127,10 +127,24 @@ class ProgramProgressScreenTest {
     }
 
     @Test
-    fun `before the first day the list says so`() = runUiTest {
-        setThemedContent(dark = true) { ProgramProgressScreen(state(), ProgramProgressActions()) }
-        onNodeWithText("Day 1 of 8 · week 1").assertIsDisplayed()
-        onNodeWithText("No days done yet. Start day 1 on Train.").assertIsDisplayed()
+    fun `the next day shows its lifts and starts from the page`() = runUiTest {
+        var started = 0
+        setThemedContent(dark = true) {
+            ProgramProgressScreen(state(), ProgramProgressActions(onStart = { started++ }))
+        }
+        onNodeWithText("Up next · Day 1").assertIsDisplayed()
+        onNodeWithText("Goblet squat").assertIsDisplayed()
+        onNodeWithText("Start day 1").performClick()
+        assertEquals(1, started)
+    }
+
+    @Test
+    fun `with a session in progress the page goes back to it`() = runUiTest {
+        setThemedContent(dark = true) {
+            ProgramProgressScreen(state(1).copy(inProgress = true), ProgramProgressActions())
+        }
+        onNodeWithText("Resume session").assertIsDisplayed()
+        onNodeWithText("Start day 2").assertDoesNotExist()
     }
 
     @Test
@@ -156,10 +170,10 @@ class ProgramProgressScreenTest {
     }
 
     @Test
-    fun `on a tablet the days done sit beside the map`() = runUiTest(Window.Tablet) {
+    fun `on a tablet the next day sits beside the map`() = runUiTest(Window.Tablet) {
         setThemedContent(dark = true) { ProgramProgressScreen(state(1), ProgramProgressActions()) }
         val week = onNodeWithText("Week 1").getBoundsInRoot()
-        val day = onNodeWithText("Day 1").getBoundsInRoot()
-        assertTrue(day.left >= week.right || day.right <= week.left, "the days done should sit beside the map")
+        val next = onNodeWithText("Up next · Day 2").getBoundsInRoot()
+        assertTrue(next.left >= week.right || next.right <= week.left, "the next day should sit beside the map")
     }
 }

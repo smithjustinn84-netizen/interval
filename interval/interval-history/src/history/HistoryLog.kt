@@ -89,11 +89,11 @@ internal fun DaySection(
         GroupLabel(dayHeading(section.day))
         ListCard {
             section.items.forEachIndexed { index, item ->
-                if (index > 0) RowDivider(Modifier.padding(start = Spacing.space20))
+                if (index > 0) RowDivider()
                 HistoryRow(item, actions.onOpenWorkout, onOpenLift = actions.onOpenLift, selected = selected(item))
             }
             sportLines(section.sports, section.classes).forEachIndexed { index, line ->
-                if (index > 0 || section.items.isNotEmpty()) RowDivider(Modifier.padding(start = Spacing.space20))
+                if (index > 0 || section.items.isNotEmpty()) RowDivider()
                 SportRow(line.sport, section.dayNumber, actions, recorded = line.recorded, logged = line.logged)
             }
         }
@@ -122,7 +122,7 @@ internal fun WeekDoneCard(
             // The day on its first row alone.
             fun day() = DayMark(if (shown++ == 0) label else "", today)
             section.items.forEach { item ->
-                if (rows++ > 0) RowDivider(Modifier.padding(start = Spacing.space20))
+                if (rows++ > 0) RowDivider()
                 HistoryRow(
                     item,
                     actions.onOpenWorkout,
@@ -132,7 +132,7 @@ internal fun WeekDoneCard(
                 )
             }
             sportLines(section.sports, section.classes).forEach { line ->
-                if (rows++ > 0) RowDivider(Modifier.padding(start = Spacing.space20))
+                if (rows++ > 0) RowDivider()
                 SportRow(
                     line.sport,
                     section.dayNumber,

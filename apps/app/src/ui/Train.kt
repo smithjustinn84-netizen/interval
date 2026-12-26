@@ -44,7 +44,6 @@ internal fun PillarPicker(current: Tab, onSelect: (Tab) -> Unit, modifier: Modif
         onSelect = { if (it != current) onSelect(it) },
         modifier = modifier.padding(horizontal = Spacing.space16).padding(bottom = Spacing.space8),
         // Three across a phone: no check beside the one chosen, so the names keep still as the pick moves.
-        check = false,
     )
 }
 

@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
 import dev.justinsmith.interval.ui.IntervalTheme
@@ -18,7 +19,7 @@ import dev.justinsmith.interval.ui.Spacing
 
 /**
  * A value, large ([compact]: the size of a tile's number), with − and + that repeat while held, each a step down
- * or up.
+ * or up; [atEnd] sets it against them, in a row that starts with its label.
  */
 @Composable
 fun Stepper(
@@ -30,6 +31,7 @@ fun Stepper(
     onStep: (Int) -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    atEnd: Boolean = false,
 ) {
     val largest = if (compact) IntervalTheme.type.stat else IntervalTheme.type.display
     val smallest = if (compact) IntervalTheme.type.section else IntervalTheme.type.stat
@@ -43,7 +45,11 @@ fun Stepper(
         BasicText(
             value,
             Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-            style = largest.copy(color = IntervalTheme.palette.text, lineHeight = 1.em),
+            style = largest.copy(
+                color = IntervalTheme.palette.text,
+                lineHeight = 1.em,
+                textAlign = if (atEnd) TextAlign.End else TextAlign.Start,
+            ),
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
             autoSize = TextAutoSize.StepBased(

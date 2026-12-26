@@ -29,18 +29,21 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import dev.justinsmith.interval.timer.formatClock
 import dev.justinsmith.interval.ui.AccentButton
+import dev.justinsmith.interval.ui.BesideOrUnder
+import dev.justinsmith.interval.ui.ChipButton
+import dev.justinsmith.interval.ui.ChoiceRow
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalSheet
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.ModalBackHandler
 import dev.justinsmith.interval.ui.Motion
-import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.RollingText
 import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.SegmentedPicker
 import dev.justinsmith.interval.ui.SheetColumns
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.longestWordWidth
 import dev.justinsmith.interval.ui.sheetIsSideways
 import dev.justinsmith.lift.domain.CustomExercise
 import dev.justinsmith.lift.domain.Exercise
@@ -83,9 +86,7 @@ import dev.justinsmith.lift.session.resources.log_title
 import dev.justinsmith.lift.session.resources.next_how_to
 import dev.justinsmith.lift.session.resources.session_log
 import dev.justinsmith.lift.session.resources.summary_done
-import dev.justinsmith.lift.ui.ChoiceRow
 import dev.justinsmith.lift.ui.LoadPicker
-import dev.justinsmith.lift.ui.Stepper
 import dev.justinsmith.lift.ui.exerciseFacts
 import dev.justinsmith.lift.ui.exerciseName
 import dev.justinsmith.lift.ui.sideName
@@ -284,34 +285,39 @@ private fun SheetAction(kind: LogKind, editing: Boolean, actions: SessionActions
 internal fun ExerciseCard(exercise: Exercise, onChange: (() -> Unit)?, onHowTo: (() -> Unit)? = null) {
     val palette = IntervalTheme.palette
     ListCard {
-        Row(
-            Modifier.padding(
-                start = Spacing.space16,
-                end = Spacing.space4,
-                top = Spacing.space12,
-                bottom = Spacing.space12,
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(Res.string.log_exercise),
-                    style = IntervalTheme.type.caption,
-                    color = palette.textDim,
-                )
-                Text(
-                    exerciseName(exercise),
-                    style = IntervalTheme.type.section,
-                    color = palette.text,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(exerciseFacts(exercise), style = IntervalTheme.type.meta, color = palette.textDim)
-                (exercise as? CustomExercise)?.cues?.takeIf { it.isNotBlank() }?.let { cues ->
-                    Text(cues, style = IntervalTheme.type.meta, color = palette.text)
-                }
-                onHowTo?.let { QuietTextButton(stringResource(Res.string.next_how_to), it) }
+        val name = exerciseName(exercise)
+        Column(Modifier.padding(horizontal = Spacing.space16, vertical = Spacing.space12)) {
+            Text(
+                stringResource(Res.string.log_exercise),
+                style = IntervalTheme.type.caption,
+                color = palette.textDim,
+            )
+            // How to and Change on the name's own line, as on the next set's card; under it where a word would break.
+            BesideOrUnder(
+                main = {
+                    Text(
+                        name,
+                        style = IntervalTheme.type.section,
+                        color = palette.text,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                },
+                trailing = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+                    ) {
+                        onHowTo?.let { ChipButton(stringResource(Res.string.next_how_to), it) }
+                        onChange?.let { ChipButton(stringResource(Res.string.log_change), it) }
+                    }
+                },
+                gap = Spacing.space4,
+                mainMinWidth = longestWordWidth(name, IntervalTheme.type.section),
+            )
+            Text(exerciseFacts(exercise), style = IntervalTheme.type.meta, color = palette.textDim)
+            (exercise as? CustomExercise)?.cues?.takeIf { it.isNotBlank() }?.let { cues ->
+                Text(cues, style = IntervalTheme.type.meta, color = palette.text)
             }
-            onChange?.let { QuietTextButton(stringResource(Res.string.log_change), it) }
         }
     }
 }
@@ -332,8 +338,8 @@ private fun MeasurePicker(
         // One column: the length, then Time it under it (beside the steppers it squeezed the clock onto two
         // lines on a phone), then the other side when there is one.
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-            GroupLabel(stringResource(Res.string.log_held))
-            Stepper(
+            CountRow(
+                stringResource(Res.string.log_held),
                 formatClock(draft.seconds),
                 fewer = stringResource(Res.string.log_less_time),
                 more = stringResource(Res.string.log_more_time),
@@ -355,10 +361,8 @@ private fun MeasurePicker(
             }
         }
     } else {
-        GroupLabel(
-            stringResource(if (!emom) Res.string.log_reps else Res.string.log_reps_each_minute),
-        )
         CountStepper(
+            stringResource(if (!emom) Res.string.log_reps else Res.string.log_reps_each_minute),
             draft.reps,
             fewer = stringResource(Res.string.log_fewer_reps),
             more = stringResource(Res.string.log_more_reps),
@@ -388,17 +392,11 @@ private fun DraftLoad(state: SessionUiState, actions: SessionActions) {
     )
 }
 
-/** A count from 1 to [max], large, with − and + that repeat while held. */
-@Composable
-private fun CountStepper(value: Int, fewer: String, more: String, max: Int, onStep: (Int) -> Unit) {
-    Stepper(value.toString(), fewer, more, canLower = value > 1, canRaise = value < max, onStep = onStep)
-}
-
 /** How many minutes an EMOM started from the sheet runs. */
 @Composable
 private fun EmomMinutes(draft: SetDraft, actions: SessionActions) {
-    GroupLabel(stringResource(Res.string.emom_minutes))
     CountStepper(
+        stringResource(Res.string.emom_minutes),
         draft.minutes,
         fewer = stringResource(Res.string.emom_fewer_minutes),
         more = stringResource(Res.string.emom_more_minutes),

@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dev.justinsmith.interval.timer.formatClock
 import dev.justinsmith.interval.ui.AccentButton
+import dev.justinsmith.interval.ui.ChoiceRow
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalSheet
 import dev.justinsmith.interval.ui.QuietTextButton
@@ -39,7 +40,6 @@ import dev.justinsmith.lift.session.resources.log_more_reps
 import dev.justinsmith.lift.session.resources.log_more_time
 import dev.justinsmith.lift.session.resources.log_reps
 import dev.justinsmith.lift.session.resources.log_side
-import dev.justinsmith.lift.ui.ChoiceRow
 import dev.justinsmith.lift.ui.LoadPicker
 import dev.justinsmith.lift.ui.Stepper
 import dev.justinsmith.lift.ui.sideName

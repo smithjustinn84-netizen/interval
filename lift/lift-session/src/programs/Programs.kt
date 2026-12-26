@@ -73,18 +73,10 @@ import dev.justinsmith.lift.session.resources.program_stop
 import dev.justinsmith.lift.session.resources.program_switch
 import dev.justinsmith.lift.session.resources.program_switch_text
 import dev.justinsmith.lift.session.resources.program_switch_title
-import dev.justinsmith.lift.session.resources.programs_barbell
 import dev.justinsmith.lift.session.resources.programs_barbell_hint
 import dev.justinsmith.lift.session.resources.programs_barbell_show
-import dev.justinsmith.lift.session.resources.programs_beginner
-import dev.justinsmith.lift.session.resources.programs_classics
-import dev.justinsmith.lift.session.resources.programs_dan_john
-import dev.justinsmith.lift.session.resources.programs_dumbbell
 import dev.justinsmith.lift.session.resources.programs_dumbbell_hint
 import dev.justinsmith.lift.session.resources.programs_dumbbell_show
-import dev.justinsmith.lift.session.resources.programs_functional
-import dev.justinsmith.lift.session.resources.programs_grappling
-import dev.justinsmith.lift.session.resources.programs_mixed
 import dev.justinsmith.lift.session.resources.programs_new
 import dev.justinsmith.lift.session.resources.programs_new_hint
 import dev.justinsmith.lift.session.resources.programs_title
@@ -283,21 +275,6 @@ private fun foldedFamilies(bar: Boolean, dumbbells: Boolean, shown: String): Set
 
 private const val SHOWN_SEPARATOR = ","
 
-/** The heading over a family of built-in programs. */
-@Composable
-internal fun familyName(family: ProgramFamily): String = stringResource(
-    when (family) {
-        ProgramFamily.Beginner -> Res.string.programs_beginner
-        ProgramFamily.Classic -> Res.string.programs_classics
-        ProgramFamily.DanJohn -> Res.string.programs_dan_john
-        ProgramFamily.Grappling -> Res.string.programs_grappling
-        ProgramFamily.Mixed -> Res.string.programs_mixed
-        ProgramFamily.Barbell -> Res.string.programs_barbell
-        ProgramFamily.Dumbbell -> Res.string.programs_dumbbell
-        ProgramFamily.Functional -> Res.string.programs_functional
-    },
-)
-
 /**
  * A program before it is followed: what it is, what a week of it works, each of its days block by block, and
  * Follow this program, over a line naming the program and day it replaces when one is followed. The program
@@ -351,10 +328,10 @@ private fun ProgramSheet(
                 }
             },
             second = {
-                // On its side the days come first, beside the name, and the balance under them.
-                if (!sideways) WeekBalance(program)
+                // The days and how long each takes, then what a week of them balances to.
                 ProgramDays(program, restSeconds)
-                if (sideways) WeekBalance(program) else onCopy?.let { MakeItYours(it) }
+                WeekBalance(program)
+                if (!sideways) onCopy?.let { MakeItYours(it) }
             },
             spacing = Spacing.space20,
         )
@@ -387,34 +364,37 @@ private fun ProgramDays(program: Program, restSeconds: Int) {
                     modifier = Modifier.padding(end = Spacing.space4),
                 )
             }
-            // Each block's place in a superset, A1 or A2, so a pair reads as one before it is followed.
-            val places = remember(blocks) { blocks.indices.map(blocks::supersetPlace) }
             // On the sheet's own surface a card needs the variant fill to show as one.
             Column(Modifier.fillMaxWidth().clip(Corners.radius18).background(palette.surfaceVariant)) {
-                blocks.forEachIndexed { j, block ->
-                    if (j > 0) RowDivider()
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .semantics(mergeDescendants = true) {}
-                            .padding(horizontal = Spacing.space16, vertical = Spacing.space12),
-                    ) {
-                        Text(
-                            liftName(block.exercise, block.double),
-                            style = IntervalTheme.type.label,
-                            color = palette.text,
-                        )
-                        places[j]?.let {
-                            JoinedText(
-                                supersetLine(it, toNext = false),
-                                style = IntervalTheme.type.meta,
-                                color = palette.accent,
-                            )
-                        }
-                        Text(blockLine(block), style = IntervalTheme.type.meta, color = palette.textDim)
-                    }
-                }
+                DayBlocks(blocks)
             }
+        }
+    }
+}
+
+/** A day's [blocks], a row each for a card: the lift, its place in a superset, and how much of it. */
+@Composable
+internal fun DayBlocks(blocks: List<Block>) {
+    val palette = IntervalTheme.palette
+    // Each block's place in a superset, A1 or A2, so a pair reads as one.
+    val places = remember(blocks) { blocks.indices.map(blocks::supersetPlace) }
+    blocks.forEachIndexed { j, block ->
+        if (j > 0) RowDivider()
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true) {}
+                .padding(horizontal = Spacing.space16, vertical = Spacing.space12),
+        ) {
+            Text(liftName(block.exercise, block.double), style = IntervalTheme.type.label, color = palette.text)
+            places[j]?.let {
+                JoinedText(
+                    supersetLine(it, toNext = false),
+                    style = IntervalTheme.type.meta,
+                    color = palette.accent,
+                )
+            }
+            Text(blockLine(block), style = IntervalTheme.type.meta, color = palette.textDim)
         }
     }
 }
@@ -561,6 +541,24 @@ private fun ProgramsScreenPreview() {
             custom = listOf(mine),
             actions = ProgramsActions(),
             followingDay = ProgramDay(following, number = 3, week = 1, blocks = following.days.first()),
+        )
+    }
+}
+
+@PreviewFormFactors
+@Composable
+private fun ProgramSheetPreview() {
+    val following = builtInPrograms.first()
+    IntervalTheme {
+        ProgramSheet(
+            builtInPrograms.first { it.key == ProgramKey.BuiltIn(ProgramId.EasyStrength) },
+            restSeconds = 90,
+            current = false,
+            replacing = ProgramDay(following, number = 3, week = 1, blocks = following.days.first()),
+            onFollow = {},
+            onOpenProgress = {},
+            onCopy = {},
+            onDismiss = {},
         )
     }
 }

@@ -4,19 +4,21 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import dev.justinsmith.interval.ui.ChipButton
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.LocalNotices
 import dev.justinsmith.interval.ui.NoticeAction
 import dev.justinsmith.interval.ui.QuietTextButton
+import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.fadeThroughContent
@@ -42,7 +44,9 @@ import dev.justinsmith.lift.session.resources.session_undo
 import dev.justinsmith.lift.ui.BarbellDiagram
 import dev.justinsmith.lift.ui.Stepper
 import dev.justinsmith.lift.ui.countLine
+import dev.justinsmith.lift.ui.emomLine
 import dev.justinsmith.lift.ui.liftName
+import dev.justinsmith.lift.ui.sideName
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -59,6 +63,7 @@ internal fun UpNextCard(
     actions: SessionActions,
     onChange: (Int) -> Unit,
     onPlan: () -> Unit,
+    modifier: Modifier = Modifier,
     onTimeIt: (() -> Unit)? = null,
     celebrating: Long? = null,
 ) {
@@ -66,6 +71,7 @@ internal fun UpNextCard(
     // Each set logged fades the card through to the next; the last fades it through to the day's done.
     AnimatedContent(
         targetState = state.upNext,
+        modifier = modifier,
         transitionSpec = { fadeThroughContent() },
         contentKey = { it?.number ?: NO_NEXT },
         label = "upNext",
@@ -79,7 +85,7 @@ internal fun UpNextCard(
                         color = palette.textDim,
                         modifier = Modifier.padding(vertical = Spacing.space8),
                     )
-                    if (state.plan.any { it.open }) QuietTextButton(stringResource(Res.string.next_plan), onPlan)
+                    if (state.plan.any { it.open }) ChipButton(stringResource(Res.string.next_plan), onPlan)
                 }
             }
         } else {
@@ -108,7 +114,6 @@ private fun NextSetCard(
     val skipped = stringResource(Res.string.notice_block_skipped, liftName(set.exercise, set.double))
     ListCard(Modifier.padding(top = Spacing.space8)) {
         NextFigure(set.exercise, set.double, actions.onOpenExercise, celebrating)
-        FaultsNote(set.exercise)
         Column(Modifier.padding(Spacing.space16), verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
             Text(
                 stringResource(
@@ -122,6 +127,7 @@ private fun NextSetCard(
                 color = palette.textDim,
             )
             LiftHeading(set.exercise, set.double, actions.onOpenExercise)
+            FaultsNote(set.exercise)
             next.superset?.let { place ->
                 JoinedText(
                     supersetLine(place, next.toPartner, next.switchRest, next.round, next.rounds),
@@ -138,35 +144,44 @@ private fun NextSetCard(
                     Modifier.fillMaxWidth().padding(top = Spacing.space4),
                 )
             }
-            next.emomMinutes?.let { minutes ->
-                // The EMOM done with its clock off, or run on it without Set done: its sets, logged in one go.
-                SecondaryButton(
-                    pluralStringResource(Res.plurals.next_emom_log, minutes, minutes),
-                    actions.onLogPlannedEmom,
-                    Modifier.fillMaxWidth().padding(top = Spacing.space4),
-                )
-            }
-            Row(
-                Modifier.padding(top = Spacing.space8),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
-            ) {
-                SecondaryButton(stringResource(Res.string.next_change), { onChange(next.block) }, Modifier.weight(1f))
-                SecondaryButton(
-                    stringResource(Res.string.next_skip),
-                    {
-                        val blockIndex = next.block
-                        actions.onSkipBlock(blockIndex)
-                        notices.show(skipped, NoticeAction(undo) { actions.onUnskipBlock(blockIndex) })
-                    },
-                    Modifier.weight(1f),
-                )
-            }
-            QuietTextButton(
-                stringResource(Res.string.next_plan),
-                onPlan,
-                Modifier.align(Alignment.CenterHorizontally),
+            NextOptions(
+                onChange = { onChange(next.block) },
+                onSkip = {
+                    val blockIndex = next.block
+                    actions.onSkipBlock(blockIndex)
+                    notices.show(skipped, NoticeAction(undo) { actions.onUnskipBlock(blockIndex) })
+                },
+                onPlan = onPlan,
             )
         }
+        next.emomMinutes?.let { minutes ->
+            // The EMOM done with its clock off, or run on it without Set done: its sets, logged in one go. Across the
+            // card's foot, apart from what changes the set, as it is a way round the clock Start EMOM runs.
+            RowDivider()
+            QuietTextButton(
+                pluralStringResource(Res.plurals.next_emom_log, minutes, minutes),
+                actions.onLogPlannedEmom,
+                Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+/**
+ * What else can be done about the next set, all of it rarer than doing it: small pills in a row, so the set and its
+ * action at the foot stay the page's.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NextOptions(onChange: () -> Unit, onSkip: () -> Unit, onPlan: () -> Unit) {
+    FlowRow(
+        Modifier.fillMaxWidth().padding(top = Spacing.space12),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+        verticalArrangement = Arrangement.spacedBy(Spacing.space8),
+    ) {
+        ChipButton(stringResource(Res.string.next_change), onChange)
+        ChipButton(stringResource(Res.string.next_skip), onSkip)
+        ChipButton(stringResource(Res.string.next_plan), onPlan)
     }
 }
 
@@ -174,7 +189,7 @@ private fun NextSetCard(
  * The next set's load, large, with Lighter and Heavier a step either way ([LoadStep]), then how much of it, "× 10 ·
  * Left", with fewer and more for a set that came out short or went over: for that set alone, where the load's step
  * is the rest of its block's. With no load to change, the mat or a band not yet known, only how much; an EMOM's or a
- * density block's reps are every round's, so they don't step.
+ * density block's reps are every round's, so they don't step, and an EMOM says its minutes with them.
  */
 @Composable
 private fun ColumnScope.NextLoad(next: UpNext, state: SessionUiState, actions: SessionActions) {
@@ -197,9 +212,19 @@ private fun ColumnScope.NextLoad(next: UpNext, state: SessionUiState, actions: S
             canLower = set.reps > least,
             canRaise = set.reps < most,
             onStep = actions.onStepCount,
+            modifier = Modifier.padding(top = Spacing.space8),
             compact = true,
         )
     } else {
-        Text(count, style = IntervalTheme.type.value, color = IntervalTheme.palette.text)
+        // An EMOM says what its Start runs: "× 10" alone left its minutes to a line of sets.
+        val words = next.emomMinutes?.let { minutes ->
+            val line = emomLine(minutes, set.reps)
+            set.side?.let { stringResource(Res.string.common_joined, line, sideName(it)) } ?: line
+        }
+        Text(
+            words ?: count,
+            style = if (words == null) IntervalTheme.type.value else IntervalTheme.type.label,
+            color = IntervalTheme.palette.text,
+        )
     }
 }

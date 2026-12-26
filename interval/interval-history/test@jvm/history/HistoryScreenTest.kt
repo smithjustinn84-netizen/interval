@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -225,11 +226,23 @@ class HistoryScreenTest {
         // The month counts what the week does: days trained, not workouts.
         onNodeWithText("Days trained").assertExists()
         onNodeWithText("Workouts").assertDoesNotExist()
-        onNodeWithText("Done", useUnmergedTree = true).assertExists()
+        // A done day is keyed by the kind it was, not as "Done".
+        onNodeWithText("Done", useUnmergedTree = true).assertDoesNotExist()
         onNodeWithText("Planned", useUnmergedTree = true).assertExists()
         onNodeWithText("Missed", useUnmergedTree = true).assertExists()
         onNodeWithText("Interval", useUnmergedTree = true).assertDoesNotExist()
         onNodeWithText("Lift", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the month's key names the kinds its done days were and the marks it always draws`() = runUiTest {
+        setThemedContent { Legend(week(DayState.Done, DayState.Missed, DayState.Planned)) }
+        listOf("Conditioning", "Planned", "Missed").forEach {
+            onNodeWithText(it, useUnmergedTree = true).assertExists()
+        }
+        listOf("Strength", "Mobility", "Sport days").forEach {
+            onNodeWithText(it, useUnmergedTree = true).assertDoesNotExist()
+        }
     }
 
     @Test
@@ -257,6 +270,7 @@ class HistoryScreenTest {
 
     @Test
     fun `the week strip marks each kind's share of a day in its colour`() = runUiTest {
+        var minutesRoom = 0
         var palette: IntervalPalette? = null
         val days = week(*Array(7) { DayState.Rest })
         // A flow alone, a day of all three kinds, a session that took no time, a climb logged alone.
@@ -271,25 +285,27 @@ class HistoryScreenTest {
         }
         setThemedContent {
             palette = IntervalTheme.palette
+            minutesRoom = with(LocalDensity.current) { IntervalTheme.type.caption.lineHeight.roundToPx() }
             WeekStrip(strip, onDay = {})
         }
         val colors = checkNotNull(palette)
-        val kinds = listOf(colors.accent, colors.workMark, colors.restMark, colors.textDim)
-        val barHeight = with(density) { IntervalSizes.weekBar.roundToPx() }
+        val kinds = listOf(colors.accent, colors.workMark, colors.restMark, colors.sportMark, colors.textDim)
+        val barHeight = with(density) { IntervalSizes.weekBar.roundToPx() } + minutesRoom
 
-        // The kinds a day's bar shows, top to bottom, down its middle.
+        // The kinds a day's bar shows, top to bottom, down its middle; the minutes over it are said in the dim ink.
         fun barOf(description: String): List<Color> {
             val image = onNodeWithContentDescription(description).captureToImage().toPixelMap()
             return (0 until minOf(barHeight, image.height))
                 .map { y -> image[image.width / 2, y] }
                 .filter { it in kinds }
-                .fold(emptyList()) { seen, color -> if (seen.lastOrNull() == color) seen else seen + color }
+                .fold(emptyList<Color>()) { seen, color -> if (seen.lastOrNull() == color) seen else seen + color }
+                .let { seen -> if (seen.size > 1 && seen.first() == colors.textDim) seen.drop(1) else seen }
         }
 
         assertEquals(listOf(colors.restMark), barOf("Monday, done"))
         assertEquals(listOf(colors.restMark, colors.workMark, colors.accent), barOf("Tuesday, done"))
         assertEquals(listOf(colors.accent), barOf("Wednesday, done"))
-        assertEquals(listOf(colors.textDim), barOf("Today, done, Climbing logged"))
+        assertEquals(listOf(colors.sportMark), barOf("Today, done, Climbing logged"))
     }
 
     @Test
@@ -384,10 +400,11 @@ class HistoryScreenTest {
         onNodeWithText("Fri").assertExists()
         onNodeWithText("Sat").assertExists()
         onNodeWithText("Sun").assertExists()
-        // One line each, led by its kind, with its length as the figure on a later row.
+        // One short line each, its kind first, with its length as the figure on a later row; the look says the rest.
         onAllNodes(hasText("Strength · Day 1 of", substring = true)).assertCountEquals(2)
-        onNodeWithText("Conditioning · 30s on · 30s off · ×10").assertExists()
-        onNodeWithText("Sport day · Counts toward your week").assertExists()
+        onNodeWithText("Conditioning").assertExists()
+        onNodeWithText("Conditioning · 30s on · 30s off · ×10").assertDoesNotExist()
+        onNodeWithText("Sport day").assertExists()
         onNodeWithText(formatClock(hiit.config.totalSeconds)).assertExists()
         onNodeWithText("15 min").assertExists()
         // Start on today's row alone; a later row opens the look, where Start is.
@@ -524,7 +541,7 @@ class HistoryScreenTest {
         val upNext = listOf(UpNextItem.Lift(20_742, HistoryDay.Today, programDay = null, planId = 1))
         setThemedContent { HistoryScreen(oneWorkout.copy(upNext = upNext, hasPlans = true), actions) }
         onNodeWithText("Strength session").assertExists()
-        onNodeWithText("Strength · Any strength session").assertExists()
+        onNodeWithText("Any strength session").assertExists()
         onNodeWithText("Start").performClick()
         assertEquals(listOf("lift null"), events)
     }

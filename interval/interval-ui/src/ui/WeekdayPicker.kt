@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -60,7 +59,7 @@ fun weekdayMask(weekdays: Set<Int>): Int = weekdays.filter { it in 1..DAYS_PER_W
 /** The weekdays (1 for Monday) a [WeekdayPicker]'s [mask] has picked. */
 fun weekdaysOf(mask: Int): Set<Int> = (1..DAYS_PER_WEEK).filter { mask and (1 shl (it - 1)) != 0 }.toSet()
 
-/** A day to pick, read out as [description]: accent when [on], following its state's colour. */
+/** A day to pick, read out as [description]: marked as a [Choice] is when [on], following its state's colour. */
 @Composable
 fun DayToggle(
     label: String,
@@ -72,13 +71,9 @@ fun DayToggle(
 ) {
     val palette = IntervalTheme.palette
     val haptics = LocalHapticFeedback.current
-    val fill by animateColorAsState(if (on) palette.accentFill else palette.recess, tween(Motion.STATE_MILLIS))
+    val fill by animateColorAsState(if (on) palette.accentTint else palette.recess, tween(Motion.STATE_MILLIS))
     val edge by animateColorAsState(
-        if (on) Color.Transparent else palette.recessEdge,
-        tween(Motion.STATE_MILLIS),
-    )
-    val ink by animateColorAsState(
-        if (on) palette.onFill(palette.accentFill) else palette.text,
+        if (on) palette.accent else palette.recessEdge,
         tween(Motion.STATE_MILLIS),
     )
     val interaction = remember { MutableInteractionSource() }
@@ -88,7 +83,7 @@ fun DayToggle(
             .pressScale(interaction)
             .clip(Corners.radius12)
             .background(fill)
-            .border(Sizes.hairline, edge, Corners.radius12)
+            .border(Sizes.border, edge, Corners.radius12)
             .toggleable(on, interaction, LocalIndication.current, role = role) {
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 onToggle()
@@ -97,6 +92,6 @@ fun DayToggle(
             .padding(vertical = Spacing.space8),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = IntervalTheme.type.label, color = ink, textAlign = TextAlign.Center)
+        Text(label, style = IntervalTheme.type.label, color = palette.text, textAlign = TextAlign.Center)
     }
 }

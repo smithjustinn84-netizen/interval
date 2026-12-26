@@ -9,7 +9,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -36,21 +35,21 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import dev.justinsmith.interval.history.resources.Res
+import dev.justinsmith.interval.history.resources.history_bar_minutes
 import dev.justinsmith.interval.history.resources.history_day_cd
 import dev.justinsmith.interval.history.resources.history_sport_logged_cd
 import dev.justinsmith.interval.history.resources.history_sport_passed_cd
 import dev.justinsmith.interval.history.resources.history_sport_planned_cd
-import dev.justinsmith.interval.history.resources.history_state_done
 import dev.justinsmith.interval.history.resources.history_state_done_cd
-import dev.justinsmith.interval.history.resources.history_state_missed
 import dev.justinsmith.interval.history.resources.history_state_missed_cd
-import dev.justinsmith.interval.history.resources.history_state_planned
 import dev.justinsmith.interval.history.resources.history_state_planned_cd
 import dev.justinsmith.interval.history.resources.history_state_rest_cd
 import dev.justinsmith.interval.history.resources.history_today
@@ -58,14 +57,17 @@ import dev.justinsmith.interval.plan.sportName
 import dev.justinsmith.interval.plan.sportShort
 import dev.justinsmith.interval.platform.prefersReducedMotion
 import dev.justinsmith.interval.timer.DAYS_PER_WEEK
+import dev.justinsmith.interval.timer.SECONDS_PER_MINUTE
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.LARGE_FONT_SCALE
 import dev.justinsmith.interval.ui.Motion
 import dev.justinsmith.interval.ui.Opacity
 import dev.justinsmith.interval.ui.Radius
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.TextScaleAtMost
 import dev.justinsmith.interval.ui.WeekdayForm
 import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.surfaceButton
@@ -74,20 +76,22 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Monday to Sunday: a bar for each day worked, as tall as its time against the longest and split by kind, each in
- * its colour on the log's rows: Lift's sessions in the accent under the interval workouts in the work mark, under
- * mobility in the rest mark; an outlined block for a day still
- * planned, a filled one for a missed day, and a short bar for a rest day. The bars grow
- * up from the baseline as the tab opens, one after another. A day of a sport has it named under its initial
- * ("BJJ", "Climb"), brighter once logged, and a day that holds nothing else is a dim block when it is; a week with
- * any sport keeps that line under every day, so the bars stay level. Each day is a button that opens it.
+ * Monday to Sunday: a bar for each day worked, its minutes over it, as tall as its time against the longest and
+ * split by kind, each in its colour on the log's rows: Lift's sessions in the accent under the interval workouts in
+ * the work mark, under mobility in the rest mark; a low outlined block for a day still planned, a filled one for a
+ * missed day, and nothing for a rest day. The bars grow up from the baseline as the tab opens, one after another. A
+ * day of a sport has it named under its initial ("BJJ", "Climb"), brighter once logged, and a day that holds nothing
+ * else is a block in the sport's colour when it is; a week with any sport keeps that line under every day, so the
+ * bars stay level. Each day is a button that opens it.
  */
 @Composable
 internal fun WeekStrip(week: List<DayCell>, onDay: (Long) -> Unit, modifier: Modifier = Modifier) {
     val max = week.maxOfOrNull { it.seconds } ?: 0
     val sports = week.any { it.sport != null }
+    // The tallest bar's minutes stand over it, so the strip keeps a line of them above the bars.
+    val minutesRoom = with(LocalDensity.current) { IntervalTheme.type.caption.lineHeight.toDp() }
     Row(
-        modifier.fillMaxWidth().weekBaseline(IntervalTheme.palette.line),
+        modifier.fillMaxWidth().weekBaseline(IntervalTheme.palette.line, minutesRoom),
         horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
         verticalAlignment = Alignment.Bottom,
     ) {
@@ -105,10 +109,27 @@ internal fun WeekStrip(week: List<DayCell>, onDay: (Long) -> Unit, modifier: Mod
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(Spacing.space8),
                 ) {
-                    Box(
-                        Modifier.fillMaxWidth().height(IntervalSizes.weekBar),
-                        contentAlignment = Alignment.BottomCenter,
+                    Column(
+                        Modifier.fillMaxWidth().height(IntervalSizes.weekBar + minutesRoom),
+                        verticalArrangement = Arrangement.Bottom,
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
+                        if (day.seconds > 0) {
+                            // Over a bar a seventh of the card wide: larger than this it would run into the next.
+                            TextScaleAtMost(LARGE_FONT_SCALE) {
+                                Text(
+                                    stringResource(
+                                        Res.string.history_bar_minutes,
+                                        (day.seconds / SECONDS_PER_MINUTE).coerceAtLeast(1),
+                                    ),
+                                    style = IntervalTheme.type.caption,
+                                    color = IntervalTheme.palette.textDim,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Visible,
+                                )
+                            }
+                        }
                         DayBar(day, if (max > 0) day.seconds.toFloat() / max else 0f, index)
                     }
                     StripLabels(day, sports)
@@ -184,9 +205,9 @@ private fun dayParts(day: DayCell): List<DayPart> {
  * The line the week's bars stand on: a hairline across the strip at the foot of its bars, which every day keeps
  * at the same height over its labels.
  */
-private fun Modifier.weekBaseline(color: Color): Modifier = drawBehind {
+private fun Modifier.weekBaseline(color: Color, over: Dp): Modifier = drawBehind {
     val stroke = Sizes.hairline.toPx()
-    val y = IntervalSizes.weekBar.toPx() - stroke / 2f
+    val y = (IntervalSizes.weekBar + over).toPx() - stroke / 2f
     drawLine(color, Offset(0f, y), Offset(size.width, y), stroke)
 }
 
@@ -208,6 +229,7 @@ private fun Modifier.topLit(): Modifier = drawWithCache {
 }
 
 private const val GROW_DAMPING = 0.8f
+
 private const val BAR_LIP_ALPHA = 0.26f
 private const val BAR_LIP_STOP = 0.22f
 
@@ -215,13 +237,13 @@ private const val BAR_LIP_STOP = 0.22f
 private fun DayBar(day: DayCell, share: Float, index: Int) {
     val palette = IntervalTheme.palette
     when (day.state) {
-        // A sport logged and nothing timed: it has no length to draw, so a block, in the dim a sport is marked in.
+        // A sport logged and nothing timed: it has no length to draw, so a block, in the colour a sport is marked in.
         DayState.Done if day.seconds == 0 && day.sportLogged -> Box(
             Modifier
                 .fillMaxWidth()
                 .height(Sizes.weekBarMark)
                 .clip(Corners.radius12)
-                .background(palette.textDim),
+                .background(palette.sportMark),
         )
 
         DayState.Done -> {
@@ -265,10 +287,9 @@ private fun DayBar(day: DayCell, share: Float, index: Int) {
             Modifier
                 .fillMaxWidth()
                 .height(Sizes.weekBarMark)
-                .clip(Corners.radius12)
-                .background(palette.surfaceVariant)
+                .border(Sizes.hairline, palette.textDim, Corners.radius12)
                 .drawBehind {
-                    // A short slash across the block: missed.
+                    // An outline and a short slash across it, as the month's ring for a missed day has.
                     val half = size.minDimension / 4
                     drawLine(
                         palette.textDim,
@@ -287,39 +308,10 @@ private fun DayBar(day: DayCell, share: Float, index: Int) {
 }
 
 /**
- * The key under the month's calendar, for sighted users, of the three marks it draws: a day done, one planned,
- * one missed. The calendar reads its days' states aloud itself.
+ * Whole weeks, Monday first, in the marks Today's week has: a day done filled in its kind's colour and shape
+ * ([kindShape]), a dashed ring for one planned, a dim ring struck through for one missed, and today a solid
+ * ring in the text's ink ([todayRing]).
  */
-@Composable
-internal fun Legend(modifier: Modifier = Modifier) {
-    val palette = IntervalTheme.palette
-    // On a narrow column the keys wrap rather than run off the card.
-    FlowRow(
-        modifier.clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(Spacing.space16),
-        verticalArrangement = Arrangement.spacedBy(Spacing.space8),
-    ) {
-        LegendItem(stringResource(Res.string.history_state_done)) {
-            Box(Modifier.size(Sizes.legendSwatch).clip(Corners.radius12).background(palette.accent))
-        }
-        LegendItem(stringResource(Res.string.history_state_planned)) {
-            Box(Modifier.size(Sizes.legendSwatch).border(Sizes.border, palette.accent, Corners.radius12))
-        }
-        LegendItem(stringResource(Res.string.history_state_missed)) {
-            Box(Modifier.size(Sizes.legendSwatch).clip(Corners.radius12).background(palette.surfaceVariant))
-        }
-    }
-}
-
-@Composable
-private fun LegendItem(label: String, swatch: @Composable () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-        swatch()
-        Text(label, style = IntervalTheme.type.caption, color = IntervalTheme.palette.textDim)
-    }
-}
-
-/** Whole weeks, Monday first: a filled mark for a day done, a ring for one planned, struck through when missed. */
 @Composable
 internal fun MonthCalendar(cells: List<DayCell>, onDay: (Long) -> Unit, modifier: Modifier = Modifier) {
     val palette = IntervalTheme.palette
@@ -356,23 +348,30 @@ private fun CalendarDay(cell: DayCell, onClick: () -> Unit, modifier: Modifier =
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.space4, Alignment.CenterVertically),
     ) {
-        val mark = Modifier.size(IntervalSizes.calendarDay).clip(Corners.full)
+        val mark = Modifier.size(IntervalSizes.calendarDay)
         val (shape, ink) = when {
             !cell.inMonth -> mark to palette.textDim.copy(alpha = Opacity.OUTSIDE_MONTH)
-            cell.state == DayState.Done -> mark.background(palette.accentFill) to palette.onFill(palette.accentFill)
-            cell.state == DayState.Planned -> mark.border(Sizes.border, palette.accent, Corners.full) to palette.text
-            cell.state == DayState.Missed -> mark.background(palette.surfaceVariant) to palette.textDim
+
+            cell.state == DayState.Done -> doneColor(cell).let {
+                val filled = mark.background(it, doneShape(cell))
+                (if (cell.today) filled.todayRing(palette, doneShape(cell)) else filled) to palette.onFill(it)
+            }
+
+            // Today stands out whether planned or not; what it holds is the card's under the month.
+            cell.today -> mark.todayRing(palette) to palette.text
+
+            cell.state == DayState.Planned -> mark.plannedDay(palette) to palette.text
+
+            cell.state == DayState.Missed -> mark.missedDay(palette) to palette.textDim
+
             else -> mark to palette.text
         }
         Box(shape, contentAlignment = Alignment.Center) {
-            Text(cell.dayOfMonth.toString(), style = IntervalTheme.type.label, color = ink)
+            // Its circle is the calendar's, a seventh of the card, so the date grows only as far as it holds.
+            TextScaleAtMost(LARGE_FONT_SCALE) {
+                Text(cell.dayOfMonth.toString(), style = IntervalTheme.type.label, color = ink)
+            }
         }
-        Box(
-            Modifier
-                .size(IntervalSizes.todayMarkWidth, IntervalSizes.todayMarkHeight)
-                .clip(Corners.full)
-                .background(if (cell.today) palette.accent else Color.Transparent),
-        )
     }
 }
 

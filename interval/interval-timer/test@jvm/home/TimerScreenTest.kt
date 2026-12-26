@@ -159,7 +159,7 @@ class TimerScreenTest {
         onNodeWithContentDescription("Save as preset").performClick()
         onNodeWithText("Save as preset").assertExists()
         onNode(hasSetTextAction()).performTextInput("Mine")
-        onNodeWithText("Save").performScrollTo().performClick()
+        onNodeWithText("Save").performClick()
         assertEquals(listOf(Preset("Mine", custom)), saved)
         onNodeWithText("Save as preset").assertDoesNotExist()
     }

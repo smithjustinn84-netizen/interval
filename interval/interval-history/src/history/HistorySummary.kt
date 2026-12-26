@@ -2,8 +2,6 @@ package dev.justinsmith.interval.history
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -30,7 +27,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -79,16 +75,17 @@ import dev.justinsmith.interval.history.resources.trends_open
 import dev.justinsmith.interval.ui.Angles
 import dev.justinsmith.interval.ui.Bar
 import dev.justinsmith.interval.ui.Bars
-import dev.justinsmith.interval.ui.Corners
+import dev.justinsmith.interval.ui.ChipButton
+import dev.justinsmith.interval.ui.DashedKey
 import dev.justinsmith.interval.ui.EnterEasing
 import dev.justinsmith.interval.ui.IconAction
 import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalSizes
 import dev.justinsmith.interval.ui.IntervalTheme
-import dev.justinsmith.interval.ui.LARGE_FONT_SCALE
 import dev.justinsmith.interval.ui.Motion
 import dev.justinsmith.interval.ui.ProgressBar
 import dev.justinsmith.interval.ui.RollingText
+import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.SegmentedPicker
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
@@ -99,7 +96,6 @@ import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.joined
 import dev.justinsmith.interval.ui.popOnce
 import dev.justinsmith.interval.ui.rememberRising
-import dev.justinsmith.interval.ui.surfaceButton
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -120,7 +116,6 @@ internal fun RangePicker(range: TrainingRange, onRange: (TrainingRange) -> Unit,
         },
         onSelect = onRange,
         modifier = modifier,
-        check = false,
         // With large text "All time" takes two lines rather than losing its end.
         maxLines = if (isLargeText()) 2 else 1,
     )
@@ -181,14 +176,7 @@ private fun KindBars(tallies: List<KindTally>, modifier: Modifier = Modifier) {
     val palette = IntervalTheme.palette
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
         tallies.forEach { tally ->
-            val name = stringResource(
-                when (tally.kind) {
-                    WorkoutKind.Strength -> Res.string.history_kind_strength
-                    WorkoutKind.Conditioning -> Res.string.history_kind_conditioning
-                    WorkoutKind.Mobility -> Res.string.history_kind_mobility
-                    WorkoutKind.Sport -> Res.string.history_kind_sport_days
-                },
-            )
+            val name = kindName(tally.kind)
             val description = stringResource(Res.string.history_kind_cd, name, tally.done, tally.of)
             Row(
                 Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
@@ -215,17 +203,16 @@ private fun KindBars(tallies: List<KindTally>, modifier: Modifier = Modifier) {
     }
 }
 
-/** The mark of a kind, as the log's rows stripe it: the accent for Lift, work, rest for mobility, a sport dim. */
+/** A kind by name, for a tally or a key of them: a sport's is its days. */
 @Composable
-internal fun kindColor(kind: WorkoutKind): Color {
-    val palette = IntervalTheme.palette
-    return when (kind) {
-        WorkoutKind.Strength -> palette.accent
-        WorkoutKind.Conditioning -> palette.workMark
-        WorkoutKind.Mobility -> palette.restMark
-        WorkoutKind.Sport -> palette.textDim
-    }
-}
+internal fun kindName(kind: WorkoutKind): String = stringResource(
+    when (kind) {
+        WorkoutKind.Strength -> Res.string.history_kind_strength
+        WorkoutKind.Conditioning -> Res.string.history_kind_conditioning
+        WorkoutKind.Mobility -> Res.string.history_kind_mobility
+        WorkoutKind.Sport -> Res.string.history_kind_sport_days
+    },
+)
 
 /**
  * This week against the goal: the ring, what is left of it and the streak, or the count and the way to a goal.
@@ -266,7 +253,9 @@ internal fun GoalRow(week: WeekGoal, onSetGoal: () -> Unit, split: Boolean = tru
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.space16)) {
         GoalRing(week.count, goal)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
+        // Wider apart with large text, or the "g" of "1 to go" stands on the streak under it.
+        val gap = if (isLargeText()) Spacing.space12 else Spacing.space4
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(gap)) {
             Text(
                 stringResource(Res.string.history_this_week),
                 style = IntervalTheme.type.caption,
@@ -387,9 +376,9 @@ private fun GoalRing(count: Int, goal: Int, modifier: Modifier = Modifier) {
             },
         contentAlignment = Alignment.Center,
     ) {
-        // Inside the ring the figure grows no further than large text begins: past that it would spill over the
-        // ring, and the line beside it ("1 to go") says it at the full size, as the ring's description does.
-        TextScaleAtMost(LARGE_FONT_SCALE) {
+        // Inside the ring the figure keeps the size it is drawn for: larger, it would run into the ring, and the line
+        // beside it ("1 to go") says it at the full size, as the ring's description does.
+        TextScaleAtMost(1f) {
             RollingText(
                 stringResource(Res.string.history_goal_ring, count, goal),
                 rising = rememberRising(count),
@@ -474,7 +463,7 @@ internal fun MonthSummary(
             }
         }
         MonthCalendar(month.cells, onDay)
-        Legend()
+        Legend(month.cells)
     }
 }
 
@@ -529,7 +518,7 @@ internal fun AllTimeSummary(
         if (heatmap.isNotEmpty()) {
             TrainingHeatmap(heatmap, onDay)
         }
-        ChipButton(stringResource(Res.string.trends_open), onTrends)
+        SecondaryButton(stringResource(Res.string.trends_open), onTrends, Modifier.fillMaxWidth())
     }
 }
 
@@ -539,24 +528,22 @@ private fun WeekBars(goal: Int?, weeks: List<WeekCount>, modifier: Modifier = Mo
     val palette = IntervalTheme.palette
     val description = stringResource(Res.string.history_weeks_cd, weeks.joinToString { it.count.toString() })
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
-        Row(Modifier.fillMaxWidth()) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 stringResource(Res.string.history_last_12_weeks),
                 style = IntervalTheme.type.caption,
                 color = palette.textDim,
-                modifier = Modifier.weight(1f),
             )
-            goal?.let {
-                Text(
-                    pluralStringResource(Res.plurals.history_goal_line, it, it),
-                    style = IntervalTheme.type.caption,
-                    color = palette.textDim,
-                )
-            }
+            goal?.let { DashedKey(pluralStringResource(Res.plurals.history_goal_line, it, it)) }
         }
         Bars(
             bars = weeks.map { week ->
-                Bar(week.count.toFloat(), filled = goal == null || week.count >= goal, outlined = week.current)
+                Bar(
+                    week.count.toFloat(),
+                    filled = goal == null || week.count >= goal,
+                    outlined = week.current,
+                    label = week.count.takeIf { it > 0 }?.toString(),
+                )
             },
             // The most days trained in a week, at least the goal so its line fits.
             max = maxOf(weeks.maxOfOrNull { it.count } ?: 0, goal ?: 0, 1).toFloat(),
@@ -571,23 +558,6 @@ private fun WeekBars(goal: Int?, weeks: List<WeekCount>, modifier: Modifier = Mo
                 color = palette.accent,
             )
         }
-    }
-}
-
-/** A pill-shaped quiet action, such as "Set a weekly goal". */
-@Composable
-fun ChipButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = IntervalTheme.palette
-    val interaction = remember { MutableInteractionSource() }
-    Box(
-        modifier
-            .heightIn(min = Sizes.segment)
-            .surfaceButton(interaction, Corners.full, palette.surfaceVariant, onClick)
-            .border(Sizes.hairline, palette.line, Corners.full)
-            .padding(horizontal = Spacing.space16),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text, style = IntervalTheme.type.label, color = palette.text)
     }
 }
 

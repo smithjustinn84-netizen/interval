@@ -50,6 +50,7 @@ import dev.justinsmith.interval.timer.WeightUnit
 import dev.justinsmith.interval.ui.BackAction
 import dev.justinsmith.interval.ui.Bar
 import dev.justinsmith.interval.ui.Bars
+import dev.justinsmith.interval.ui.DashedKey
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IconAction
 import dev.justinsmith.interval.ui.IntervalIcons
@@ -74,6 +75,7 @@ import dev.justinsmith.lift.ui.tonnageValue
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Resolves the page's ViewModel and binds it to [TrendsScreen]. [inPane] when it sits beside the Log. */
@@ -111,9 +113,9 @@ fun TrendsScreen(state: TrendsUiState, onBack: () -> Unit, modifier: Modifier = 
                 )
             } else {
                 WeekTrends(state.trends, state.unit, state.since)
-                if (state.trends.recovery.isNotEmpty()) RecoveryTrend(state.trends)
+                if (state.trends.recovery.isNotEmpty()) RecoveryTrend(state.trends, state.recoveryDates)
                 if (state.records.isNotEmpty()) Records(state.records, state.trends.recordsInWeeks)
-                if (state.trends.tests.isNotEmpty()) Tests(state.trends.tests)
+                if (state.trends.tests.isNotEmpty()) Tests(state.trends.tests, state.testDates)
             }
         }
     }
@@ -181,6 +183,7 @@ internal fun WeekTrend(
     val usual = weeks.usual(value)
     val now = weeks.lastOrNull()?.let(value) ?: 0.0
     val values = weeks.map { words(value(it)) }
+    val tallest = weeks.indices.maxByOrNull { value(weeks[it]) }
     SummaryCard {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.space4)) {
             Text(
@@ -193,21 +196,34 @@ internal fun WeekTrend(
         }
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
             Bars(
-                bars = weeks.map { Bar(value(it).toFloat(), filled = !it.current, outlined = it.current) },
+                bars = weeks.mapIndexed { index, week ->
+                    // The tallest says its figure, for the scale, and the last whole week its own, unless they would
+                    // run into each other, as twelve would.
+                    val label = values[index].takeIf {
+                        val apart = abs(index - (tallest ?: index))
+                        apart == 0 || (index == weeks.lastIndex - 1 && apart >= LABELS_APART)
+                    }
+                    Bar(value(week).toFloat(), filled = !week.current, outlined = week.current, label = label)
+                },
                 max = maxOf(weeks.maxOfOrNull(value) ?: 0.0, usual ?: 0.0).toFloat(),
                 description = stringResource(Res.string.trends_bars_cd, title, values.joinToString()),
                 line = usual?.toFloat(),
                 tone = tone,
             )
-            // The chart's own ends; its description names every week, so a screen reader is spared these.
-            Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf(since, stringResource(Res.string.trends_this_week)).forEach {
-                    Text(it, style = IntervalTheme.type.caption, color = palette.textDim)
-                }
-            }
+            ChartEnds(since, stringResource(Res.string.trends_this_week))
         }
         hint?.let { Text(it, style = IntervalTheme.type.caption, color = palette.textDim) }
         footer()
+    }
+}
+
+/** What a chart's two ends stand for, under them. Its description says it all, so a screen reader is spared these. */
+@Composable
+private fun ChartEnds(first: String, last: String) {
+    Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
+        listOf(first, last).forEach {
+            Text(it, style = IntervalTheme.type.caption, color = IntervalTheme.palette.textDim)
+        }
     }
 }
 
@@ -223,20 +239,14 @@ private fun ThisWeek(now: String, usual: String?) {
         Text(now, style = IntervalTheme.type.stat, color = palette.text)
         Column {
             Text(stringResource(Res.string.trends_so_far), style = IntervalTheme.type.caption, color = palette.textDim)
-            usual?.let {
-                Text(
-                    stringResource(Res.string.trends_usual, it),
-                    style = IntervalTheme.type.caption,
-                    color = palette.textDim,
-                )
-            }
+            usual?.let { DashedKey(stringResource(Res.string.trends_usual, it)) }
         }
     }
 }
 
 /** The heart's drop a minute into its rests, a workout a point, the first and latest, and which way it is going. */
 @Composable
-private fun RecoveryTrend(trends: Trends) {
+private fun RecoveryTrend(trends: Trends, dates: LineDates?) {
     val palette = IntervalTheme.palette
     val drops = trends.recovery.map { it.drop }
     SummaryCard {
@@ -271,6 +281,7 @@ private fun RecoveryTrend(trends: Trends) {
                     drops.joinToString(),
                 ),
             )
+            dates?.let { ChartEnds(it.first, it.latest) }
         }
         trends.recoveryDirection?.let { direction ->
             Text(
@@ -330,7 +341,7 @@ private fun RecordRow(line: RecordLine) {
 
 /** Each test attempted: its latest result at its bell, the first there beside it, and the line of them. */
 @Composable
-private fun Tests(tests: List<TestTrend>) {
+private fun Tests(tests: List<TestTrend>, dates: Map<TestId, LineDates>) {
     val palette = IntervalTheme.palette
     Column {
         GroupLabel(stringResource(Res.string.trends_tests_title))
@@ -372,6 +383,7 @@ private fun Tests(tests: List<TestTrend>) {
                                 trend.results.joinToString(),
                             ),
                         )
+                        dates[trend.test]?.let { ChartEnds(it.first, it.latest) }
                     }
                 }
             }
@@ -387,6 +399,9 @@ private fun List<Int>.heights(): List<Float> {
 }
 
 private const val LEVEL_HEIGHT = 0.5f
+
+/** How many bars apart two figures over them have to be. */
+private const val LABELS_APART = 3
 private const val SECONDS_PER_MINUTE = 60
 
 @PreviewFormFactors
@@ -432,6 +447,8 @@ private fun TrendsScreenPreview() {
                 unit = WeightUnit.Kg,
                 since = "Aug 31",
                 records = listOf(RecordLine("Nov 19", trends.records.single())),
+                recoveryDates = LineDates("Sep 14", "Nov 20"),
+                testDates = mapOf(TestId.SnatchTest to LineDates("Jun 2", "Nov 9")),
                 loading = false,
             ),
             onBack = {},

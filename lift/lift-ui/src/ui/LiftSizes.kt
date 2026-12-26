@@ -5,10 +5,10 @@ import androidx.compose.ui.unit.dp
 /** Lift's own fixed dimensions, beside core's [dev.justinsmith.interval.ui.Sizes]. */
 object LiftSizes {
     /**
-     * A day on a program's map: a round mark, smaller than the week strip's so seven and their week's label fit
-     * a phone's card.
+     * A day on a program's map: a round mark with its number in it, smaller than the week strip's so seven and
+     * their week's label fit a phone's card.
      */
-    val programDayMark = 20.dp
+    val programDayMark = 32.dp
 
     /** An EMOM's ring at its widest on a tablet or a desktop, where the readout sits inside it at any turn. */
     val ringMaxRoomy = 560.dp
@@ -39,9 +39,6 @@ object LiftSizes {
     /** The tallest bell on the rack over the sizes owned, and the widest place one is given. */
     val kettlebellRack = 104.dp
     val kettlebellSlot = 84.dp
-
-    /** The narrowest a choice of one digit gets: a thumb's target that still sets seven weights a row on a phone. */
-    val choiceWidth = 44.dp
 
     /** The week's ring round Done on a session's summary, and the room the word keeps from its band. */
     val summaryRing = 232.dp
@@ -79,28 +76,18 @@ object LiftSizes {
     /** The grip's four weeks on Lift's Grip card: short bars under its lines. */
     val gripChart = 48.dp
 
-    /** Strength's Following card movement hero plate, its top accent ribbon, and its corner registration ticks. */
+    /** Strength's Following card movement hero plate, and the figure on it. */
     val programHeroHeight = 124.dp
-    val programHeroAccentStrip = 2.dp
-    val programHeroCornerTick = 8.dp
-    val programHeroFigureWidth = 184.dp
 
     /** The studio plates on Programs: over the program followed, and over each family's card. */
     val programFollowingPlate = 112.dp
     val programFamilyPlate = 88.dp
 
-    /** Leading movement icon tile on program blocks and recap lift rows. */
-    val liftTile = 34.dp
-
     /** Circular benchmark progress dial beside each challenge on Strength. */
     val challengeGauge = 44.dp
     val challengeGaugeStroke = 3.5.dp
 
-    /** Program completion recap hero plate, its completion ring dial, and lift progression track. */
-    val recapHeroHeight = 120.dp
+    /** The program recap's completion ring. */
     val recapDial = 76.dp
     val recapDialStroke = 6.dp
-    val recapTrackHeight = 14.dp
-    val recapTrackStroke = 3.dp
-    val recapTrackNode = 4.dp
 }

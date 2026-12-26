@@ -73,7 +73,7 @@ private fun TagLine(label: String, line: String) {
     val palette = IntervalTheme.palette
     Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
         Text(label, style = IntervalTheme.type.label, color = palette.text, modifier = Modifier.semantics { heading() })
-        JoinedText(line, style = IntervalTheme.type.meta, color = palette.textDim, partsKept = true)
+        JoinedText(line, style = IntervalTheme.type.meta, color = palette.textDim)
     }
 }
 

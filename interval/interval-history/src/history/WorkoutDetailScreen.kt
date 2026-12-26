@@ -57,7 +57,6 @@ import dev.justinsmith.interval.plan.DayChoice
 import dev.justinsmith.interval.platform.HeartRate
 import dev.justinsmith.interval.platform.Recovery
 import dev.justinsmith.interval.platform.Sharer
-import dev.justinsmith.interval.platform.heartRateZone
 import dev.justinsmith.interval.timer.MILLIS_PER_SECOND
 import dev.justinsmith.interval.timer.SECONDS_PER_MINUTE
 import dev.justinsmith.interval.timer.builtInPresets
@@ -68,8 +67,7 @@ import dev.justinsmith.interval.ui.BackAction
 import dev.justinsmith.interval.ui.ConfirmDialog
 import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.FigureText
-import dev.justinsmith.interval.ui.HeartRateChart
-import dev.justinsmith.interval.ui.HeartReading
+import dev.justinsmith.interval.ui.HeartSummary
 import dev.justinsmith.interval.ui.HowWasIt
 import dev.justinsmith.interval.ui.IconAction
 import dev.justinsmith.interval.ui.IntervalIcons
@@ -77,7 +75,6 @@ import dev.justinsmith.interval.ui.IntervalMenu
 import dev.justinsmith.interval.ui.IntervalMenuItem
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.LocalNotices
-import dev.justinsmith.interval.ui.LocalRestingHeartRate
 import dev.justinsmith.interval.ui.NoticeAction
 import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.ScrollPage
@@ -86,7 +83,6 @@ import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.SnatchQuestion
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.Timeline
-import dev.justinsmith.interval.ui.ZoneBreakdown
 import dev.justinsmith.interval.ui.effortWord
 import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.workoutDescription
@@ -292,23 +288,16 @@ private fun DetailFigures(
         workout.caps.forEach { cap -> CapFigures(cap, block = cap.block.takeIf { workout.config.isSequence }) }
     }
     workout.heartRate?.let { heartRate ->
-        // As a workout's summary reads it: the average on a card of its own, its dot held still, with the heart
-        // rate drawn and its time in each zone; under the card the peak, the recovery and the load.
         SummaryCard {
-            HeartReading(
+            HeartSummary(
                 heartRate.averageBpm,
-                heartRateZone(heartRate.averageBpm, workout.maxHeartRate, LocalRestingHeartRate.current),
-                onWorkoutGround = false,
-                beating = false,
+                workout.heartRateSamples,
+                workout.maxHeartRate,
+                heartCaption(heartRate.peakBpm, workout.recovery, workout.heartLoad),
             )
-            val samples = workout.heartRateSamples
-            if (!samples.isNullOrEmpty()) {
-                HeartRateChart(samples, maxBpm = workout.maxHeartRate)
-                ZoneBreakdown(samples, maxBpm = workout.maxHeartRate)
-            }
+            RecoveryTrendLine(workout.recovery)
+            workout.peakAboveMax?.let { peak -> MaxNudge(peak, workout.maxHeartRate, onUse = { onUseMax(peak) }) }
         }
-        HeartInsights(heartRate.peakBpm, workout.recovery, workout.heartLoad)
-        workout.peakAboveMax?.let { peak -> MaxNudge(peak, workout.maxHeartRate, onUse = { onUseMax(peak) }) }
     }
     SummaryCard {
         key(workout.id) {

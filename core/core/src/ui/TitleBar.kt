@@ -85,7 +85,12 @@ fun TitleBar(
             ),
             modifier = modifier
                 .fillMaxWidth()
-                .padding(start = Spacing.space4, end = Spacing.space8, bottom = Spacing.space4),
+                // A large title's descenders need the room, or a "g" stands on the picker under it.
+                .padding(
+                    start = Spacing.space4,
+                    end = Spacing.space8,
+                    bottom = if (large) Spacing.space16 else Spacing.space4,
+                ),
         ) { (navigations, titles, actionRows), constraints ->
             val loose = constraints.copy(minWidth = 0, minHeight = 0)
             val nav = navigations.single().measure(loose)

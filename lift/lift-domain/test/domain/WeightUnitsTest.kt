@@ -70,4 +70,13 @@ class WeightUnitsTest {
         assertEquals(350.0, session.tonnage(WeightUnit.Lb))
         assertEquals(160.0, session.tonnage(WeightUnit.Kg))
     }
+
+    @Test
+    fun `a total has a comma every three digits and keeps its half`() {
+        assertEquals("0", formatGroupedNumber(0.0))
+        assertEquals("160", formatGroupedNumber(160.0))
+        assertEquals("1,440", formatGroupedNumber(1440.0))
+        assertEquals("12,345.5", formatGroupedNumber(12345.5))
+        assertEquals("1,234,567", formatGroupedNumber(1234567.0))
+    }
 }

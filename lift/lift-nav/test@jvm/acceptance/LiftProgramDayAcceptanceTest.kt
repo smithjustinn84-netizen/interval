@@ -78,7 +78,7 @@ class LiftProgramDayAcceptanceTest {
         logNextSet()
         seeSet("16 kg × 10")
         closeSession()
-        see("Its sets are kept. Resume session, on Today or Train, picks it up.")
+        see("Your sets are saved. Resume from Today or Train.")
         tap("Leave")
         tap("Resume session")
         seeUpNext("2 of 9 sets")

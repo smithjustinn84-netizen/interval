@@ -54,7 +54,7 @@ fun <T> HowWasIt(
             color = IntervalTheme.palette.textDim,
             modifier = Modifier.semantics { heading() },
         )
-        SegmentedPicker(efforts, effort, effortLabel, onEffortChange, check = false, maxLines = 2)
+        SegmentedPicker(efforts, effort, effortLabel, onEffortChange, maxLines = 2)
         // A line until it is written, then as many as it takes, up to four; the keyboard's Done puts it away, as on
         // a field of one.
         NameField(

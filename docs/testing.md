@@ -239,9 +239,10 @@ draws them to PNGs off-screen, so a layout can be looked at without the IDE, a w
 ./kotlin test -m app -p jvm --include-classes '*PreviewRenderTest' --jvm-args='-Dpreviews=HistoryScreen'
 ```
 
-It does nothing unless `-Dpreviews` is set (part of a preview function's name, or `all`), so it is no part of
+It does nothing unless `-Dpreviews` is set (part of a preview function's name, several with commas, or `all`), so it is no part of
 the ordinary run. `-Dpreviews.window=Tablet` (any harness `Window`, or `all`), `-Dpreviews.dark=true`,
-`-Dpreviews.fontScale=2`, `-Dpreviews.height=2600` (a taller window, to see below the fold) and
+`-Dpreviews.fontScale=2`, `-Dpreviews.height=2600` (a taller window, to see below the fold),
+`-Dpreviews.scale=2` (twice the pixels, to look at an edge or a hairline) and
 `-Dpreviews.out=<dir>` (default `build/previews/`) choose the rest. It finds a preview by its shape, not its
 annotation, which the class file doesn't keep: a top-level composable of no parameters whose name ends in
 `Preview`. A new state worth looking at is a new preview, not a new test.

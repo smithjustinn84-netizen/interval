@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getBoundsInRoot
@@ -42,7 +43,7 @@ class FlowEditorScreenTest {
         }
         onNode(hasText("Build a flow") and isHeading()).assertExists()
         onNodeWithText("No moves yet: add the first.").assertExists()
-        onNode(hasText("Save flow") and hasClickAction()).performScrollTo().assertIsNotEnabled()
+        onNode(hasText("Save flow") and hasClickAction()).assertIsNotEnabled()
         onNodeWithText("Delete flow").assertDoesNotExist()
         assertEquals(emptyList(), calls)
     }
@@ -53,15 +54,15 @@ class FlowEditorScreenTest {
         onNodeWithText("Plank").assertExists()
         onNodeWithText("0:30").assertExists()
         onNodeWithText("0:20 a side").assertExists()
-        onNodeWithText("1:45 in all, with the change-overs").performScrollTo()
-        onNode(hasText("Save flow") and hasClickAction()).performScrollTo().assertIsEnabled()
+        onNodeWithText("1:45 in all, with the change-overs").assertIsDisplayed()
+        onNode(hasText("Save flow") and hasClickAction()).assertIsEnabled()
     }
 
     @Test
     fun `a flow with another's moves and times says which and can't be saved`() = runUiTest {
         setThemedContent { FlowEditorScreen(ready.copy(clash = Clash("Hips and shoulders")), FlowEditorActions()) }
-        onNodeWithText("Same moves and times as Hips and shoulders: change a time to keep both.").performScrollTo()
-        onNode(hasText("Save flow") and hasClickAction()).performScrollTo().assertIsNotEnabled()
+        onNodeWithText("Same moves and times as Hips and shoulders: change a time to keep both.").assertIsDisplayed()
+        onNode(hasText("Save flow") and hasClickAction()).assertIsNotEnabled()
     }
 
     @Test

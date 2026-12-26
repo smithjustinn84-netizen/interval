@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,6 +40,8 @@ import dev.justinsmith.interval.ui.RollingText
 import dev.justinsmith.interval.ui.SecondaryButton
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
+import dev.justinsmith.interval.ui.StatTile
+import dev.justinsmith.interval.ui.fadeWhenMoreBelow
 import dev.justinsmith.interval.ui.isLandscape
 import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.rememberRising
@@ -53,7 +56,6 @@ import dev.justinsmith.lift.session.resources.session_log
 import dev.justinsmith.lift.session.resources.session_moved
 import dev.justinsmith.lift.session.resources.session_since_last
 import dev.justinsmith.lift.session.resources.session_time
-import dev.justinsmith.lift.ui.StatTile
 import dev.justinsmith.lift.ui.demo.rep
 import dev.justinsmith.lift.ui.liftName
 import dev.justinsmith.lift.ui.setLine
@@ -127,8 +129,13 @@ internal fun SessionLayout(parts: SessionParts, modifier: Modifier = Modifier) {
                 ).fillMaxSize().safeDrawingPadding(),
             ) {
                 parts.bar()
+                val scroll = rememberScrollState()
                 Column(
-                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.space16),
+                    Modifier
+                        .weight(1f)
+                        .fadeWhenMoreBelow(scroll)
+                        .verticalScroll(scroll)
+                        .padding(horizontal = Spacing.space16),
                     verticalArrangement = scrolling,
                 ) {
                     val setFirst = isLargeText() && !wide
@@ -146,11 +153,12 @@ internal fun SessionLayout(parts: SessionParts, modifier: Modifier = Modifier) {
 internal enum class TilesForm { Strip, Stacked, Row }
 
 /**
- * The session's time and weight moved, and from the first set on how long since the last. On a phone upright
- * they are one strip ([TilesForm.Strip]), so the set up next and its steppers stay over the rest band; a tablet
- * upright has a tile each in a row, and a window on its side, whose column holds nothing else, two rows of
- * tiles. Under them the live heart rate on its card ([HeartCard]) while a sensor is in use. The rest counts
- * down at the foot ([SessionFoot]), so the numbers keep one shape as it comes and goes.
+ * The session's time and weight moved, and from the first set on, once its rest is over, how long since the last.
+ * On a phone upright they are one strip ([TilesForm.Strip]), so the set up next and its steppers stay over the rest
+ * band; a tablet upright has a tile each in a row, and a window on its side, whose column holds nothing else, two
+ * rows of tiles. Under them the live heart rate on its card ([HeartCard]) while a sensor is in use. The rest counts
+ * down at the foot ([SessionFoot]); while it does, the third number's place is kept empty, so the other two stay
+ * where they are as it comes and goes.
  */
 @Composable
 internal fun SessionTiles(state: SessionUiState, clocks: () -> SessionClocks, form: TilesForm) {
@@ -158,6 +166,7 @@ internal fun SessionTiles(state: SessionUiState, clocks: () -> SessionClocks, fo
     val moved = state.session?.tonnage(unit) ?: 0.0
     // Without the timers, which tick four times a second: the tiles change only as their seconds and the heart do.
     val now by remember(clocks) { computedStateOf(structuralEqualityPolicy()) { clocks().untimed } }
+    val resting by remember(clocks) { computedStateOf { clocks().rest != null } }
     val stats = listOfNotNull(
         SessionStat(stringResource(Res.string.session_time), now.elapsed),
         SessionStat(
@@ -165,13 +174,15 @@ internal fun SessionTiles(state: SessionUiState, clocks: () -> SessionClocks, fo
             tonnageValue(moved, unit),
             rank = moved.toInt(),
         ),
-        now.sinceLast?.let { SessionStat(stringResource(Res.string.session_since_last), it) },
+        // One clock for a rest: while the band under the page counts it down, not a second one counting it up.
+        now.sinceLast?.takeUnless { resting }?.let { SessionStat(stringResource(Res.string.session_since_last), it) },
     )
+    val columns = if (now.sinceLast == null) 2 else 3
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.space8)) {
         when (form) {
-            TilesForm.Strip -> StatStrip(stats)
+            TilesForm.Strip -> StatStrip(stats, columns)
 
-            TilesForm.Row -> TileRow(stats)
+            TilesForm.Row -> TileRow(stats, columns)
 
             TilesForm.Stacked -> {
                 TileRow(stats.take(2))
@@ -187,18 +198,20 @@ internal fun SessionTiles(state: SessionUiState, clocks: () -> SessionClocks, fo
 private class SessionStat(val label: String, val value: String, val rank: Int? = null)
 
 @Composable
-private fun TileRow(stats: List<SessionStat>) {
+private fun TileRow(stats: List<SessionStat>, columns: Int = stats.size) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space8)) {
         stats.forEach { StatTile(it.label, it.value, Modifier.weight(1f), it.rank) }
+        repeat(columns - stats.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 
 /**
- * The session's numbers on one card, a column each: a third of the height of a tile apiece. With large text a row
- * each, the caption at the start and the value at the end: a third of the width breaks both ("1280 / kg").
+ * The session's numbers on one card, a column each of its [columns], a third of the height of a tile apiece. With
+ * large text a row each, the caption at the start and the value at the end: a third of the width breaks both
+ * ("1280 / kg").
  */
 @Composable
-private fun StatStrip(stats: List<SessionStat>) {
+private fun StatStrip(stats: List<SessionStat>, columns: Int) {
     if (isLargeText()) {
         StatRows(stats)
         return
@@ -228,6 +241,7 @@ private fun StatStrip(stats: List<SessionStat>) {
                 }
             }
         }
+        repeat(columns - stats.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 
@@ -277,7 +291,8 @@ internal fun rememberLiveHeart(clocks: () -> SessionClocks): Pair<LiveHeartRateS
 
 /**
  * The session's foot: the rest counting down while one does ([RestBand]), read from [clocks] here so each tick
- * redraws only the band's bar, over the buttons ([SessionButtons]).
+ * redraws only the band's bar, over the buttons ([SessionButtons]). The band says the set the rest leads to only
+ * while its card is scrolled away (not [nextInView]).
  */
 @Composable
 internal fun SessionFoot(
@@ -286,6 +301,7 @@ internal fun SessionFoot(
     actions: SessionActions,
     onFinish: () -> Unit,
     onOpenSheet: () -> Unit,
+    nextInView: Boolean,
 ) {
     // What the band says changes once a second, and only while a rest runs; its bar moves every tick, read where
     // it is drawn.
@@ -299,7 +315,7 @@ internal fun SessionFoot(
             progress = remember(clocks) { heldShare { clocks().rest?.progress } },
             modifier = Modifier.padding(start = Spacing.space16, end = Spacing.space16, top = Spacing.space8),
             heart = restHeart,
-            next = restNext(state),
+            next = if (nextInView) null else restNext(state),
         )
         state.partRoundOf?.let { round ->
             PartRound(
@@ -350,8 +366,9 @@ private fun SessionButtons(
     BoxWithConstraints(Modifier.padding(Spacing.space16)) {
         // The quiet button takes a third, or its word's width if that is more (large text), so it never breaks
         // inside its word ("Finis / h"); the accent one the rest.
-        val quiet = Modifier.widthIn(min = (maxWidth - Spacing.space8) / QUIET_SHARE)
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space8)) {
+        val quiet = Modifier.widthIn(min = (maxWidth - Spacing.space8) / QUIET_SHARE).fillMaxHeight()
+        // As tall as the taller of the two, which with large text the accent one is.
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.space8)) {
             if (state.dayDone) {
                 SecondaryButton(stringResource(Res.string.session_extra_set), onOpenSheet, quiet)
                 AccentButton(stringResource(Res.string.session_finish), onFinish, Modifier.weight(1f))

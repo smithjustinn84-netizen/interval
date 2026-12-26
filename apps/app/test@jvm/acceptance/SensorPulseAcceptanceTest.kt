@@ -48,7 +48,7 @@ class SensorPulseAcceptanceTest {
         seePulseBatteryLow()
         openSensorSheet()
         see("Not connected. Wear it and keep it close.")
-        see("Battery low, 12%: charge it before a class")
+        see("Battery 12%, charge it")
     }
 
     @Test

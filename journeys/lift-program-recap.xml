@@ -11,7 +11,7 @@
     <action>Tap "Log set" for each set up next until "Up next" is gone, then "Finish"</action>
     <action>Verify that the summary says "Kettlebell foundations finished · every day done" and that its button reads "See the recap" rather than "Close"</action>
     <action>Tap "See the recap"; if asked "Keep today's changes?", tap "Drop"</action>
-    <action>Verify that the program's page shows "Finished", the days done, reps and weight moved, then "Next cycle" with "Ready to move on", "You did N of N planned sets." and the program it names, then "How the lifts moved" with each lift's first and last best set ("16 kg × 10 → 24 kg × 10")</action>
+    <action>Verify that the program's page shows "Finished", the days done, reps and weight moved, then "Next cycle" with "Ready to move on", "You did N of N planned sets." and the program it names, then "How the lifts moved" with each lift's first and last best set ("16 kg × 10 → 24 kg × 10") and how far it came at the row's end ("+8 kg")</action>
     <action>Tap "Follow" and the program named, and verify the notice says it is followed and the page shows its day 1</action>
   </actions>
 </journey>

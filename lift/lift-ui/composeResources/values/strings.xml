@@ -398,6 +398,7 @@
     <string name="load_double">2 × %1$s</string>
     <string name="load_added">+%1$s</string>
     <string name="load_last_time">Last time</string>
+    <string name="load_more_sizes">More sizes</string>
     <string name="load_set_weight">Set weight</string>
     <string name="balance_title">Balance</string>
     <string name="balance_worked">Worked most</string>

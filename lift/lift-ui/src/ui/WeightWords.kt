@@ -6,6 +6,7 @@ import dev.justinsmith.interval.ui.LocalWeightUnit
 import dev.justinsmith.lift.domain.Equipment
 import dev.justinsmith.lift.domain.bellWeight
 import dev.justinsmith.lift.domain.displayWeight
+import dev.justinsmith.lift.domain.formatGroupedNumber
 import dev.justinsmith.lift.domain.formatWeightNumber
 import dev.justinsmith.lift.ui.resources.Res
 import dev.justinsmith.lift.ui.resources.load_double
@@ -40,10 +41,10 @@ fun pairWeightValue(
     equipment: Equipment = Equipment.Kettlebell,
 ): String = stringResource(Res.string.load_double, weightValue(kg, equipment, unit))
 
-/** Total tonnage already computed in [unit], formatted with its label: "412.5 kg" or "900 lb". */
+/** Total tonnage already computed in [unit], formatted with its label: "412.5 kg" or "1,440 lb". */
 @Composable
 fun tonnageValue(tonnage: Double, unit: WeightUnit = LocalWeightUnit.current): String =
-    stringResource(Res.string.weight_value, formatWeightNumber(tonnage), unitLabel(unit))
+    stringResource(Res.string.weight_value, formatGroupedNumber(tonnage), unitLabel(unit))
 
 /** A bell's bare weight number in [unit], for compact chips and the rack: "16" or "35". */
 @Composable

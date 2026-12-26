@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
 import dev.justinsmith.interval.history.StartPill
 import dev.justinsmith.interval.history.UpNextItem
 import dev.justinsmith.interval.history.UpNextLater
@@ -79,6 +80,7 @@ import dev.justinsmith.interval.today.resources.sport_counts
 import dev.justinsmith.interval.today.resources.sport_log_it
 import dev.justinsmith.interval.ui.AccentButton
 import dev.justinsmith.interval.ui.BesideOrUnder
+import dev.justinsmith.interval.ui.ChipButton
 import dev.justinsmith.interval.ui.ExerciseRep
 import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalSizes
@@ -86,7 +88,6 @@ import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.MiniTimeline
-import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.Sizes
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.StartButton
@@ -379,17 +380,17 @@ private fun LeadStep(
         val planId = item.movablePlan
         val putOff = stringResource(Res.string.notice_program_put_off, upNextTitle(item))
         when {
-            planId != null -> QuietTextButton(
+            planId != null -> ChipButton(
                 stringResource(Res.string.home_not_today),
                 onClick = { actions.onNotToday(planId) },
-                modifier = Modifier.align(Alignment.CenterHorizontally),
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.space12),
             )
 
             // The program's day with no plan has no day to move: it is put off to tomorrow.
-            item.isProgramUnplanned -> QuietTextButton(
+            item.isProgramUnplanned -> ChipButton(
                 stringResource(Res.string.home_not_today),
                 onClick = { actions.onPutOffProgram(putOff) },
-                modifier = Modifier.align(Alignment.CenterHorizontally),
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.space12),
             )
         }
     }
@@ -632,7 +633,13 @@ private fun Step(
             state?.let { StepMark(it, tone) }
             Column(Modifier.weight(1f), content = content)
         }
-        if (!last) HorizontalDivider(color = IntervalTheme.palette.line)
+        // Beside the lane, never through it.
+        if (!last) {
+            HorizontalDivider(
+                Modifier.padding(start = if (lane == null) 0.dp else mark.width + Spacing.space12),
+                color = IntervalTheme.palette.line,
+            )
+        }
     }
 }
 
@@ -646,7 +653,7 @@ private fun StepMark(state: StepState, tone: Color, modifier: Modifier = Modifie
     val palette = IntervalTheme.palette
     val style = IntervalTheme.type.value
     // The order is read from the rows themselves; a done row says so as its state.
-    Box(modifier.width(stepMarkSize().width).clearAndSetSemantics {}) {
+    Box(modifier.width(stepMarkSize().width).clearAndSetSemantics {}, contentAlignment = Alignment.TopCenter) {
         when (state) {
             StepState.Done -> Box(
                 Modifier

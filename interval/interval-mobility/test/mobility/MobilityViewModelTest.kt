@@ -43,13 +43,9 @@ class MobilityViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun `the page counts the flows and says the shortest and longest in minutes whatever the get-ready`() {
-        val state = mobilityState(prepSeconds = 10)
-
-        assertEquals(9, state.count)
-        assertEquals(5..25, state.minutes)
-        assertEquals(5..25, mobilityState(prepSeconds = 60).minutes)
-        assertNull(mobilityState(prepSeconds = 10, flows = emptyList()).minutes)
+    fun `the flow for any day leads the page while there is one`() {
+        assertEquals("Daily five" to "5:00", mobilityState(prepSeconds = 10).daily?.let { it.flow.name to it.total })
+        assertNull(mobilityState(prepSeconds = 10, flows = emptyList()).daily)
     }
 
     @Test

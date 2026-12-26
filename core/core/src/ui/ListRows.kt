@@ -5,6 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +46,26 @@ import com.composeunstyled.Track
 import com.composeunstyled.UnstyledSwitch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.vectorResource
+
+/** The last row of a card that can take one more: a plus where its rows have their handle or mark, and [text]. */
+@Composable
+fun AddRow(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val palette = IntervalTheme.palette
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.listRow)
+            .clickable(interaction, LocalIndication.current, role = Role.Button, onClick = onClick)
+            .pressScale(interaction)
+            .padding(horizontal = Spacing.space16, vertical = Spacing.space12),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
+    ) {
+        Icon(IntervalIcons.Add, contentDescription = null, tint = palette.accent, modifier = Modifier.size(Sizes.icon))
+        Text(text, style = IntervalTheme.type.label, color = palette.text)
+    }
+}
 
 /** The label over a group of list rows: "Built-in", "Today", "Cues", with an optional leading [icon]. */
 @Composable
@@ -113,7 +134,8 @@ fun RowDivider(modifier: Modifier = Modifier) {
 /**
  * A row that leads on, to another screen, a sheet or the system's own (its share sheet, a file picker): a
  * [title] with an optional [subtitle], and a chevron saying so. The row itself is the button, which
- * [onClickLabel] names where the title alone doesn't say what a tap does; the chevron is drawn, not read.
+ * [onClickLabel] names where the title alone doesn't say what a tap does; the chevron is drawn, not read. A [figure]
+ * the row is read for (a test's score) stands large at its end, or under its words with large text.
  */
 @Composable
 fun LinkRow(
@@ -122,9 +144,11 @@ fun LinkRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onClickLabel: String? = null,
+    figure: String? = null,
 ) {
     val palette = IntervalTheme.palette
     val interaction = remember { MutableInteractionSource() }
+    val under = isLargeText()
     Row(
         modifier
             .fillMaxWidth()
@@ -145,7 +169,9 @@ fun LinkRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = IntervalTheme.type.label, color = palette.text)
             if (subtitle != null) Text(subtitle, style = IntervalTheme.type.meta, color = palette.textDim)
+            if (figure != null && under) Text(figure, style = IntervalTheme.type.value, color = palette.text)
         }
+        if (figure != null && !under) Text(figure, style = IntervalTheme.type.value, color = palette.text)
         Icon(
             IntervalIcons.Chevron,
             contentDescription = null,
@@ -174,9 +200,14 @@ fun ToggleRow(
     val haptics = LocalHapticFeedback.current
     // The track's colour follows the thumb across, rather than jumping ahead of it.
     val track by animateColorAsState(
-        if (checked) palette.accent else palette.textDim,
+        if (checked) palette.accent else palette.surfaceVariant,
         tween(Motion.STATE_MILLIS, easing = StandardEasing),
         label = "track",
+    )
+    val thumb by animateColorAsState(
+        if (checked) palette.onAccent else palette.textDim,
+        tween(Motion.STATE_MILLIS, easing = StandardEasing),
+        label = "thumb",
     )
     val interaction = remember { MutableInteractionSource() }
     Row(
@@ -205,21 +236,22 @@ fun ToggleRow(
             if (subtitle != null) Text(subtitle, style = IntervalTheme.type.meta, color = palette.textDim)
             if (note != null) Text(note, style = IntervalTheme.type.meta, color = palette.accent)
         }
-        // The row owns the toggle and its semantics; the switch only draws the state. One thumb, in
-        // onAccent, in both states, the track's accent or text-dim saying which, as the design system draws it.
+        // The row owns the toggle and its semantics; the switch only draws the state. On, the track is the accent's,
+        // solid; off, a pale one with an edge and a dim thumb, so the two differ by weight as well as by side.
         UnstyledSwitch(checked = checked, onCheckedChange = null) {
             Track(
                 Modifier
                     .size(Sizes.switchWidth, Sizes.switchHeight)
                     .clip(Corners.full)
                     .drawBehind { drawRect(track) }
+                    .border(Sizes.border, if (checked) Color.Transparent else palette.textDim, Corners.full)
                     .padding((Sizes.switchHeight - Sizes.switchThumb) / 2),
             ) {
                 Thumb(
                     Modifier
                         .size(Sizes.switchThumb)
                         .clip(Corners.full)
-                        .background(palette.onAccent),
+                        .drawBehind { drawRect(thumb) },
                 )
             }
         }

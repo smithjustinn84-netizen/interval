@@ -25,6 +25,10 @@ internal object AppSizes {
     /** The mark on the welcome's opening page, bare on the page: larger than About's, which sits on its coin. */
     val welcomeMark = 144.dp
 
+    /** The mark on the opening's picture, and the least height of page the picture is shown on. */
+    val welcomeMarkOnArt = 64.dp
+    val welcomeArtRoom = 520.dp
+
     /** A tab at the head of its page of the welcome: the pill the bar draws behind the selected tab's icon. */
     val welcomeTabWidth = 56.dp
     val welcomeTabHeight = 32.dp

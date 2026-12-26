@@ -56,7 +56,7 @@ class HomeFlowScreenTest {
         onNodeWithText("Before class").assertIsDisplayed()
         onNodeWithText("Up next · Today").assertDoesNotExist()
         onNodeWithText("Before rolling").assertIsDisplayed()
-        onNodeWithText("Mobility · 6 moves · before BJJ").assertIsDisplayed()
+        onNodeWithText("Mobility · 6 moves").assertIsDisplayed()
         // How long it runs is on its Start, not in the line over it.
         onNode(hasText("Start") and hasText("9:00")).assertIsDisplayed()
         // The day in order: the flow first under the one Start, then the class to log.
@@ -81,11 +81,11 @@ class HomeFlowScreenTest {
             HomeScreen(empty.copy(upNext = upNext, hasPlans = true), HomeActions())
         }
         onNodeWithText("Before climbing").assertIsDisplayed()
-        onNodeWithText("Mobility · 5 moves · before the wall").assertIsDisplayed()
+        onNodeWithText("Mobility · 5 moves").assertIsDisplayed()
         sport = Sport.Running
         waitForIdle()
         onNodeWithText("Before your run").assertIsDisplayed()
-        onNodeWithText("Mobility · 6 moves · before lifting").assertIsDisplayed()
+        onNodeWithText("Mobility · 6 moves").assertIsDisplayed()
         sport = Sport.Custom("Judo")
         waitForIdle()
         onNodeWithText("Before Judo").assertIsDisplayed()

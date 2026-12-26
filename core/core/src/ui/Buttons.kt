@@ -28,10 +28,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -43,6 +44,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
 /**
@@ -104,6 +107,10 @@ fun RepeatButton(
     }
 }
 
+/** Round at its ends, but for large text, where a label two lines tall would make an oval of a pill. */
+@Composable
+private fun pillShape(): Shape = if (isLargeText()) Corners.radius18 else Corners.full
+
 /** One of a dialog's equal-width actions: the confirming one in accent (or danger), the other on a quiet fill. */
 @Composable
 fun RowScope.DialogButton(
@@ -151,7 +158,7 @@ fun AccentButton(
         haptic = HapticFeedbackType.Confirm,
         modifier = modifier,
         enabled = enabled,
-        shape = Corners.full,
+        shape = pillShape(),
     )
 }
 
@@ -178,7 +185,7 @@ fun SecondaryButton(
         modifier = modifier,
         enabled = enabled,
         destructive = destructive,
-        shape = Corners.full,
+        shape = pillShape(),
     )
 }
 
@@ -186,7 +193,7 @@ fun SecondaryButton(
  * A borderless action in the text's ink, which tells it from the dim lines of description it often sits by, for
  * the quiet choices of a sheet: Cancel, Edit, Delete. With [expanded]
  * it opens and closes what sits under it (a library's Filters): a chevron points down while closed and flips up
- * while open, and a screen reader hears which.
+ * while open, and a screen reader hears which. [inset] is the room at its sides, less for one on a line with text.
  */
 @Composable
 fun QuietTextButton(
@@ -195,6 +202,7 @@ fun QuietTextButton(
     modifier: Modifier = Modifier,
     expanded: Boolean? = null,
     destructive: Boolean = false,
+    inset: Dp = Spacing.space16,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val palette = IntervalTheme.palette
@@ -223,7 +231,7 @@ fun QuietTextButton(
                     }
                 },
             )
-            .padding(start = Spacing.space16, end = if (expanded == null) Spacing.space16 else Spacing.space8),
+            .padding(start = inset, end = if (expanded == null) inset else Spacing.space8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (expanded == null) {
             Arrangement.spacedBy(Spacing.space4, Alignment.CenterHorizontally)
@@ -283,12 +291,7 @@ private fun ModalButton(
     val outline = if (primary) Modifier else Modifier.border(Sizes.hairline, palette.line, shape)
     // The accent's button is raised: lit from above, with the accent's own glow under it while it can be pressed.
     val raised = primary && !destructive
-    val glow = if (raised && enabled) {
-        val light = palette.accentFill.copy(alpha = Opacity.START_SHADOW)
-        Modifier.shadow(Sizes.raisedGlow, shape, clip = false, ambientColor = light, spotColor = light)
-    } else {
-        Modifier
-    }
+    val glow = if (raised && enabled) Modifier.accentGlow(shape, palette.accentFill) else Modifier
     Box(
         modifier
             .heightIn(min = Sizes.save)
@@ -302,6 +305,40 @@ private fun ModalButton(
         Text(text, style = style, color = ink, textAlign = TextAlign.Center)
     }
 }
+
+/**
+ * A small action within a card or beside a line, in a pill of its own so it reads as something to tap and not as one
+ * more label: Change, How to, Not today, Edit plan. A sheet's quiet ways out stay words ([QuietTextButton]).
+ */
+@Composable
+fun ChipButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val palette = IntervalTheme.palette
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        modifier
+            .heightIn(min = Sizes.pillHeight)
+            .surfaceButton(interaction, pillShape(), palette.surfaceVariant, onClick)
+            .border(Sizes.hairline, palette.line, pillShape())
+            .padding(horizontal = Spacing.space16),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = IntervalTheme.type.label, color = palette.text, textAlign = TextAlign.Center)
+    }
+}
+
+/**
+ * The light a raised action throws on the page: its own [color], blurred evenly round [shape] and falling a little
+ * below it. An elevation's shadow is cast from a light far above, which under a pill this wide drew the edge of a
+ * second, paler one.
+ */
+fun Modifier.accentGlow(shape: Shape, color: Color): Modifier = dropShadow(
+    shape,
+    Shadow(
+        radius = Sizes.raisedGlow,
+        color = color.copy(alpha = Opacity.START_SHADOW),
+        offset = DpOffset(0.dp, Sizes.raisedGlowFall),
+    ),
+)
 
 /**
  * What every tappable surface shares: it shrinks while pressed ([pressScale]), is clipped to [shape] on

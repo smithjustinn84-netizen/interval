@@ -34,13 +34,13 @@ import dev.justinsmith.interval.timer.Activity
 import dev.justinsmith.interval.timer.defaultPresetName
 import dev.justinsmith.interval.timer.isSparring
 import dev.justinsmith.interval.trends.recordMoments
+import dev.justinsmith.interval.ui.Choice
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.NameField
 import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.lift.domain.CustomExercise
 import dev.justinsmith.lift.domain.LiftSession
-import dev.justinsmith.lift.ui.Choice
 import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.stringResource
 

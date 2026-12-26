@@ -21,6 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.justinsmith.interval.history.resources.Res
 import dev.justinsmith.interval.history.resources.class_detail_close_cd
@@ -46,13 +49,11 @@ import dev.justinsmith.interval.model.RoundTags
 import dev.justinsmith.interval.model.RoundWent
 import dev.justinsmith.interval.model.Sport
 import dev.justinsmith.interval.plan.sportTitle
-import dev.justinsmith.interval.platform.heartRateZone
 import dev.justinsmith.interval.ui.BackAction
+import dev.justinsmith.interval.ui.ChipButton
 import dev.justinsmith.interval.ui.ConfirmDialog
-import dev.justinsmith.interval.ui.FigureText
 import dev.justinsmith.interval.ui.GroupLabel
-import dev.justinsmith.interval.ui.HeartRateChart
-import dev.justinsmith.interval.ui.HeartReading
+import dev.justinsmith.interval.ui.HeartSummary
 import dev.justinsmith.interval.ui.IconAction
 import dev.justinsmith.interval.ui.IntervalIcons
 import dev.justinsmith.interval.ui.IntervalMenu
@@ -61,12 +62,12 @@ import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.LocalNotices
-import dev.justinsmith.interval.ui.LocalRestingHeartRate
 import dev.justinsmith.interval.ui.PreviewFormFactors
 import dev.justinsmith.interval.ui.RowDivider
 import dev.justinsmith.interval.ui.ScrollPage
 import dev.justinsmith.interval.ui.Spacing
-import dev.justinsmith.interval.ui.ZoneBreakdown
+import dev.justinsmith.interval.ui.StatFigure
+import dev.justinsmith.interval.ui.StatTiles
 import dev.justinsmith.interval.ui.pressScale
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -155,7 +156,7 @@ fun ClassDetailScreen(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.space16)) {
             ClassFigures(recorded)
-            ClassRounds(recorded.rounds, onOpen = { open = it })
+            ClassRounds(recorded.rounds, recorded.went, onOpen = { open = it })
         }
     }
     recorded.rounds.firstOrNull { it.number == open }?.let { round ->
@@ -182,10 +183,12 @@ fun ClassDetailScreen(
     }
 }
 
+/** A length past an hour, "1:02:10", is wider than the rounds' count beside it, and takes the room to match. */
+private const val LENGTH_SHARE = 1.6f
+
 /**
- * When it was and its length, then its heart rate as a finished workout's reads: the average with its zone, its dot
- * held still, the heart rate drawn with a band a round, and the time in each zone; under that card the peak and
- * what the class cost the heart, then its rounds counted by how they went, once one is tagged so.
+ * When it was, then its length and how many rounds were found; under them its heart rate as a finished workout's reads,
+ * drawn with a band a round.
  */
 @Composable
 private fun ColumnScope.ClassFigures(recorded: RecordedClass) {
@@ -196,45 +199,33 @@ private fun ColumnScope.ClassFigures(recorded: RecordedClass) {
         color = palette.textDim,
         modifier = Modifier.padding(horizontal = Spacing.space4),
     )
+    val rounds = recorded.rounds.size
+    StatTiles(
+        listOfNotNull(
+            StatFigure(stringResource(Res.string.class_detail_length), recorded.length, share = LENGTH_SHARE),
+            StatFigure(stringResource(Res.string.class_detail_rounds), rounds.toString()).takeIf { rounds > 0 },
+        ),
+    )
     SummaryCard {
-        Text(
-            stringResource(Res.string.class_detail_length),
-            style = IntervalTheme.type.caption,
-            color = palette.textDim,
-        )
-        FigureText(recorded.length, IntervalTheme.type.display, color = palette.text)
-    }
-    val average = recorded.averageBpm
-    val peak = recorded.peakBpm
-    SummaryCard {
-        if (average != null) {
-            HeartReading(
-                average,
-                heartRateZone(average, recorded.maxHeartRate, LocalRestingHeartRate.current),
-                onWorkoutGround = false,
-                beating = false,
-            )
-        }
-        HeartRateChart(recorded.samples, maxBpm = recorded.maxHeartRate, marks = recorded.marks)
-        ZoneBreakdown(recorded.samples, maxBpm = recorded.maxHeartRate)
-    }
-    HeartInsights(peak = peak, recovery = null, load = recorded.heartLoad)
-    if (recorded.went.any) {
-        JoinedText(
-            roundsWent(recorded.rounds.size, recorded.went),
-            style = IntervalTheme.type.meta,
-            color = palette.textDim,
-            modifier = Modifier.padding(horizontal = Spacing.space4),
+        HeartSummary(
+            recorded.averageBpm,
+            recorded.samples,
+            recorded.maxHeartRate,
+            heartCaption(recorded.peakBpm, recovery = null, load = recorded.heartLoad),
+            marks = recorded.marks,
         )
     }
 }
 
-/** A row a round, or a line saying none was found; a round's row opens its tags ([onOpen], with its number). */
+/**
+ * How the rounds went once one is tagged, then a row a round, or a line saying none was found; a round's row opens its
+ * tags ([onOpen], with its number).
+ */
 @Composable
-private fun ClassRounds(rounds: List<RoundLine>, onOpen: (Int) -> Unit) {
+private fun ClassRounds(rounds: List<RoundLine>, went: WentCounts, onOpen: (Int) -> Unit) {
     val palette = IntervalTheme.palette
     Column {
-        GroupLabel(stringResource(Res.string.class_detail_rounds))
+        GroupLabel(if (went.any) roundsWent(rounds.size, went) else stringResource(Res.string.class_detail_rounds))
         ListCard {
             if (rounds.isEmpty()) {
                 Text(
@@ -245,7 +236,7 @@ private fun ClassRounds(rounds: List<RoundLine>, onOpen: (Int) -> Unit) {
                 )
             }
             rounds.forEachIndexed { index, round ->
-                if (index > 0) RowDivider(Modifier.padding(start = Spacing.space16))
+                if (index > 0) RowDivider()
                 RoundRow(round, onOpen = { onOpen(round.number) })
             }
         }
@@ -253,7 +244,7 @@ private fun ClassRounds(rounds: List<RoundLine>, onOpen: (Int) -> Unit) {
 }
 
 /**
- * A round's length, heart rate and recovery, then its tags; one untagged says "Tag" at its end instead. Read as one
+ * A round's length, heart rate and recovery, then its tags; one untagged has Tag at its end instead. Read as one
  * row, which a tap opens.
  */
 @Composable
@@ -288,7 +279,7 @@ private fun RoundRow(round: RoundLine, onOpen: () -> Unit) {
             )
             val figures = stringResource(Res.string.class_round_figures, round.averageBpm, round.peakBpm)
             val drop = round.drop?.let { stringResource(Res.string.class_round_drop, it, round.dropSeconds) }
-            Text(
+            JoinedText(
                 drop?.let { stringResource(Res.string.common_joined, figures, it) } ?: figures,
                 style = IntervalTheme.type.meta,
                 color = palette.textDim,
@@ -296,7 +287,9 @@ private fun RoundRow(round: RoundLine, onOpen: () -> Unit) {
             if (tags != null) JoinedText(tags, style = IntervalTheme.type.meta, color = palette.text)
         }
         if (tags == null) {
-            Text(stringResource(Res.string.class_round_tag), style = IntervalTheme.type.label, color = palette.accent)
+            val tag = stringResource(Res.string.class_round_tag)
+            // The row is the button read aloud, with the round's number: this is where a sighted eye looks to press.
+            ChipButton(tag, onOpen, Modifier.clearAndSetSemantics { text = AnnotatedString(tag) })
         }
     }
 }

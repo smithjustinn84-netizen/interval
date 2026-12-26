@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performScrollTo
 import androidx.navigationevent.NavigationEvent
 import dev.justinsmith.interval.model.asPlan
 import dev.justinsmith.interval.timer.builtInPresets
@@ -226,7 +225,7 @@ class AppNavigationTest {
         tab("Train").performClick()
         onNode(hasText("Conditioning") and isSelectable()).performClick()
         onNodeWithContentDescription("New preset").performClick()
-        onAllNodesWithText("Save").onLast().performScrollTo().performClick()
+        onAllNodesWithText("Save").onLast().performClick()
         // The new preset has the Timer's shape, so it is the one on the Timer, which the Timer row names too.
         onNode(hasText("30/15 ×8") and hasText("On the Timer")).assertExists()
         onNode(hasText("Timer") and hasText("30/15 ×8") and hasClickAction()).performClick()
@@ -452,7 +451,7 @@ class AppNavigationTest {
         tab("Train").performClick()
         onNode(hasText("Conditioning") and isSelectable()).performClick()
         onNodeWithContentDescription("New preset").performClick()
-        onAllNodesWithText("Save").onLast().performScrollTo().performClick()
+        onAllNodesWithText("Save").onLast().performClick()
         onNodeWithText("Saved as 30/15 ×8").assertExists()
         onNode(hasText("30/15 ×8") and hasText("On the Timer")).performClick()
         onNodeWithText("Delete").performClick()

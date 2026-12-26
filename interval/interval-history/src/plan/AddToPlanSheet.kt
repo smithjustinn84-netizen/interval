@@ -82,8 +82,8 @@ import org.jetbrains.compose.resources.stringResource
 /** Whether a new plan repeats every week or falls once. */
 enum class PlanRepeat { Weekly, Once }
 
-/** The kinds of plan the sheet offers. */
-private enum class PlanKind { Interval, Lift, Sport }
+/** The kinds of plan the sheet offers, in the order Log a workout has them. */
+private enum class PlanKind { Lift, Interval, Sport }
 
 /** What the add sheet offers on Lift's side: the next day of the program followed, when one is. */
 data class LiftChoices(val programDay: ProgramDay?)

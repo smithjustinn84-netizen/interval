@@ -168,8 +168,8 @@ class SessionFlowTest {
         onNodeWithContentDescription("Add set or EMOM").performClick()
         pick("Push-up", search = "pushup")
         waitForText("Added weight")
-        // On the card's stepper, the sheet's, and its chip.
-        onAllNodesWithText("None").assertCountEquals(3)
+        // On the card's stepper and the sheet's chip.
+        onAllNodesWithText("None").assertCountEquals(2)
         onNodeWithText("8").performScrollTo().performClick()
         onAllNodesWithText("Log set").onLast().performScrollTo().performClick()
         waitForText("+8 kg × 10")
@@ -198,8 +198,8 @@ class SessionFlowTest {
         onNodeWithText("Log set").performClick()
         waitForText("Rest")
         onNodeWithText("1:30").assertExists()
-        // The tiles keep their shape: the rest counts down at the foot, not in Since last set's place.
-        onNodeWithText("Since last set").assertExists()
+        // One clock for the rest, at the foot: the count since the set waits until it is over.
+        onNodeWithText("Since last set").assertDoesNotExist()
         onNodeWithContentDescription("Rest 15 seconds more").performClick()
         waitForText("1:45")
         assertEquals(105, app.storage.bells.rest.value?.seconds)

@@ -170,7 +170,7 @@ class WorkoutFlowScreenTest {
     fun `the summary counts its moves and names the flow with nothing to save`() = runUiTest {
         val state = done.toUiState(running = false, presetName = hips.name, elapsedSeconds = 480, flows = builtInFlows)
         setThemedContent { Screen(state) }
-        onNodeWithText("6 moves · 8:00 total").assertExists()
+        onNodeWithText("8:00").assertExists()
         onNodeWithText("Hips and shoulders · Mobility · 6 moves").assertExists()
         onNodeWithText("Moves").assertExists()
         onNodeWithText("6/6").assertExists()

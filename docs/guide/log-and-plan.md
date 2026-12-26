@@ -11,7 +11,8 @@ The **Log** tab (History, in the code) is everything done and everything planned
 
 - **This week**: each kind of training (strength, conditioning, mobility, sport days) done against its plan,
   and what is coming up as a schedule.
-- **The month**: a calendar of done, planned and missed days. Tap a day for its sheet.
+- **The month**: a calendar of done, planned and missed days, marked as on Today and coloured by what you did. Tap a
+  day for its sheet.
 - **Totals, 12-week heatmap, weekly goals and streaks**, all time.
 - **Trends**, from the foot of All time: the last 12 weeks of time trained, weight lifted and heart load, each
   week against your usual one; how far your heart falls a minute into its rests, workout by workout, and which

@@ -27,7 +27,7 @@ fun workoutShareMovement(
 /**
  * A finished workout as a printed telemetry card: core's [ShareCard] compositing the workout's stepped [Timeline]
  * waveform, [HeartRateChart] with zone-banding shader ([heartRateSamples]), [WeekStanding] dial badge, optional
- * `DemoPainter` [movement] watermark silhouette, and tabular Barlow Condensed [stats].
+ * `DemoPainter` [movement] figure, and tabular Barlow Condensed [stats].
  */
 @Composable
 fun WorkoutShareCard(
@@ -61,6 +61,8 @@ fun WorkoutShareCard(
             config,
             Modifier.fillMaxWidth(),
             height = if (showHeart) IntervalSizes.shareTimeline else IntervalSizes.shareTimelineAlone,
+            // The card is printed in the app's gold.
+            work = IntervalTheme.palette.accent,
         )
     }
 }

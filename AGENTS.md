@@ -31,10 +31,10 @@ what no sprint holds yet, and why: [docs/backlog.md](docs/backlog.md); the 2026-
                                     # in Release (~12 min a link, 19 at once), which CI never runs
 ./kotlin run -m desktopApp --compose-hot-reload   # Desktop window that reloads on every save
 ./kotlin test -m app -p jvm --include-classes '*PreviewRenderTest' --jvm-args='-Dpreviews=HistoryScreen'
-                                    # Draws the `@Preview`s whose name has that in it (`all`: every one) to
+                                    # Draws the `@Preview`s whose name has that in it (several with commas; `all`) to
                                     # build/previews/*.png. Also -Dpreviews.window=Tablet|all, -Dpreviews.dark=true,
                                     # -Dpreviews.fontScale=2 (the system's large text), -Dpreviews.height=2600 (a page
-                                    # below its fold)
+                                    # below its fold), -Dpreviews.scale=2 (twice the pixels)
 tools/run_android.sh [serial]       # Build the debug APK, install it (data kept) and open the app: the one phone
                                     # on USB, else the one device attached; a serial or ANDROID_SERIAL names another
 tools/perf_frames.sh [-s serial] [-t seconds] [-l label]   # Frames drawn, janky share and percentiles over a
@@ -47,7 +47,7 @@ python3 tools/check_module_rules.py     # Every module dependency keeps the laye
                                         # diagram draws the modules as they are (run in CI); --write-diagram redraws it
 uv run --with pillow tools/generate_icons.py  # Regenerate app icons and launch screens from the vector mark
 uv run --with pillow tools/render_icon_3d.py  # Render iOS's app icon and Android's foreground in Blender; --draft is quick
-uv run --with pillow tools/render_gear_3d.py  # Render Programs' gear plates and the bell of Your equipment in Blender; --draft
+uv run --with pillow tools/render_gear_3d.py  # Render Programs' gear plates, the welcome's picture and Your equipment's bell; --draft
 uv run --with pillow tools/compose_store_frames.py   # The store mockups: Blender's device renders
                                         # (tools/render_store_frames.py, to build/store_frames/) set on the studio
                                         # ground under a headline, to docs/assets/store/

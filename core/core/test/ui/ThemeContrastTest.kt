@@ -51,7 +51,9 @@ class ThemeContrastTest {
         palettes.forEach { (theme, p) ->
             assertContrast(4.5, p.onAccent, p.accent, "$theme onAccent on accent")
             assertContrast(4.5, p.onFill(p.accentFill), p.accentFill, "$theme label on accentFill")
-            listOf(p.workMark, p.restMark).forEach { assertContrast(4.5, p.onFill(it), it, "$theme label on $it") }
+            listOf(p.workMark, p.restMark, p.sportMark).forEach {
+                assertContrast(4.5, p.onFill(it), it, "$theme label on $it")
+            }
             assertContrast(4.5, p.onDanger, p.danger, "$theme onDanger on danger")
         }
     }
@@ -62,6 +64,7 @@ class ThemeContrastTest {
             assertContrast(4.5, p.accent, p.surface, "$theme accent caption on surface")
             assertContrast(4.5, p.workMark, p.surface, "$theme workMark caption on surface")
             assertContrast(4.5, p.restMark, p.surface, "$theme restMark caption on surface")
+            assertContrast(4.5, p.sportMark, p.surface, "$theme sportMark caption on surface")
         }
     }
 

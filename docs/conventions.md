@@ -69,6 +69,12 @@ The navigation bar or rail is an overlay (`NavigationAreaBar`, `core/core/src/ui
 away as a page is pushed over a tab; a tab's scene reserves its room through `NavigationArea.tabScenes()`, so a
 tab screen pads nothing itself and a pushed page pads `safeDrawing`.
 
+A number under its caption is a `StatTile`, in a row of them `StatTiles`; a chart's bars are `Bars`, which writes a
+figure in its bar where a line crosses above it. **A quiet action beside words is a `ChipButton`**, not bare text, so it
+looks like something to press; `QuietTextButton` is for a sheet's way out (Cancel, Delete). A choice of one among
+values wears `Choice.kt`'s look, the last row of a card that adds another is an `AddRow`, and a figure said twice on a
+page is said once: the larger one stays.
+
 ## ViewModels
 
 **ViewModels** expose `StateFlow<UiState>` from a private `MutableStateFlow`. They are entry-scoped by
@@ -149,8 +155,12 @@ flow to do before the sport (`UpNextItem.Flow`, which `upNext` adds until mobili
 leaves out), then the sport. Today lays that out as a coach would (`today/TodayPlan.kt`, pure: `todayPlan` of the
 agenda and what is done today, `DoneStep`s from the log's day): over the title the day and its kind (`DayCaption`,
 `TabGrid`'s `eyebrow`), the week as a block a day
-(`WeekDots`, today's ticked only once its steps are done; each state its own shape: a check, a dashed ring, a
-slash, and a rest day no block at all; the goal as a ring of a segment a day beside "This week", `WeekMiniGoalRing`),
+(`WeekDots`, today's ticked only once its steps are done; each state its own shape, the same on the Log's month and in
+its key (`DayMarks.kt`): done filled in its kind's colour and shape (`doneColor`, `doneShape`; `kindShape`, a circle for
+strength, a square for conditioning, a leaf for mobility, a shield for a sport, on the twelve weeks' tiles too, so no
+kind is told by its colour alone), a dashed ring (`plannedDay`), a ring struck through (`missedDay`), and a rest day no
+mark at all; the gold (`accentFill`) is today's on that week, under its date, and a button's, while on the month and the
+twelve weeks today is a solid ring in the text's ink (`todayRing`), since in dark theme strength's accent is that gold; the goal as a ring of a segment a day beside "This week", `WeekMiniGoalRing`),
 then the day in order on one card (`today/DayCard.kt`, a row a step with a hairline between, under a plate of the
 day's kind that says the one thing worth saying of it, `coachText` of `TodayPlan.note`: a taxed day and why, a
 sport's day, done, a rest day; on a plain training day where today takes the week while the goal is short, else how
@@ -273,10 +283,11 @@ finger and `sheen` slides a band of light over it, flat under reduced motion), S
 A photograph over a card (core's `StudioPlate.kt`) is there to carry words: `StudioTitlePlate` sets the card's
 heading, and an `eyebrow` and `detail` where there is more, in `PhaseColors.onGround` over the plate's dark left side,
 the subject on its right. With large text the photograph goes and the words stay, in the palette's ink. Today's cards,
-Train's Timer and flow count, and Programs' families and Following wear one; `StudioHeroPlate`, the photograph alone,
+Train's followed program (`ProgramPlate`), Timer and daily flow, and Programs' families and Following wear one; `StudioHeroPlate`, the photograph alone,
 is for a caller that lays its own content over it.
 
-The gear on Programs' plates and the bell of the rack in Your equipment are rendered in Blender by
+The gear on Programs' plates, the welcome's picture (`welcome_art`) and the bell of the rack in Your equipment are
+rendered in Blender by
 `uv run --with pillow tools/render_gear_3d.py` (`--draft` is quick; name a scene to render it alone); edit the script,
 not its outputs. Three of the plates (`programs_art_grappling`, `_mixed` and `_functional` in lift-session) were
 generated in Recraft and graded onto the same ground (#0D1814), so no script here makes them again.

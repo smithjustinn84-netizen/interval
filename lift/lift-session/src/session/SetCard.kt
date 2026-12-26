@@ -1,5 +1,6 @@
 package dev.justinsmith.lift.session
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -10,9 +11,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import dev.justinsmith.interval.ui.BesideOrUnder
+import dev.justinsmith.interval.ui.ChipButton
 import dev.justinsmith.interval.ui.IntervalTheme
 import dev.justinsmith.interval.ui.LocalWeightUnit
-import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.Spacing
 import dev.justinsmith.interval.ui.isLargeText
 import dev.justinsmith.interval.ui.longestWordWidth
@@ -64,7 +65,7 @@ internal fun NextFigure(
 }
 
 /**
- * The worst fault the lift is prone to, a line under its figure ("Watch for · Hips back, shins stay vertical"): the
+ * The worst fault the lift is prone to, a line under its name ("Watch for · Hips back, shins stay vertical"): the
  * first of those its rests say, set by set. Nothing for a lift with none, any but a ballistic or hinge built-in.
  */
 @Composable
@@ -74,7 +75,6 @@ internal fun FaultsNote(exercise: Exercise) {
         stringResource(Res.string.next_watch_for, stringResource(worst.words())),
         style = IntervalTheme.type.meta,
         color = IntervalTheme.palette.textDim,
-        modifier = Modifier.padding(start = Spacing.space16, end = Spacing.space16, top = Spacing.space12),
     )
 }
 
@@ -102,16 +102,21 @@ internal fun LiftHeading(
             )
         },
         trailing = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                QuietTextButton(
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.space8),
+            ) {
+                ChipButton(
                     stringResource(Res.string.next_how_to),
                     { onHowTo(exercise.key) },
                     Modifier.semantics { contentDescription = howTo },
                 )
-                onChange?.let { QuietTextButton(stringResource(Res.string.next_change), it) }
+                onChange?.let { ChipButton(stringResource(Res.string.next_change), it) }
             }
         },
         gap = Spacing.space4,
+        // Clear of the steppers under it, whose − and + stand right below How to and Change.
+        modifier = Modifier.padding(bottom = Spacing.space12),
         mainMinWidth = longestWordWidth(name, IntervalTheme.type.section),
     )
 }

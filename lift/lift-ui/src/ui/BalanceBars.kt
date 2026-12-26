@@ -73,11 +73,12 @@ fun BalanceBars(
         if (!balance.muscles.isEmpty) {
             MuscleBodyMap(balance.muscles, height = LiftSizes.bodyMapCompact, describe = false)
         }
-        balance.loads.forEach { load -> LoadRow(load, balance.max) }
+        // Before the bars it explains, so it is read, and seen, first.
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.space16)) {
             Legend(palette.accent, stringResource(Res.string.balance_worked))
             Legend(palette.accent.copy(alpha = Opacity.LIGHT_SHARE), stringResource(Res.string.balance_assisted))
         }
+        balance.loads.forEach { load -> LoadRow(load, balance.max) }
         if (balance.untrained.isNotEmpty()) {
             val names = balance.untrained.map { groupName(it) }
                 .reduce { joined, name -> stringResource(Res.string.balance_joined, joined, name) }
@@ -86,7 +87,7 @@ fun BalanceBars(
     }
 }
 
-/** A group's name and the sets that worked it most over its bar, read as one line. */
+/** A group's name and the sets that worked it, most or assisting, over its bar, read as one line. */
 @Composable
 private fun LoadRow(load: MuscleLoad, max: Double) {
     val palette = IntervalTheme.palette
@@ -105,7 +106,12 @@ private fun LoadRow(load: MuscleLoad, max: Double) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(name, style = IntervalTheme.type.meta, color = palette.text, modifier = Modifier.weight(1f))
-            Text(worked.toString(), style = IntervalTheme.type.meta, color = palette.textDim)
+            // The whole bar's sets: the dark part's alone read low beside a bar the light part fills.
+            Text(
+                load.total.roundToInt().toString(),
+                style = IntervalTheme.type.meta,
+                color = palette.textDim,
+            )
         }
         val track = palette.surfaceVariant
         val accent = palette.accent

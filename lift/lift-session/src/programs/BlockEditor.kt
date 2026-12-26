@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import dev.justinsmith.interval.timer.formatClock
 import dev.justinsmith.interval.ui.GroupLabel
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.ListCard
 import dev.justinsmith.interval.ui.QuietTextButton
 import dev.justinsmith.interval.ui.RepeatButton
 import dev.justinsmith.interval.ui.SecondaryButton
@@ -149,11 +150,7 @@ internal fun BlockLoad(
             lastTime = true,
             bar = choices.bar,
             dumbbells = choices.dumbbells,
-        )
-        Text(
-            stringResource(Res.string.load_last_time_hint),
-            style = IntervalTheme.type.meta,
-            color = IntervalTheme.palette.textDim,
+            hint = stringResource(Res.string.load_last_time_hint).takeIf { block.load == null },
         )
     }
 }
@@ -175,8 +172,7 @@ internal fun BlockCounts(
     if (!held && !lockKind) {
         GroupLabel(stringResource(Res.string.block_kind))
         val kinds = if (block.kind in offeredKinds) offeredKinds else offeredKinds + block.kind
-        // Four kinds on a phone: no check, so the chosen one keeps its whole name.
-        SegmentedPicker(kinds, block.kind, { kindName(it) }, { k -> onChange { it.asKind(k) } }, check = false)
+        SegmentedPicker(kinds, block.kind, { kindName(it) }, { k -> onChange { it.asKind(k) } })
     }
     StepperRow(
         roundsName(block.kind),
@@ -224,12 +220,14 @@ private fun RepsEditor(block: Block, onChange: ((Block) -> Block) -> Unit) {
     )
     // Work on the mat has no load to go up to, so nothing to build reps towards.
     if (block.exercise.equipment != Equipment.Mat) {
-        ToggleRow(
-            stringResource(Res.string.block_range),
-            stringResource(Res.string.block_range_hint),
-            checked = range != null,
-            onToggle = { onChange { it.withRange(on = it.ranged == null, maxReps = SetDraft.MAX_REPS) } },
-        )
+        ListCard {
+            ToggleRow(
+                stringResource(Res.string.block_range),
+                stringResource(Res.string.block_range_hint),
+                checked = range != null,
+                onToggle = { onChange { it.withRange(on = it.ranged == null, maxReps = SetDraft.MAX_REPS) } },
+            )
+        }
     }
     if (range != null) {
         StepperRow(
@@ -375,7 +373,6 @@ internal fun SupersetPicker(
         SupersetChoice.entries.first { it.rest == offer.rest },
         { supersetChoiceName(it, offer.size) },
         { onPick(it.rest) },
-        check = false,
         // "Rest after the round" fills a phone's third of the row: it takes a second line rather than losing words.
         maxLines = 2,
     )
@@ -391,7 +388,6 @@ internal fun SupersetPicker(
             offer.switchRest ?: 0,
             { if (it == 0) stringResource(Res.string.superset_switch_none) else formatClock(it) },
             { onSwitch(it.takeIf { seconds -> seconds > 0 }) },
-            check = false,
         )
     }
     offer.join?.takeIf { offer.rest != null }?.let { join ->

@@ -1,6 +1,7 @@
 package dev.justinsmith.interval.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -42,7 +43,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * A pushed page that scrolls as one: About, Licenses, Settings in its pane beside the Timer. Its [TitleBar] and
  * [content] share one centred column of [Sizes.content] at most, inside the horizontal and top safe area, while
- * scrolling on under the gesture bar and clearing the keyboard.
+ * scrolling on under the gesture bar and clearing the keyboard. A form longer than the screen puts what finishes it
+ * in [foot], which stays in view under it (Save), the form fading into it while there is more below.
  */
 @Composable
 fun ScrollPage(
@@ -51,28 +53,50 @@ fun ScrollPage(
     navigation: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    foot: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val safe = WindowInsets.safeDrawing
     val insets = safe.asPaddingValues()
     val top = insets.calculateTopPadding()
-    val foot = insets.calculateBottomPadding()
+    val bottom = insets.calculateBottomPadding()
+    val scroll = rememberScrollState()
     Box(modifier.fillMaxSize().background(IntervalTheme.palette.background), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier
                 .widthIn(max = Sizes.content)
                 .fillMaxSize()
                 .windowInsetsPadding(safe.only(WindowInsetsSides.Horizontal))
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(top = top),
+                .imePadding(),
         ) {
-            TitleBar(title, navigation = navigation, actions = actions)
             Column(
-                Modifier.padding(start = Spacing.space16, end = Spacing.space16, bottom = Spacing.space24 + foot),
-                horizontalAlignment = horizontalAlignment,
-                content = content,
-            )
+                Modifier
+                    .weight(1f)
+                    .then(if (foot != null) Modifier.fadeWhenMoreBelow(scroll) else Modifier)
+                    .verticalScroll(scroll)
+                    .padding(top = top),
+            ) {
+                TitleBar(title, navigation = navigation, actions = actions)
+                Column(
+                    Modifier.padding(
+                        start = Spacing.space16,
+                        end = Spacing.space16,
+                        bottom = Spacing.space24 + (if (foot == null) bottom else 0.dp),
+                    ),
+                    horizontalAlignment = horizontalAlignment,
+                    content = content,
+                )
+            }
+            if (foot != null) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.space16)
+                        .padding(top = Spacing.space8, bottom = Spacing.space16 + bottom),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.space8),
+                    content = foot,
+                )
+            }
         }
         StatusBarProtection(Modifier.align(Alignment.TopCenter))
     }

@@ -18,6 +18,7 @@
     <string name="bar_none">None</string>
     <string name="bar_owned_hint">What the bar weighs empty, to work out the plates a side</string>
     <string name="bells_owned_hint">Tap the sizes you own; the log offers just those.</string>
+    <string name="bells_owned_none">No bells yet</string>
     <string name="dumbbells_owned">Your dumbbells</string>
     <string name="dumbbells_owned_hint">Tap the sizes you own, each a pair; for an adjustable set, every size it goes to.</string>
     <string name="bands_owned">Your bands</string>
@@ -106,6 +107,8 @@
     <string name="today_challenge_test_cd">Open this test</string>
     <string name="tests_title">Tests</string>
     <string name="tests_intro">A test is done fresh, the same way each time and at the same bell, so two attempts can be set side by side. Leave a few weeks between them.</string>
+    <string name="tests_due_again">Due again</string>
+    <string name="tests_others">The other tests</string>
     <string name="tests_never">Not tested yet</string>
     <string name="tests_today">today</string>
     <string name="tests_yesterday">yesterday</string>
@@ -122,7 +125,6 @@
     <string name="tests_attempts_at">Attempts with %1$s</string>
     <string name="tests_none_at">None with this bell yet: the first sets the mark.</string>
     <string name="tests_none">None yet: the first sets the mark.</string>
-    <string name="tests_best_last">Best %1$s · last %2$s</string>
     <string name="tests_pass">Pass mark: %1$s</string>
     <plurals name="tests_bars_cd">
         <item quantity="one">%1$d attempt, the best %2$s</item>

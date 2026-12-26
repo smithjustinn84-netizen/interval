@@ -156,7 +156,7 @@ internal fun Total(state: TimerUiState, onEditActivity: () -> Unit, modifier: Mo
             )
         }
         Row(
-            Modifier.padding(top = Spacing.space4),
+            Modifier.padding(top = Spacing.space12, bottom = Spacing.space8),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.space12),
         ) {

@@ -8,7 +8,8 @@ coach would.
 ## From the top
 
 - **The day and its kind** over the title (a strength day, a sport's day, a rest day…), in that kind's colour.
-- **The week**: a block a day, filled as you train, and a small ring beside *This week*, a segment a day toward
+- **The week**: a mark a day, filled as you train, a dashed ring for one planned and a ring struck through for one
+  missed, and a small ring beside *This week*, a segment a day toward
   your weekly goal.
 - **The day in order**, on one card.
 

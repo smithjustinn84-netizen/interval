@@ -55,8 +55,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import dev.justinsmith.interval.platform.KeepScreenOn
 import dev.justinsmith.interval.timer.formatClock
 import dev.justinsmith.interval.ui.BesideOrUnder
@@ -65,6 +65,7 @@ import dev.justinsmith.interval.ui.Corners
 import dev.justinsmith.interval.ui.CountdownClock
 import dev.justinsmith.interval.ui.ExerciseDemoColors
 import dev.justinsmith.interval.ui.IntervalTheme
+import dev.justinsmith.interval.ui.JoinedText
 import dev.justinsmith.interval.ui.LARGE_FONT_SCALE
 import dev.justinsmith.interval.ui.Motion
 import dev.justinsmith.interval.ui.ProgressRing
@@ -117,6 +118,8 @@ internal data class TimedBlock(
     val working: Boolean,
     val over: Boolean,
     val largeAction: Boolean = false,
+    /** What the clock counts, where the page doesn't already say: "left of 20 min". */
+    val clockNote: String? = null,
     /** Whether its last set is done with time still on the clock: the block is in the bag. */
     val landed: Boolean = false,
 )
@@ -301,9 +304,12 @@ private fun PortraitBlock(
                         PhaseWord(block, color)
                         val type = IntervalTheme.type
                         ClockText(block, color, diameter, if (roomy) type.clock else type.display, heat)
+                        ClockNote(block)
                         TaskText(
                             block.task,
-                            Modifier.padding(horizontal = Sizes.ring + Spacing.space32),
+                            Modifier
+                                .padding(top = if (block.clockNote == null) 0.dp else Spacing.space8)
+                                .padding(horizontal = Sizes.ring + Spacing.space32),
                             centered = true,
                         )
                     }
@@ -353,7 +359,10 @@ private fun LandscapeBlock(
             BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
                 val diameter = minOf(maxWidth, maxHeight, Sizes.ringMax)
                 Ring(block, color, progress, diameter, zone) { heat ->
-                    ClockText(block, color, diameter, IntervalTheme.type.clock, heat)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        ClockText(block, color, diameter, IntervalTheme.type.clock, heat)
+                        ClockNote(block)
+                    }
                 }
             }
             Column(
@@ -559,14 +568,22 @@ private fun ClockText(block: TimedBlock, color: () -> Color, diameter: Dp, style
     )
 }
 
+/** What the clock counts ("left of 20 min"), in the text's own ink, where the block has it to say. */
+@Composable
+private fun ClockNote(block: TimedBlock) {
+    block.clockNote?.let {
+        Text(it, style = IntervalTheme.type.label, color = IntervalTheme.workout.onGround)
+    }
+}
+
 /** The task, read as its plain words. */
 @Composable
 private fun TaskText(task: TaskWords, modifier: Modifier = Modifier, centered: Boolean = false) {
-    Text(
+    JoinedText(
         task.drawn,
         style = IntervalTheme.type.label,
         color = IntervalTheme.workout.onGroundDim,
-        textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+        align = if (centered) Alignment.CenterHorizontally else Alignment.Start,
         modifier = modifier.clearAndSetSemantics { this.text = AnnotatedString(task.plain) },
     )
 }
